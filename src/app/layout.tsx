@@ -41,6 +41,12 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${oswald.variable} h-full antialiased`}
     >
+      <head>
+        <meta
+          name="impact-site-verification"
+          value="f096e182-cd58-4a5a-821a-fbce0dc51d6e"
+        />
+      </head>
       <body className="min-h-full bg-cream text-stone-950">
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-VH7XSDP7VY"
