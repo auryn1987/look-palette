@@ -43,8 +43,10 @@ export default function RootLayout({
     >
       <head>
         <meta
-          name="impact-site-verification"
-          value="f096e182-cd58-4a5a-821a-fbce0dc51d6e"
+          {...({
+            name: "impact-site-verification",
+            value: "f096e182-cd58-4a5a-821a-fbce0dc51d6e",
+          } as React.MetaHTMLAttributes<HTMLMetaElement>)}
         />
       </head>
       <body className="min-h-full bg-cream text-stone-950">
