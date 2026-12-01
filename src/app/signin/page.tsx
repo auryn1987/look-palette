@@ -3,14 +3,14 @@ import { ComingSoonPanel } from "@/components/coming-soon-panel";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Account access for Look Palette is being redesigned during the migration.",
+  description: "Look Palette accounts aren't available yet. No account is needed to use the site.",
 };
 
 export default function SignInPage() {
   return (
     <ComingSoonPanel
-      title="Account sign-in is not migrated yet"
-      description="The old app used Supabase auth, but this new Next.js rebuild focuses first on the public experience and core tools. Auth and account storage should be reintroduced only once the new backend shape is settled."
+      title="Accounts aren't available yet"
+      description="You don't need an account to use Look Palette. Explore all 12 seasonal palettes and the image color picker for free."
     />
   );
 }

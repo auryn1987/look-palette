@@ -12,7 +12,7 @@ export default function ContactPage() {
     <div>
       <PageHero
         title="Contact us"
-        description="Have a question about the palette library, the new Next.js rebuild, or what should come next? Send a note and we will get back to you."
+        description="Have a question about seasonal color, our palettes, or Look Palette? Send a note and we will get back to you."
         image="/hero/hero-autumn-deep.avif"
         tone="light"
       />

@@ -18,8 +18,8 @@
 			About
 		</h1>
 		<p class="inter text-xl text-black max-w-7xl mx-auto mt-6">
-			We're passionate about helping you discover your unique beauty through the science of seasonal
-			color analysis.
+			We're passionate about helping you discover the colors that suit you through seasonal color
+			analysis.
 		</p>
 	</div>
 </header>
@@ -30,29 +30,25 @@
 			<div>
 				<h2 class="text-3xl font-bold text-gray-900 mb-6 text-center md:text-left">Our Story</h2>
 				<p class="text-gray-600 mb-4">
-					Look Palette was born from a simple belief: everyone deserves to feel confident and
-					beautiful in their own skin. Founded by a team of color enthusiasts and fashion
-					professionals, we recognized that traditional color analysis was often inaccessible,
-					expensive, and intimidating.
+					Look Palette was born from a simple belief: everyone deserves to feel confident in their
+					own skin. Traditional color analysis is often inaccessible, expensive, and intimidating, so
+					we set out to make it easier to explore.
 				</p>
 				<p class="text-gray-600 mb-4">
-					We set out to democratize this transformative knowledge by creating an intuitive,
-					comprehensive questionnaire that guides you through discovering your perfect colors. What
-					started as a passion project has grown into a trusted platform helping thousands of people
-					unlock their natural beauty.
+					Today you can explore detailed guides to all 12 seasonal color palettes and use our free
+					image color picker, and we're working on more ways to help you find your palette.
 				</p>
 				<p class="text-gray-600">
-					Today, we're proud to offer a thoughtful, step-by-step approach that combines time-tested
-					color theory with personalized guidance to deliver results that truly work for your unique
-					coloring.
+					Our guides draw on established seasonal color theory and focus on clear, practical advice
+					you can apply to your wardrobe.
 				</p>
 			</div>
 			<div class="bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl p-8">
 				<div class="text-center">
 					<h3 class="text-2xl font-bold text-gray-900 mb-4">Our Mission</h3>
 					<p class="text-gray-700">
-						To empower everyone to discover their unique beauty through accessible, accurate, and
-						affordable color analysis.
+						To help everyone discover the colors that suit them through accessible, affordable color
+						guidance.
 					</p>
 				</div>
 			</div>
@@ -63,8 +59,8 @@
 			<div class="text-center mb-12">
 				<h2 class="text-3xl font-bold text-gray-900 mb-4">What We Do</h2>
 				<p class="text-xl text-gray-600">
-					We provide a comprehensive questionnaire-based seasonal color analysis to help you look
-					and feel your best.
+					We provide free seasonal color guides and tools to help you understand which colors
+					complement you.
 				</p>
 			</div>
 
@@ -87,10 +83,10 @@
 							></path>
 						</svg>
 					</div>
-					<h3 class="text-xl font-semibold text-gray-900 mb-3">Color Analysis</h3>
+					<h3 class="text-xl font-semibold text-gray-900 mb-3">Seasonal Palettes</h3>
 					<p class="text-gray-600">
-						Our detailed questionnaire guides you through analyzing your natural features to
-						determine your perfect color season and palette.
+						Detailed guides to all 12 seasonal palettes, including the colors, metals, and gemstones
+						associated with each one.
 					</p>
 				</div>
 
@@ -114,8 +110,7 @@
 					</div>
 					<h3 class="text-xl font-semibold text-gray-900 mb-3">Education</h3>
 					<p class="text-gray-600">
-						Step-by-step guidance and resources to help you understand and apply color theory to
-						your daily life.
+						Clear explanations to help you understand and apply color theory in your daily life.
 					</p>
 				</div>
 
@@ -139,8 +134,8 @@
 					</div>
 					<h3 class="text-xl font-semibold text-gray-900 mb-3">Tools</h3>
 					<p class="text-gray-600">
-						Interactive tools including color pickers, palette generators, and comparison features
-						to enhance your questionnaire experience.
+						A free image color picker for sampling colors from photos and exporting your own
+						palettes.
 					</p>
 				</div>
 			</div>
@@ -162,9 +157,9 @@
 				</div>
 
 				<div class="text-center">
-					<h3 class="text-lg font-semibold text-gray-900 mb-3">Accuracy</h3>
+					<h3 class="text-lg font-semibold text-gray-900 mb-3">Transparency</h3>
 					<p class="text-gray-600 text-sm">
-						Providing reliable, science-based results that you can trust and depend on.
+						Being clear about what seasonal color analysis can and can't tell you.
 					</p>
 				</div>
 
@@ -191,13 +186,12 @@
 					<h2 class="text-3xl font-bold text-gray-900 mb-6">Why Seasonal Color Analysis?</h2>
 					<p class="text-gray-600 mb-4">
 						Seasonal color analysis isn't just about looking good—it's about feeling confident and
-						authentic. When you wear colors that complement your natural coloring, you look more
-						vibrant, healthy, and put-together.
+						authentic. When you wear colors that complement your natural coloring, you can look more
+						vibrant and put-together.
 					</p>
 					<p class="text-gray-600 mb-6">
-						Our questionnaire-based approach helps you make better decisions about clothing, makeup,
-						and accessories, saving you time and money while building a wardrobe that truly works
-						for you.
+						Knowing your palette can help you make better decisions about clothing, makeup, and
+						accessories, and build a wardrobe that works for you.
 					</p>
 					<div class="space-y-3">
 						<div class="flex items-center">
@@ -208,7 +202,7 @@
 									clip-rule="evenodd"
 								></path>
 							</svg>
-							<span class="text-gray-700">Look more vibrant and healthy</span>
+							<span class="text-gray-700">Look more vibrant</span>
 						</div>
 						<div class="flex items-center">
 							<svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -246,10 +240,10 @@
 					<div class="bg-white rounded-2xl p-4 shadow-lg">
 						<h3 class="text-2xl font-bold text-gray-900 mb-4">Ready to Discover Your Colors?</h3>
 						<p class="text-gray-600 mb-6">
-							Take our comprehensive questionnaire and unlock your unique beauty potential.
+							Explore the 12 seasonal palettes to find the colors that complement you.
 						</p>
-						<a href="/tools/seasonal-color-analysis" class="btn btn-primary btn-md md:btn-lg">
-							Start Your Questionnaire
+						<a href="/palettes" class="btn btn-primary btn-md md:btn-lg">
+							Explore the Palettes
 						</a>
 					</div>
 				</div>
@@ -259,7 +253,7 @@
 		<!-- Team/Contact CTA -->
 		<section class="text-center bg-gray-900 text-white rounded-2xl p-12">
 			<h2 class="text-3xl font-bold mb-4">Have Questions?</h2>
-			<p class="text-xl text-gray-300 mb-8">Our team is here to help you on your color journey.</p>
+			<p class="text-xl text-gray-300 mb-8">We're here to help with your questions about color.</p>
 			<div class="flex flex-col sm:flex-row gap-4 justify-center">
 				<a href="/contact" class="btn btn-outline btn-lg"> Contact Us </a>
 				<a href="/faq" class="btn btn-primary btn-lg"> View FAQ </a>

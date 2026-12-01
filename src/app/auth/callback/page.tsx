@@ -3,14 +3,14 @@ import { ComingSoonPanel } from "@/components/coming-soon-panel";
 
 export const metadata: Metadata = {
   title: "Auth Callback",
-  description: "Authentication callbacks are not configured in the new Next.js app yet.",
+  description: "Look Palette accounts aren't available yet.",
 };
 
 export default function AuthCallbackPage() {
   return (
     <ComingSoonPanel
-      title="Authentication callbacks are not configured yet"
-      description="The old project used Supabase-based callbacks. This placeholder keeps the route from breaking while the new auth approach is defined."
+      title="Sign-in isn't available yet"
+      description="Look Palette accounts aren't available yet, so there's nothing to sign in to. Everything on the site is free to use without an account."
     />
   );
 }
