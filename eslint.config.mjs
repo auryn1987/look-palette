@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "look-palette-main/**",
     "convex/_generated/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

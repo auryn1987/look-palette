@@ -1,0 +1,70 @@
+import { expect, test } from "./test";
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+test.describe("mobile navigation", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+  });
+
+  test("hides the desktop links and shows a closed menu button", async ({ page }) => {
+    const banner = page.getByRole("banner");
+
+    await expect(banner.getByRole("link", { name: "Palettes", exact: true })).toBeHidden();
+    await expect(banner.getByRole("button", { name: "Open menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toHaveCount(0);
+  });
+
+  test("opens, locks scrolling and closes with Escape", async ({ page }) => {
+    const toggle = page.getByRole("button", { name: "Open menu" });
+    await toggle.click();
+
+    const menu = page.getByRole("navigation", { name: "Mobile" });
+    await expect(menu).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("button", { name: "Close menu" }).last())
+      .toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+
+    for (const name of ["Color Analysis", "Palettes", "Color Picker", "Get Early Access"]) {
+      await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+  });
+
+  test("closes when the backdrop is tapped", async ({ page }) => {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
+
+    // The backdrop is the full-screen "Close menu" button behind the menu.
+    await page.mouse.click(200, 800);
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toHaveCount(0);
+  });
+
+  test("navigates and closes after choosing a link", async ({ page }) => {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("navigation", { name: "Mobile" })
+      .getByRole("link", { name: "Palettes", exact: true })
+      .click();
+
+    await expect(page).toHaveURL("/palettes");
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  });
+
+  test("the page does not scroll horizontally", async ({ page }) => {
+    for (const path of ["/", "/palettes", "/palettes/soft-autumn", "/tools/color-picker"]) {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+});

@@ -98,25 +98,22 @@ function convertColor(r: number, g: number, b: number, format: ColorFormat) {
   return rgbToHex(r, g, b);
 }
 
-function normalizeHex(color: string) {
-  if (color.startsWith("#")) {
-    return color;
-  }
-
-  const match = color.match(/rgb\((\d+), (\d+), (\d+)\)/);
-  if (match) {
-    return rgbToHex(Number(match[1]), Number(match[2]), Number(match[3]));
-  }
-
-  return color;
+function formatHex(hex: string, format: ColorFormat) {
+  const red = Number.parseInt(hex.slice(1, 3), 16);
+  const green = Number.parseInt(hex.slice(3, 5), 16);
+  const blue = Number.parseInt(hex.slice(5, 7), 16);
+  return convertColor(red, green, blue, format);
 }
 
 export function ImageColorPicker() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [imageSource, setImageSource] = useState<string | null>(null);
-  const [colors, setColors] = useState<string[]>([]);
+  // Swatches are stored as hex and only formatted for display, so switching
+  // between formats never has to parse a formatted string.
+  const [hexColors, setHexColors] = useState<string[]>([]);
   const [format, setFormat] = useState<ColorFormat>("hex");
+  const colors = hexColors.map((hex) => formatHex(hex, format));
   const [copied, setCopied] = useState<number | null>(null);
   const [helpText, setHelpText] = useState(
     "Upload an image and click anywhere on it to sample a color.",
@@ -165,7 +162,7 @@ export function ImageColorPicker() {
 
     const objectUrl = URL.createObjectURL(file);
     setImageSource(objectUrl);
-    setColors([]);
+    setHexColors([]);
     setCopied(null);
     setHelpText("Click the image to capture colors into your custom palette.");
 
@@ -193,33 +190,15 @@ export function ImageColorPicker() {
     }
 
     const pixel = context.getImageData(x, y, 1, 1).data;
-    const nextColor = convertColor(pixel[0], pixel[1], pixel[2], format);
+    const nextColor = rgbToHex(pixel[0], pixel[1], pixel[2]);
 
-    setColors((current) => {
+    setHexColors((current) => {
       if (current.includes(nextColor) || current.length >= 16) {
         return current;
       }
 
       return [...current, nextColor];
     });
-  }
-
-  function updateFormat(nextFormat: ColorFormat) {
-    if (nextFormat === format) {
-      return;
-    }
-
-    setFormat(nextFormat);
-    setColors((current) =>
-      current.map((color) => {
-        const hex = normalizeHex(color);
-        const value = hex.replace("#", "");
-        const red = Number.parseInt(value.slice(0, 2), 16);
-        const green = Number.parseInt(value.slice(2, 4), 16);
-        const blue = Number.parseInt(value.slice(4, 6), 16);
-        return convertColor(red, green, blue, nextFormat);
-      }),
-    );
   }
 
   async function copyColor(color: string, index: number) {
@@ -234,12 +213,12 @@ export function ImageColorPicker() {
   }
 
   function removeColor(index: number) {
-    setColors((current) => current.filter((_, currentIndex) => currentIndex !== index));
+    setHexColors((current) => current.filter((_, currentIndex) => currentIndex !== index));
   }
 
   function reset() {
     setImageSource(null);
-    setColors([]);
+    setHexColors([]);
     setCopied(null);
     setHelpText("Upload an image and click anywhere on it to sample a color.");
     const canvas = canvasRef.current;
@@ -255,17 +234,21 @@ export function ImageColorPicker() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-2xl font-semibold">Image color picker</h2>
-            <p className="mt-2 leading-7 text-stone-600">{helpText}</p>
+            <p className="mt-2 leading-7 text-stone-600" aria-live="polite">
+              {helpText}
+            </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="inline-flex min-h-12 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!">
+            <label className="inline-flex min-h-12 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 hover:border-black! hover:bg-black! hover:text-white!">
               Upload image
-              <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+              {/* sr-only rather than hidden so keyboard users can reach it. */}
+              <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
             </label>
             <select
+              aria-label="Color format"
               className="min-h-12 rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950"
               value={format}
-              onChange={(event) => updateFormat(event.target.value as ColorFormat)}
+              onChange={(event) => setFormat(event.target.value as ColorFormat)}
             >
               <option value="hex">HEX</option>
               <option value="rgb">RGB</option>
@@ -286,6 +269,8 @@ export function ImageColorPicker() {
           {imageSource ? (
             <canvas
               ref={canvasRef}
+              role="img"
+              aria-label="Uploaded image. Click a point to sample its color."
               className="mx-auto w-full cursor-crosshair rounded-3xl"
               onClick={handleCanvasClick}
             />
@@ -326,21 +311,28 @@ export function ImageColorPicker() {
                 >
                   <div
                     className="h-24 rounded-2xl border border-black/8"
-                    style={{ backgroundColor: normalizeHex(color) }}
+                    style={{ backgroundColor: hexColors[index] }}
                   />
                   <button
                     type="button"
                     onClick={() => copyColor(color, index)}
                     className="mt-3 w-full text-left text-sm font-semibold text-stone-900"
                   >
-                    {copied === index ? "Copied" : color}
+                    {copied === index ? (
+                      "Copied"
+                    ) : (
+                      <>
+                        <span className="sr-only">Copy </span>
+                        {color}
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
                     onClick={() => removeColor(index)}
                     className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500"
                   >
-                    Remove
+                    Remove<span className="sr-only"> {color}</span>
                   </button>
                 </div>
               ))}
@@ -348,6 +340,7 @@ export function ImageColorPicker() {
 
             <textarea
               readOnly
+              aria-label="Picked colors as text"
               value={colors.join(",\n")}
               className="mt-6 min-h-40 w-full rounded-3xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-700"
             />
