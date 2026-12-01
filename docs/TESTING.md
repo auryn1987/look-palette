@@ -1,0 +1,98 @@
+# Testing
+
+| Layer | Tool | Location | Command | In CI |
+|---|---|---|---|---|
+| Lint | ESLint | — | `npm run lint` | Yes |
+| Types | TypeScript | — | `npm run typecheck` | Yes |
+| Unit / policy | Vitest (node) | `tests/*.test.ts` | `npm test` | Yes |
+| Browser | Playwright (Chromium) | `e2e/*.spec.ts` | `npm run build && npm run test:e2e` | Yes |
+| Smoke | `scripts/smoke.mjs` | — | `npm run smoke -- <url>` | Yes (local build) |
+
+All of these run in the single required `ci` job (`.github/workflows/ci.yml`).
+The browser tests add roughly 1–1.5 minutes, most of it installing Chromium.
+
+## Unit and policy tests (Vitest)
+
+Added in T0 and T2. They cover environment and Convex isolation
+(`environment-isolation`, `api-isolation`), build safety, public-content claims
+and the disabled photo-analysis API. Pure logic belongs here, including the
+T4 quiz scoring module.
+
+## Browser tests (Playwright)
+
+`playwright.config.ts` starts `next start` on port 3100 against the existing
+production build. Every Convex variable and `VERCEL`/`VERCEL_ENV` is set to an
+empty string. Next.js does not let `.env.local` override variables that are
+already set, so the server under test is "development" with **no database
+backend**.
+
+Every test uses the auto fixture in `e2e/test.ts`, which:
+
+- aborts any request that leaves the site under test (no analytics, no
+  third-party dependencies, no flakiness from external services);
+- aborts any browser `POST` to `/api/subscribe` or `/api/contact` and fails the
+  test, so no test can create records;
+- fails the test on uncaught page errors.
+
+| Spec | Covers |
+|---|---|
+| `navigation.spec.ts` | Homepage hero and palette links; desktop header links; logo; footer links |
+| `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches) |
+| `mobile-navigation.spec.ts` | 390×844 viewport: menu button state, open/close, Escape, backdrop, scroll lock, navigation, no horizontal overflow |
+| `color-picker.spec.ts` | Upload, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical) |
+| `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
+| `analytics.spec.ts` | Five pages: no GA/Clarity/Meta scripts, IDs or globals, and zero third-party requests |
+
+The colour-picker fixture `e2e/fixtures/red-blue.png` is a generated
+200×100 PNG (left half `#FF0000`, right half `#0000FF`), so sampled values are
+exact.
+
+### Running against a deployment
+
+```bash
+E2E_BASE_URL=https://<preview>.vercel.app \
+VERCEL_AUTOMATION_BYPASS_SECRET=... npm run test:e2e
+```
+
+No server is started. The test that POSTs to `/api/subscribe` is skipped for
+external targets. Do not point the suite at production: it only reads, but
+production is covered by the smoke test.
+
+### Notes
+
+- Locally, Playwright reuses a server already listening on port 3100. Stop any
+  old server after rebuilding, or the tests will run against stale output.
+- Analytics gating is decided when pages are **prerendered at build time**
+  (the layout is static), not when `next start` runs. To check that the
+  analytics test can fail, build and start with `VERCEL=1 VERCEL_ENV=production`
+  and run `analytics.spec.ts` against it with `E2E_BASE_URL`. It fails as
+  expected (verified 2026-12-02).
+- `/palettes/Clear-Spring` returns 404 in production but 200 under
+  `next start` on macOS, because the case-insensitive filesystem serves the
+  prerendered `clear-spring.html`. The tests avoid case-variant URLs for this
+  reason.
+
+## Not covered by automated tests
+
+- http→https and `www`→apex redirects. These are Vercel domain settings, not
+  app code. Verified manually on 2026-12-02 (both 308 to `https://lookpalette.com/`).
+- Form submission end-to-end (waitlist, contact). Covered by unit tests with a
+  mocked Convex client and by the manual preview check in `DEPLOYMENT.md`.
+- Keyboard-only colour sampling on the picker canvas. It is mouse/touch only;
+  see "Known gaps".
+
+## Known gaps found by T3
+
+- **Fixed in T3:** converting picked colours from HSL or HSB to another format
+  produced `NaN` (e.g. `hsb(NaN, NaN%, NaN%)`). Reproduced on production on
+  2026-12-02. The picker now stores swatches as hex and formats them for
+  display.
+- **Fixed in T3:** the upload input was `display:none` (unreachable by
+  keyboard); the format select, read-only textarea and per-swatch buttons had
+  no accessible names; status messages were not announced.
+- **Open:** the canvas cannot be sampled with a keyboard.
+- **Open:** the early-access email inputs rely on a placeholder instead of a
+  label (not in the axe scope of the picker test).
+- **Open, pre-existing:** `npm audit` reports 12 advisories, all in ESLint's
+  dev-only dependency tree (`cross-spawn`, `brace-expansion`, `minimatch`). T3
+  added none.

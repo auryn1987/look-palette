@@ -37,8 +37,9 @@ Never commit values. `.env.example` lists the names.
 ## Release workflow
 
 1. Branch from `main` (`v1.0/<task>`).
-2. Open a pull request. CI runs lint, type-check, unit tests, build and a smoke
-   test (`.github/workflows/ci.yml`). Vercel builds a preview.
+2. Open a pull request. CI runs lint, type-check, unit tests, build, a smoke
+   test and Playwright browser tests (`.github/workflows/ci.yml`; see
+   `docs/TESTING.md`). Vercel builds a preview.
 3. Check the preview:
    - `npm run smoke -- <preview-url>` (set `VERCEL_AUTOMATION_BYPASS_SECRET` if
      the preview is protected). For one-off requests to a protected preview,
