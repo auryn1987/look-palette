@@ -13,11 +13,10 @@ const headerLinks = [
 export function SiteHeader() {
   const pathname = usePathname();
   const menuId = useId();
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  // The menu remembers the path it was opened on, so navigating closes it
+  // without needing an effect to reset state.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
 
   useEffect(() => {
     if (!open) {
@@ -26,7 +25,7 @@ export function SiteHeader() {
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOpen(false);
+        setOpenPath(null);
       }
     }
 
@@ -40,7 +39,7 @@ export function SiteHeader() {
   }, [open]);
 
   function closeMenu() {
-    window.setTimeout(() => setOpen(false), 0);
+    window.setTimeout(() => setOpenPath(null), 0);
   }
 
   return (
@@ -50,7 +49,7 @@ export function SiteHeader() {
           type="button"
           aria-label="Close menu"
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={() => setOpen(false)}
+          onClick={() => setOpenPath(null)}
         />
       ) : null}
 
@@ -91,7 +90,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => setOpenPath(open ? null : pathname)}
           >
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
