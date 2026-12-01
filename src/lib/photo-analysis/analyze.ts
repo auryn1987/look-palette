@@ -1,4 +1,14 @@
-import type { NextRequest } from "next/server";
+/**
+ * Photo-based seasonal color analysis (OpenAI vision), preserved for the
+ * v1.1A beta. It is NOT exposed: no route or page imports this module, and
+ * `tests/photo-analysis-disabled.test.ts` fails if one does.
+ *
+ * Before wiring it to a route for v1.1A, it needs: a feature flag that is off
+ * by default, authentication or signed requests, persistent rate limiting and
+ * a spend cap, image size and type limits, explicit user consent and a
+ * retention policy, and an evaluation dataset. The API key is passed in by
+ * the caller and is never read from the environment here.
+ */
 
 interface Characteristic {
   trait: string;
@@ -16,7 +26,7 @@ interface SeasonalPaletteResult {
 
 type Characteristics = Record<string, Characteristic>;
 
-function calculateSeasonalPalette(characteristics: Characteristics) {
+export function calculateSeasonalPalette(characteristics: Characteristics) {
   const sortedCharacteristics = Object.entries(characteristics).sort(
     (left, right) => left[1].rank - right[1].rank,
   );
@@ -87,7 +97,7 @@ function calculateSeasonalPalette(characteristics: Characteristics) {
   };
 }
 
-function applyFallbackFormula(analysis: {
+export function applyFallbackFormula(analysis: {
   characteristics: Characteristics;
   seasonal_palette: SeasonalPaletteResult;
 }) {
@@ -135,24 +145,37 @@ function applyFallbackFormula(analysis: {
   };
 }
 
-export async function POST(request: NextRequest) {
-  if (!process.env.OPENAI_API_KEY) {
-    return Response.json(
-      { error: "OPENAI_API_KEY is not configured for image analysis." },
-      { status: 503 },
-    );
+export type PhotoAnalysisResult =
+  | {
+      ok: true;
+      analysis: {
+        characteristics: Characteristics;
+        seasonal_palette: SeasonalPaletteResult;
+      };
+      rawResponse: string;
+    }
+  | { ok: false; status: number; error: string };
+
+export async function analyzePhoto({
+  imageData,
+  apiKey,
+}: {
+  imageData: string;
+  apiKey: string;
+}): Promise<PhotoAnalysisResult> {
+  if (!apiKey) {
+    return { ok: false, status: 503, error: "Photo analysis is not configured." };
   }
 
-  const body = (await request.json()) as { imageData?: string };
-  if (!body.imageData) {
-    return Response.json({ error: "No image data provided." }, { status: 400 });
+  if (!imageData) {
+    return { ok: false, status: 400, error: "No image data provided." };
   }
 
   const openaiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model: "gpt-4o",
@@ -189,7 +212,7 @@ Respond ONLY in this JSON format:
             },
             {
               type: "image_url",
-              image_url: { url: body.imageData },
+              image_url: { url: imageData },
             },
           ],
         },
@@ -198,10 +221,11 @@ Respond ONLY in this JSON format:
   });
 
   if (!openaiResponse.ok) {
-    return Response.json(
-      { error: `OpenAI API error: ${openaiResponse.statusText}` },
-      { status: 500 },
-    );
+    return {
+      ok: false,
+      status: 500,
+      error: `OpenAI API error: ${openaiResponse.statusText}`,
+    };
   }
 
   const openaiData = (await openaiResponse.json()) as {
@@ -210,7 +234,7 @@ Respond ONLY in this JSON format:
   const analysisText = openaiData.choices?.[0]?.message?.content;
 
   if (!analysisText) {
-    return Response.json({ error: "No analysis received from OpenAI." }, { status: 500 });
+    return { ok: false, status: 500, error: "No analysis received from OpenAI." };
   }
 
   let characteristics: Characteristics;
@@ -222,10 +246,11 @@ Respond ONLY in this JSON format:
     const fallbackMatch = analysisText.match(/\{[\s\S]*\}/);
 
     if (!fallbackMatch) {
-      return Response.json(
-        { error: "Unable to parse the analysis response." },
-        { status: 500 },
-      );
+      return {
+        ok: false,
+        status: 500,
+        error: "Unable to parse the analysis response.",
+      };
     }
 
     const parsed = JSON.parse(fallbackMatch[0]) as {
@@ -239,9 +264,9 @@ Respond ONLY in this JSON format:
     seasonal_palette: calculateSeasonalPalette(characteristics),
   };
 
-  return Response.json({
-    success: true,
+  return {
+    ok: true,
     analysis: applyFallbackFormula(analysis),
     rawResponse: analysisText,
-  });
+  };
 }

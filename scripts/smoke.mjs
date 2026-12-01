@@ -118,6 +118,24 @@ await check("GET /api/subscribe -> 405", async () => {
   expectStatus(await request("/api/subscribe"), 405);
 });
 
+// Photo analysis is disabled until v1.1A: the route must not exist.
+for (const method of ["GET", "POST"]) {
+  await check(`${method} /api/seasonal-analysis -> 404`, async () => {
+    expectStatus(
+      await request("/api/seasonal-analysis", {
+        method,
+        ...(method === "POST"
+          ? {
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ imageData: "" }),
+            }
+          : {}),
+      }),
+      404,
+    );
+  });
+}
+
 await check(
   `analytics scripts ${expectAnalytics ? "present" : "absent"} on /`,
   async () => {
