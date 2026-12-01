@@ -4,9 +4,11 @@ Last updated: 2026-12-02.
 
 ## Product direction
 
-**Look Palette's primary product is seasonal colour-based fashion discovery and
-shopping recommendations.** The free 12-season self-assessment is a supporting
-feature for visitors who don't yet know their season.
+**Look Palette is a free, affiliate-funded seasonal shopping platform.** Its
+primary product is seasonal fashion discovery and shopping recommendations.
+The free 12-season self-assessment is an optional entry path for visitors who
+don't yet know their season. It supports the shopping product and is not the
+product itself.
 
 Architecture principles:
 
@@ -17,16 +19,22 @@ Architecture principles:
      season pages.
 2. **The 12 seasons are shared foundational data.** Palette guides, the
    assessment and the future shopping engine all read one season module
-   (identity, slug, characteristics, swatches, neutrals). Nothing about a
-   season is defined only inside the quiz.
-3. **The assessment is an independent, reusable module.** It is pure TypeScript
+   (identity, slug, name, family, sisters and wheel order, plus palette
+   swatches and neutrals).
+3. **Person classification and product matching are separate.** The
+   assessment's dimensions, evidence and profile vectors are heuristics for
+   classifying a *person*. They live in the assessment module, and shopping
+   never uses them. Product-colour matching is its own future engine, working
+   from the shared palette data.
+4. **The assessment is an independent, reusable module.** It is pure TypeScript
    with no UI, network or storage dependencies, and it outputs a season slug.
    Downstream features consume a slug and never depend on how it was chosen.
-4. **Shopping never depends on the quiz or on an account.** A season slug,
+5. **Shopping never depends on the quiz or on an account.** A season slug,
    chosen or suggested, is the only input.
-5. **Cost control.** The assessment runs entirely in the browser, with no AI
-   or paid APIs. Photo analysis stays disabled.
-6. **Quiz complexity is capped.** It must not compete with the shopping
+6. **Cost control.** The assessment runs entirely in the browser, with no AI
+   or paid APIs. Paid-AI photo analysis is **deferred indefinitely**, and its
+   endpoint stays disabled.
+7. **Quiz complexity is capped.** It must not compete with the shopping
    roadmap for effort. See the scope limits in `SEASONAL-ASSESSMENT-SPEC.md`.
 
 ## Milestones
@@ -37,8 +45,9 @@ Architecture principles:
 | — | Security: Next.js 16.4.6 / React 19.2.9 | Merged | #2 |
 | T1 | Correct unsupported About claims | Merged | #3 |
 | T2 | Remove the public photo-analysis API | Merged | #4 |
-| T3 | Playwright browser-testing foundation | Draft PR | #5 |
-| T4 | Assessment rubric and scoring engine | **Spec for review** (this PR); engine after rubric approval | — |
+| T3 | Playwright browser-testing foundation | Merged (c8970aa) | #5 |
+| T4a | Assessment specification and this plan | Approved with amendments (docs only) | #6 |
+| T4b | Scoring engine and tests | Authorised; merge needs approval | — |
 | T5 | Entry paths and interactive assessment UI | Not started | — |
 | T6 | Results, season comparison and sharing | Not started | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
@@ -50,16 +59,18 @@ explicit approval for that step.
 
 T4 is split into two reviewable steps:
 
-- **T4a: specification (this PR).** Gap analysis of the existing 8 questions,
+- **T4a: specification (#6).** Gap analysis of the existing 8 questions,
   the scoring rubric, the 12 season profiles, the question framework and the
   decision rules. Docs only.
-- **T4b: engine (after approval).**
-  - `src/lib/seasons/` is the shared 12-season identity and profile module,
-    built from existing palette data.
-  - `src/lib/assessment/` holds the question bank (data), scoring and
-    explanation, as pure functions.
-  - Vitest tests: all 12 outcomes, missing, uncertain and conflicting
-    answers, ties, boundaries, determinism, and no default season.
+- **T4b: engine.**
+  - `src/lib/seasons/` is the shared 12-season identity and palette data
+    module, built from existing palette data.
+  - `src/lib/assessment/` holds the question bank (data), the person profiles,
+    and scoring and explanation, as pure functions.
+  - Vitest tests: all 12 outcomes, plus non-idealised, mixed and uncertain
+    fixtures; missing and conflicting answers; ties; boundaries; determinism;
+    no default season; and a sensitivity analysis of questions, weights and
+    thresholds.
   - The dormant `seasonal-analysis-tool.tsx` is not wired up. It is deleted
     in T5 when the new UI replaces it.
 
@@ -96,14 +107,29 @@ starts as part of T3–T6.
 Before affiliate shopping launches, evaluate moving off the Vercel Hobby plan
 (it is non-commercial).
 
+## Accessibility follow-ups (before the public v1.0 launch)
+
+Found by T3 (see `docs/TESTING.md`). Both must be resolved before launch.
+
+1. **Colour picker:** the canvas can only be sampled with a mouse or touch.
+   Add a keyboard alternative, e.g. a focusable crosshair moved with the arrow
+   keys and Enter to sample, or a grid of sample points.
+2. **Email fields** (early-access and footer forms) rely on placeholder text.
+   Add a visible or visually hidden `<label>`.
+
+## Decisions log
+
+- 2026-12-02: paid-AI photo analysis is **deferred indefinitely**. The v1.1A
+  milestone in `docs/DEPLOYMENT.md` no longer applies. Optional in-browser
+  colour sampling, with no upload, may be reconsidered after the core
+  shopping experience is established.
+- 2026-12-02: the T4a rubric was approved with amendments; see the spec,
+  section 9.
+
 ## Open product decisions
 
-1. **The v1.1A photo analysis milestone** (`docs/DEPLOYMENT.md`) conflicts with
-   "no AI or server-side image inference". Proposal: retire it, or redefine it
-   as optional in-browser colour sampling with no upload. The endpoint stays
-   disabled either way.
-2. The URL for the season picker and assessment, and whether
+1. The URL for the season picker and assessment, and whether
    `/tools/seasonal-color-analysis` keeps its URL (better for SEO) or
    redirects.
-3. Whether the "Get Early Access" email capture stays once the assessment is
+2. Whether the "Get Early Access" email capture stays once the assessment is
    live. It must remain optional.

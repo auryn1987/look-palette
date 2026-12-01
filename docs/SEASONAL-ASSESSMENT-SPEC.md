@@ -1,15 +1,22 @@
 # Seasonal colour self-assessment: specification (T4a)
 
-Status: **proposal for review**. The scoring engine (T4b) is not built until
-this rubric is approved.
+Status: **approved with amendments** (2026-12-02). The profiles, weights and
+thresholds are **provisional heuristics**, reviewable as data changes.
 Date: 2026-12-02.
 
 ## 1. Purpose and framing
 
-Look Palette's primary product is seasonal fashion discovery. The assessment
-is a **supporting feature** for visitors who don't know their season. Visitors
-who already do pick it directly ("I know my season") and never see the quiz.
-See `IMPLEMENTATION-PLAN.md`.
+Look Palette is a free, affiliate-funded seasonal shopping platform. The
+assessment is an **optional entry path** for visitors who don't know their
+season. Visitors who already do pick it directly ("I know my season") and never
+see the quiz. See `IMPLEMENTATION-PLAN.md`.
+
+**Scope boundary.** The assessment classifies a *person* into one of the 12
+seasons, using heuristics about their colouring. Its output is a season slug.
+It is **not** a product-colour matching algorithm. Shopping uses the shared
+season identity and palette data (slugs, swatches, neutrals) and its own,
+separate product-colour logic. It never reads the assessment's dimensions,
+evidence or person profiles.
 
 The assessment is an **indicative styling self-assessment**, not a scientific
 classification. It runs entirely in the browser. It makes no AI or paid API
@@ -141,8 +148,13 @@ Light Spring, Light Summer, Cool Summer, Soft Summer, Soft Autumn, Warm Autumn,
 Deep Autumn, Deep Winter, Cool Winter, Clear Winter, Clear Spring, Warm Spring,
 and back to Light Spring.
 
-The profiles live in the shared season module (`src/lib/seasons/`), next to
-each season's slug, so the shopping engine can use the same characteristics.
+**Where the data lives.**
+
+- **Shared season module (`src/lib/seasons/`):** season identity (slug,
+  name, family, sisters, wheel order) and palette data. Guides, the
+  assessment, and later shopping all use it.
+- **Assessment module (`src/lib/assessment/`):** these **profile vectors**,
+  which are heuristics for classifying a person. Shopping does not use them.
 
 ## 5. Question framework
 
@@ -160,8 +172,11 @@ observation, never by season:
   colour comparison.
 - **0.7**: the secondary signal of a feature, for example the warmth of hair
   colour when the main signal is its depth.
-- **0.5**: recall- or taste-influenced answers (metal preference), and
-  secondary signals of eye colour.
+- **0.5**: weaker secondary signals, such as the hue of eye colour, eye pattern
+  as a contrast signal, and the chroma side-effects of Q10 and Q11.
+
+No question asks about taste or preference. Every question asks about an
+observation of the person or a side-by-side comparison.
 
 ### 5.1 Quick assessment (7)
 
@@ -169,7 +184,7 @@ observation, never by season:
 |---|---|---|---|
 | Q1 | Natural hair colour, at the roots or before greying/dyeing | Image grid | light ash blonde: V −0.9, H −0.5 · light golden/strawberry blonde: V −0.9, H +0.6 · dark ash blonde/light ash brown: V −0.4, H −0.5 · light golden brown: V −0.4, H +0.5 · medium ash brown: V +0.1, H −0.4 · medium warm/chestnut brown: V +0.1, H +0.4 · copper/red: V −0.2, H +1 · auburn: V +0.4, H +0.8 · dark brown: V +0.7, H 0 · black: V +1, H 0 · grey/white: none, offers a follow-up for the earlier colour · not sure. (V weight 1.0, H weight 0.7) |
 | Q2 | Eye colour | Image grid | icy blue/grey: V −0.6, H −0.6 · blue-green: V −0.3, H −0.2 · green: V −0.2, H 0 · hazel: V 0, H +0.4 · amber/light brown: V +0.2, H +0.7 · medium brown: V +0.4, H 0 · dark/black-brown: V +0.9, H 0 · not sure. (V weight 0.7, H weight 0.5) |
-| Q3 | Skin undertone in daylight (jawline or inner arm) | Illustrated swatches at several depths | pink/rosy: H −1 · golden/peach: H +1 · olive: H 0 (weight 0.5, noted in the explanation) · neutral/mixed: H 0 · not sure |
+| Q3 | Skin undertone in daylight (jawline or inner arm) | Illustrated swatches at several depths | pink/rosy: H −1 · golden/peach: H +1 · neutral/mixed: H 0 · olive: **no evidence, marked ambiguous** (see 5.4) · not sure |
 | Q4 | Contrast between hair, eyes and skin. Tip: look at a greyscale photo on your phone; nothing is uploaded | Illustrated examples at several depths | low (features blend): K −1 · medium: K 0 · high (hair or eyes stand out strongly): K +1 · not sure |
 | Q5 | Overall colouring, as seen in that greyscale view | Illustrated scale | light: V −1 · medium: V 0 · deep: V +1 · not sure |
 | Q6 | Warm vs cool swatch set (e.g. coral/camel vs raspberry/blue-grey, matched for lightness and chroma) | Side-by-side swatches | warm: H +1 · cool: H −1 · no difference: H 0 · not sure |
@@ -185,7 +200,7 @@ observation, never by season:
 | Q11 | Pure white vs cream or ivory | white: H −0.7, C +0.3 (weight 0.5) · cream: H +0.7, C −0.2 (weight 0.5) · no difference: H 0 · not sure |
 | Q12 | Natural lip and cheek colour, without make-up | rosy/berry: H −0.7 · peach/coral: H +0.7 · brownish/neutral: H 0 · not sure |
 | Q13 | Very saturated colours (e.g. bright cobalt, fuchsia) | you look vibrant: C +1 · the colour overpowers you: C −1 · fine either way: C 0 · not sure |
-| Q14 | Metal that flatters you most | silver: H −1 · gold: H +1 · both: H 0 · not sure (all weight 0.5) |
+| Q14 | Observed metal comparison: hold a gold-toned and a silver-toned item (jewellery, foil or fabric) against your bare skin in daylight. Which makes the skin look more even? This replaces "which metal do you prefer" | gold: H +1 · silver: H −1 · no difference: H 0 · not sure |
 
 ### 5.3 Adaptive follow-ups (comprehensive only, at most 3)
 
@@ -205,8 +220,21 @@ The second comparison pairs are: warm/cool (peach vs rose pink), bright/muted
 
 Removed from the current set: vein test, sun reaction, the "bright colours
 feel…" and "high-contrast outfits look…" preference questions (replaced by
-Q7, Q10 and Q13), and skin depth as its own question (folded into Q5's overall
-reading).
+Q7, Q10 and Q13), metal *preference* (replaced by the observed comparison in
+Q14), and skin depth as its own question (folded into Q5's overall reading).
+
+### 5.4 Olive and other ambiguous answers
+
+Olive skin often shows both golden and greenish-grey or cool tones, so it does
+not fit the warm/cool axis. Choosing olive:
+
+- adds **no** hue evidence (it is not treated as neutral, warm or cool);
+- sets an `ambiguousUndertone` flag, which the explanation reports;
+- in the comprehensive path, triggers the warm/cool follow-up pair if hue
+  coverage is below 0.5.
+
+Hue then comes from the other hue questions. If they are also missing, the
+result is `needs-more-answers` for hue rather than a guess.
 
 ## 6. Scoring architecture
 
@@ -248,9 +276,25 @@ resolved silently.
 
 All thresholds are global constants. None of them varies by season.
 
+**Sufficiency is defined by independent evidence and dimension coverage, not
+by which features were answered.**
+
+- Each question is one independent source, and contributes at most one
+  evidence item per dimension.
+- Coverage is built only from those items, so no dimension can reach
+  sufficiency through one question repeated.
+- No specific question is required. Someone who answers "Not sure" for hair
+  or eye colour can still get a result from the undertone, overall-colouring,
+  contrast and comparison questions. In the prototype, quick-path answers
+  with hair and eyes both "Not sure" gave 9 `ok`, 1 `tie` and 2
+  `no-clear-match` results, and no `needs-more-answers`.
+- The rule "not from one characteristic alone" is met because every status
+  except `needs-more-answers` needs evidence on at least three dimensions,
+  drawn from at least three independent questions.
+
 | Status | Rule | User sees |
 |---|---|---|
-| `needs-more-answers` | hue or value coverage below 0.5; **or** neither chroma nor contrast at 0.5 or above; **or** fewer than 3 answered questions; **or** fewer than 2 distinct physical features (hair, eyes, skin) | Which characteristics still need answers. **No season** |
+| `needs-more-answers` | hue or value coverage below 0.5; **or** neither chroma nor contrast at 0.5 or above; **or** fewer than 3 independent answered questions | Which characteristics still need answers. **No season** |
 | `no-clear-match` | best distance above 0.45 | "Your answers sit between several palettes", with the top 3 to compare. **No primary** |
 | `tie` | two or more seasons within 0.03 of the best | All tied seasons as joint suggestions |
 | `ok` | otherwise | A primary suggestion |
@@ -288,6 +332,7 @@ interface AssessmentResult {
   ranking: { season: SeasonSlug; distance: number }[]; // all 12, for debugging and tests
   dimensions: Record<Dimension, { score: number; coverage: number; conflict: number; sources: string[] }>;
   missing: Dimension[];
+  flags: ("ambiguousUndertone" | "conflict:hue" | "conflict:value" | "conflict:chroma" | "conflict:contrast")[];
   explanation: ExplanationItem[];      // structured, so the UI controls the wording
   version: string;                     // question bank and rubric version
 }
@@ -298,27 +343,44 @@ optionally the rubric version, never answers.
 
 ## 7. Prototype evidence (2026-12-02)
 
-A throwaway prototype of sections 4–6 ran one plausible answer set per season
-(based on the descriptions in `paletteDetails.ts`). T4b turns these into
-committed tests.
+> **Validation status: synthetic fixtures only.** Everything below comes from
+> answer sets *we wrote* to represent each season, plus exhaustive
+> combinations of answers. It shows that the rules are internally consistent:
+> every season is reachable, there are no defaults, and the output is
+> deterministic. It does **not** measure real-world classification accuracy.
+> We have no labelled data from real people, and we make no accuracy,
+> confidence or probability claims. Any future real-world validation (for
+> example, opt-in comparison with people who already know their season)
+> needs a separate proposal with a privacy review.
+
+A throwaway prototype of sections 4–6, rerun with the amended rules (no
+feature requirement, olive gives no evidence, Q14 as an observed
+comparison), ran one plausible answer set per season, based on the
+descriptions in `paletteDetails.ts`. T4b turns these into committed tests,
+and adds non-idealised fixtures.
 
 | Check | Result |
 |---|---|
-| Comprehensive (14 questions): intended season ranks first | **12/12.** Margins range from 0.045 (Cool Winter over Clear Winter, shown as a close alternative) to 0.377 |
-| Quick (7 questions): intended season ranks first | **11/12.** The Cool Winter answer set gives Clear Winter, with Cool Winter as the alternative |
+| Comprehensive (14 questions): intended season ranks first, using synthetic fixtures | **12/12.** The narrowest margin is Cool Winter over Clear Winter, shown as a close alternative |
+| Quick (7 questions): intended season ranks first, using synthetic fixtures | **11/12.** The Cool Winter answer set gives Clear Winter, with Cool Winter as the alternative |
 | Quick with 6 questions (no Q5) | 11/12, and Light Spring gives `no-clear-match`. **Q5 was added because of this** |
 | Empty answers, hair only, all "Not sure" | `needs-more-answers`; no season |
 | Every answer neutral | `no-clear-match`; Cool Summer, Light Summer and Warm Spring offered to compare. **No default** |
-| Warm Autumn answers with 5 contradicting cool answers | Hue conflict of 0.54 flagged. The result follows the majority, with alternatives |
+| Warm Autumn answers with 5 contradicting cool answers | Hue conflict of 0.51 flagged. The result follows the majority, with alternatives |
 | Black hair and dark brown eyes, with low contrast and muted, or high contrast and bright, answers | Soft Autumn or Soft Summer, or Clear Spring or Clear Winter. Dark features alone **do not** force a Deep season |
 | Answer order reversed | Identical output |
-| Every quick combination (28,160, before Q5 was added) | 50% `ok`, 6% `tie`, 28% `no-clear-match`, 17% `needs-more-answers`. All 12 seasons occur as primary |
+| Quick path with hair and eyes both "Not sure" | Nobody is excluded: 9 `ok`, 1 `tie`, 2 `no-clear-match` |
+| Soft Autumn answers with olive undertone | Still Soft Autumn; hue comes from the other questions |
+| Every quick combination (28,160; first prototype, before Q5 was added) | 50% `ok`, 6% `tie`, 28% `no-clear-match`, 17% `needs-more-answers`. All 12 seasons occur as primary |
 
 ## 8. Test plan (T4b, Vitest)
 
 1. **All 12 outcomes.** One fixture per season in both quick and
    comprehensive modes. Quick-mode Cool Winter is asserted as the alternative,
-   not the primary (see limitation L1).
+   not the primary (see limitation L1). In addition, **non-idealised
+   fixtures**: mixed and uncertain answers, partial "Not sure", and different
+   overall depths with otherwise similar observations. Their expected results
+   are reasoned from the rubric, not tuned to pass.
 2. **Missing and incomplete answers.** Empty input; one feature only; all
    "Not sure"; each dimension missing in turn gives the right `missing` list.
 3. **Conflicts.** Contradicting hue, chroma and value evidence raises
@@ -332,14 +394,19 @@ committed tests.
    (checked statically, as the existing policy tests do).
 7. **Plausible alternatives.** Sister and wheel neighbours appear as
    alternatives for boundary personas.
-8. **No silent default.** A property test over the exhaustive quick
+8. **Sensitivity.**
+   - Remove each question in turn and record how many fixture results change.
+   - Move each threshold by ±20% and each evidence weight class by ±0.2, and
+     record the changes.
+   - Results are recorded in a document, not asserted as targets.
+9. **No silent default.** A property test over the exhaustive quick
    combinations: `primary` is non-null only when `status === "ok"`, and no
    season receives a primary result from inputs with zero chroma and contrast
    evidence.
-9. **Data integrity.** Every option has valid dimensions and values. Every
+10. **Data integrity.** Every option has valid dimensions and values. Every
    question has "Not sure". The profiles cover exactly the 12 slugs in
    `paletteDetails`.
-10. **Privacy policy test.** `src/lib/assessment` imports no `fetch`, Convex
+11. **Privacy policy test.** `src/lib/assessment` imports no `fetch`, Convex
     or storage APIs.
 
 ## 9. Limitations and open questions
@@ -353,8 +420,9 @@ committed tests.
   by guidance and "Not sure", not eliminated.
 - **L3: on-screen swatches** are approximate. Each comparison question
   suggests checking with fabric or clothing too.
-- **L4: olive undertones** fit the warm/cool axis poorly. They are scored as
-  neutral at half weight and noted in the explanation.
+- **L4: olive undertones** are treated as ambiguous: no hue evidence, and a
+  flag (section 5.4). People with olive skin rely more on the comparison
+  questions.
 - **L5: distribution.** Across all quick combinations, the Soft and Clear
   seasons win more often than the True (Warm/Cool) seasons. True seasons need
   consistent hue evidence, as the theory implies. This is not a calibration to
@@ -363,10 +431,11 @@ committed tests.
   and our own guides, not empirically fitted. Changing them is a reviewed data
   change, versioned through `version`.
 
-**Decisions needed before T4b:**
+**Approved 2026-12-02** with these amendments, all applied above:
 
-1. Approve the 4 dimensions, the 12 profiles (section 4) and the three-weight
-   evidence scheme.
-2. Approve the question set: quick 7, comprehensive 14 plus up to 3
-   follow-ups.
-3. Approve showing no primary for `no-clear-match` and `needs-more-answers`.
+- sufficiency is defined by independent evidence and coverage, not by
+  physical features;
+- Q14 is an observed comparison, not a preference;
+- olive is ambiguous;
+- synthetic-fixture coverage is separated from real-world accuracy;
+- the assessment is not a product-matching algorithm.
