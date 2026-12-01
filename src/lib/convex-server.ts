@@ -1,28 +1,84 @@
 import { ConvexHttpClient } from "convex/browser";
 import type { FunctionReference, FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
+import { type AppEnvironment, getAppEnvironment } from "@/lib/app-environment";
+
+type Env = Record<string, string | undefined>;
+
+export interface ConvexTarget {
+  environment: AppEnvironment;
+  url: string | null;
+  /** Why no URL was resolved. Never contains the URL itself. */
+  reason?: string;
+}
 
 function normalizeConvexUrl(url: string | undefined) {
   const normalized = url?.trim().replace(/\/+$/, "");
   return normalized || null;
 }
 
-export function getConvexUrl() {
-  // On Vercel, only use the private production URL. Never fall back to
-  // NEXT_PUBLIC_CONVEX_URL, which often still points at local Convex.
-  if (process.env.VERCEL) {
-    return normalizeConvexUrl(
-      process.env.CONVEX_PROD_URL ?? process.env.CONVEX_URL,
-    );
+/**
+ * Picks the Convex deployment for the current environment.
+ *
+ * - production: `CONVEX_PROD_URL` only.
+ * - preview: `CONVEX_PREVIEW_URL` only. `CONVEX_PROD_URL` is never read as a
+ *   fallback, so a preview with missing configuration has no backend at all.
+ * - development: `CONVEX_URL`, then `NEXT_PUBLIC_CONVEX_URL`.
+ *
+ * Outside production, a URL that matches `CONVEX_PROD_URL` is refused.
+ */
+export function resolveConvexTarget(env: Env = process.env): ConvexTarget {
+  const environment = getAppEnvironment(env);
+  const productionUrl = normalizeConvexUrl(env.CONVEX_PROD_URL);
+
+  if (environment === "production") {
+    return productionUrl
+      ? { environment, url: productionUrl }
+      : { environment, url: null, reason: "CONVEX_PROD_URL is not set." };
   }
 
-  return normalizeConvexUrl(
-    process.env.CONVEX_URL ?? process.env.NEXT_PUBLIC_CONVEX_URL,
-  );
+  const url =
+    environment === "preview"
+      ? normalizeConvexUrl(env.CONVEX_PREVIEW_URL)
+      : normalizeConvexUrl(env.CONVEX_URL ?? env.NEXT_PUBLIC_CONVEX_URL);
+
+  if (!url) {
+    return {
+      environment,
+      url: null,
+      reason:
+        environment === "preview"
+          ? "CONVEX_PREVIEW_URL is not set."
+          : "CONVEX_URL or NEXT_PUBLIC_CONVEX_URL is not set.",
+    };
+  }
+
+  if (productionUrl && url === productionUrl) {
+    return {
+      environment,
+      url: null,
+      reason: `Refusing to use the production Convex deployment in ${environment}.`,
+    };
+  }
+
+  return { environment, url };
 }
 
-export function isConvexConfigured() {
-  return Boolean(getConvexUrl());
+export function getConvexUrl(env: Env = process.env) {
+  return resolveConvexTarget(env).url;
+}
+
+export function isConvexConfigured(env: Env = process.env) {
+  const target = resolveConvexTarget(env);
+
+  if (!target.url) {
+    console.warn("Convex is not configured:", {
+      environment: target.environment,
+      reason: target.reason,
+    });
+  }
+
+  return Boolean(target.url);
 }
 
 export function getConvexErrorMessage(error: unknown, fallback: string) {
@@ -62,6 +118,7 @@ export function logConvexError(label: string, error: unknown) {
         ? error.cause.message
         : undefined,
     convexHost: host,
+    environment: getAppEnvironment(),
   });
 }
 
@@ -71,7 +128,7 @@ function assertUsableConvexUrl(url: string) {
     (url.includes("127.0.0.1") || url.includes("localhost"))
   ) {
     throw new Error(
-      "Convex is pointed at a local deployment. Set CONVEX_PROD_URL to the production URL ending in .convex.cloud.",
+      "Convex is pointed at a local deployment. Set the deployed Convex URL for this Vercel environment.",
     );
   }
 }
@@ -80,10 +137,10 @@ export async function runMutation<Mutation extends FunctionReference<"mutation">
   mutation: Mutation,
   args: Mutation["_args"],
 ): Promise<FunctionReturnType<Mutation>> {
-  const url = getConvexUrl();
+  const { url, reason } = resolveConvexTarget();
 
   if (!url) {
-    throw new Error("Convex is not configured.");
+    throw new Error(`Convex is not configured. ${reason ?? ""}`.trim());
   }
 
   assertUsableConvexUrl(url);
