@@ -3,14 +3,14 @@ import { ComingSoonPanel } from "@/components/coming-soon-panel";
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  description: "The personalized dashboard is being redesigned as part of the migration.",
+  description: "Look Palette accounts and dashboards aren't available yet.",
 };
 
 export default function DashboardPage() {
   return (
     <ComingSoonPanel
-      title="The dashboard is being rethought for the new stack"
-      description="The old dashboard depended heavily on Supabase tables and auth state. Rather than copy that structure blindly into Next.js, this migration keeps the route visible while the new backend model is designed more intentionally."
+      title="Dashboards aren't available yet"
+      description="Personal accounts and dashboards aren't part of Look Palette yet. Everything on the site is free to use without signing in."
     />
   );
 }

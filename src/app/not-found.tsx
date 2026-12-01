@@ -7,8 +7,7 @@ export default function NotFound() {
         <p className="eyebrow text-accent">Not Found</p>
         <h1 className="mt-3 text-4xl font-semibold">That page does not exist.</h1>
         <p className="mx-auto mt-4 max-w-2xl leading-8 text-stone-600">
-          The new Next.js rebuild preserves most of the original routes, but this one
-          is either missing or still being redesigned.
+          The page you&apos;re looking for may have moved or no longer exists.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
           <Link className="button-primary" href="/">

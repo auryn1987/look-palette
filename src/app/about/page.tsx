@@ -14,7 +14,7 @@ export default function AboutPage() {
       hero={{
         title: "About",
         description:
-          "We're passionate about helping you discover your unique beauty through the science of seasonal color analysis.",
+          "We're passionate about helping you discover the colors that suit you through seasonal color analysis.",
         image: "/hero/hero-image-about.avif",
         tone: "light",
       }}
