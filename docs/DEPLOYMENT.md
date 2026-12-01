@@ -31,7 +31,7 @@ Never commit values. `.env.example` lists the names.
 | `CONVEX_PROD_URL` | Production only (target) | Production Convex URL |
 | `CONVEX_PREVIEW_URL` | Preview only | Non-production Convex URL for previews |
 | `CONVEX_DEPLOY_KEY` | None (target) | Not used by any build; see "Convex releases" |
-| `OPENAI_API_KEY` | None | Photo analysis is disabled until v1.1A: there is no route, and `src/lib/photo-analysis` takes the key as an argument. Do not add it to any environment. |
+| `OPENAI_API_KEY` | None | Paid-AI photo analysis is deferred indefinitely (see `IMPLEMENTATION-PLAN.md`): there is no route, and `src/lib/photo-analysis` takes the key as an argument. Do not add it to any environment. |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Overrides the canonical site URL |
 
 ## Release workflow
