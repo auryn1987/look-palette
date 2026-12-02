@@ -4,7 +4,6 @@
  */
 export * from "./types";
 export * from "./questions";
-export { personProfiles } from "./profiles";
 export {
   RUBRIC_VERSION,
   assess,

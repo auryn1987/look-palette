@@ -16,7 +16,7 @@ the known limitations. Date: 2026-12-02. Rubric version `2026-12-02.1`.
 |---|---|---|
 | `src/lib/seasons/` | Canonical identity of the 12 seasons (slug, name, family, dominant, sister, wheel order) and `getSeasonPalette()`, built on `paletteDetails` | Guides, assessment, future shopping |
 | `src/lib/assessment/questions.ts` | Question bank as data: 7 quick, 7 comprehensive, 4 follow-ups; evidence per option | Assessment only |
-| `src/lib/assessment/profiles.ts` | Person-classification profile vectors | **Assessment only.** A test fails if anything outside the module imports them |
+| `src/lib/assessment/profiles.ts` | Person-classification profile vectors | **Assessment only.** Not exported from `@/lib/assessment`; tests fail if anything in `src` outside the module imports them |
 | `src/lib/assessment/score.ts` | `summarise`, `rankSeasons`, `decide`, `assess`, `nextFollowUp`, `thresholds` | T5 UI |
 
 The engine is pure. It makes no network, storage, clock or randomness calls,
@@ -59,7 +59,7 @@ All thresholds are global, and none varies by season.
 
 ## Test results
 
-`npm test`: **8 files, 122 tests, all passing**. 82 of them are new
+`npm test`: **8 files, 123 tests, all passing**. 83 of them are new
 assessment and season tests.
 
 | Area | What is tested |

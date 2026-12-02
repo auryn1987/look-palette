@@ -13,12 +13,13 @@ import {
   dimensions,
   followUpQuestionIds,
   nextFollowUp,
-  personProfiles,
   questions,
   quickQuestionIds,
   rankSeasons,
   thresholds,
 } from "@/lib/assessment";
+// White-box import: the profiles are internal to the assessment module.
+import { personProfiles } from "@/lib/assessment/profiles";
 import { type SeasonSlug, seasonSlugs } from "@/lib/seasons";
 import { canonical, comprehensive, mixed, pick, quick } from "./fixtures";
 

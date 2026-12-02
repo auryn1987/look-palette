@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { personProfiles } from "@/lib/assessment";
+import * as assessment from "@/lib/assessment";
+// White-box import: the profiles are internal to the assessment module.
+import { personProfiles } from "@/lib/assessment/profiles";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
 import { paletteDetails } from "@/lib/data/paletteDetails";
 import { getSeasonPalette, isSeasonSlug, seasonSlugs, seasons, wheelNeighbours } from "@/lib/seasons";
@@ -67,6 +69,10 @@ describe("assessment person profiles", () => {
       const [axis, extreme] = dominantAxis[seasons[slug].dominant];
       expect(personProfiles[slug][axis], slug).toBe(extreme);
     }
+  });
+
+  it("are not part of the public assessment API", () => {
+    expect(Object.keys(assessment)).not.toContain("personProfiles");
   });
 
   it("are not imported by anything outside the assessment module", async () => {
