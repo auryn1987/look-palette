@@ -4,6 +4,7 @@
  */
 export * from "./types";
 export * from "./questions";
+export * from "./swatches";
 export {
   RUBRIC_VERSION,
   assess,

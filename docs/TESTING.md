@@ -46,6 +46,7 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
 | `color-picker.spec.ts` | Upload, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical) |
 | `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
 | `analytics.spec.ts` | Five pages: no GA/Clarity/Meta scripts, IDs or globals, and zero third-party requests |
+| `assessment.spec.ts` | Landing page pathways and no photo workflow. All 12 "I know my season" choices reach their guides. Quick path: start, validation, `ok` / `needs-more-answers` / `tie` / `no-clear-match` results. Quick-to-full continuation with answers kept. Back and changing answers. Exit to the season picker. Keyboard-only completion. Neutral Set A/B labels with screen-reader names. axe on question and result screens. Mobile touch at 390 px. No non-GET or answer-bearing requests. Saved progress: off by default, opt-in, resume after reload, delete |
 
 The colour-picker fixture `e2e/fixtures/red-blue.png` is a generated
 200×100 PNG (left half `#FF0000`, right half `#0000FF`), so sampled values are

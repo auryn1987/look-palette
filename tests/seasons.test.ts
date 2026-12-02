@@ -4,7 +4,8 @@ import * as assessment from "@/lib/assessment";
 import { personProfiles } from "@/lib/assessment/profiles";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
 import { paletteDetails } from "@/lib/data/paletteDetails";
-import { getSeasonPalette, isSeasonSlug, seasonSlugs, seasons, wheelNeighbours } from "@/lib/seasons";
+import { isSeasonSlug, seasonSlugs, seasons, wheelNeighbours } from "@/lib/seasons";
+import { getSeasonPalette } from "@/lib/seasons/palette";
 
 describe("shared season identity", () => {
   it("matches the slugs and names of the existing palette data", () => {

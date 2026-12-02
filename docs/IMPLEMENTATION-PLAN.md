@@ -47,8 +47,8 @@ Architecture principles:
 | T2 | Remove the public photo-analysis API | Merged | #4 |
 | T3 | Playwright browser-testing foundation | Merged (c8970aa) | #5 |
 | T4a | Assessment specification and this plan | Merged (e6f041d) | #6 |
-| T4b | Scoring engine and tests | Draft PR; merge needs approval | — |
-| T5 | Entry paths and interactive assessment UI | Not started | — |
+| T4b | Scoring engine and tests | Merged (5ff22ae) | #7 |
+| T5 | Entry paths and interactive assessment UI | Draft PR; swatches need approval before release | — |
 | T6 | Results, season comparison and sharing | Not started | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
@@ -75,6 +75,29 @@ T4 is split into two reviewable steps:
     in T5 when the new UI replaces it.
 
 ### T5: entry paths and assessment UI
+
+Delivered in the T5 PR:
+
+- **Routes.** `/tools/seasonal-color-analysis` is kept as the canonical
+  landing page, with both pathways and the 12-season picker
+  (`#choose-your-season`). `/tools/seasonal-color-analysis/quiz` is the new
+  assessment and is `noindex, follow`. Palette guides are the destinations
+  for people who know their season.
+- **Quiz.** Quick (7) and full (14, plus follow-ups) paths. Quick answers
+  carry over to the full path. Progress, Back/Continue, "Not sure"
+  everywhere, native radio groups, focus moved to each new step, and an "I
+  already know my season" exit.
+- **Results.** "Your suggested season", plus tie, no-clear-match and
+  needs-more-answers states, alternatives, characteristics in words, and the
+  approved disclaimer. No numbers.
+- **Privacy.** Scoring runs only in the browser. "Save progress on this
+  device" is off by default, and saved answers can be deleted.
+- **Copy.** The photo-workflow copy is gone from the landing page, FAQ,
+  homepage and footer.
+- **Swatches.** Versioned tokens and `docs/SWATCH-SPEC.md`, which needs
+  approval before public release.
+
+Original scope:
 
 - `/seasons` (or similar) offers "I know my season" (a 12-season picker) and
   "Help me find my season".
@@ -128,8 +151,9 @@ Found by T3 (see `docs/TESTING.md`). Both must be resolved before launch.
 
 ## Open product decisions
 
-1. The URL for the season picker and assessment, and whether
-   `/tools/seasonal-color-analysis` keeps its URL (better for SEO) or
-   redirects.
-2. Whether the "Get Early Access" email capture stays once the assessment is
+1. Privacy policy: mention that optional quiz progress can be stored in the
+   browser (no server storage). This is legal copy and needs approval.
+2. Header call to action: "Get Early Access" could become "Find your season"
+   once the assessment is public.
+3. Whether the "Get Early Access" email capture stays once the assessment is
    live. It must remain optional.

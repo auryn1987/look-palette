@@ -1,10 +1,9 @@
-import { paletteDetails } from "@/lib/data/paletteDetails";
-
 /**
  * Canonical identity of the 12 seasons, shared by the palette guides, the
  * self-assessment and (later) shopping.
  *
- * This module holds identity and palette data only. The assessment's
+ * This module holds identity only, so it is cheap to import from client
+ * components. Palette swatches are in `./palette` (server-side data). The assessment's
  * person-classification profiles live in `src/lib/assessment` and are not a
  * product-colour matching model.
  */
@@ -73,16 +72,4 @@ export function wheelNeighbours(slug: SeasonSlug): [SeasonSlug, SeasonSlug] {
     seasonSlugs[(index + count - 1) % count],
     seasonSlugs[(index + 1) % count],
   ];
-}
-
-export interface SeasonPalette {
-  bestColors: readonly string[];
-  bestNeutrals: readonly string[];
-  worstColors: readonly string[];
-}
-
-/** Palette swatches for a season, from the existing palette guide data. */
-export function getSeasonPalette(slug: SeasonSlug): SeasonPalette {
-  const { bestColors, bestNeutrals, worstColors } = paletteDetails[slug];
-  return { bestColors, bestNeutrals, worstColors };
 }

@@ -36,17 +36,23 @@ const faqs = [
     ),
   },
   {
-    question: "How will the Look Palette color analysis work?",
+    question: "How does the Look Palette color analysis work?",
     answer: (
       <>
         <p>
-          You&apos;ll be guided through providing photos that can be used to
-          analyze your natural coloring and determine which seasonal palette is
-          the best match.
+          The <Link
+            className="font-semibold text-brand"
+            href="/tools/seasonal-color-analysis"
+          >
+            free self-assessment
+          </Link> asks about your natural hair, eye and skin coloring and
+          asks you to compare pairs of color sets near your face. It runs in
+          your browser and doesn&apos;t use photos.
         </p>
         <p className="mt-4">
-          Your result will include your season, personal color palette, and an
-          explanation of the characteristics behind your result.
+          Your result includes a suggested season, close alternatives, and an
+          explanation of the warm or cool, light or deep and soft or bright
+          characteristics behind it.
         </p>
       </>
     ),
@@ -56,8 +62,8 @@ const faqs = [
     answer: (
       <>
         <p>
-          Yes. We&apos;re building Look Palette so that the core seasonal color
-          analysis and palette experience can be used for free.
+          Yes. The seasonal color self-assessment and palette guides are free,
+          with no account or email needed.
         </p>
         <p className="mt-4">
           In the future, we may introduce optional premium features for people
@@ -67,13 +73,13 @@ const faqs = [
     ),
   },
   {
-    question: "When will the color analysis be available?",
+    question: "Do I need to upload a photo?",
     answer: (
       <>
-        <p>Look Palette is currently preparing for early access.</p>
-        <p className="mt-4">
-          Join the early access list and we&apos;ll email you when the
-          personalized color analysis is ready to try.
+        <p>
+          No. The self-assessment doesn&apos;t use photos. Some questions
+          suggest looking at a black-and-white photo of yourself on your own
+          phone, but nothing is uploaded.
         </p>
       </>
     ),
@@ -115,30 +121,35 @@ const faqs = [
     answer: (
       <>
         <p>
-          No. That&apos;s exactly what the personalized color analysis is
-          designed to help you discover.
+          No. If you don&apos;t know it, the <Link
+            className="font-semibold text-brand"
+            href="/tools/seasonal-color-analysis"
+          >
+            free self-assessment
+          </Link> can suggest one.
         </p>
         <p className="mt-4">
-          If you already know or suspect your season, you can also explore the{" "}
+          If you already know your season, you can go straight to it in the{" "}
           <Link className="font-semibold text-brand" href="/palettes">
             Palette Library
           </Link>{" "}
-          to learn more about its colors and characteristics.
+          without answering any questions.
         </p>
       </>
     ),
   },
   {
-    question: "What kind of photo will I need?",
+    question: "How do I get the most useful result?",
     answer: (
       <>
         <p>
-          When personalized analysis becomes available, Look Palette will provide
-          guidance for taking or choosing suitable photos.
+          Use natural daylight, look at your skin without makeup, and answer
+          about your natural coloring. Choose &ldquo;Not sure&rdquo; whenever
+          you can&apos;t tell.
         </p>
         <p className="mt-4">
-          In general, photos that clearly show your natural coloring under
-          neutral, even lighting will be the most useful.
+          For the color comparisons, holding fabric near your face is more
+          reliable than a screen.
         </p>
       </>
     ),
@@ -154,15 +165,14 @@ const faqs = [
           season.
         </p>
         <p className="mt-4">
-          The initial experience will focus on getting your seasonal color
-          analysis right, with personalized shopping features following as
-          Look Palette grows.
+          Shopping features will follow, and they won&apos;t require taking the
+          self-assessment: you&apos;ll be able to start from any season.
         </p>
       </>
     ),
   },
   {
-    question: "Can I explore Look Palette without uploading a photo?",
+    question: "Can I explore Look Palette without taking the assessment?",
     answer: (
       <>
         <p>Yes.</p>
@@ -188,26 +198,25 @@ const faqs = [
     answer: (
       <>
         <p>
-          We&apos;ll save your email address and let you know when
-          Look Palette&apos;s personalized seasonal color analysis becomes
-          available.
+          We&apos;ll save your email address and let you know when new
+          Look Palette features, such as seasonal shopping, are ready to try.
         </p>
         <p className="mt-4">
-          Joining the early access list is free and doesn&apos;t require you to
-          purchase anything.
+          Joining is optional and free. You don&apos;t need to join to use the
+          self-assessment or palette guides.
         </p>
       </>
     ),
   },
   {
-    question: "How will my photos be handled?",
+    question: "What happens to my answers?",
     answer: (
       <>
         <p>
-          We&apos;re designing Look Palette with privacy in mind. Before
-          photo-based analysis launches, we&apos;ll clearly explain how uploaded
-          images are processed, stored, and deleted so you can make an informed
-          choice before uploading anything.
+          Your self-assessment answers are scored in your browser and are not
+          sent to Look Palette. If you choose &ldquo;Save progress on this
+          device&rdquo;, they&apos;re kept in your browser&apos;s storage until
+          you delete them.
         </p>
         <p className="mt-4">
           You can read our{" "}
@@ -228,8 +237,8 @@ const faqs = [
       <>
         <p>
           Seasonal color analysis is a styling tool rather than an exact
-          science. Results can also be affected by factors such as lighting,
-          camera processing, makeup, hair color, and photo quality.
+          science. Results can be affected by lighting, screen settings,
+          makeup, tanning, hair color and how you read your own coloring.
         </p>
         <p className="mt-4">
           Look Palette is designed to provide useful guidance for discovering
@@ -256,7 +265,7 @@ const faqs = [
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Everything you need to know about Look Palette, seasonal color analysis, and early access.",
+    "Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment.",
 };
 
 export default function FaqPage() {

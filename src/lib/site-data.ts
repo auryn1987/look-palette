@@ -1,4 +1,3 @@
-import seasonalQuestionnaire from "@/lib/data/SeasonalAnalysis.json";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
 import { paletteDetails } from "@/lib/data/paletteDetails";
 import {
@@ -142,6 +141,3 @@ export function getPaletteColors(paletteName: string, size: PaletteSize) {
   return [];
 }
 
-export function getPaletteQuestionnaire() {
-  return seasonalQuestionnaire;
-}

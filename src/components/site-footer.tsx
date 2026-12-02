@@ -67,8 +67,8 @@ export function SiteFooter() {
               Get Early Access
             </p>
             <p className="mt-3 max-w-lg text-sm leading-7 text-white/70">
-              Be among the first to discover your seasonal palette with
-              Look Palette&apos;s free color analysis.
+              Optional: hear when Look Palette&apos;s seasonal shopping
+              features are ready to try.
             </p>
           </div>
           <EarlyAccessForm source="footer" buttonLabel="Get Early Access" />
