@@ -59,6 +59,8 @@ export const metadata: Metadata = {
     "Find your seasonal color palette. Choose your season if you already know it, or take Look Palette's free self-assessment. No photos, account or email needed.",
 };
 
+// Plain <a>, not <Link>: a full page load means the quiz starts in a document
+// without analytics (see TrackerFreeGuard).
 const quizHref = "/tools/seasonal-color-analysis/quiz";
 
 export default function SeasonalColorAnalysisPage() {
@@ -74,12 +76,12 @@ export default function SeasonalColorAnalysisPage() {
             <Link className="button-primary" href="#choose-your-season">
               Choose my season
             </Link>
-            <Link
+            <a
               className="button-secondary border-stone-300! bg-white! text-stone-900!"
               href={quizHref}
             >
               Take the free assessment
-            </Link>
+            </a>
           </>
         }
       />
@@ -111,15 +113,15 @@ export default function SeasonalColorAnalysisPage() {
               version for a more considered one. Your answers stay on your device.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link className="button-primary" href={`${quizHref}?mode=quick`}>
+              <a className="button-primary" href={`${quizHref}?mode=quick`}>
                 Quick: 7 questions
-              </Link>
-              <Link
+              </a>
+              <a
                 className="button-secondary border-stone-300! bg-white! text-stone-900!"
                 href={`${quizHref}?mode=full`}
               >
                 Full: 14 questions
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -169,9 +171,9 @@ export default function SeasonalColorAnalysisPage() {
           </div>
           <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <p className="max-w-3xl text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
-            <Link className="button-primary shrink-0" href={`${quizHref}?mode=quick`}>
+            <a className="button-primary shrink-0" href={`${quizHref}?mode=quick`}>
               Start the self-assessment
-            </Link>
+            </a>
           </div>
         </div>
       </section>
