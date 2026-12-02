@@ -269,6 +269,8 @@ test.describe("mobile", () => {
   test("the quick assessment works by touch without horizontal scrolling", async ({ page }) => {
     await page.goto(landing);
     await page.getByRole("link", { name: "Quick: 7 questions" }).tap();
+    // A full page load (the quiz starts in a document without analytics).
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
 
     for (const [id, option] of Object.entries(quick(canonical["deep-autumn"]))) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -1,10 +1,23 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Script from "next/script";
+import { isTrackerFreePath } from "@/lib/analytics-routes";
 
 /**
  * GA4, Microsoft Clarity and the Meta Pixel. Rendered by the root layout only
- * when `shouldLoadAnalytics()` is true, i.e. on the production deployment.
+ * when `shouldLoadAnalytics()` is true, i.e. on the production deployment,
+ * and never on tracker-free pages. This is a client component so the
+ * snippets are not serialised into a tracker-free page's HTML.
+ *
+ * Meta's automatic configuration is off: it sent a `SubscribedButtonClick`
+ * event with the surrounding form's field ids for every button click.
  */
 export function AnalyticsScripts() {
+  if (isTrackerFreePath(usePathname())) {
+    return null;
+  }
+
   return (
     <>
       <Script
@@ -33,6 +46,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+fbq('set', 'autoConfig', false, '930663906200948');
 fbq('init', '930663906200948');
 fbq('track', 'PageView');`}
       </Script>

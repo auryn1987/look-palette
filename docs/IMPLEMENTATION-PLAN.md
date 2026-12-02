@@ -166,6 +166,15 @@ v1.0 and are tracked here until resolved.
 
 ## Decisions log
 
+- 2026-12-03: **privacy incident.** Production analytics received
+  self-assessment answers: Clarity (via a GA form-interaction attribute on
+  option-encoding inputs), GA4 (the first answer, via `form_start`), and Meta
+  (question and option ids on every button click). Response: GA4, the Meta
+  Pixel and Clarity are **suspended site-wide** until consent management
+  ships, and the self-assessment is **permanently tracker-free** (it runs only
+  in a document that has never shown another page). No answer-level analytics
+  events, ever.
+
 - 2026-12-02: paid-AI photo analysis is **deferred indefinitely**. The v1.1A
   milestone in `docs/DEPLOYMENT.md` no longer applies. Optional in-browser
   colour sampling, with no upload, may be reconsidered after the core

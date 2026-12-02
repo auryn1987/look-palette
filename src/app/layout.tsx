@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { AnalyticsScripts } from "@/components/analytics-scripts";
+import { DocumentRouteLog } from "@/components/document-route-log";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { shouldLoadAnalytics } from "@/lib/app-environment";
@@ -51,6 +52,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full bg-cream text-stone-950">
+        <DocumentRouteLog />
         {shouldLoadAnalytics() ? <AnalyticsScripts /> : null}
         <div className="flex min-h-full flex-col">
           <SiteHeader />

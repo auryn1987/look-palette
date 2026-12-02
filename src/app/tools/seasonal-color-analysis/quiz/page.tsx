@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageHero } from "@/components/page-hero";
 import type { SeasonSummary } from "@/components/season-quiz/result-step";
 import { SeasonQuiz } from "@/components/season-quiz/season-quiz";
+import { TrackerFreeGuard } from "@/components/tracker-free-guard";
 import { paletteDetails } from "@/lib/data/paletteDetails";
 import { type SeasonSlug, seasonSlugs } from "@/lib/seasons";
 
@@ -22,6 +23,8 @@ for (const slug of seasonSlugs) {
   summaries[slug] = { subtitle, bestColors, bestNeutrals };
 }
 
+const loading = <p className="text-stone-600">Loading the self-assessment…</p>;
+
 export default function SeasonQuizPage() {
   return (
     <div>
@@ -32,8 +35,10 @@ export default function SeasonQuizPage() {
         tone="light"
       />
       <div className="shell section-space">
-        <Suspense fallback={<p className="text-stone-600">Loading the self-assessment…</p>}>
-          <SeasonQuiz summaries={summaries} />
+        <Suspense fallback={loading}>
+          <TrackerFreeGuard fallback={loading}>
+            <SeasonQuiz summaries={summaries} />
+          </TrackerFreeGuard>
         </Suspense>
       </div>
     </div>

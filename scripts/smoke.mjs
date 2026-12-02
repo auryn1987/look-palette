@@ -4,8 +4,10 @@
 // Usage: node scripts/smoke.mjs [baseUrl]
 //
 // Environment options:
-//   SMOKE_EXPECT_ANALYTICS=true      Require GA/Clarity/Meta scripts (production).
-//                                    Default: require that they are absent.
+//   SMOKE_EXPECT_ANALYTICS=true      Require GA/Clarity/Meta scripts on / (only once
+//                                    they are restored behind consent; they are
+//                                    suspended for now). Default: require that
+//                                    they are absent. The quiz must never have them.
 //   SMOKE_EXPECT_NO_BACKEND=true     Require POST /api/subscribe to return 503,
 //                                    proving an unconfigured server fails closed.
 //   VERCEL_AUTOMATION_BYPASS_SECRET  Sent as x-vercel-protection-bypass for
@@ -54,11 +56,18 @@ const okRoutes = [
   "/sitemap.xml",
 ];
 
+// Any of these in a page's HTML means analytics are wired into it.
 const analyticsMarkers = [
   "googletagmanager.com/gtag/js",
   "clarity.ms/tag",
   "connect.facebook.net/en_US/fbevents.js",
+  "G-VH7XSDP7VY",
+  "yb7mjs8mzh",
+  "930663906200948",
 ];
+// The analytics component is client-rendered, so only these reach the
+// server HTML on pages that do load analytics.
+const serverRenderedMarkers = ["googletagmanager.com/gtag/js", "930663906200948"];
 
 const failures = [];
 
@@ -142,7 +151,7 @@ await check(
   async () => {
     const html = await (await request("/")).text();
 
-    for (const marker of analyticsMarkers) {
+    for (const marker of expectAnalytics ? serverRenderedMarkers : analyticsMarkers) {
       if (html.includes(marker) !== expectAnalytics) {
         throw new Error(
           `${marker} was ${expectAnalytics ? "missing" : "found"} in the page`,
@@ -151,6 +160,17 @@ await check(
     }
   },
 );
+
+// The self-assessment must never load analytics, even in production.
+await check("analytics scripts absent on the self-assessment", async () => {
+  const html = await (await request("/tools/seasonal-color-analysis/quiz")).text();
+
+  for (const marker of analyticsMarkers) {
+    if (html.includes(marker)) {
+      throw new Error(`${marker} was found in the quiz page`);
+    }
+  }
+});
 
 if (expectNoBackend) {
   await check("POST /api/subscribe without Convex config -> 503", async () => {
