@@ -69,6 +69,19 @@ export default function SeasonalColorAnalysisPage() {
         description="Already know your season? Go straight to your palette. Not sure? Take our free self-assessment. It runs in your browser, with no photos, account or email needed."
         image="/hero/hero-image-seasonal-color.avif"
         tone="light"
+        actions={
+          <>
+            <Link className="button-primary" href="#choose-your-season">
+              Choose my season
+            </Link>
+            <Link
+              className="button-secondary border-stone-300! bg-white! text-stone-900!"
+              href={quizHref}
+            >
+              Take the free assessment
+            </Link>
+          </>
+        }
       />
 
       <section className="shell section-space" aria-labelledby="pathways-heading">
@@ -209,9 +222,10 @@ export default function SeasonalColorAnalysisPage() {
             <p className="eyebrow text-white/72">Early Access</p>
             <h2 className="mt-3 text-4xl font-semibold">Hear when shopping launches</h2>
             <p className="mt-4 text-lg leading-8 text-white/78">
-              Optional. Join the early access list and we&apos;ll email you when
-              Look Palette&apos;s seasonal shopping features are ready to try. You
-              don&apos;t need to join to use the self-assessment or palette guides.
+              Optional. This list is for Look Palette&apos;s upcoming seasonal
+              shopping features: we&apos;ll email you when they&apos;re ready to
+              try. You don&apos;t need to join to use the free assessment or the
+              palette guides.
             </p>
           </div>
           <div className="mt-8 max-w-2xl">

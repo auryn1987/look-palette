@@ -67,8 +67,8 @@ export function SiteFooter() {
               Get Early Access
             </p>
             <p className="mt-3 max-w-lg text-sm leading-7 text-white/70">
-              Optional: hear when Look Palette&apos;s seasonal shopping
-              features are ready to try.
+              Optional: hear when Look Palette&apos;s upcoming seasonal shopping
+              features are ready to try. Not needed for the free assessment.
             </p>
           </div>
           <EarlyAccessForm source="footer" buttonLabel="Get Early Access" />

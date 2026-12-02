@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface PageHeroProps {
@@ -7,6 +8,8 @@ interface PageHeroProps {
   image: string;
   tone?: "light" | "dark";
   overlay?: "light" | "dark" | "none";
+  /** Optional calls to action under the description. */
+  actions?: ReactNode;
 }
 
 export function PageHero({
@@ -15,6 +18,7 @@ export function PageHero({
   image,
   tone = "dark",
   overlay = tone,
+  actions,
 }: PageHeroProps) {
   return (
     <header className="relative overflow-hidden border-b border-black/10 bg-stone-900">
@@ -64,6 +68,7 @@ export function PageHero({
           >
             {description}
           </p>
+          {actions ? <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">{actions}</div> : null}
         </div>
       </div>
     </header>

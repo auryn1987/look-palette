@@ -1,8 +1,10 @@
 # Assessment swatch specification
 
-Status: **proposal for review**. The swatches must be approved before the
-assessment is publicly released. Version `2026-12-02.1`
-(`SWATCH_VERSION` in `src/lib/assessment/swatches.ts`).
+Status: **approved 2026-12-02 as a provisional educational design** for the
+first public release. Version `2026-12-02.1` (`SWATCH_VERSION` in
+`src/lib/assessment/swatches.ts`). The colours are unchanged for this release.
+No claim is made that these comparisons have been validated against
+real-world outcomes.
 
 ![Swatch sheet](images/swatch-spec.png)
 
@@ -13,9 +15,11 @@ this document.
 
 ## Principles
 
-1. **Isolate one dimension.** Comparison swatches are defined in OKLCH, a
-   perceptually uniform colour space with lightness L (0–1), chroma C and
-   hue h. Within a pair, everything except the tested channel is identical.
+1. **Isolate one dimension where possible.** Comparison swatches are defined
+   in OKLCH, a perceptually uniform colour space with lightness L (0–1),
+   chroma C and hue h. In the seven *single-channel* comparisons, everything
+   except the tested channel is identical. The three *practical*
+   comparisons necessarily vary more than one channel (see the next section).
    The tests check that each OKLCH value renders to its stored hex (±1 per
    sRGB channel) and is inside the sRGB gamut, so no colour gets clipped.
 2. **Don't give the answer away.** Comparisons are labelled only "Set A" and
@@ -31,6 +35,36 @@ this document.
 4. **Inclusive illustrations.** Undertone examples are shown at three depths
    (light, medium, deep) for every undertone. Contrast and overall depth use
    abstract greys, so neither is tied to any skin depth.
+
+## Comparison types
+
+**Single-channel comparisons** vary exactly one OKLCH channel. Their
+`varies` value is `h`, `l` or `c`, and the tests check that the other two
+channels match exactly.
+
+| Question | Varies | Dimension tested |
+|---|---|---|
+| `warm_cool_set` | hue (h) | hue |
+| `bright_muted_set` | chroma (C) | chroma |
+| `light_deep_set` | lightness (L) | value |
+| `black_vs_soft_dark` | lightness (L), both neutral (C 0) | contrast |
+| `followup_hue` | hue (h) | hue |
+| `followup_value` | lightness (L) | value |
+| `followup_chroma` | chroma (C) | chroma |
+
+**Practical comparisons** reproduce real-world tests that can't be reduced
+to one channel. Their `varies` value is `lc`, and the isolation test skips
+them deliberately.
+
+| Question | What differs | Why it can't be single-channel |
+|---|---|---|
+| `white_vs_cream` | L (1 vs 0.96) and C (0 vs 0.025); hue appears only in cream | Cream *is* a slightly darker, slightly yellowed white, and a neutral white has no hue to match |
+| `metal_comparison` | C (0.12 vs 0) and L (0.78 vs 0.80); hue appears only in gold | Silver is achromatic, gold is not. On screen this is a reminder only, and the question asks for real items held against the skin |
+| `followup_contrast` | L across the outfit (0 and 1 vs 0.48 and 0.62), C 0 vs 0.02 | It tests the *spread* of lightness within an outfit, not a single colour |
+
+Results from practical comparisons are no more or less trusted than the
+others. Each has the same evidence weight as any direct comparison, and the
+scoring was not changed.
 
 ## Comparison pairs
 
@@ -60,6 +94,10 @@ examples to help people recognise options**, not measurements. They have no
 OKLCH constraint, and the option text always carries the meaning.
 
 ## Lighting and screen limitations
+
+The quiz now says this directly. Each comparison's help text says fabric in
+natural daylight is best and that on-screen colours are approximate, and a
+note under every comparison repeats it.
 
 - Screens differ in calibration, brightness, colour profile, night-shift and
   dark-mode filters. The same hex can look noticeably different on two phones.

@@ -44,19 +44,36 @@ test.describe("landing page", () => {
     await page.goto(landing);
 
     await expect(page.getByRole("heading", { level: 1, name: "Find your seasonal color palette" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Choose my season" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Choose my season" }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Quick: 7 questions" })).toHaveAttribute("href", `${quiz}?mode=quick`);
     await expect(page.getByRole("link", { name: "Full: 14 questions" })).toHaveAttribute("href", `${quiz}?mode=full`);
     await expect(page.locator("main")).not.toContainText(/upload (a |your )?photo|add your photos|selfie/i);
     await expect(page.locator("main input[type=file]")).toHaveCount(0);
     await expect(page.locator("#early-access")).toBeAttached();
-    await expect(page.locator("main")).toContainText("This is an educational self-assessment, not a definitive colour analysis.");
+    await expect(page.locator("main")).toContainText("This is an educational self-assessment, not a definitive color analysis.");
+  });
+
+  test("hero links reach both pathways, including on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(landing);
+    const hero = page.locator("header").filter({ has: page.getByRole("heading", { level: 1 }) });
+
+    await expect(hero.getByRole("link", { name: "Choose my season" })).toBeInViewport();
+    await expect(hero.getByRole("link", { name: "Take the free assessment" })).toBeInViewport();
+    await hero.getByRole("link", { name: "Take the free assessment" }).click();
+    await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
+  });
+
+  test("early access is described as optional and for shopping, not the quiz", async ({ page }) => {
+    await page.goto(landing);
+    await expect(page.locator("#early-access")).toContainText("upcoming seasonal shopping");
+    await expect(page.locator("#early-access")).toContainText("You don't need to join to use the free assessment");
   });
 
   for (const [slug, name] of paletteSlugs) {
     test(`"I know my season" reaches ${name}`, async ({ page }) => {
       await page.goto(landing);
-      await page.getByRole("link", { name: "Choose my season" }).click();
+      await page.getByRole("link", { name: "Choose my season" }).first().click();
       await expect(page).toHaveURL(`${landing}#choose-your-season`);
 
       await page.locator("#choose-your-season").getByRole("link", { name: new RegExp(`View the ${name} palette`) }).click();
@@ -230,6 +247,7 @@ test.describe("keyboard and screen readers", () => {
     await expect(page.locator("label[for='warm_cool_set-cool']")).toContainText("Set B");
     await expect(page.getByRole("radio", { name: /^Set A\s*:\s*Coral, Camel, Moss green$/ })).toBeAttached();
     await expect(page.locator("form[novalidate]")).not.toContainText(/warm|cool/i);
+    await expect(page.locator("form[novalidate]")).toContainText("Colors on screens are approximate");
   });
 
   test("question and result screens have no serious accessibility violations", async ({ page }) => {
@@ -314,6 +332,27 @@ test.describe("privacy", () => {
     await page.reload();
     await expect(page.getByRole("button", { name: "Resume saved progress" })).toHaveCount(0);
   });
+
+  for (const [label, value] of [
+    ["malformed JSON", "{oops"],
+    ["an unknown question", JSON.stringify({ version: 1, mode: "quick", answers: { made_up: "x" }, path: ["hair_colour"], index: 0 })],
+    ["an out-of-range index", JSON.stringify({ version: 1, mode: "quick", answers: {}, path: ["hair_colour"], index: 9 })],
+  ] as const) {
+    test(`ignores saved progress with ${label} and still works`, async ({ page }) => {
+      await page.goto(quiz);
+      await page.evaluate(([key, raw]) => window.localStorage.setItem(key, raw), [storageKey, value]);
+      await page.reload();
+
+      await expect(page.getByText("couldn't be restored")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Resume saved progress" })).toHaveCount(0);
+      await page.getByRole("button", { name: /Quick assessment/ }).click();
+      await expect(page.getByText("Question 1 of 7")).toBeVisible();
+
+      await page.getByRole("button", { name: "Delete saved answers" }).click();
+      expect(await page.evaluate((key) => window.localStorage.getItem(key), storageKey)).toBeNull();
+      await expect(page.getByText("couldn't be restored")).toHaveCount(0);
+    });
+  }
 
   test("saved answers can be deleted from the resume prompt", async ({ page }) => {
     await page.goto(quiz);

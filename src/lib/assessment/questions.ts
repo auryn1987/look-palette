@@ -45,7 +45,7 @@ const compareText = "Which set makes your skin look clearer and more even?";
 const followUpText = "One more comparison: which makes your skin look clearer and more even?";
 
 const comparisonHelp =
-  "In daylight and without makeup, hold each set near your face (fabric, or your phone screen in a mirror). Choose the one that makes your skin look clearer and more even.";
+  "Best in natural daylight, without makeup, holding fabric in these colors near your face. Using your phone screen in a mirror also works, but on-screen colors are approximate. Choose the set that makes your skin look clearer and more even.";
 
 export const questions: readonly Question[] = [
   // ── Quick (Q1–Q7) ──────────────────────────────────────────────────────

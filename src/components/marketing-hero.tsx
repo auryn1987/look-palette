@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
 
 interface MarketingHeroProps {
@@ -48,8 +49,9 @@ export function MarketingHero({
             {description}
           </p>
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-stone-950 sm:mt-6 sm:text-sm sm:tracking-[0.16em]">
-            <span className="block sm:inline">Free seasonal color analysis. </span>
-            <span className="block sm:inline">Coming soon.</span>
+            <Link className="underline-offset-4 hover:underline" href="/tools/seasonal-color-analysis">
+              Find your season with our free self-assessment -&gt;
+            </Link>
           </p>
           <div className="mt-6 max-w-2xl rounded-[1.25rem] bg-white p-4 sm:mt-10 sm:rounded-3xl sm:p-5">
             <EarlyAccessForm
@@ -59,8 +61,9 @@ export function MarketingHero({
               theme="light"
             />
             <p className="mt-3 text-sm leading-6 text-stone-600">
-              Join the early access list and be among the first to discover
-              your palette.
+              Optional: join the early access list to hear when seasonal
+              shopping launches. You don&apos;t need it to use the free
+              assessment.
             </p>
           </div>
         </div>

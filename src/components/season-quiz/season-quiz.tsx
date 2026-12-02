@@ -16,7 +16,7 @@ import { ResultStep, type SeasonSummary } from "./result-step";
 import {
   type SavedProgress,
   deleteSavedProgress,
-  parseSavedProgress,
+  readSavedProgress,
   useSavedProgressRaw,
   writeSavedProgress,
 } from "./saved-progress";
@@ -64,7 +64,8 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
   const [resumeDismissed, setResumeDismissed] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const savedRaw = useSavedProgressRaw();
-  const saved = parseSavedProgress(savedRaw);
+  const savedState = readSavedProgress(savedRaw);
+  const saved = savedState.status === "valid" ? savedState.progress : null;
 
   const onResult = state.mode !== null && state.index >= state.path.length;
   const currentId = state.mode !== null && !onResult ? state.path[state.index] : null;
@@ -147,8 +148,8 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
     update({
       mode: progress.mode,
       answers: progress.answers,
-      path: progress.path.filter((id) => getQuestion(id)),
-      index: Math.min(progress.index, progress.path.length),
+      path: progress.path,
+      index: progress.index,
     });
   }
 
@@ -169,9 +170,11 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
     : `Extra question ${followUpNumber} (up to 3)`;
 
   const showResume = saved && !resumeDismissed && !saving;
+  const showInvalid = savedState.status === "invalid" && !saving;
 
   return (
-    <div className="space-y-6">
+    // Masked from session-recording analytics on production (Microsoft Clarity).
+    <div className="space-y-6" data-clarity-mask="True">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link className="font-semibold text-brand underline-offset-4 hover:underline" href={exitHref}>
           I already know my season
@@ -202,6 +205,21 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
               Delete saved answers
             </button>
           </div>
+        </div>
+      ) : null}
+
+      {showInvalid ? (
+        <div role="region" aria-label="Saved progress" className="rounded-3xl border border-stone-300 bg-white p-5">
+          <p className="font-semibold text-stone-950">
+            Saved progress on this device couldn&apos;t be restored, so it has been ignored.
+          </p>
+          <button
+            type="button"
+            className="mt-3 rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800"
+            onClick={deleteSaved}
+          >
+            Delete saved answers
+          </button>
         </div>
       ) : null}
 
@@ -261,7 +279,8 @@ function Intro({
         <li>Use natural daylight if you can, and look at your skin without makeup.</li>
         <li>Answer about your natural coloring. Choose &ldquo;Not sure&rdquo; whenever you can&apos;t tell.</li>
         <li>
-          Some questions compare two color sets. Hold fabric, or your phone screen in a mirror, near your face.
+          Some questions compare two color sets. Fabric held near your face in daylight works best. Colors on a
+          screen are approximate, so treat on-screen comparisons as a rough guide.
         </li>
         <li>Your answers stay in your browser. Nothing is uploaded and no account or email is needed.</li>
       </ul>

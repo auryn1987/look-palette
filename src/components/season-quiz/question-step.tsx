@@ -213,6 +213,9 @@ export function QuestionStep({
             />
           ))}
         </div>
+        {comparison ? (
+          <p className="mt-4 text-sm text-stone-500">Colors on screens are approximate; fabric in daylight is more reliable.</p>
+        ) : null}
       </fieldset>
 
       {error ? (

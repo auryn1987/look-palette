@@ -1,8 +1,8 @@
 import type { Dimension, Lean } from "@/lib/assessment";
 
-/** Approved wording (2026-12-02). Do not change without approval. */
+/** Approved wording (2026-12-02; US spelling approved). Do not change without approval. */
 export const ASSESSMENT_DISCLAIMER =
-  "This is an educational self-assessment, not a definitive colour analysis. Lighting, screen settings and personal observations can affect your results. Comparing fabrics near your face in natural daylight can help you explore your palette.";
+  "This is an educational self-assessment, not a definitive color analysis. Lighting, screen settings and personal observations can affect your results. Comparing fabrics near your face in natural daylight can help you explore your palette.";
 
 export const dimensionNames: Record<Dimension, string> = {
   hue: "Undertone",

@@ -48,7 +48,7 @@ Architecture principles:
 | T3 | Playwright browser-testing foundation | Merged (c8970aa) | #5 |
 | T4a | Assessment specification and this plan | Merged (e6f041d) | #6 |
 | T4b | Scoring engine and tests | Merged (5ff22ae) | #7 |
-| T5 | Entry paths and interactive assessment UI | Draft PR; swatches need approval before release | — |
+| T5 | Entry paths and interactive assessment UI | Approved for merge after review corrections; swatches v2026-12-02.1 approved (provisional) | #8 |
 | T6 | Results, season comparison and sharing | Not started | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
@@ -112,6 +112,29 @@ Original scope:
 
 ### T6: results, comparison and sharing
 
+Recommended draft scope, to be confirmed before work starts:
+
+1. **Results that hand off to the guides.** The quiz result links to
+   `/palettes/<slug>?from=assessment`. The guide shows a small dismissible
+   "Suggested by your self-assessment" banner with the approved disclaimer.
+   The query carries the slug context only, never answers.
+2. **Close-season comparison.** A side-by-side view of the suggested season
+   and one alternative or wheel neighbour, showing best colours, neutrals and
+   the characteristic that differs most. It uses `@/lib/seasons`
+   (neighbours and sisters) and palette data only, never assessment
+   profiles.
+3. **Season-only share links.** Use the Web Share API where available, and
+   copy-link otherwise. The shared URL is the palette guide URL.
+4. **Optional palette download.** A PNG generated in the browser (canvas)
+   from the season's best colours and neutrals, with nothing uploaded.
+5. **Tests.** Playwright coverage for the hand-off banner, comparison,
+   share-URL contents (no answers), download, and keyboard and mobile use.
+
+Out of T6: shopping or Channel3, accounts, AI photo analysis, and new quiz
+questions.
+
+Earlier outline:
+
 - Shows the primary suggestion and alternatives, an explanation, and the
   characteristic summary (warm/cool, light/deep, soft/bright, contrast).
 - Shows swatches, neutrals and combinations, with links to the existing guides.
@@ -130,9 +153,10 @@ starts as part of T3–T6.
 Before affiliate shopping launches, evaluate moving off the Vercel Hobby plan
 (it is non-commercial).
 
-## Accessibility follow-ups (before the public v1.0 launch)
+## Accessibility follow-ups: v1.0 launch requirements
 
-Found by T3 (see `docs/TESTING.md`). Both must be resolved before launch.
+Found by T3 (see `docs/TESTING.md`). Both are **launch requirements** for
+v1.0 and are tracked here until resolved.
 
 1. **Colour picker:** the canvas can only be sampled with a mouse or touch.
    Add a keyboard alternative, e.g. a focusable crosshair moved with the arrow
