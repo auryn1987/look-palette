@@ -4,7 +4,10 @@ import Link from "next/link";
 import type { RefObject } from "react";
 import type { AssessmentResult, Dimension, ExplanationItem } from "@/lib/assessment";
 import { dimensions } from "@/lib/assessment";
-import { type SeasonSlug, seasons } from "@/lib/seasons";
+import { PaletteActions } from "@/components/palette-actions";
+import { type ComparisonOption, SeasonComparison } from "@/components/season-comparison";
+import { type SeasonSlug, paletteGuidePath, seasons } from "@/lib/seasons";
+import { relatedSeasons } from "@/lib/seasons/compare";
 import {
   ASSESSMENT_DISCLAIMER,
   dimensionNames,
@@ -63,9 +66,20 @@ function SeasonCard({
           {name}
         </p>
         <p className="mt-2 leading-7 text-stone-600">{summary.subtitle}</p>
-        <Link className="mt-4 inline-flex font-semibold text-brand underline-offset-4 hover:underline" href={`/palettes/${slug}`}>
+        <Link
+          className="mt-4 inline-flex font-semibold text-brand underline-offset-4 hover:underline"
+          href={paletteGuidePath(slug, { fromAssessment: true })}
+        >
           View the {name} palette guide -&gt;
         </Link>
+        <PaletteActions
+          className="mt-4"
+          slug={slug}
+          name={name}
+          subtitle={summary.subtitle}
+          bestColors={summary.bestColors}
+          bestNeutrals={summary.bestNeutrals}
+        />
       </div>
     </div>
   );
@@ -114,7 +128,12 @@ function Notes({ result }: { result: AssessmentResult }) {
   const notes: string[] = [];
 
   for (const item of result.explanation) {
-    if (item.type === "versus" && item.lean !== "balanced") {
+    if (item.type === "versus" && result.status === "tie") {
+      // A tie has no primary, so describe the difference without ranking.
+      notes.push(
+        `${seasons[item.season].name} and ${seasons[item.other].name} differ most on ${dimensionNames[item.dimension].toLowerCase()}. Comparing them below may help you decide.`,
+      );
+    } else if (item.type === "versus" && item.lean !== "balanced") {
       notes.push(
         `${seasons[item.season].name} rather than ${seasons[item.other].name}: on ${dimensionNames[item.dimension].toLowerCase()}, your answers leaned ${leanComparatives[item.lean]}.`,
       );
@@ -146,6 +165,74 @@ function Notes({ result }: { result: AssessmentResult }) {
   );
 }
 
+interface ComparisonSetup {
+  first: SeasonSlug;
+  options: ComparisonOption[];
+  firstLabel: string;
+  secondLabel: string;
+  intro: string;
+}
+
+/**
+ * Which seasons to compare. Uses only the engine's own suggestion sets
+ * (primary, tied, alternatives) and canonical sister and wheel neighbours;
+ * a tie or an unclear result never gets a primary.
+ */
+function comparisonFor(result: AssessmentResult): ComparisonSetup | null {
+  const alternatives: ComparisonOption[] = result.alternatives.map(({ season, close }) => ({
+    season,
+    reason: close ? "close alternative" : "alternative",
+    label: "Also worth comparing",
+  }));
+
+  switch (result.status) {
+    case "ok": {
+      const primary = result.primary!;
+      const options = [...alternatives];
+      const [sister, ...neighbours] = relatedSeasons(primary);
+      const related: ComparisonOption[] = [
+        { season: sister, reason: "sister season" },
+        ...neighbours.map((season) => ({ season, reason: "neighboring season" })),
+      ];
+      for (const option of related) {
+        if (option.season !== primary && !options.some(({ season }) => season === option.season)) {
+          options.push(option);
+        }
+      }
+      return {
+        first: primary,
+        options,
+        firstLabel: "Your suggested season",
+        secondLabel: "Compared with",
+        intro: `See how ${seasons[primary].name} differs from nearby seasons. If another palette feels more like you, it's worth exploring too.`,
+      };
+    }
+    case "tie": {
+      const [first, ...others] = result.tied;
+      return {
+        first,
+        options: [...others.map((season) => ({ season, reason: "joint suggestion" })), ...alternatives],
+        firstLabel: "Joint suggestion",
+        secondLabel: "Joint suggestion",
+        intro: "Your answers fit these seasons equally well. The biggest difference between their palettes may help you choose.",
+      };
+    }
+    case "no-clear-match": {
+      const [first, ...others] = result.alternatives.map(({ season }) => season);
+      if (others.length === 0) return null;
+      return {
+        first,
+        options: others.map((season) => ({ season })),
+        firstLabel: "One of your closest palettes",
+        secondLabel: "One of your closest palettes",
+        intro: "No single season stood out from your answers. Comparing your closest palettes side by side may help.",
+      };
+    }
+    case "needs-more-answers":
+      return null;
+  }
+}
+
 export function ResultStep({
   result,
   mode,
@@ -161,7 +248,7 @@ export function ResultStep({
   let heading: string;
   let intro: string;
   let shown: SeasonSlug[] = [];
-  let compare: SeasonSlug[] = result.alternatives.map(({ season }) => season);
+  const comparison = comparisonFor(result);
 
   switch (result.status) {
     case "ok":
@@ -179,8 +266,7 @@ export function ResultStep({
     case "no-clear-match":
       heading = "Your answers sit between several palettes";
       intro = "No single season stands out from your answers. These are the closest ones to explore.";
-      shown = compare;
-      compare = [];
+      shown = result.alternatives.map(({ season }) => season);
       break;
     case "needs-more-answers":
       heading = "We need a little more information";
@@ -234,24 +320,14 @@ export function ResultStep({
         </section>
       ) : null}
 
-      {compare.length > 0 ? (
-        <section className="mt-10" aria-labelledby="compare-heading">
-          <h3 id="compare-heading" className="text-2xl font-semibold text-stone-950">
-            Also worth comparing
-          </h3>
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {compare.map((slug) => (
-              <li key={slug}>
-                <Link
-                  className="inline-flex rounded-full border border-stone-300 bg-white px-4 py-2 font-semibold text-stone-900 hover:border-stone-500"
-                  href={`/palettes/${slug}`}
-                >
-                  {seasons[slug].name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {comparison ? (
+        <SeasonComparison
+          // Remount when the result changes, so the selection starts fresh.
+          key={`${comparison.first}:${comparison.options.map(({ season }) => season).join(",")}`}
+          {...comparison}
+          palettes={summaries}
+          fromAssessment
+        />
       ) : null}
 
       {quick && result.status === "ok" ? (
