@@ -15,8 +15,12 @@ The browser tests add roughly 1–1.5 minutes, most of it installing Chromium.
 
 Added in T0 and T2. They cover environment and Convex isolation
 (`environment-isolation`, `api-isolation`), build safety, public-content claims
-and the disabled photo-analysis API. Pure logic belongs here, including the
-T4 quiz scoring module.
+and the disabled photo-analysis API.
+
+T4b added `tests/seasons.test.ts` (shared season identity) and
+`tests/assessment/` (the scoring engine, using synthetic fixtures in
+`fixtures.ts`). `sensitivity.test.ts` prints sensitivity tables when run with
+`--silent=false`. See `docs/ASSESSMENT-ENGINE.md`.
 
 ## Browser tests (Playwright)
 

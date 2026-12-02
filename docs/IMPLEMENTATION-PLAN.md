@@ -46,8 +46,8 @@ Architecture principles:
 | T1 | Correct unsupported About claims | Merged | #3 |
 | T2 | Remove the public photo-analysis API | Merged | #4 |
 | T3 | Playwright browser-testing foundation | Merged (c8970aa) | #5 |
-| T4a | Assessment specification and this plan | Approved with amendments (docs only) | #6 |
-| T4b | Scoring engine and tests | Authorised; merge needs approval | — |
+| T4a | Assessment specification and this plan | Merged (e6f041d) | #6 |
+| T4b | Scoring engine and tests | Draft PR; merge needs approval | — |
 | T5 | Entry paths and interactive assessment UI | Not started | — |
 | T6 | Results, season comparison and sharing | Not started | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
