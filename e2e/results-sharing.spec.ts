@@ -87,6 +87,15 @@ test.describe("guide hand-off banner", () => {
     await expect(page.getByRole("heading", { name: bannerHeading })).toHaveCount(0);
   });
 
+  test("Retake opens the self-assessment in a fresh, tracker-free document", async ({ page }) => {
+    await page.goto("/palettes/soft-summer?from=assessment");
+    await page.evaluate(() => ((window as unknown as { marker: boolean }).marker = true));
+    await page.getByRole("link", { name: "Retake the self-assessment" }).click();
+
+    await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
+    expect(await page.evaluate(() => "marker" in window)).toBe(false);
+  });
+
   test("ignores any other origin value", async ({ page }) => {
     await page.goto("/palettes/soft-summer?from=elsewhere");
     await expect(page.getByRole("heading", { level: 1, name: "Soft Summer" })).toBeVisible();
