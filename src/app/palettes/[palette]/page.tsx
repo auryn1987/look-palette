@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
+import { PaletteActions } from "@/components/palette-actions";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
+import { isSeasonSlug } from "@/lib/seasons";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
 
@@ -113,7 +117,7 @@ export default async function PaletteDetailPage({
   const { palette } = await params;
   const detail = getPaletteDetail(palette);
 
-  if (!detail) {
+  if (!detail || !isSeasonSlug(palette)) {
     notFound();
   }
 
@@ -121,6 +125,10 @@ export default async function PaletteDetailPage({
 
   return (
     <div>
+      {/* Reads the query in the browser, so the guide stays statically rendered. */}
+      <Suspense fallback={null}>
+        <AssessmentOriginBanner focusAfterDismissId="palette-heading" />
+      </Suspense>
       <header className="relative overflow-hidden border-b border-black/10 bg-stone-950">
         <div className="absolute inset-0">
           <Image
@@ -142,7 +150,9 @@ export default async function PaletteDetailPage({
         <div className="shell relative py-20 sm:py-24">
           <div className="max-w-6xl">
             <h1
-              className={`max-w-5xl text-balance text-5xl font-semibold sm:text-6xl ${
+              id="palette-heading"
+              tabIndex={-1}
+              className={`max-w-5xl outline-none text-balance text-5xl font-semibold sm:text-6xl ${
                 useLightHeaderText ? "text-white" : "text-black"
               }`}
             >
@@ -167,6 +177,20 @@ export default async function PaletteDetailPage({
       </header>
 
       <div className="shell section-space space-y-8">
+        <section aria-labelledby="share-heading" className="surface rounded-4xl p-6 sm:p-8">
+          <h2 id="share-heading" className="text-2xl font-semibold">Share or save this palette</h2>
+          <p className="mt-2 leading-7 text-stone-600">
+            Links go straight to this guide. The image is created on your device.
+          </p>
+          <PaletteActions
+            className="mt-4"
+            slug={palette}
+            name={detail.name}
+            subtitle={detail.subtitle}
+            bestColors={detail.bestColors}
+            bestNeutrals={detail.bestNeutrals}
+          />
+        </section>
         <section className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="surface rounded-4xl p-6 sm:p-8">
             <p className="eyebrow text-accent">{detail.season}</p>

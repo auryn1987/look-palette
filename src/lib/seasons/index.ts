@@ -73,3 +73,12 @@ export function wheelNeighbours(slug: SeasonSlug): [SeasonSlug, SeasonSlug] {
     seasonSlugs[(index + 1) % count],
   ];
 }
+
+/**
+ * Path of a season's palette guide. `fromAssessment` adds `?from=assessment`,
+ * which only marks where the visit came from: links never carry answers,
+ * scores or anything else about the visitor.
+ */
+export function paletteGuidePath(slug: SeasonSlug, options: { fromAssessment?: boolean } = {}) {
+  return options.fromAssessment ? `/palettes/${slug}?from=assessment` : `/palettes/${slug}`;
+}

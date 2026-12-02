@@ -49,7 +49,7 @@ Architecture principles:
 | T4a | Assessment specification and this plan | Merged (e6f041d) | #6 |
 | T4b | Scoring engine and tests | Merged (5ff22ae) | #7 |
 | T5 | Entry paths and interactive assessment UI | Approved for merge after review corrections; swatches v2026-12-02.1 approved (provisional) | #8 |
-| T6 | Results, season comparison and sharing | Not started | — |
+| T6 | Results, season comparison and sharing | Draft PR | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -112,7 +112,27 @@ Original scope:
 
 ### T6: results, comparison and sharing
 
-Recommended draft scope, to be confirmed before work starts:
+Delivered in the T6 draft PR:
+
+- **Hand-off.** Result links go to `/palettes/<slug>?from=assessment`. The
+  guide shows a dismissible "Suggested by your self-assessment" banner with
+  the approved disclaimer. Dismissing removes the marker from the URL. Direct
+  visits and the season picker never show it.
+- **Comparison.** "Compare close seasons" puts two palettes side by side:
+  undertone, depth and clarity, the best colours, the neutrals, the biggest
+  difference, and links to both guides. The characteristics come from each
+  season's canonical family and dominant (`@/lib/seasons/compare`), never
+  from the assessment profiles. Which seasons are offered comes from the
+  engine's own sets (primary, tied, alternatives), then the sister and wheel
+  neighbours. Ties and unclear results never get a primary.
+- **Sharing.** The Web Share API where available, otherwise copy-link, with a
+  selectable-link fallback when the clipboard is blocked. Shared URLs are
+  the plain guide URL, with no origin marker.
+- **Download.** A 1080×1350 PNG drawn on a canvas in the browser.
+- **Fix.** Tie notes no longer say "X rather than Y", which implied a
+  primary.
+
+Original recommended scope:
 
 1. **Results that hand off to the guides.** The quiz result links to
    `/palettes/<slug>?from=assessment`. The guide shows a small dismissible
@@ -163,6 +183,17 @@ v1.0 and are tracked here until resolved.
    keys and Enter to sample, or a grid of sample points.
 2. **Email fields** (early-access and footer forms) rely on placeholder text.
    Add a visible or visually hidden `<label>`.
+3. **Swatch alternatives.** Swatches are shown by colour alone. Hex codes
+   appear on the guides and in the downloaded PNG, but there are no colour
+   names. Add plain-language names (e.g. "dusty rose") to the palette data,
+   and show them with the swatches, for visitors who can't tell some colours
+   apart.
+
+Found by T6 (not a launch blocker, but should be fixed):
+
+- The guide pages' `.eyebrow.text-accent` labels (e.g. "Summer" above
+  "Palette Description") fail axe `color-contrast`. T6's own regions pass
+  axe.
 
 ## Decisions log
 

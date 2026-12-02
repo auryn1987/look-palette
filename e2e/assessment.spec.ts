@@ -1,43 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
-import { type Answers, NOT_SURE, assess, quickQuestionIds } from "@/lib/assessment";
+import { NOT_SURE, assess, quickQuestionIds } from "@/lib/assessment";
 import { seasons } from "@/lib/seasons";
 import { canonical, comprehensive, quick } from "../tests/assessment/fixtures";
+import { answerUntilResult, choose, resultHeading } from "./quiz";
 import { expect, paletteSlugs, test } from "./test";
 
 const landing = "/tools/seasonal-color-analysis";
 const quiz = "/tools/seasonal-color-analysis/quiz";
 const storageKey = "look-palette:assessment";
-
-/** Answers the current question by clicking its visible option card. */
-async function choose(page: Page, questionId: string, optionId: string) {
-  await page.locator(`label[for="${questionId}-${optionId}"]`).click();
-}
-
-async function currentQuestionId(page: Page) {
-  const radio = page.locator('form[novalidate] input[type="radio"]').first();
-  if ((await radio.count()) === 0) return null;
-  return radio.getAttribute("name");
-}
-
-/**
- * Answers questions from `answers` until the result appears. Questions not in
- * `answers` (e.g. adaptive follow-ups) get "Not sure".
- */
-async function answerUntilResult(page: Page, answers: Answers) {
-  for (let step = 0; step < 25; step++) {
-    const id = await currentQuestionId(page);
-    if (!id) return;
-    await choose(page, id, answers[id] ?? NOT_SURE);
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.locator(`input[name="${id}"]`).first()).toHaveCount(0);
-  }
-  throw new Error("Result never appeared");
-}
-
-async function resultHeading(page: Page) {
-  return page.getByRole("heading", { level: 2 }).first();
-}
 
 test.describe("landing page", () => {
   test("offers both pathways and no photo workflow", async ({ page }) => {
@@ -97,7 +67,8 @@ test.describe("quick assessment", () => {
     await expect(page.locator("main")).not.toContainText(/\d+\s?%|accura|probabilit|scientific/i);
 
     await page.getByRole("link", { name: "View the Soft Summer palette guide" }).click();
-    await expect(page).toHaveURL("/palettes/soft-summer");
+    await expect(page).toHaveURL("/palettes/soft-summer?from=assessment");
+    await expect(page.getByRole("heading", { name: "Suggested by your self-assessment" })).toBeVisible();
   });
 
   test("asks for an answer instead of skipping a question", async ({ page }) => {
