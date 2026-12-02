@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
-import { MarketingHero } from "@/components/marketing-hero";
-import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
+import { PageHero } from "@/components/page-hero";
+import { SeasonPicker } from "@/components/season-picker";
+import { ASSESSMENT_DISCLAIMER } from "@/components/season-quiz/copy";
 
 const steps = [
   {
     step: "01",
-    title: "Add your photos",
+    title: "Describe your natural coloring",
     description:
-      "Follow simple guidance to provide photos that help us understand your natural coloring.",
+      "Answer simple questions about your hair, eyes and skin undertone. Every question has a “Not sure” option.",
   },
   {
     step: "02",
-    title: "Discover your season",
+    title: "Compare colors near your face",
     description:
-      "Find where you fit across the 12 seasonal color palettes, from Soft Summer to Deep Autumn.",
+      "Hold pairs of color sets near your face in daylight and choose the one that makes your skin look clearer and more even.",
   },
   {
     step: "03",
-    title: "Explore your best colors",
+    title: "See your suggested season",
     description:
-      "Get a personal palette and understand the warm vs. cool, light vs. deep, and bright vs. muted characteristics behind your result.",
+      "Get a suggested season with close alternatives, an explanation of your warm or cool, light or deep and soft or bright characteristics, and a link to its palette guide.",
   },
 ] as const;
 
@@ -56,51 +56,122 @@ const productPreviews = [
 export const metadata: Metadata = {
   title: "Free Seasonal Color Analysis",
   description:
-    "Join early access for Look Palette's free seasonal color analysis and discover the colors that complement you best.",
+    "Find your seasonal color palette. Choose your season if you already know it, or take Look Palette's free self-assessment. No photos, account or email needed.",
 };
+
+const quizHref = "/tools/seasonal-color-analysis/quiz";
 
 export default function SeasonalColorAnalysisPage() {
   return (
     <div>
-      <MarketingHero
-        id="early-access"
-        eyebrow="Look Palette"
-        source="seasonal-analysis-hero"
+      <PageHero
+        title="Find your seasonal color palette"
+        description="Already know your season? Go straight to your palette. Not sure? Take our free self-assessment. It runs in your browser, with no photos, account or email needed."
         image="/hero/hero-image-seasonal-color.avif"
-        title="Discover the colors that look best on you"
-        description="Join early access to Look Palette's free seasonal color analysis. Discover your season, explore your personal palette, and learn which colors complement you."
+        tone="light"
+        actions={
+          <>
+            <Link className="button-primary" href="#choose-your-season">
+              Choose my season
+            </Link>
+            <Link
+              className="button-secondary border-stone-300! bg-white! text-stone-900!"
+              href={quizHref}
+            >
+              Take the free assessment
+            </Link>
+          </>
+        }
       />
 
-      <section className="shell section-space">
+      <section className="shell section-space" aria-labelledby="pathways-heading">
+        <h2 id="pathways-heading" className="sr-only">
+          Choose how to start
+        </h2>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="surface flex flex-col rounded-4xl p-6 sm:p-8">
+            <p className="eyebrow text-accent">I know my season</p>
+            <h3 className="mt-3 text-3xl font-semibold text-stone-950">Go straight to your palette</h3>
+            <p className="mt-4 flex-1 leading-7 text-stone-600">
+              Choose from all 12 seasons to see your best colors, neutrals, metals and
+              styling guidance. No questions needed.
+            </p>
+            <div className="mt-6">
+              <Link className="button-primary" href="#choose-your-season">
+                Choose my season
+              </Link>
+            </div>
+          </div>
+
+          <div className="surface flex flex-col rounded-4xl p-6 sm:p-8">
+            <p className="eyebrow text-accent">Help me find my season</p>
+            <h3 className="mt-3 text-3xl font-semibold text-stone-950">Take the free self-assessment</h3>
+            <p className="mt-4 flex-1 leading-7 text-stone-600">
+              Start with the quick version for a preliminary suggestion, or take the full
+              version for a more considered one. Your answers stay on your device.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link className="button-primary" href={`${quizHref}?mode=quick`}>
+                Quick: 7 questions
+              </Link>
+              <Link
+                className="button-secondary border-stone-300! bg-white! text-stone-900!"
+                href={`${quizHref}?mode=full`}
+              >
+                Full: 14 questions
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="choose-your-season"
+        className="shell section-space scroll-mt-24 pt-0"
+        aria-labelledby="choose-your-season-heading"
+      >
+        <div className="mb-10 max-w-3xl">
+          <p className="eyebrow text-accent">I know my season</p>
+          <h2 id="choose-your-season-heading" className="mt-3 text-4xl font-semibold text-stone-950">
+            Choose your season
+          </h2>
+          <p className="mt-4 text-lg leading-8 text-stone-600">
+            The 12-season system groups palettes by warmth, depth and clarity. Pick
+            yours to explore its colors and characteristics.
+          </p>
+        </div>
+        <SeasonPicker />
+      </section>
+
+      <section className="shell section-space pt-0" aria-labelledby="how-it-works-heading">
         <div className="surface rounded-4xl px-6 py-10 sm:px-10">
           <div className="max-w-3xl">
-            <p className="eyebrow text-accent">How It Works</p>
-            <h2 className="mt-3 text-4xl font-semibold text-stone-950">
-              Your personal palette, made simple
+            <p className="eyebrow text-accent">Help me find my season</p>
+            <h2 id="how-it-works-heading" className="mt-3 text-4xl font-semibold text-stone-950">
+              How the self-assessment works
             </h2>
             <p className="mt-4 text-lg leading-8 text-stone-600">
-              Seasonal color analysis looks at the relationship between your natural
-              coloring and different colors to help identify the palette that
-              complements you best.
+              Seasonal color analysis looks at how warm or cool, light or deep, and
+              soft or bright your natural coloring is, and how much contrast there is
+              between your features.
             </p>
           </div>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {steps.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-[1.75rem] border border-black/10 bg-white p-6"
-              >
-                <p className="font-display text-5xl text-accent">
+              <div key={item.step} className="rounded-[1.75rem] border border-black/10 bg-white p-6">
+                <p className="font-display text-5xl text-accent" aria-hidden="true">
                   {item.step}
                 </p>
-                <h3 className="mt-4 text-2xl font-semibold text-stone-950">
-                  {item.title}
-                </h3>
-                <p className="mt-3 leading-7 text-stone-600">
-                  {item.description}
-                </p>
+                <h3 className="mt-4 text-2xl font-semibold text-stone-950">{item.title}</h3>
+                <p className="mt-3 leading-7 text-stone-600">{item.description}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <p className="max-w-3xl text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
+            <Link className="button-primary shrink-0" href={`${quizHref}?mode=quick`}>
+              Start the self-assessment
+            </Link>
           </div>
         </div>
       </section>
@@ -127,21 +198,13 @@ export default function SeasonalColorAnalysisPage() {
                 <div className="flex h-44 items-end bg-linear-[160deg,#f8f3ea,#ede3d5] p-5">
                   <div className="w-full rounded-[1.25rem] border border-black/10 bg-white/85 p-4 backdrop-blur">
                     <p className="eyebrow text-accent">Preview</p>
-                    <h3 className="mt-2 text-xl font-semibold text-stone-950">
-                      {item.name}
-                    </h3>
-                    <p className="mt-2 text-sm font-medium text-stone-600">
-                      Best for {item.palette}
-                    </p>
+                    <h3 className="mt-2 text-xl font-semibold text-stone-950">{item.name}</h3>
+                    <p className="mt-2 text-sm font-medium text-stone-600">Best for {item.palette}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-3">
+                <div className="grid grid-cols-3" aria-hidden="true">
                   {item.colors.map((color) => (
-                    <div
-                      key={color}
-                      className="h-4"
-                      style={{ backgroundColor: color }}
-                    />
+                    <div key={color} className="h-4" style={{ backgroundColor: color }} />
                   ))}
                 </div>
                 <div className="p-5">
@@ -153,76 +216,16 @@ export default function SeasonalColorAnalysisPage() {
         </div>
       </section>
 
-      <section className="shell section-space pt-0">
-        <div className="mb-10 max-w-3xl">
-          <p className="eyebrow text-accent">Palette Library</p>
-          <h2 className="mt-3 text-4xl font-semibold text-stone-950">
-            Explore the 12 seasons
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-stone-600">
-            Not ready to wait? Explore our seasonal color guides to learn about
-            each palette, its defining characteristics, and the colors associated
-            with it.
-          </p>
-        </div>
-        <div className="space-y-8">
-          {heroSeasonalPalettes.map((season) => (
-            <section key={season.key}>
-              <div className="mb-4">
-                <p className="eyebrow text-accent">{season.name}</p>
-              </div>
-              <div className="grid gap-5 lg:grid-cols-3">
-                {season.subtypes.map((palette) => (
-                  <Link
-                    key={palette.slug}
-                    href={`/palettes/${palette.slug}`}
-                    className="surface group overflow-hidden rounded-[1.75rem] transition hover:-translate-y-0.5 hover:shadow-[0_24px_60px_rgba(51,38,22,0.12)]"
-                  >
-                    <div className="relative aspect-[4/4.6] overflow-hidden">
-                      <Image
-                        src={palette.image}
-                        alt={palette.name}
-                        fill
-                        sizes="(min-width: 1024px) 30vw, 100vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="grid grid-cols-5">
-                      {palette.bestColors.slice(0, 5).map((color) => (
-                        <div
-                          key={color}
-                          className="h-4"
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </div>
-                    <div className="p-5">
-                      <p className="eyebrow text-accent">
-                        {season.name}
-                      </p>
-                      <h3 className="mt-2 text-xl font-semibold text-stone-950">
-                        {palette.name}
-                      </h3>
-                      <p className="mt-3 text-sm leading-7 text-stone-600">
-                        {palette.shortDescription}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      </section>
-
-      <section className="shell section-space pt-0">
+      <section id="early-access" className="shell section-space scroll-mt-24 pt-0">
         <div className="overflow-hidden rounded-4xl bg-ink px-6 py-10 text-white sm:px-10">
           <div className="max-w-3xl">
             <p className="eyebrow text-white/72">Early Access</p>
-            <h2 className="mt-3 text-4xl font-semibold">Find your palette</h2>
+            <h2 className="mt-3 text-4xl font-semibold">Hear when shopping launches</h2>
             <p className="mt-4 text-lg leading-8 text-white/78">
-              Join Look Palette early access and be among the first to try our free
-              personalized seasonal color analysis.
+              Optional. This list is for Look Palette&apos;s upcoming seasonal
+              shopping features: we&apos;ll email you when they&apos;re ready to
+              try. You don&apos;t need to join to use the free assessment or the
+              palette guides.
             </p>
           </div>
           <div className="mt-8 max-w-2xl">

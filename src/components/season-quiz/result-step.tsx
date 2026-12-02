@@ -1,0 +1,289 @@
+"use client";
+
+import Link from "next/link";
+import type { RefObject } from "react";
+import type { AssessmentResult, Dimension, ExplanationItem } from "@/lib/assessment";
+import { dimensions } from "@/lib/assessment";
+import { type SeasonSlug, seasons } from "@/lib/seasons";
+import {
+  ASSESSMENT_DISCLAIMER,
+  dimensionNames,
+  leanComparatives,
+  leanWords,
+  questionShortNames,
+} from "./copy";
+
+export interface SeasonSummary {
+  subtitle: string;
+  bestColors: readonly string[];
+  bestNeutrals: readonly string[];
+}
+
+interface ResultStepProps {
+  result: AssessmentResult;
+  mode: "quick" | "full";
+  summaries: Record<SeasonSlug, SeasonSummary>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onContinueToFull: () => void;
+  onBack: () => void;
+  onStartOver: () => void;
+}
+
+const fullExtraQuestions = 7;
+
+function SeasonCard({
+  slug,
+  summary,
+  emphasis,
+}: {
+  slug: SeasonSlug;
+  summary: SeasonSummary;
+  emphasis?: boolean;
+}) {
+  const name = seasons[slug].name;
+
+  return (
+    <div className="overflow-hidden rounded-3xl border border-black/10 bg-white">
+      <div className="grid grid-cols-10" aria-hidden="true">
+        {summary.bestColors.slice(0, 10).map((color) => (
+          <div key={color} className={emphasis ? "h-14" : "h-8"} style={{ backgroundColor: color }} />
+        ))}
+      </div>
+      <div
+        className="grid"
+        style={{ gridTemplateColumns: `repeat(${Math.min(10, summary.bestNeutrals.length)}, 1fr)` }}
+        aria-hidden="true"
+      >
+        {summary.bestNeutrals.slice(0, 10).map((color) => (
+          <div key={color} className="h-4" style={{ backgroundColor: color }} />
+        ))}
+      </div>
+      <div className="p-5">
+        <p className={emphasis ? "text-3xl font-semibold text-stone-950" : "text-xl font-semibold text-stone-950"}>
+          {name}
+        </p>
+        <p className="mt-2 leading-7 text-stone-600">{summary.subtitle}</p>
+        <Link className="mt-4 inline-flex font-semibold text-brand underline-offset-4 hover:underline" href={`/palettes/${slug}`}>
+          View the {name} palette guide -&gt;
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function describeDimension(item: Extract<ExplanationItem, { type: "dimension" }>) {
+  if (item.lean === "balanced") {
+    return "Balanced";
+  }
+  const word = leanWords[item.lean];
+  const text = item.strength === "clearly" ? `Clearly ${word}` : `Leans ${word}`;
+  return item.limited ? `${text} (limited information)` : text;
+}
+
+function Characteristics({ result }: { result: AssessmentResult }) {
+  const byDimension = new Map<Dimension, Extract<ExplanationItem, { type: "dimension" }>>();
+  for (const item of result.explanation) {
+    if (item.type === "dimension") byDimension.set(item.dimension, item);
+  }
+
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2">
+      {dimensions.map((dimension) => {
+        const item = byDimension.get(dimension);
+        return (
+          <div key={dimension} className="rounded-2xl border border-stone-200 bg-white p-4">
+            <dt className="text-sm font-semibold uppercase tracking-[0.14em] text-stone-500">
+              {dimensionNames[dimension]}
+            </dt>
+            <dd className="mt-1 text-lg font-semibold text-stone-950">
+              {item ? describeDimension(item) : "Not enough information"}
+            </dd>
+            {item && item.topSources.length > 0 ? (
+              <dd className="mt-1 text-sm text-stone-600">
+                Based mainly on {item.topSources.map((id) => questionShortNames[id] ?? id).join(", ")}
+              </dd>
+            ) : null}
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+function Notes({ result }: { result: AssessmentResult }) {
+  const notes: string[] = [];
+
+  for (const item of result.explanation) {
+    if (item.type === "versus" && item.lean !== "balanced") {
+      notes.push(
+        `${seasons[item.season].name} rather than ${seasons[item.other].name}: on ${dimensionNames[item.dimension].toLowerCase()}, your answers leaned ${leanComparatives[item.lean]}.`,
+      );
+    }
+    if (item.type === "conflict") {
+      notes.push(
+        `Your answers about ${dimensionNames[item.dimension].toLowerCase()} pointed in different directions, so treat that part of the result with extra caution.`,
+      );
+    }
+    if (item.type === "ambiguous-undertone") {
+      notes.push(
+        "Olive undertones don't fit neatly into warm or cool, so your undertone comes from your other answers.",
+      );
+    }
+  }
+
+  if (notes.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul className="space-y-2 text-sm leading-7 text-stone-700">
+      {notes.map((note) => (
+        <li key={note} className="rounded-2xl bg-stone-50 px-4 py-3">
+          {note}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ResultStep({
+  result,
+  mode,
+  summaries,
+  headingRef,
+  onContinueToFull,
+  onBack,
+  onStartOver,
+}: ResultStepProps) {
+  const quick = mode === "quick";
+  const names = (slugs: SeasonSlug[]) => slugs.map((slug) => seasons[slug].name);
+
+  let heading: string;
+  let intro: string;
+  let shown: SeasonSlug[] = [];
+  let compare: SeasonSlug[] = result.alternatives.map(({ season }) => season);
+
+  switch (result.status) {
+    case "ok":
+      heading = `Your suggested season: ${seasons[result.primary!].name}`;
+      intro = quick
+        ? "This is a preliminary suggestion from 7 quick questions."
+        : "This is the season that best matches your answers.";
+      shown = [result.primary!];
+      break;
+    case "tie":
+      heading = `Your answers point equally to ${names(result.tied).join(" and ")}`;
+      intro = "Both seasons match your answers equally well. Compare their palettes to see which feels more like you.";
+      shown = result.tied;
+      break;
+    case "no-clear-match":
+      heading = "Your answers sit between several palettes";
+      intro = "No single season stands out from your answers. These are the closest ones to explore.";
+      shown = compare;
+      compare = [];
+      break;
+    case "needs-more-answers":
+      heading = "We need a little more information";
+      intro = `There isn't enough to suggest a season yet. We still need answers about: ${result.missing
+        .map((dimension) => dimensionNames[dimension].toLowerCase())
+        .join(", ")}.`;
+      break;
+  }
+
+  return (
+    <div className="surface rounded-4xl p-5 sm:p-8">
+      {quick ? (
+        <p className="eyebrow mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-brand">Preliminary result</p>
+      ) : null}
+      <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-3xl font-semibold text-stone-950 outline-none sm:text-4xl">
+        {heading}
+      </h2>
+      <p className="mt-3 max-w-3xl text-lg leading-8 text-stone-600">{intro}</p>
+
+      {quick && result.status !== "ok" ? (
+        <div className="mt-6 rounded-3xl border border-brand/30 bg-brand-soft p-5">
+          <p className="font-semibold text-stone-950">The full assessment can help.</p>
+          <p className="mt-1 leading-7 text-stone-700">
+            It keeps your answers and adds {fullExtraQuestions} more questions, mostly side-by-side color comparisons.
+          </p>
+          <button type="button" className="button-primary mt-4" onClick={onContinueToFull}>
+            Continue to the full assessment
+          </button>
+        </div>
+      ) : null}
+
+      {shown.length > 0 ? (
+        <div className={shown.length > 1 ? "mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3" : "mt-8 max-w-2xl"}>
+          {shown.map((slug) => (
+            <SeasonCard key={slug} slug={slug} summary={summaries[slug]} emphasis={shown.length === 1} />
+          ))}
+        </div>
+      ) : null}
+
+      {result.status !== "needs-more-answers" ? (
+        <section className="mt-10" aria-labelledby="characteristics-heading">
+          <h3 id="characteristics-heading" className="text-2xl font-semibold text-stone-950">
+            Your characteristics
+          </h3>
+          <div className="mt-4">
+            <Characteristics result={result} />
+          </div>
+          <div className="mt-4">
+            <Notes result={result} />
+          </div>
+        </section>
+      ) : null}
+
+      {compare.length > 0 ? (
+        <section className="mt-10" aria-labelledby="compare-heading">
+          <h3 id="compare-heading" className="text-2xl font-semibold text-stone-950">
+            Also worth comparing
+          </h3>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {compare.map((slug) => (
+              <li key={slug}>
+                <Link
+                  className="inline-flex rounded-full border border-stone-300 bg-white px-4 py-2 font-semibold text-stone-900 hover:border-stone-500"
+                  href={`/palettes/${slug}`}
+                >
+                  {seasons[slug].name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {quick && result.status === "ok" ? (
+        <div className="mt-10 rounded-3xl border border-stone-200 bg-white p-5">
+          <p className="font-semibold text-stone-950">Want a more considered suggestion?</p>
+          <p className="mt-1 leading-7 text-stone-600">
+            The full assessment keeps your answers and adds {fullExtraQuestions} more questions.
+          </p>
+          <button type="button" className="button-primary mt-4" onClick={onContinueToFull}>
+            Continue to the full assessment
+          </button>
+        </div>
+      ) : null}
+
+      <p className="mt-10 rounded-2xl bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
+
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={onBack}
+          className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800 hover:border-stone-500"
+        >
+          Back to change answers
+        </button>
+        <button
+          type="button"
+          onClick={onStartOver}
+          className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800 hover:border-stone-500"
+        >
+          Start over
+        </button>
+      </div>
+    </div>
+  );
+}

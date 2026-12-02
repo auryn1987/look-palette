@@ -180,6 +180,15 @@
 				LOOK PALETTE is not responsible for the privacy practises of other such websites. We encourage
 				our users to be aware, when they leave our website, to read the privacy statements of each and
 				every website that collects personal identifiable information.
+				<br /><br />
+				(d) Seasonal color self-assessment Our free seasonal color self-assessment works out your
+				suggested season in your web browser. It does not use photos, it does not require an account,
+				and the assessment does not send your answers to LOOK PALETTE's servers. Saving your progress
+				is optional and turned off by default. If you turn it on, your answers are stored in your
+				browser's local storage on that device only. You can remove them at any time by choosing
+				"Delete saved answers", by turning saving off, or by clearing your browser's storage. On our
+				live website, the analytics and advertising tools described in clause 10(a) and (b) may
+				record general information about how you use our pages, including the assessment page.
 			</p>
 		</div>
 	</div>

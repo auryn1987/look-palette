@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "swatches:sheet": "playwright test -c scripts/swatch-sheet.config.ts"
   },
   "dependencies": {
     "convex": "^1.45.0",

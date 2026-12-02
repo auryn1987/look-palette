@@ -41,8 +41,11 @@ function comparison(
   ];
 }
 
+const compareText = "Which set makes your skin look clearer and more even?";
+const followUpText = "One more comparison: which makes your skin look clearer and more even?";
+
 const comparisonHelp =
-  "In daylight and without make-up, hold each set near your face (fabric, or your phone screen in a mirror). Choose the one that makes your skin look clearer and more even.";
+  "Best in natural daylight, without makeup, holding fabric in these colors near your face. Using your phone screen in a mirror also works, but on-screen colors are approximate. Choose the set that makes your skin look clearer and more even.";
 
 export const questions: readonly Question[] = [
   // ── Quick (Q1–Q7) ──────────────────────────────────────────────────────
@@ -50,8 +53,8 @@ export const questions: readonly Question[] = [
     id: "hair_colour",
     stage: "quick",
     kind: "observation",
-    text: "What is your natural hair colour?",
-    help: "Look at the roots, or think of your colour before greying or dyeing.",
+    text: "What is your natural hair color?",
+    help: "Look at the roots, or think of your color before graying or dyeing.",
     options: [
       hair("light_ash_blonde", "Light ash blonde", -0.9, -0.5),
       hair("light_golden_blonde", "Light golden or strawberry blonde", -0.9, 0.6),
@@ -71,7 +74,7 @@ export const questions: readonly Question[] = [
     id: "eye_colour",
     stage: "quick",
     kind: "observation",
-    text: "What colour are your eyes?",
+    text: "What color are your eyes?",
     options: [
       eyes("icy_blue_grey", "Light or icy blue, or grey", -0.6, -0.6),
       eyes("blue_green", "Blue-green or teal", -0.3, -0.2),
@@ -88,7 +91,7 @@ export const questions: readonly Question[] = [
     stage: "quick",
     kind: "observation",
     text: "In daylight, which undertone do you see in your skin?",
-    help: "Look at your jawline or inner arm without make-up. Undertone is separate from how light or deep your skin is.",
+    help: "Look at your jawline or inner arm without makeup. Undertone is separate from how light or deep your skin is.",
     options: [
       { id: "pink", label: "Pink or rosy", evidence: [e("hue", -1)] },
       { id: "golden", label: "Golden or peach", evidence: [e("hue", 1)] },
@@ -115,7 +118,7 @@ export const questions: readonly Question[] = [
     id: "overall_depth",
     stage: "quick",
     kind: "observation",
-    text: "In that black-and-white view, how light or deep is your colouring overall?",
+    text: "In that black-and-white view, how light or deep is your coloring overall?",
     help: "Judge hair, eyes and skin together, not skin alone.",
     options: [
       { id: "light", label: "Light", evidence: [e("value", -1)] },
@@ -128,17 +131,17 @@ export const questions: readonly Question[] = [
     id: "warm_cool_set",
     stage: "quick",
     kind: "comparison",
-    text: "Warm set (coral, camel) or cool set (raspberry, blue-grey)?",
+    text: compareText,
     help: comparisonHelp,
-    options: comparison("hue", ["cool", "Cool set"], ["warm", "Warm set"]),
+    options: comparison("hue", ["cool", "Rose, blue-grey and teal green"], ["warm", "Coral, camel and moss green"]),
   },
   {
     id: "bright_muted_set",
     stage: "quick",
     kind: "comparison",
-    text: "Bright set (clear red, cobalt, emerald) or muted set (brick, dusty blue, sage)?",
+    text: compareText,
     help: comparisonHelp,
-    options: comparison("chroma", ["muted", "Muted set"], ["bright", "Bright set"]),
+    options: comparison("chroma", ["muted", "Brick, dusty blue and sage"], ["bright", "Clear red, cobalt and clear green"]),
   },
 
   // ── Comprehensive additions (Q8–Q14) ───────────────────────────────────
@@ -162,21 +165,21 @@ export const questions: readonly Question[] = [
     id: "light_deep_set",
     stage: "comprehensive",
     kind: "comparison",
-    text: "Light set (pastels) or deep set (the same colours, darker)?",
+    text: compareText,
     help: comparisonHelp,
-    options: comparison("value", ["light", "Light set"], ["deep", "Deep set"]),
+    options: comparison("value", ["light", "Pale pink, blue and green"], ["deep", "Deep rose, blue and green"]),
   },
   {
     id: "black_vs_soft_dark",
     stage: "comprehensive",
     kind: "comparison",
-    text: "Pure black or a softer dark (charcoal or chocolate) near your face?",
+    text: "Which dark color looks better near your face?",
     help: comparisonHelp,
     options: [
-      { id: "black", label: "Black looks crisp", evidence: [e("contrast", 1), e("chroma", 0.5, 0.5)] },
+      { id: "black", label: "Pure black", evidence: [e("contrast", 1), e("chroma", 0.5, 0.5)] },
       {
         id: "softer",
-        label: "Black looks heavy; the softer dark is better",
+        label: "Charcoal",
         evidence: [e("contrast", -0.5), e("chroma", -0.5, 0.5)],
       },
       { id: "no_difference", label: "No visible difference", evidence: [e("contrast", 0)] },
@@ -187,11 +190,11 @@ export const questions: readonly Question[] = [
     id: "white_vs_cream",
     stage: "comprehensive",
     kind: "comparison",
-    text: "Pure white or cream/ivory near your face?",
+    text: "Which light color looks better near your face?",
     help: comparisonHelp,
     options: [
       { id: "white", label: "Pure white", evidence: [e("hue", -0.7), e("chroma", 0.3, 0.5)] },
-      { id: "cream", label: "Cream or ivory", evidence: [e("hue", 0.7), e("chroma", -0.2, 0.5)] },
+      { id: "cream", label: "Cream", evidence: [e("hue", 0.7), e("chroma", -0.2, 0.5)] },
       { id: "no_difference", label: "No visible difference", evidence: [e("hue", 0)] },
       notSure,
     ],
@@ -200,7 +203,7 @@ export const questions: readonly Question[] = [
     id: "lips_cheeks",
     stage: "comprehensive",
     kind: "observation",
-    text: "Without make-up, what is the natural colour of your lips and cheeks?",
+    text: "Without makeup, what is the natural color of your lips and cheeks?",
     options: [
       { id: "rosy", label: "Rosy, pink or berry", evidence: [e("hue", -0.7)] },
       { id: "peach", label: "Peach or coral", evidence: [e("hue", 0.7)] },
@@ -212,11 +215,11 @@ export const questions: readonly Question[] = [
     id: "saturated_colours",
     stage: "comprehensive",
     kind: "comparison",
-    text: "How do very saturated colours (bright cobalt, fuchsia) look near your face?",
+    text: "Hold very saturated colors like these near your face. How do they look?",
     help: comparisonHelp,
     options: [
       { id: "vibrant", label: "I look vibrant", evidence: [e("chroma", 1)] },
-      { id: "overpowered", label: "The colour overpowers me", evidence: [e("chroma", -1)] },
+      { id: "overpowered", label: "The color overpowers me", evidence: [e("chroma", -1)] },
       { id: "fine", label: "Fine either way", evidence: [e("chroma", 0)] },
       notSure,
     ],
@@ -227,7 +230,7 @@ export const questions: readonly Question[] = [
     kind: "comparison",
     text: "Hold a gold-toned and a silver-toned item against your bare skin. Which makes your skin look more even?",
     help: "Jewellery, foil or fabric all work. Judge the effect on your skin, not which you prefer.",
-    options: comparison("hue", ["silver", "Silver"], ["gold", "Gold"]),
+    options: comparison("hue", ["silver", "Silver tone"], ["gold", "Gold tone"]),
   },
 
   // ── Adaptive follow-ups (at most 3, chosen by nextFollowUp) ────────────
@@ -236,7 +239,7 @@ export const questions: readonly Question[] = [
     stage: "follow-up",
     kind: "comparison",
     informs: "hue",
-    text: "Peach pink or rose pink?",
+    text: followUpText,
     help: comparisonHelp,
     options: comparison("hue", ["rose", "Rose pink"], ["peach", "Peach pink"]),
   },
@@ -245,7 +248,7 @@ export const questions: readonly Question[] = [
     stage: "follow-up",
     kind: "comparison",
     informs: "value",
-    text: "Pastel blue or navy?",
+    text: followUpText,
     help: comparisonHelp,
     options: comparison("value", ["pastel", "Pastel blue"], ["navy", "Navy"]),
   },
@@ -254,7 +257,7 @@ export const questions: readonly Question[] = [
     stage: "follow-up",
     kind: "comparison",
     informs: "chroma",
-    text: "Clear teal or dusty teal?",
+    text: followUpText,
     help: comparisonHelp,
     options: comparison("chroma", ["dusty", "Dusty teal"], ["clear", "Clear teal"]),
   },
@@ -263,7 +266,7 @@ export const questions: readonly Question[] = [
     stage: "follow-up",
     kind: "comparison",
     informs: "contrast",
-    text: "A black-and-white outfit or a tonal outfit (shades of one colour)?",
+    text: followUpText,
     help: comparisonHelp,
     options: comparison("contrast", ["tonal", "Tonal outfit"], ["black_white", "Black and white"]),
   },

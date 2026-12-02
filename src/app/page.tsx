@@ -19,15 +19,15 @@ export default function HomePage() {
             {[
               {
                 step: "01",
-                title: "Join early access",
+                title: "Find your season",
                 description:
-                  "Enter your email to be among the first to try Look Palette's free seasonal color analysis.",
+                  "Choose your season if you know it, or take Look Palette's free self-assessment. No photos, account or email needed.",
               },
               {
                 step: "02",
                 title: "Discover your best colors",
                 description:
-                  "When Look Palette launches, upload a photo to discover your seasonal palette and the colors that complement you.",
+                  "Explore your palette guide to see your best colors, neutrals and metals, and the characteristics behind them.",
               },
               {
                 step: "03",

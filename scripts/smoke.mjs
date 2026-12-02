@@ -46,6 +46,7 @@ const okRoutes = [
   "/tools",
   "/tools/color-picker",
   "/tools/seasonal-color-analysis",
+  "/tools/seasonal-color-analysis/quiz",
   "/dashboard",
   "/signin",
   "/signup",
