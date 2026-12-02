@@ -11,3 +11,21 @@ export function isTrackerFreePath(pathname: string) {
 
 /** Globals the analytics snippets define (see `AnalyticsScripts`). */
 export const trackerGlobals = ["gtag", "dataLayer", "fbq", "_fbq", "clarity"] as const;
+
+/** Hosts the analytics snippets load scripts or pixels from. */
+export const trackerHosts = [
+  "googletagmanager.com",
+  "google-analytics.com",
+  "clarity.ms",
+  "connect.facebook.net",
+  "facebook.com",
+] as const;
+
+export function isTrackerUrl(url: string) {
+  try {
+    const { hostname } = new URL(url);
+    return trackerHosts.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+  } catch {
+    return false;
+  }
+}

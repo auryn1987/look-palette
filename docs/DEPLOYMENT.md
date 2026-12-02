@@ -49,9 +49,12 @@ Never commit values. `.env.example` lists the names.
      (`npx convex data waitlist` against `woozy-starling-17`), not production.
 4. Get approval, then squash-merge. `main` is protected: a pull request and a
    passing `ci` check are required.
-5. Vercel deploys production. Run
-   `SMOKE_EXPECT_ANALYTICS=true npm run smoke -- https://lookpalette.com`
-   and watch Vercel runtime logs for 15 minutes.
+5. Vercel deploys production. Run `npm run smoke -- https://lookpalette.com`
+   and watch Vercel runtime logs for 15 minutes. Third-party analytics are
+   suspended until consent management ships (see `src/lib/app-environment.ts`),
+   so the smoke test requires them to be absent. Once they are restored behind
+   consent, use `SMOKE_EXPECT_ANALYTICS=true`. The self-assessment must never
+   load them in either case.
 
 The build command is pinned to `npm run build` in `vercel.json`, which overrides
 the dashboard setting. `tests/build-safety.test.ts` fails if any install or

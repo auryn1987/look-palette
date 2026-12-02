@@ -23,9 +23,18 @@ export function getAppEnvironment(env: Env = process.env): AppEnvironment {
 }
 
 /**
- * Analytics and advertising pixels only load on the production deployment so
- * previews and local development never send events to production properties.
+ * GA4, the Meta Pixel and Microsoft Clarity are suspended site-wide until
+ * consent management ships (privacy decision, 2026-12-03). Their configuration
+ * stays in `AnalyticsScripts` so they can be restored behind consent. Even then,
+ * the self-assessment stays tracker-free (`src/lib/analytics-routes.ts`).
  */
-export function shouldLoadAnalytics(env: Env = process.env) {
-  return getAppEnvironment(env) === "production";
+export const analyticsSuspended = true;
+
+/**
+ * Analytics and advertising pixels may only load on the production deployment,
+ * so previews and local development never send events to production properties,
+ * and only while they are not suspended.
+ */
+export function shouldLoadAnalytics(env: Env = process.env, suspended: boolean = analyticsSuspended) {
+  return !suspended && getAppEnvironment(env) === "production";
 }

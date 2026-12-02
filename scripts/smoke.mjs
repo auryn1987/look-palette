@@ -4,8 +4,10 @@
 // Usage: node scripts/smoke.mjs [baseUrl]
 //
 // Environment options:
-//   SMOKE_EXPECT_ANALYTICS=true      Require GA/Clarity/Meta scripts (production).
-//                                    Default: require that they are absent.
+//   SMOKE_EXPECT_ANALYTICS=true      Require GA/Clarity/Meta scripts on / (only once
+//                                    they are restored behind consent; they are
+//                                    suspended for now). Default: require that
+//                                    they are absent. The quiz must never have them.
 //   SMOKE_EXPECT_NO_BACKEND=true     Require POST /api/subscribe to return 503,
 //                                    proving an unconfigured server fails closed.
 //   VERCEL_AUTOMATION_BYPASS_SECRET  Sent as x-vercel-protection-bypass for

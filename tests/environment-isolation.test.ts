@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAppEnvironment, shouldLoadAnalytics } from "@/lib/app-environment";
+import { analyticsSuspended, getAppEnvironment, shouldLoadAnalytics } from "@/lib/app-environment";
 import { getConvexUrl, resolveConvexTarget } from "@/lib/convex-server";
 
 const PROD_URL = "https://prod-example-123.convex.cloud";
@@ -32,9 +32,19 @@ describe("getAppEnvironment", () => {
 });
 
 describe("shouldLoadAnalytics", () => {
-  it("only loads analytics on production", () => {
+  it("is suspended everywhere until consent management ships", () => {
+    expect(analyticsSuspended).toBe(true);
     expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(
+      false,
+    );
+  });
+
+  it("only loads analytics on production once restored", () => {
+    expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "production" }, false)).toBe(
       true,
+    );
+    expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "preview" }, false)).toBe(
+      false,
     );
     expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe(
       false,
