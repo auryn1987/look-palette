@@ -50,11 +50,19 @@ Never commit values. `.env.example` lists the names.
 4. Get approval, then squash-merge. `main` is protected: a pull request and a
    passing `ci` check are required.
 5. Vercel deploys production. Run `npm run smoke -- https://lookpalette.com`
-   and watch Vercel runtime logs for 15 minutes. Third-party analytics are
-   suspended until consent management ships (see `src/lib/app-environment.ts`),
-   so the smoke test requires them to be absent. Once they are restored behind
-   consent, use `SMOKE_EXPECT_ANALYTICS=true`. The self-assessment must never
-   load them in either case.
+   and watch Vercel runtime logs for 15 minutes. GA4, Clarity and the Meta
+   Pixel load only in the browser after consent (`src/components/consent/`),
+   so the smoke test requires their markers to be absent from every page's
+   HTML. They are also suspended in production (`analyticsSuspended` in
+   `src/lib/app-environment.ts`), which hides the consent banner. Lifting the
+   suspension needs explicit approval and a browser check of each consent
+   choice on production. The self-assessment must never load them.
+
+Consent modes (`getConsentMode`): production is `off` while suspended and
+`live` after; previews are `inert` (banner and preferences work, no vendor
+ever loads); local builds are `off`, or `mock` with
+`LOOK_PALETTE_E2E_MOCK_ANALYTICS=1` (`npm run build:e2e`), which is ignored on
+Vercel.
 
 The build command is pinned to `npm run build` in `vercel.json`, which overrides
 the dashboard setting. `tests/build-safety.test.ts` fails if any install or

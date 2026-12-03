@@ -5,7 +5,7 @@
 | Lint | ESLint | — | `npm run lint` | Yes |
 | Types | TypeScript | — | `npm run typecheck` | Yes |
 | Unit / policy | Vitest (node) | `tests/*.test.ts` | `npm test` | Yes |
-| Browser | Playwright (Chromium) | `e2e/*.spec.ts` | `npm run build && npm run test:e2e` | Yes |
+| Browser | Playwright (Chromium) | `e2e/*.spec.ts` | `npm run build:e2e && npm run test:e2e` | Yes |
 | Smoke | `scripts/smoke.mjs` | — | `npm run smoke -- <url>` | Yes (local build) |
 
 All of these run in the single required `ci` job (`.github/workflows/ci.yml`).
@@ -46,7 +46,8 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
 | `mobile-navigation.spec.ts` | 390×844 viewport: menu button state, open/close, Escape, backdrop, scroll lock, navigation, no horizontal overflow |
 | `color-picker.spec.ts` | Upload, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical) |
 | `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
-| `analytics.spec.ts` | Five pages: no GA/Clarity/Meta scripts, IDs or globals, and zero third-party requests |
+| `analytics.spec.ts` | Five pages: no GA/Clarity/Meta scripts, IDs or globals, and zero third-party requests before consent |
+| `consent.spec.ts` | Consent banner and preferences with mock vendors: first visit loads nothing and sets no cookie; Accept all, Reject all, analytics only, advertising only; granting later without reload; withdrawal (vendor opt-out calls, first-party cookie removal, reload), also from another tab; invalid, outdated and expired stored choices; one load per document across client-side navigation; leftover vendor cookies removed; the self-assessment and its result hand-off tracker-free under every choice; keyboard order, focus return, inert background, axe (WCAG 2.2 AA) and a 320 px phone layout |
 | `assessment.spec.ts` | Landing page pathways and no photo workflow. All 12 "I know my season" choices reach their guides. Quick path: start, validation, `ok` / `needs-more-answers` / `tie` / `no-clear-match` results. Quick-to-full continuation with answers kept. Back and changing answers. Exit to the season picker. Keyboard-only completion. Neutral Set A/B labels with screen-reader names. axe on question and result screens. Mobile touch at 390 px. No non-GET or answer-bearing requests. Saved progress: off by default, opt-in, resume after reload, delete, and recovery from malformed, unknown-question and out-of-range saved data. Hero links on mobile; early-access wording |
 
 The colour-picker fixture `e2e/fixtures/red-blue.png` is a generated
@@ -68,6 +69,13 @@ production is covered by the smoke test.
 
 - Locally, Playwright reuses a server already listening on port 3100. Stop any
   old server after rebuilding, or the tests will run against stale output.
+- Consent tests need a build with mock vendors: `npm run build:e2e` sets
+  `LOOK_PALETTE_E2E_MOCK_ANALYTICS=1`, so the layout renders the consent
+  manager with placeholder vendor ids. The tests answer every vendor request
+  with a stub (`e2e/consent.spec.ts`), so nothing reaches Google, Microsoft or
+  Meta. With a plain `npm run build` the banner is absent and they fail. They
+  are skipped against an external `E2E_BASE_URL`: previews are `inert` and
+  never load vendors.
 - Analytics gating is decided when pages are **prerendered at build time**
   (the layout is static), not when `next start` runs. To check that the
   analytics test can fail, build and start with `VERCEL=1 VERCEL_ENV=production`

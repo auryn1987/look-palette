@@ -38,8 +38,10 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Mock vendors let the consent tests load "analytics" from stubs. The
+      # flag is ignored on Vercel, so production and previews never use it.
       - name: Build
-        run: npm run build
+        run: npm run build:e2e
 
       - name: Smoke test
         env:

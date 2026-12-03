@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { isTrackerFreePath } from "@/lib/analytics-routes";
+import { isAssessmentContinuation, isTrackerFreePath } from "@/lib/analytics-routes";
 
 describe("tracker-free pages", () => {
   it("covers the self-assessment and nothing else", () => {
@@ -12,11 +12,39 @@ describe("tracker-free pages", () => {
   });
 });
 
+describe("documents that continue the self-assessment", () => {
+  const site = "https://lookpalette.com";
+
+  it("covers the result hand-off and any page opened from the quiz", () => {
+    expect(isAssessmentContinuation(`${site}/palettes/soft-summer?from=assessment`, "")).toBe(true);
+    expect(isAssessmentContinuation(`${site}/palettes/soft-summer?from=assessment`, `${site}/`)).toBe(true);
+    expect(isAssessmentContinuation(`${site}/palettes`, `${site}/tools/seasonal-color-analysis/quiz?mode=quick`)).toBe(true);
+    expect(isAssessmentContinuation(`${site}/tools/seasonal-color-analysis`, `${site}/tools/seasonal-color-analysis/quiz`)).toBe(true);
+  });
+
+  it("does not cover ordinary visits", () => {
+    expect(isAssessmentContinuation(`${site}/palettes/soft-summer`, "")).toBe(false);
+    expect(isAssessmentContinuation(`${site}/palettes/soft-summer`, `${site}/palettes`)).toBe(false);
+    expect(isAssessmentContinuation(`${site}/palettes/soft-summer?from=share`, "")).toBe(false);
+    expect(isAssessmentContinuation(`${site}/palettes`, "https://example.com/tools/seasonal-color-analysis/quiz")).toBe(false);
+    expect(isAssessmentContinuation(`${site}/palettes`, "not a url")).toBe(false);
+  });
+});
+
 describe("Meta Pixel", () => {
   it("turns automatic configuration off before init", () => {
-    const source = readFileSync("src/components/analytics-scripts.tsx", "utf8");
-    const off = source.indexOf("fbq('set', 'autoConfig', false, '930663906200948');");
+    const source = readFileSync("src/components/consent/vendors.ts", "utf8");
+    const off = source.indexOf('w.fbq("set", "autoConfig", false, ids.metaPixel);');
     expect(off).toBeGreaterThan(-1);
-    expect(off).toBeLessThan(source.indexOf("fbq('init'"));
+    expect(off).toBeLessThan(source.indexOf('w.fbq("init"'));
+  });
+});
+
+describe("vendor loading", () => {
+  it("happens only in the consent manager, never in server-rendered markup", () => {
+    const hosts = /googletagmanager\.com\/gtag\/js|clarity\.ms\/tag|fbevents\.js|facebook\.com\/tr/;
+    const files = readdirSync("src", { recursive: true, encoding: "utf8" }).map((file) => `src/${file}`);
+    const loaders = files.filter((file) => /\.(ts|tsx)$/.test(file) && hosts.test(readFileSync(file, "utf8")));
+    expect(loaders).toEqual(["src/components/consent/vendors.ts"]);
   });
 });

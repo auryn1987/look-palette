@@ -4,20 +4,19 @@
 // Usage: node scripts/smoke.mjs [baseUrl]
 //
 // Environment options:
-//   SMOKE_EXPECT_ANALYTICS=true      Require GA/Clarity/Meta scripts on / (only once
-//                                    they are restored behind consent; they are
-//                                    suspended for now). Default: require that
-//                                    they are absent. The quiz must never have them.
 //   SMOKE_EXPECT_NO_BACKEND=true     Require POST /api/subscribe to return 503,
 //                                    proving an unconfigured server fails closed.
 //   VERCEL_AUTOMATION_BYPASS_SECRET  Sent as x-vercel-protection-bypass for
 //                                    protected preview deployments.
 //
+// GA4, Clarity and the Meta Pixel load only in the browser, after consent, so
+// their markers must never be in any page's server HTML, whether analytics
+// are suspended or not. Check that they load after consent in a browser.
+//
 // Only GET requests are sent unless SMOKE_EXPECT_NO_BACKEND is set, so it is
 // safe to run against production.
 
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/+$/, "");
-const expectAnalytics = process.env.SMOKE_EXPECT_ANALYTICS === "true";
 const expectNoBackend = process.env.SMOKE_EXPECT_NO_BACKEND === "true";
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
@@ -65,10 +64,6 @@ const analyticsMarkers = [
   "yb7mjs8mzh",
   "930663906200948",
 ];
-// The analytics component is client-rendered, so only these reach the
-// server HTML on pages that do load analytics.
-const serverRenderedMarkers = ["googletagmanager.com/gtag/js", "930663906200948"];
-
 const failures = [];
 
 function request(path, init = {}) {
@@ -146,20 +141,15 @@ for (const method of ["GET", "POST"]) {
   });
 }
 
-await check(
-  `analytics scripts ${expectAnalytics ? "present" : "absent"} on /`,
-  async () => {
-    const html = await (await request("/")).text();
+await check("analytics absent from the server HTML of /", async () => {
+  const html = await (await request("/")).text();
 
-    for (const marker of expectAnalytics ? serverRenderedMarkers : analyticsMarkers) {
-      if (html.includes(marker) !== expectAnalytics) {
-        throw new Error(
-          `${marker} was ${expectAnalytics ? "missing" : "found"} in the page`,
-        );
-      }
+  for (const marker of analyticsMarkers) {
+    if (html.includes(marker)) {
+      throw new Error(`${marker} was found in the page`);
     }
-  },
-);
+  }
+});
 
 // The self-assessment must never load analytics, even in production.
 await check("analytics scripts absent on the self-assessment", async () => {
