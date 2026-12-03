@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyticsSuspended, getAppEnvironment, shouldLoadAnalytics } from "@/lib/app-environment";
+import { analyticsSuspended, getAppEnvironment, getConsentMode, shouldLoadAnalytics } from "@/lib/app-environment";
 import { getConvexUrl, resolveConvexTarget } from "@/lib/convex-server";
 
 const PROD_URL = "https://prod-example-123.convex.cloud";
@@ -51,6 +51,32 @@ describe("shouldLoadAnalytics", () => {
     );
     expect(shouldLoadAnalytics({ VERCEL: "1" })).toBe(false);
     expect(shouldLoadAnalytics({})).toBe(false);
+  });
+});
+
+describe("getConsentMode", () => {
+  const mock = { LOOK_PALETTE_E2E_MOCK_ANALYTICS: "1" };
+
+  it("shows no banner in production while analytics are suspended", () => {
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production" })).toBe("off");
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production", ...mock })).toBe("off");
+  });
+
+  it("goes live only in production once restored", () => {
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production" }, false)).toBe("live");
+  });
+
+  it("is inert on previews, so they never load vendors", () => {
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "preview" }, false)).toBe("inert");
+    expect(getConsentMode({ VERCEL: "1" }, false)).toBe("inert");
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "preview", ...mock }, false)).toBe("inert");
+  });
+
+  it("uses mock vendors only off Vercel, and only when asked", () => {
+    expect(getConsentMode({})).toBe("off");
+    expect(getConsentMode({ LOOK_PALETTE_E2E_MOCK_ANALYTICS: "true" })).toBe("off");
+    expect(getConsentMode(mock)).toBe("mock");
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "development", ...mock })).toBe("off");
   });
 });
 

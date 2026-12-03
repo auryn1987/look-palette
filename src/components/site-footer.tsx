@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PrivacyChoicesButton } from "@/components/consent/privacy-choices-button";
 import { EarlyAccessForm } from "@/components/early-access-form";
 import { footerGroups, socialLinks } from "@/lib/site-data";
 
-export function SiteFooter() {
+/** `privacyChoices` shows the control that reopens consent preferences. */
+export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolean }) {
   const year = new Date().getFullYear();
 
   return (
@@ -74,8 +76,11 @@ export function SiteFooter() {
           <EarlyAccessForm source="footer" buttonLabel="Get Early Access" />
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-sm text-white/55">
-          &copy; {year} Look Palette. All rights reserved.
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/55">
+          <span>&copy; {year} Look Palette. All rights reserved.</span>
+          {privacyChoices ? (
+            <PrivacyChoicesButton className="min-h-11 text-white/75 underline underline-offset-4 transition hover:text-white" />
+          ) : null}
         </div>
       </div>
     </footer>

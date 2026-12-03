@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { AnalyticsScripts } from "@/components/analytics-scripts";
+import { ConsentManager } from "@/components/consent/consent-manager";
 import { DocumentRouteLog } from "@/components/document-route-log";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { shouldLoadAnalytics } from "@/lib/app-environment";
+import { getConsentMode } from "@/lib/app-environment";
 
 const inter = localFont({
   src: "../../public/fonts/Inter-VariableFont_opsz,wght.ttf",
@@ -37,6 +37,8 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const consentMode = getConsentMode();
+
   return (
     <html
       lang="en"
@@ -53,11 +55,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-full bg-cream text-stone-950">
         <DocumentRouteLog />
-        {shouldLoadAnalytics() ? <AnalyticsScripts /> : null}
+        {/* First in the document, so keyboard users reach the consent banner first. */}
+        {consentMode === "off" ? null : <ConsentManager mode={consentMode} />}
         <div className="flex min-h-full flex-col">
           <SiteHeader />
           <main className="flex-1">{children}</main>
-          <SiteFooter />
+          <SiteFooter privacyChoices={consentMode !== "off"} />
         </div>
       </body>
     </html>
