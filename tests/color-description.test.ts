@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { questions } from "@/lib/assessment";
 import { optionSwatches, questionSwatches } from "@/lib/assessment/swatches";
 import { describeColor, hexToOklch } from "@/lib/color-description";
 
@@ -43,6 +44,22 @@ describe("describeColor", () => {
       const text = describeColor(swatch.hex);
       expect(text, swatch.name).not.toBe("unknown color");
       expect(text, swatch.name).not.toMatch(/\b(warm|cool|bright|muted|clear|dusty)\b/i);
+    }
+  });
+
+  it("never uses another option's undertone word for an illustrative swatch", () => {
+    const words = ["golden", "ash", "rosy", "pink", "peach", "olive", "neutral", "warm", "cool"];
+    for (const questionId of ["hair_colour", "eye_colour", "skin_undertone"]) {
+      const question = questions.find((q) => q.id === questionId)!;
+      for (const [optionId, swatches] of Object.entries(optionSwatches[questionId])) {
+        const label = question.options.find((o) => o.id === optionId)!.label.toLowerCase();
+        for (const swatch of swatches) {
+          const text = describeColor(swatch.hex);
+          for (const word of words) {
+            if (new RegExp(`\\b${word}\\b`).test(text)) expect(label, `${swatch.name}: ${text}`).toContain(word);
+          }
+        }
+      }
     }
   });
 

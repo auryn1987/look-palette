@@ -95,7 +95,8 @@ export function describeColor(hex: string): string {
 
   // Darker or low-intensity oranges and yellows read as browns and beiges.
   if (brownHue) {
-    const tint = h < 50 ? "reddish " : h >= 75 ? "golden " : "";
+    // Tint words only where the colour is clearly tinted, so an ash shade is never called golden.
+    const tint = c < 0.07 ? "" : h < 50 ? "reddish " : h >= 75 ? "yellowish " : "";
     if (l < 0.72 && c < 0.13) return `${lightnessWord(l)} ${c < 0.025 ? "greyish " : tint}brown`;
     if (l >= 0.72 && c < 0.07) return `${lightnessWord(l)} beige`;
   }
