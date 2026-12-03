@@ -147,7 +147,7 @@ test.describe("close-season comparison", () => {
     await answerUntilResult(page, softSummer);
     const comparison = page.getByRole("region", { name: "Compare close seasons" });
     const radios = comparison.getByRole("radio");
-    expect(await radios.count()).toBeGreaterThan(1);
+    await expect(radios.nth(1)).toBeAttached();
 
     const second = await radios.nth(1).getAttribute("value");
     await radios.first().focus();

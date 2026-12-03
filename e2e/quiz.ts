@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { ASSESSMENT_DISCLAIMER } from "@/components/season-quiz/copy";
 import { type Answers, NOT_SURE } from "@/lib/assessment";
 import { expect } from "./test";
 
@@ -7,9 +8,18 @@ export async function choose(page: Page, questionId: string, optionId: string) {
   await page.locator(`label[for="${questionId}-${optionId}"]`).click();
 }
 
+/**
+ * The current question's id, or null once the result is showing. Waits for
+ * one or the other to be on screen: the quiz renders nothing interactive
+ * until it has hydrated and checked the document is tracker-free, so "no
+ * radio buttons yet" must not be mistaken for "the result has appeared"
+ * (that caused intermittent CI failures on slower runners).
+ */
 export async function currentQuestionId(page: Page) {
   const radio = page.locator('form[novalidate] input[type="radio"]').first();
-  if ((await radio.count()) === 0) return null;
+  const result = page.getByText(ASSESSMENT_DISCLAIMER, { exact: true });
+  await expect(radio.or(result).first()).toBeAttached();
+  if (await result.isVisible()) return null;
   return radio.getAttribute("name");
 }
 
