@@ -10,6 +10,7 @@ import {
   optionSwatches,
   questionSwatches,
 } from "@/lib/assessment";
+import { describeColor } from "@/lib/color-description";
 import { cn } from "@/lib/utils";
 
 interface QuestionStepProps {
@@ -23,6 +24,9 @@ interface QuestionStepProps {
   onContinue: () => void;
   onBack: () => void;
   continueLabel: string;
+  /** Whether swatch descriptions are shown on screen (kept across questions by the parent). */
+  describeColors: boolean;
+  onDescribeColorsChange: (value: boolean) => void;
 }
 
 function SwatchRow({ swatches, size = "md" }: { swatches: readonly Swatch[]; size?: "md" | "lg" }) {
@@ -39,8 +43,26 @@ function SwatchRow({ swatches, size = "md" }: { swatches: readonly Swatch[]; siz
   );
 }
 
-function swatchNames(swatches: readonly Swatch[]) {
-  return swatches.map((swatch) => swatch.name).join(", ");
+/**
+ * Plain-language text for a row of swatches, e.g. "Coral: light orange-red;
+ * Camel: light brown". A name that only repeats the option label is left out.
+ */
+function swatchText(swatches: readonly Swatch[], label?: string) {
+  return swatches
+    .map((swatch) =>
+      swatch.name === label ? describeColor(swatch.hex) : `${swatch.name}: ${describeColor(swatch.hex)}`,
+    )
+    .join("; ");
+}
+
+/** Swatch descriptions: always available to screen readers, shown on screen when asked for. */
+function SwatchDescription({ text, visible }: { text: string; visible: boolean }) {
+  return (
+    <>
+      <span className="sr-only">: </span>
+      <span className={visible ? "mt-1 block text-sm leading-6 text-stone-700" : "sr-only"}>{text}</span>
+    </>
+  );
 }
 
 function OptionCard({
@@ -50,6 +72,7 @@ function OptionCard({
   label,
   swatches,
   description,
+  showDescription,
   large,
   onAnswer,
 }: {
@@ -59,6 +82,7 @@ function OptionCard({
   label: string;
   swatches?: readonly Swatch[];
   description?: string;
+  showDescription?: boolean;
   large?: boolean;
   onAnswer: (optionId: string) => void;
 }) {
@@ -86,7 +110,7 @@ function OptionCard({
         <span className="flex items-start justify-between gap-3">
           <span>
             <span className="block text-sm font-semibold text-stone-900 sm:text-base">{label}</span>
-            {description ? <span className="sr-only">{description}</span> : null}
+            {description ? <SwatchDescription text={description} visible={Boolean(showDescription)} /> : null}
           </span>
           <span
             aria-hidden="true"
@@ -114,6 +138,8 @@ export function QuestionStep({
   onContinue,
   onBack,
   continueLabel,
+  describeColors,
+  onDescribeColorsChange,
 }: QuestionStepProps) {
   const comparison = comparisons[question.id];
   const swatchesFor = optionSwatches[question.id] ?? {};
@@ -126,20 +152,26 @@ export function QuestionStep({
   }
 
   // Comparisons show the two sides as neutral "Set A" / "Set B" so neither
-  // the label nor the position hints at an answer. Colour names are
-  // available to screen readers.
+  // the label nor the position hints at an answer. Every swatch has a
+  // plain-language description: always available to screen readers, and on
+  // screen when the visitor asks for it.
   const primaryOptions: { option: AnswerOption; label: string; description?: string }[] = comparison
     ? (["a", "b"] as const).map((side) => {
         const option = question.options.find((candidate) => candidate.id === comparison[side])!;
         return {
           option,
           label: side === "a" ? "Set A" : "Set B",
-          description: `: ${swatchNames(swatchesFor[option.id] ?? [])}`,
+          description: swatchText(swatchesFor[option.id] ?? []),
         };
       })
     : question.options
         .filter((option) => option.id !== NOT_SURE)
-        .map((option) => ({ option, label: option.label }));
+        .map((option) => ({
+          option,
+          label: option.label,
+          description: swatchesFor[option.id] ? swatchText(swatchesFor[option.id], option.label) : undefined,
+        }));
+  const hasSwatches = Boolean(questionSwatches[question.id]) || primaryOptions.some(({ description }) => description);
   const secondaryOptions = question.options.filter(
     (option) => option.id === NOT_SURE || (comparison && option.id === "no_difference"),
   );
@@ -179,10 +211,24 @@ export function QuestionStep({
           </p>
         ) : null}
 
+        {hasSwatches ? (
+          <button
+            type="button"
+            aria-pressed={describeColors}
+            onClick={() => onDescribeColorsChange(!describeColors)}
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+          >
+            <span aria-hidden="true">{describeColors ? "✓" : "+"}</span>
+            Describe colors in words
+          </button>
+        ) : null}
+
         {questionSwatches[question.id] ? (
           <div className="mt-5 max-w-md">
             <SwatchRow swatches={questionSwatches[question.id]} size="lg" />
-            <p className="sr-only">Example colors: {swatchNames(questionSwatches[question.id])}</p>
+            <p className={describeColors ? "mt-2 text-sm leading-6 text-stone-700" : "sr-only"}>
+              Example colors: {swatchText(questionSwatches[question.id])}
+            </p>
           </div>
         ) : null}
 
@@ -195,6 +241,7 @@ export function QuestionStep({
               checked={answer === option.id}
               label={label}
               description={description}
+              showDescription={describeColors}
               swatches={swatchesFor[option.id]}
               large={Boolean(comparison)}
               onAnswer={onAnswer}

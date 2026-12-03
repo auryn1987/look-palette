@@ -1,7 +1,8 @@
 "use client";
 
-import type { ChangeEvent, MouseEvent } from "react";
-import { useRef, useState } from "react";
+import type { ChangeEvent, KeyboardEvent, MouseEvent } from "react";
+import { useId, useRef, useState } from "react";
+import { describeColor } from "@/lib/color-description";
 
 type ColorFormat = "hex" | "rgb" | "hsl" | "hsb";
 
@@ -98,6 +99,44 @@ function convertColor(r: number, g: number, b: number, format: ColorFormat) {
   return rgbToHex(r, g, b);
 }
 
+const MAX_COLORS = 16;
+const START_HELP = "Upload an image, then click it or use the keyboard to sample colors.";
+
+/** Crosshair position as fractions of the image width and height. */
+type Point = { x: number; y: number };
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * The most common colours in an image: pixels are grouped into coarse
+ * colour bins, and each of the largest bins gives its average colour.
+ */
+function mainColors(canvas: HTMLCanvasElement, count: number) {
+  const size = 64;
+  const small = document.createElement("canvas");
+  small.width = size;
+  small.height = size;
+  const context = small.getContext("2d", { willReadFrequently: true });
+  if (!context) return [];
+  context.drawImage(canvas, 0, 0, size, size);
+  const data = context.getImageData(0, 0, size, size).data;
+  const bins = new Map<number, { n: number; r: number; g: number; b: number }>();
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 128) continue;
+    const key = ((data[i] >> 5) << 6) | ((data[i + 1] >> 5) << 3) | (data[i + 2] >> 5);
+    const bin = bins.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+    bin.n++;
+    bin.r += data[i];
+    bin.g += data[i + 1];
+    bin.b += data[i + 2];
+    bins.set(key, bin);
+  }
+  return [...bins.values()]
+    .sort((a, b) => b.n - a.n)
+    .slice(0, count)
+    .map((bin) => rgbToHex(Math.round(bin.r / bin.n), Math.round(bin.g / bin.n), Math.round(bin.b / bin.n)));
+}
+
 function formatHex(hex: string, format: ColorFormat) {
   const red = Number.parseInt(hex.slice(1, 3), 16);
   const green = Number.parseInt(hex.slice(3, 5), 16);
@@ -115,9 +154,11 @@ export function ImageColorPicker() {
   const [format, setFormat] = useState<ColorFormat>("hex");
   const colors = hexColors.map((hex) => formatHex(hex, format));
   const [copied, setCopied] = useState<number | null>(null);
-  const [helpText, setHelpText] = useState(
-    "Upload an image and click anywhere on it to sample a color.",
-  );
+  const [helpText, setHelpText] = useState(START_HELP);
+  const [ready, setReady] = useState(false);
+  const [point, setPoint] = useState<Point>({ x: 0.5, y: 0.5 });
+  const [pointColor, setPointColor] = useState<string | null>(null);
+  const instructionsId = useId();
 
   function redrawDisplay(image: HTMLImageElement) {
     const canvas = canvasRef.current;
@@ -152,6 +193,96 @@ export function ImageColorPicker() {
 
     offscreenContext.drawImage(image, 0, 0);
     offscreenCanvasRef.current = offscreen;
+    setReady(true);
+    moveTo({ x: 0.5, y: 0.5 });
+  }
+
+  function colorAt({ x, y }: Point) {
+    const offscreen = offscreenCanvasRef.current;
+    const context = offscreen?.getContext("2d");
+    if (!offscreen || !context) {
+      return null;
+    }
+    const px = Math.min(offscreen.width - 1, Math.floor(x * offscreen.width));
+    const py = Math.min(offscreen.height - 1, Math.floor(y * offscreen.height));
+    const pixel = context.getImageData(px, py, 1, 1).data;
+    return rgbToHex(pixel[0], pixel[1], pixel[2]);
+  }
+
+  function moveTo(next: Point) {
+    const clamped = { x: clamp(next.x), y: clamp(next.y) };
+    setPoint(clamped);
+    setPointColor(colorAt(clamped));
+  }
+
+  function addColors(colorsToAdd: string[]) {
+    const added: string[] = [];
+    setHexColors((current) => {
+      const next = [...current];
+      for (const color of colorsToAdd) {
+        if (!next.includes(color) && next.length < MAX_COLORS) {
+          next.push(color);
+          added.push(color);
+        }
+      }
+      return next;
+    });
+    return added;
+  }
+
+  function sampleAt(target: Point) {
+    const color = colorAt(target);
+    if (!color) {
+      return;
+    }
+    const full = hexColors.length >= MAX_COLORS;
+    const duplicate = hexColors.includes(color);
+    addColors([color]);
+    setHelpText(
+      full
+        ? `The palette is full (${MAX_COLORS} colors). Remove one to add ${color}.`
+        : duplicate
+          ? `${color} (${describeColor(color)}) is already in your palette.`
+          : `Added ${color}, ${describeColor(color)}.`,
+    );
+  }
+
+  function addMainColors() {
+    const offscreen = offscreenCanvasRef.current;
+    if (!offscreen) {
+      return;
+    }
+    const found = mainColors(offscreen, 6).filter((color) => !hexColors.includes(color));
+    const room = MAX_COLORS - hexColors.length;
+    const added = found.slice(0, room);
+    addColors(added);
+    setHelpText(
+      added.length
+        ? `Added ${added.length} main color${added.length === 1 ? "" : "s"}: ${added
+            .map((color) => `${color} (${describeColor(color)})`)
+            .join(", ")}.`
+        : "No new main colors to add.",
+    );
+  }
+
+  /** Arrow keys move the crosshair (Shift for larger steps); Enter or Space adds its color. */
+  function handleSamplerKey(event: KeyboardEvent<HTMLDivElement>) {
+    const step = event.shiftKey ? 0.1 : 0.01;
+    const moves: Record<string, Point> = {
+      ArrowLeft: { x: point.x - step, y: point.y },
+      ArrowRight: { x: point.x + step, y: point.y },
+      ArrowUp: { x: point.x, y: point.y - step },
+      ArrowDown: { x: point.x, y: point.y + step },
+      Home: { x: 0, y: point.y },
+      End: { x: 1, y: point.y },
+    };
+    if (moves[event.key]) {
+      event.preventDefault();
+      moveTo(moves[event.key]);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      sampleAt(point);
+    }
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -164,7 +295,8 @@ export function ImageColorPicker() {
     setImageSource(objectUrl);
     setHexColors([]);
     setCopied(null);
-    setHelpText("Click the image to capture colors into your custom palette.");
+    setReady(false);
+    setHelpText("Click the image, or move the crosshair with the arrow keys and press Enter, to add colors.");
 
     const image = new window.Image();
     image.onload = () => redrawDisplay(image);
@@ -172,33 +304,13 @@ export function ImageColorPicker() {
   }
 
   function handleCanvasClick(event: MouseEvent<HTMLCanvasElement>) {
-    const canvas = canvasRef.current;
-    const offscreen = offscreenCanvasRef.current;
-    if (!canvas || !offscreen) {
-      return;
-    }
-
-    const displayRect = canvas.getBoundingClientRect();
-    const scaleX = offscreen.width / displayRect.width;
-    const scaleY = offscreen.height / displayRect.height;
-    const x = Math.floor((event.clientX - displayRect.left) * scaleX);
-    const y = Math.floor((event.clientY - displayRect.top) * scaleY);
-    const context = offscreen.getContext("2d");
-
-    if (!context) {
-      return;
-    }
-
-    const pixel = context.getImageData(x, y, 1, 1).data;
-    const nextColor = rgbToHex(pixel[0], pixel[1], pixel[2]);
-
-    setHexColors((current) => {
-      if (current.includes(nextColor) || current.length >= 16) {
-        return current;
-      }
-
-      return [...current, nextColor];
-    });
+    const rect = event.currentTarget.getBoundingClientRect();
+    const target = {
+      x: clamp((event.clientX - rect.left) / rect.width),
+      y: clamp((event.clientY - rect.top) / rect.height),
+    };
+    moveTo(target);
+    sampleAt(target);
   }
 
   async function copyColor(color: string, index: number) {
@@ -220,7 +332,9 @@ export function ImageColorPicker() {
     setImageSource(null);
     setHexColors([]);
     setCopied(null);
-    setHelpText("Upload an image and click anywhere on it to sample a color.");
+    setReady(false);
+    setPointColor(null);
+    setHelpText(START_HELP);
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (canvas && context) {
@@ -267,15 +381,68 @@ export function ImageColorPicker() {
 
         <div className="mt-8 rounded-4xl border border-dashed border-stone-300 bg-white/70 p-4">
           {imageSource ? (
-            <canvas
-              ref={canvasRef}
-              role="img"
-              aria-label="Uploaded image. Click a point to sample its color."
-              className="mx-auto w-full cursor-crosshair rounded-3xl"
-              onClick={handleCanvasClick}
-            />
+            <>
+              <p id={instructionsId} className="mb-3 text-sm leading-6 text-stone-700">
+                Keyboard: focus the image, move the crosshair with the arrow keys (hold Shift for bigger steps),
+                then press Enter or Space to add its color.
+              </p>
+              {/* A two-dimensional control has no native equivalent; role="application" lets
+                  screen readers pass the arrow keys through. */}
+              <div
+                role="application"
+                aria-label="Image color sampler"
+                aria-describedby={instructionsId}
+                tabIndex={0}
+                onKeyDown={handleSamplerKey}
+                className="relative mx-auto w-fit max-w-full rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-ink focus-visible:ring-offset-2"
+              >
+                <canvas
+                  ref={canvasRef}
+                  aria-hidden="true"
+                  className="block max-w-full cursor-crosshair rounded-3xl"
+                  onClick={handleCanvasClick}
+                />
+                {ready ? (
+                  <span
+                    aria-hidden="true"
+                    data-testid="sampler-crosshair"
+                    className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_#000]"
+                    style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
+                  />
+                ) : null}
+              </div>
+              {ready ? (
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                  <p className="flex items-center gap-3 text-sm text-stone-800" aria-live="polite" aria-atomic="true">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block size-8 shrink-0 rounded-full border border-black/20"
+                      style={{ backgroundColor: pointColor ?? "transparent" }}
+                    />
+                    <span>
+                      Crosshair at {Math.round(point.x * 100)}% across, {Math.round(point.y * 100)}% down:{" "}
+                      {pointColor ? `${formatHex(pointColor, format)}, ${describeColor(pointColor)}` : "no color"}
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => sampleAt(point)}
+                    className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!"
+                  >
+                    Add color at crosshair
+                  </button>
+                  <button
+                    type="button"
+                    onClick={addMainColors}
+                    className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!"
+                  >
+                    Add main colors
+                  </button>
+                </div>
+              ) : null}
+            </>
           ) : (
-            <div className="flex h-72 items-center justify-center rounded-3xl bg-stone-100 text-center text-stone-500">
+            <div className="flex h-72 items-center justify-center rounded-3xl bg-stone-100 text-center text-stone-700">
               Upload an image to start sampling colors.
             </div>
           )}
@@ -287,7 +454,7 @@ export function ImageColorPicker() {
           <div>
             <h2 className="text-2xl font-semibold">Picked colors</h2>
             <p className="mt-2 text-sm leading-7 text-stone-600">
-              Up to 16 swatches. Click a swatch label to copy it.
+              Up to {MAX_COLORS} swatches. Select a color value to copy it.
             </p>
           </div>
           {colors.length ? (
@@ -327,10 +494,11 @@ export function ImageColorPicker() {
                       </>
                     )}
                   </button>
+                  <p className="mt-1 text-sm text-stone-700">{describeColor(hexColors[index])}</p>
                   <button
                     type="button"
                     onClick={() => removeColor(index)}
-                    className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500"
+                    className="mt-2 min-h-6 text-xs font-semibold uppercase tracking-[0.14em] text-stone-700"
                   >
                     Remove<span className="sr-only"> {color}</span>
                   </button>

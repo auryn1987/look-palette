@@ -197,6 +197,11 @@ test.describe("keyboard and screen readers", () => {
       const heading = page.getByRole("heading", { level: 2 }).first();
       if (step === 0) await heading.focus();
       await expect(heading).toBeFocused();
+      // Questions with swatches offer "Describe colors in words" before the options.
+      if (await page.getByRole("button", { name: "Describe colors in words" }).count()) {
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("button", { name: "Describe colors in words" })).toBeFocused();
+      }
       await page.keyboard.press("Tab"); // into the radio group
       await page.keyboard.press("ArrowDown"); // select an option
       await expect(page.locator("form[novalidate] input[type=radio]:checked")).toHaveCount(1);
@@ -218,15 +223,44 @@ test.describe("keyboard and screen readers", () => {
 
     await expect(page.locator("label[for='warm_cool_set-warm']")).toContainText("Set A");
     await expect(page.locator("label[for='warm_cool_set-cool']")).toContainText("Set B");
-    await expect(page.getByRole("radio", { name: /^Set A\s*:\s*Coral, Camel, Moss green$/ })).toBeAttached();
+    await expect(
+      page.getByRole("radio", {
+        name: /^Set A\s*:\s*Coral: light orange-red; Camel: light brown; Moss green: medium, soft yellow-green$/,
+      }),
+    ).toBeAttached();
     await expect(page.locator("form[novalidate]")).not.toContainText(/warm|cool/i);
     await expect(page.locator("form[novalidate]")).toContainText("Colors on screens are approximate");
+
+    // Descriptions can be shown on screen; they still never name an answer.
+    const toggle = page.getByRole("button", { name: "Describe colors in words" });
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Rose: light pink; Blue-grey: light, soft blue; Teal green: medium, soft blue-green")).toHaveClass(/sr-only/);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Rose: light pink; Blue-grey: light, soft blue; Teal green: medium, soft blue-green")).toBeVisible();
+    await expect(page.locator("form[novalidate]")).not.toContainText(/warm|cool|bright|muted/i);
+  });
+
+  test("color descriptions stay on across questions once asked for", async ({ page }) => {
+    await page.goto(`${quiz}?mode=quick`);
+    // Off by default: the description is in the option's name, not on screen.
+    await expect(page.getByRole("radio", { name: /^Copper or red\s*:\s*Copper: medium orange-red$/ })).toBeAttached();
+    const copper = page.getByText("Copper: medium orange-red", { exact: true });
+    await expect(copper).toHaveClass(/sr-only/);
+    await page.getByRole("button", { name: "Describe colors in words" }).click();
+    await expect(copper).toBeVisible();
+    await expect(copper).not.toHaveClass(/sr-only/);
+    await page.locator('label[for="hair_colour-copper"]').click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByText("Question 2 of 7")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Describe colors in words" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Icy blue: light, greyish blue; Grey: light grey with a hint of blue")).toBeVisible();
   });
 
   test("question and result screens have no serious accessibility violations", async ({ page }) => {
     await page.goto(`${quiz}?mode=quick`);
     const scan = async () =>
-      (await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze())
+      (await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze())
         .violations.filter((v) => v.impact === "serious" || v.impact === "critical")
         .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
 

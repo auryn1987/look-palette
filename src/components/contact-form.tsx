@@ -72,11 +72,12 @@ export function ContactForm() {
           <span className="text-sm font-semibold text-stone-800">First name</span>
           <input
             name="firstName"
+            autoComplete="given-name"
             value={form.firstName}
             onChange={updateField}
             required
             maxLength={50}
-            className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-brand"
+            className="w-full rounded-2xl border border-stone-500 bg-white px-4 py-3 outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             placeholder="Enter your first name"
           />
         </label>
@@ -84,11 +85,12 @@ export function ContactForm() {
           <span className="text-sm font-semibold text-stone-800">Last name</span>
           <input
             name="lastName"
+            autoComplete="family-name"
             value={form.lastName}
             onChange={updateField}
             required
             maxLength={50}
-            className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-brand"
+            className="w-full rounded-2xl border border-stone-500 bg-white px-4 py-3 outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             placeholder="Enter your last name"
           />
         </label>
@@ -99,10 +101,11 @@ export function ContactForm() {
         <input
           type="email"
           name="email"
+          autoComplete="email"
           value={form.email}
           onChange={updateField}
           required
-          className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-brand"
+          className="w-full rounded-2xl border border-stone-500 bg-white px-4 py-3 outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           placeholder="Enter your email"
         />
       </label>
@@ -116,7 +119,7 @@ export function ContactForm() {
           onChange={updateField}
           required
           maxLength={MAX_MESSAGE_LENGTH}
-          className="w-full rounded-3xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-brand"
+          className="w-full rounded-3xl border border-stone-500 bg-white px-4 py-3 outline-none transition focus:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           placeholder="Tell us what you need help with."
         />
         <p className="text-right text-xs text-stone-500">
@@ -124,11 +127,10 @@ export function ContactForm() {
         </p>
       </label>
 
-      {message ? (
-        <p className={status === "error" ? "text-red-600" : "text-emerald-700"}>
-          {message}
-        </p>
-      ) : null}
+      {/* Always present, so the result is announced when it appears. */}
+      <p role="status" className={status === "error" ? "text-red-600" : "text-emerald-700"}>
+        {message}
+      </p>
 
       <button
         type="submit"
