@@ -190,6 +190,8 @@ test.describe("leaving and choosing a season", () => {
 test.describe("keyboard and screen readers", () => {
   test("the quick assessment can be completed with the keyboard alone", async ({ page }) => {
     await page.goto(`${quiz}?mode=quick`);
+    // Until the quiz has rendered, the first <h2> on the page is a footer heading.
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
 
     for (let step = 0; step < quickQuestionIds.length; step++) {
       const heading = page.getByRole("heading", { level: 2 }).first();
