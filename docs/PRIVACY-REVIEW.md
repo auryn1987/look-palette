@@ -1,6 +1,8 @@
 # Privacy review, proposed policy wording and incident closeout
 
-Prepared 2026-12-04 for owner and legal review. **Nothing here is live.** The
+Prepared 2026-12-04 for owner and legal review; corrected the same day.
+**Internal documentation only. Nothing here is live, and the proposed policy
+wording in §2 is not approved for publication.** The
 published policy (`look-palette-main/src/routes/privacy-policy/+page.svelte`,
 served at `/privacy-policy`) is unchanged. This is not legal advice: items
 marked **[Legal]** need a qualified adviser, and items marked **[Owner]** need
@@ -17,8 +19,11 @@ Baseline facts (verified 2026-12-04 unless stated):
   email, message). Hosting: Vercel. Both providers process data outside
   Australia (United States, per their documentation — **[Legal]** confirm
   regions).
-- Consent management (#11) and accessibility (#12) are draft PRs. Analytics
-  stay suspended until the owner approves restoring them.
+- Consent management (#11) is merged (`bf819b5`, production
+  `dpl_Hx6eNSv5NZpoBL6oqfRGzfNFAACF`) as an installed foundation. It is **not
+  activated**: analytics remain suspended, which also hides the banner and the
+  footer "Privacy choices" control. Analytics stay suspended until the owner
+  approves restoring them.
 
 ## 1. Gaps between the current policy and the implementation
 
@@ -34,7 +39,14 @@ Baseline facts (verified 2026-12-04 unless stated):
 | — | (absent) | No mention of local storage for the consent choice or saved quiz progress; no withdrawal method; no retention periods; no affiliate-link disclosure (needed before Channel3). |
 | 1(a) | "We adhere to the Australian Privacy Principles" | **[Legal]** confirm whether the Privacy Act applies (small-business exemption) and whether GDPR/UK GDPR apply to EU/UK visitors. The promise binds either way. |
 
-## 2. Proposed wording (replaces clause 10; other clauses need the edits in §1)
+## 2. Proposed public wording (replaces clause 10; other clauses need the edits in §1)
+
+**Not ready to publish.** Before publication: confirm a working privacy
+contact address; confirm overseas processing locations for each provider;
+fill in the actual retention settings once the §5 dashboard changes are made;
+and publish only together with consent activation, because the text
+describes a banner that is currently hidden. This section is deliberately
+separate from the incident record in §3–§4.
 
 > **10. Our website**
 >
@@ -95,113 +107,116 @@ Baseline facts (verified 2026-12-04 unless stated):
 Also replace clause 7(a)'s address with a working one (**[Owner]**), and add a
 "Last updated" date.
 
-## 3. The 2–3 December analytics exposure (separate from the policy update)
+## 3. Historical analytics exposure: incident record (established facts)
 
-Facts from the 2026-12-03 investigation (not re-examined; no visitor data or
-recordings were opened for this document):
+Facts from the 2026-12-03 investigation and PR #10. No visitor answers,
+recordings or vendor-side data were opened for this record.
 
-- **Window:** T5 deploy, 2026-12-02 11:56 AEDT, to the #10 deploy,
-  2026-12-03 ≈10:12 AEDT (≈22 hours).
-- **What left the browser:** Clarity received all selected self-assessment
-  answers (via session replay of the quiz DOM). GA4 received the first
-  answer (form-interaction event). Meta received question and option ids
-  but not which option was selected.
-- **What the answers are:** self-described hair, eye and skin colouring and
-  preferences between colour sets. No names, emails or photos were part of
-  the quiz. Vendors hold their usual identifiers (cookies, IP-derived data)
-  alongside.
-- **Contained:** all three vendors suspended site-wide; quiz made
-  structurally tracker-free (#10); verified on production.
+| | |
+|---|---|
+| Start | T5 production deploy, **2026-12-02 11:56 AEDT**: the quiz went live on pages that loaded GA4, Clarity and the Meta Pixel. |
+| Discovery | **2026-12-03**, during pre-release privacy probing, using fixture answers only. The exact time the owner became aware should be recorded from the session/PR timeline **[Owner]**. |
+| Containment | PR #10 (`865bb61`) deployed **2026-12-03 ≈10:12 AEDT**: all three vendors suspended site-wide; the quiz renders only in a document that never loaded a tracker. |
+| Duration | ≈22 hours. |
+| Clarity | Received the self-assessment answers selected during the window (session replay of the quiz page). |
+| GA4 | Received the first answer selected (form-interaction event). |
+| Meta | Received question and option identifiers present on the page, **not** which option was selected. |
+| Data type | Self-described hair, eye and skin colouring and colour-set preferences. No names, emails or photos in the quiz. Vendors also hold their usual identifiers (cookies, IP-derived location, device data). |
+| Visitors affected | **Unknown.** Not established; counting would require opening vendor data. **[Owner]** decide whether an aggregate count (no individual sessions) should be obtained. |
+| Containment evidence | Production probes on 2026-12-03 and 2026-12-04 (desktop and mobile; `dpl_DA6Hq…` and, after #11, `dpl_Hx6eN…`): zero third-party requests, zero cookies, zero tracker globals on the quiz, the hand-off and other pages, including with a stored "accept all" choice. CI fails if any vendor request occurs before consent or on the quiz. |
 
-### Minimal privacy-impact and incident-review checklist
+## 4. Owner decision record (subject to professional advice)
 
-1. [ ] **Record** the timeline, data types, vendors and containment above in
-   an incident log (date, author, evidence links: PR #10, CI runs,
-   production probe output). Do not copy visitor data into it.
-2. [ ] **Applicability [Legal]:** does the Privacy Act 1988 apply (turnover,
-   small-business exemption, the policy's own APP undertaking)? Do GDPR / UK
-   GDPR apply (EU/UK visitors; Clarity's EEA consent mode)?
-3. [ ] **Classification [Legal]:** is self-described skin colouring/undertone
-   "sensitive information" (e.g. racial or ethnic origin) in this context? It
-   was collected for colour matching, but the answer affects the assessment.
-4. [ ] **Notifiable Data Breaches assessment [Legal]** (if the Act applies):
-   was there unauthorised disclosure to a third party, and is serious harm
-   *likely* to a reasonable person? Consider: data type, identifiability by
-   each vendor, vendor contractual limits (processors vs controllers — Meta
-   and Google as independent controllers for some uses), and remedial action
-   taken. Complete within 30 days of awareness (by **2027-01-02**). Record the
-   conclusion and reasoning whichever way it goes. **Do not assume a breach
-   occurred, or that it did not.**
-5. [ ] **GDPR Art. 33 [Legal]** if applicable: 72-hour clock from awareness
-   (2026-12-03) has passed; document why notification was or was not
-   required.
-6. [ ] **Vendor deletion and retention [Owner decisions]** — see §4. Decide
-   whether to request deletion of the window's data, and record what each
-   vendor allows.
-7. [ ] **Transparency [Owner/Legal]:** decide whether to publish a short
-   notice (e.g. on the privacy page) even if not legally required.
-8. [ ] **Prevention (done or in review):** tracker-free quiz (#10); consent
-   gate and continuation safeguard (#11); CI tests that fail if any vendor
-   request occurs pre-consent or on the quiz. Remaining: dashboard hardening
-   (§4) before restoration.
-9. [ ] **Sign-off:** owner approves the incident record and the restoration
-   plan before `analyticsSuspended` is set to false.
+This record distinguishes what is **established** (§3) from what is
+**unresolved**. It does not conclude that the exposure is, or is not, a
+reportable breach under any law.
 
-## 4. Dashboard checklist (owner actions — not performed)
+### 4.1 Time-sensitive legal questions — seek advice promptly
 
-None of these have been changed or verified by this review. Check each
-read-only first and record who changed what.
+1. **Does the Privacy Act 1988 (Cth) apply?** Small-business exemption,
+   turnover, and the effect of the policy's own promise to follow the APPs.
+2. **Was there an "eligible data breach"?** Only relevant if the Act applies.
+   Under the Notifiable Data Breaches scheme, an entity that suspects an
+   eligible breach must take reasonable steps to **complete an assessment
+   within 30 days** of becoming aware of grounds for suspicion. The 30 days
+   is an **assessment timeframe, not a notification deadline**; if a breach is
+   found to be eligible, notification is then required as soon as
+   practicable. If awareness was 2026-12-03, the assessment period would end
+   around **2027-01-02** — that date depends on the awareness date an adviser
+   confirms and on the Act applying at all.
+3. **Do the GDPR / UK GDPR apply** (EU/UK visitors, targeting, establishment)?
+   If so, was this a **personal-data breach** (a disclosure to the vendors
+   beyond what visitors were told and what was lawful), what is the risk to
+   individuals, and is **Article 33** notification to a supervisory authority
+   required? Article 33 runs **72 hours from when the controller becomes
+   aware**. If awareness was ≈10:12 AEDT on 2026-12-03, that period ends
+   ≈**10:12 AEDT on 2026-12-06** — it had **not** expired on 2026-12-04. The
+   actual awareness point (when there was reasonable certainty that a breach
+   occurred) is itself a legal question. **This is the most urgent item.**
+4. **Classification:** is self-described skin colouring "sensitive
+   information" (Privacy Act) or special-category data (GDPR) in this
+   context?
+5. **Vendor roles:** for each vendor, processor or independent controller?
+   This affects both breach analysis and deletion options.
+6. **Notification decision:** whether affected individuals and/or a regulator
+   must (or should voluntarily) be told. Visitors cannot be identified
+   directly by Look Palette, so any individual notice would likely be a
+   public statement — **[Legal]** confirm.
 
-**Google Analytics 4 (property for `G-VH7XSDP7VY`)**
+### 4.2 Vendor deletion, retention and preservation
 
-- [ ] Data stream → Enhanced measurement → **Form interactions: off** (it
-  sent the first answer). Keep page views; review scrolls, outbound clicks,
-  site search.
-- [ ] Data stream → Redact data: enable **query-parameter redaction** for
-  `from` (belt-and-braces for the hand-off marker), and email redaction.
-- [ ] Data settings → Data retention: **2 months** (minimum) for event data
-  unless there is a reason for longer.
-- [ ] Data collection: **Google signals off**; ads personalisation off for
-  all regions (the code also sends these, but the property setting governs).
-- [ ] Product links: confirm no Google Ads / other links that would share
-  data.
-- [ ] Decide on a **Data deletion request** covering 2026-12-02 to
-  2026-12-03 for the affected event/parameter **[Owner]**.
+| Vendor | Targeted deletion supported? (vendor docs, 2026-12-04) | Retention | Note |
+|---|---|---|---|
+| GA4 | **Yes.** Data deletion requests by date range and selected events/parameters (Editor role). Data must be **more than 12 days old**; 7-day cancellable grace period; 7–63 days to process; irreversible. Deleted text becomes "(data deleted)"; event counts remain. | Event-level data per the retention setting (2 or 14 months standard); aggregated reports are not affected by retention. | Earliest request covering 2026-12-03 data: after ≈2026-12-15. |
+| Clarity | **No.** Vendor FAQ: "You can't delete data without deleting the project." Specific recordings cannot be deleted. | Recordings ≈**30 days** from recording; favourited/sampled recordings and heatmaps kept longer (FAQ; verify). | Window recordings expire ≈2027-01-01 to 01-02 unless favourited. |
+| Meta | **Not verified.** No documented per-event deletion was found in this review. | Not verified. | Received ids only, not selections. |
 
-**Microsoft Clarity (project `yb7mjs8mzh`)**
+**Preservation:** deletion (GA4 request, Clarity project deletion) and
+Clarity's automatic 30-day expiry both destroy evidence. If legal advice
+requires preserving a record (e.g. for a regulator), decide **before**
+requesting deletion and before ≈2027-01-01, and preserve the minimum needed:
+aggregate counts and settings screenshots, not individual answers or
+recordings. If no preservation is required, letting Clarity expire and
+requesting the GA4 deletion is the least intrusive path.
 
-- [ ] Settings → Masking: **Strict**.
-- [ ] Settings → Consent / cookies: require consent (the site now sends
-  `consentv2`); confirm behaviour for non-EEA visitors.
-- [ ] Settings → IP blocking / URL exclusions: exclude
-  `/tools/seasonal-color-analysis/quiz*` as a second safeguard.
-- [ ] Confirm no recordings from the window are **favourited or labelled**
-  (these are kept longer than the standard retention) — check counts only,
-  do not watch recordings.
-- [ ] Decide whether to delete the window's recordings or the project's data
-  and let standard retention expire **[Owner]**; record Clarity's stated
-  retention period (UNVERIFIED here).
+### 4.3 Decisions required
 
-**Meta Events Manager (pixel `930663906200948`)**
+| # | Decision | Owner | Depends on | By |
+|---|---|---|---|---|
+| D1 | Engage adviser on 4.1 (GDPR first) | Owner | — | before 2026-12-06 if GDPR may apply |
+| D2 | Record the confirmed awareness date/time | Owner + adviser | — | with D1 |
+| D3 | Preserve anything? What, minimally? | Owner | D1 | before any deletion; before ≈2027-01-01 |
+| D4 | GA4 deletion request for 2026-12-02/03 parameters | Owner | D3 | from ≈2026-12-15 |
+| D5 | Clarity: let recordings expire, or delete the project | Owner | D3 | before ≈2027-01-01 |
+| D6 | Meta: confirm whether any deletion route exists | Owner | — | — |
+| D7 | Notify regulator(s) / individuals / publish a notice | Owner | D1, D2 | per advice |
+| D8 | Sign off the incident record | Owner | D1–D7 | before analytics are restored |
 
-- [ ] Settings → **Automatic advanced matching: off**.
-- [ ] Settings → **Track events automatically without code: off** (the code
-  sets `autoConfig` false, but turn off the dashboard default too).
-- [ ] Review custom conversions/events that might use URL rules on
-  `/tools/seasonal-color-analysis` or `?from=assessment`; remove them.
-- [ ] Decide on any data deletion request to Meta for the window **[Owner]**
-  (Meta does not offer per-event deletion in Events Manager; record what is
-  possible).
+## 5. Owner dashboard checklist (manual, not performed)
 
-**Vercel / Convex**
+No setting below was viewed or changed in this review; "current state" is
+**unverified** for every item. Check read-only first and record who changed
+what and when. Do not change anything without approval.
 
-- [ ] Vercel Web Analytics and Speed Insights: confirm off (not used).
-- [ ] Convex: no change. Production counts unchanged at waitlist 187,
-  contactMessages 26 (2026-12-04).
+| Vendor | Setting (where) | Target | Effect |
+|---|---|---|---|
+| GA4 | Admin → Data streams → web stream → Enhanced measurement → **Form interactions** | Off | Stops form-field events like the one that captured the first answer. |
+| GA4 | Data stream → Events → **Redact data** → URL query parameters | On, parameter `from` (keep email redaction on) | Best-effort removal of `?from=assessment` from page_location/page_referrer. |
+| GA4 | Admin → Data collection and modification → **Data retention** | 2 months (event and user data) | Shortest standard retention for explorations; aggregated reports unaffected. |
+| GA4 | Admin → Data collection → **Google signals** | Off | No cross-device/ads-identifier data. |
+| GA4 | Admin → Data collection → **Ads personalisation** (all regions) | Off | Matches the code's `allow_ad_personalization_signals: false`. |
+| GA4 | Admin → Product links | None linked (or record which) | No sharing to Ads or other products. |
+| Clarity | Settings → **Masking** | Strict | Masks all text by default. |
+| Clarity | Settings → Setup / **Cookies / consent** | Require consent | Matches the site's `consentv2` calls. |
+| Clarity | Recordings: favourites/labels from 2026-12-02/03 | Count only; none kept | Favourites outlive the 30-day expiry. Do not open recordings. |
+| Clarity | Page exclusion | None needed in dashboard | Clarity documents exclusion only by not loading the tag; the site never loads it on the quiz. |
+| Meta | Events Manager → pixel → Settings → **Automatic advanced matching** | Off | Stops hashed form-field values being sent. |
+| Meta | Events Manager → pixel → Settings → **Track events automatically without code** | Off | Matches the code's `autoConfig` false. |
+| Meta | Custom conversions / rules on quiz or `?from=assessment` URLs | None | No assessment-derived audiences. |
 
-## 5. Release gate for restoring analytics
+## 6. Release gate for restoring analytics
 
-All of: #11 merged; policy wording approved and published; §4 complete;
-incident checklist steps 2–6 decided; an approved PR setting
+All of: #11 merged (done); policy wording approved and published; §5 complete;
+the §4 decisions made; an approved PR setting
 `analyticsSuspended = false`; a production browser check of every consent
 state and of the quiz and hand-off with mock-free but answer-free probes.
