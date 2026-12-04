@@ -46,6 +46,8 @@ jobs:
       - name: Smoke test
         env:
           SMOKE_EXPECT_NO_BACKEND: "true"
+          # A CI build is not production, so the preview-only shop is served.
+          SMOKE_EXPECT_SHOP_PREVIEW: "true"
         run: |
           npm run start -- --port 3000 > next-start.log 2>&1 &
           npm run smoke -- http://localhost:3000 || (cat next-start.log; exit 1)

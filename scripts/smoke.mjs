@@ -8,6 +8,10 @@
 //                                    proving an unconfigured server fails closed.
 //   VERCEL_AUTOMATION_BYPASS_SECRET  Sent as x-vercel-protection-bypass for
 //                                    protected preview deployments.
+//   SMOKE_EXPECT_SHOP_PREVIEW=true   Expect the preview-only shop (/shop) to be
+//                                    served, noindexed. Use for previews and
+//                                    local builds. By default the shop must
+//                                    404, as it does in production.
 //
 // GA4, Clarity and the Meta Pixel load only in the browser, after consent, so
 // their markers must never be in any page's server HTML, whether analytics
@@ -19,6 +23,8 @@
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/+$/, "");
 const expectNoBackend = process.env.SMOKE_EXPECT_NO_BACKEND === "true";
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const expectShopPreview = process.env.SMOKE_EXPECT_SHOP_PREVIEW === "true";
+const shopRoutes = ["/shop", "/shop/warm-autumn", "/shop/warm-autumn/product/fx-wool-coat"];
 
 const paletteSlugs = [
   "clear-spring",
@@ -140,6 +146,32 @@ for (const method of ["GET", "POST"]) {
     );
   });
 }
+
+// Shop Your Palette is a preview-only prototype with synthetic data.
+for (const route of shopRoutes) {
+  if (expectShopPreview) {
+    await check(`GET ${route} -> 200, noindex`, async () => {
+      const response = await request(route);
+      expectStatus(response, 200);
+      if (response.headers.get("x-robots-tag") !== "noindex, nofollow") {
+        throw new Error(`X-Robots-Tag was ${response.headers.get("x-robots-tag")}`);
+      }
+      if (!(await response.text()).includes('<meta name="robots" content="noindex, nofollow"/>')) {
+        throw new Error("robots meta tag missing");
+      }
+    });
+  } else {
+    await check(`GET ${route} -> 404 (shop not released)`, async () => {
+      expectStatus(await request(route), 404);
+    });
+  }
+}
+
+await check("sitemap does not list the shop", async () => {
+  if ((await (await request("/sitemap.xml")).text()).includes("/shop")) {
+    throw new Error("/shop found in sitemap.xml");
+  }
+});
 
 await check("analytics absent from the server HTML of /", async () => {
   const html = await (await request("/")).text();
