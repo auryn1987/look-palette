@@ -122,7 +122,9 @@ recordings or vendor-side data were opened for this record.
 | GA4 | Received the first answer selected (form-interaction event). |
 | Meta | Received question and option identifiers present on the page, **not** which option was selected. |
 | Data type | Self-described hair, eye and skin colouring and colour-set preferences. No names, emails or photos in the quiz. Vendors also hold their usual identifiers (cookies, IP-derived location, device data). |
-| Visitors affected | **Unknown.** Not established; counting would require opening vendor data. **[Owner]** decide whether an aggregate count (no individual sessions) should be obtained. |
+| Visitors recorded | **Owner-reported, 2026-12-04:** analytics showed **four recorded visitors, all located in Australia**, during 2026-12-02 to 2026-12-03. This is an aggregate figure reported by the owner. It was not independently checked for this record, and no individual session was opened. |
+| Not established | Who the four visitors were (for example, whether any were the owner or people testing the site). Whether any of them used the quiz, or how far they got. Which vendor report the figure came from, and whether it covers the exact exposure window (11:56 AEDT 2 Dec to ≈10:12 AEDT 3 Dec). The location comes from the vendor's IP-based estimate, which can be wrong (for example, with a VPN). **[Owner]** record the report's source and date range if they are available. |
+| Owner assessment | **Owner, 2026-12-04:** the four visitors were most likely the owner testing the live site. The owner considers the exposure resolved and has decided to take no further incident action (no adviser, notification or vendor deletion). This is the owner's assessment and decision; the visitors' identities were not otherwise confirmed. |
 | Containment evidence | Production probes on 2026-12-03 and 2026-12-04 (desktop and mobile; `dpl_DA6Hq…` and, after #11, `dpl_Hx6eN…`): zero third-party requests, zero cookies, zero tracker globals on the quiz, the hand-off and other pages, including with a stored "accept all" choice. CI fails if any vendor request occurs before consent or on the quiz. |
 
 ## 4. Owner decision record (subject to professional advice)
@@ -132,6 +134,15 @@ This record distinguishes what is **established** (§3) from what is
 reportable breach under any law.
 
 ### 4.1 Time-sensitive legal questions — seek advice promptly
+
+The owner-reported count in §3 (four visitors, all located in Australia) is
+input for the adviser. It does **not** settle any question below. It does not
+show that no EU or UK visitor was affected, because location is an IP-based
+estimate and the figure was not independently checked. It does not show that
+anyone's answers were or were not disclosed, because quiz usage is
+unconfirmed. Nor does a small number decide whether notification is required.
+Treat questions 1–6, including the GDPR deadline in question 3, as still open
+until advice is received.
 
 1. **Does the Privacy Act 1988 (Cth) apply?** Small-business exemption,
    turnover, and the effect of the policy's own promise to follow the APPs.
@@ -191,6 +202,12 @@ requesting the GA4 deletion is the least intrusive path.
 | D6 | Meta: confirm whether any deletion route exists | Owner | — | — |
 | D7 | Notify regulator(s) / individuals / publish a notice | Owner | D1, D2 | per advice |
 | D8 | Sign off the incident record | Owner | D1–D7 | before analytics are restored |
+
+**Owner decision, 2026-12-04:** based on the §3 assessment, the owner closed
+the incident with no further action on D1–D7. D8 is signed off by that
+decision. The vendor data from the window will age out under each vendor's
+normal retention (Clarity ≈30 days). Analytics stay suspended until §6 is
+met.
 
 ## 5. Owner dashboard checklist (manual, not performed)
 
