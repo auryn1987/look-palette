@@ -33,6 +33,7 @@ const forbidden: Array<[string, RegExp]> = [
   ["internal migration wording", /\bmigrat(ion|ed)\b|next\.js rebuild/i],
   ["internal implementation detail", /\bsupabase\b/i],
   ["email address with the brand name as its domain", /\w@look ?palette(?!\w|\.\w)/i],
+  ["public contact address other than hey@lookpalette.com", /\b(?!hey@)[\w.+-]+@lookpalette\.com/i],
 ];
 
 describe("public content", () => {
