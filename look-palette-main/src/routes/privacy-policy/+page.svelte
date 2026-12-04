@@ -133,7 +133,7 @@
 				with the provisions of the Privacy Act 1988 (Cth). A small administrative fee may be payable
 				for the provision of information. If you would like a copy of the information, that we hold
 				about you or believe that any information we hold on you is inaccurate, out of date,
-				incomplete, irrelevant or misleading, please email us at hey@LOOK PALETTE.
+				incomplete, irrelevant or misleading, please email us at <a href="mailto:hey@lookpalette.com" class="underline underline-offset-2">hey@lookpalette.com</a>.
 				<br /><br />
 				(b) We reserve the right to refuse to provide you with information that we hold about you, in
 				certain circumstances set out in the Privacy Act.
