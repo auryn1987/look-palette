@@ -168,7 +168,7 @@
 				<br /><br />
 				(c) In order to make a Warranty Claim during the Warranty Period, you must provide proof of purchase
 				to LOOK PALETTE showing the date of purchase of the Products, provide a description of the Products
-				and the price paid for the Products by sending written notice to LOOK PALETTE via email at contact@lookpalette.com.
+				and the price paid for the Products by sending written notice to LOOK PALETTE via email at hey@lookpalette.com.
 				<br /><br />
 				(d) Where the Warranty Claim is accepted then LOOK PALETTE will, at its sole discretion, either
 				repair or replace any defective Products or part thereof with a new or remanufactured equivalent
@@ -208,7 +208,7 @@
 				- (i) contact the Delivery Service Provider directly to request a refund or to claim on any insurance
 				options available; and
 				<br />
-				- (ii) contact us by sending an email to contact@lookpalette.com outlining in what way the Products
+				- (ii) contact us by sending an email to hey@lookpalette.com outlining in what way the Products
 				were damaged in transit so we are able to determine if the Delivery Service Provider should be
 				removed from the Purchase Services.
 			</p>
