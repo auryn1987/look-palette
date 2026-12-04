@@ -112,9 +112,16 @@ note under every comparison repeats it.
 
 ## Accessibility
 
-- **No colour-only information.** Every option has a text label. Comparison
-  swatch names (e.g. "Set A: Coral, Camel, Moss green") are exposed to
-  screen readers, while the visible "Set A/Set B" labels stay neutral.
+- **No colour-only information.** Every option has a text label. Every
+  swatch also has a plain-language description generated from its colour
+  (`describeColor` in `src/lib/color-description.ts`), e.g. "Set A: Coral:
+  light orange-red; Camel: light brown; Moss green: medium, soft
+  yellow-green". Descriptions are always in the option's accessible name.
+  Sighted visitors can show them with "Describe colors in words"; it is off by
+  default, so the visible "Set A/Set B" labels stay neutral. Descriptions
+  never use an answer's words (warm, cool, bright, muted, clear, dusty), which
+  `tests/color-description.test.ts` enforces. They are presentation only and
+  do not affect scoring.
 - **Colour-vision deficiency.** The red/green-based comparisons (warm/cool,
   bright/muted) may be hard to judge with protan or deutan vision. The light
   vs deep pair, the black/white pair and the "Not sure" option keep the

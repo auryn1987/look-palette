@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 const UTM_STORAGE_KEY = "look-palette-utms";
 
@@ -84,6 +84,7 @@ export function EarlyAccessForm({
     "idle",
   );
   const [message, setMessage] = useState("");
+  const id = useId();
 
   useEffect(() => {
     getUtmParameters();
@@ -132,20 +133,30 @@ export function EarlyAccessForm({
   }
 
   const isDark = theme === "dark";
+  const inputId = `${id}-email`;
+  const messageId = `${id}-message`;
 
   return (
-    <form className="space-y-3" onSubmit={handleSubmit}>
+    <form className="space-y-3" onSubmit={handleSubmit} aria-busy={status === "saving"}>
+      <label htmlFor={inputId} className={isDark ? "block text-sm font-semibold text-white/85" : "block text-sm font-semibold text-stone-800"}>
+        Email address
+      </label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
+          id={inputId}
           type="email"
+          name="email"
+          autoComplete="email"
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder={placeholder}
+          aria-describedby={message ? messageId : undefined}
+          aria-invalid={status === "error" ? true : undefined}
           className={
             isDark
-              ? "w-full rounded-full border border-white/15 bg-white/6 px-5 py-3 text-white placeholder:text-white/45 outline-none transition focus:border-white/40"
-              : "w-full rounded-full border border-stone-300 bg-white px-5 py-3 text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-ink"
+              ? "w-full rounded-full border border-white/40 bg-white/6 px-5 py-3 text-white placeholder:text-white/60 outline-none transition focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+              : "w-full rounded-full border border-stone-500 bg-white px-5 py-3 text-stone-900 placeholder:text-stone-500 outline-none transition focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           }
         />
         <button
@@ -160,9 +171,11 @@ export function EarlyAccessForm({
           {status === "saving" ? "Submitting..." : buttonLabel}
         </button>
       </div>
-      {message ? (
-        <p
-          className={
+      {/* Always present, so the result is announced when it appears. */}
+      <p
+        id={messageId}
+        role="status"
+        className={
             status === "error"
               ? isDark
                 ? "text-sm text-red-300"
@@ -170,11 +183,10 @@ export function EarlyAccessForm({
               : isDark
                 ? "text-sm text-emerald-300"
                 : "text-sm text-emerald-700"
-          }
-        >
-          {message}
-        </p>
-      ) : null}
+        }
+      >
+        {message}
+      </p>
     </form>
   );
 }

@@ -62,6 +62,8 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const [resumeDismissed, setResumeDismissed] = useState(false);
+  // Display preference only: never saved, never part of the answers.
+  const [describeColors, setDescribeColors] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const savedRaw = useSavedProgressRaw();
   const savedState = readSavedProgress(savedRaw);
@@ -247,6 +249,8 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
           onContinue={proceed}
           onBack={back}
           continueLabel="Continue"
+          describeColors={describeColors}
+          onDescribeColorsChange={setDescribeColors}
         />
       ) : result ? (
         <ResultStep

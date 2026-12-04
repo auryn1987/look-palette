@@ -13,7 +13,7 @@ test.describe("image color picker", () => {
 
   async function uploadAndSample(page: import("@playwright/test").Page) {
     await page.getByLabel("Upload image").setInputFiles(fixture);
-    const canvas = page.getByRole("img", { name: /Click a point to sample/ });
+    const canvas = page.getByRole("application", { name: "Image color sampler" }).locator("canvas");
     await expect(canvas).toBeVisible();
     // Wait until the image has been drawn at its display size.
     await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.width)).toBe(200);
@@ -106,8 +106,56 @@ test.describe("image color picker", () => {
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
 
     await expect(page.locator("[aria-live='polite']")).toHaveText(
-      "Upload an image and click anywhere on it to sample a color.",
+      "Upload an image, then click it or use the keyboard to sample colors.",
     );
+  });
+
+  test("samples colors with the keyboard alone", async ({ page }) => {
+    await uploadAndSample(page);
+    const sampler = page.getByRole("application", { name: "Image color sampler" });
+    await expect(sampler).toHaveAccessibleDescription(/arrow keys/);
+
+    // Reach the sampler with Tab from the upload control's surroundings.
+    await sampler.focus();
+    await expect(sampler).toBeFocused();
+    const readout = page.getByText(/^Crosshair at/);
+    await expect(readout).toHaveText("Crosshair at 50% across, 50% down: #0000FF, medium, vivid blue");
+
+    // Shift+Left moves 10% at a time: from 50% to 20%, the red half.
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+    await expect(readout).toHaveText("Crosshair at 20% across, 50% down: #FF0000, medium, vivid red");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("End");
+    await expect(readout).toContainText("100% across");
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("button", { name: /^Copy #/ })).toHaveText(["Copy #FF0000", "Copy #0000FF"]);
+    await expect(page.locator("p[aria-live='polite']").first()).toHaveText("#0000FF (medium, vivid blue) is already in your palette.");
+    await expect(page.getByText("medium, vivid red", { exact: true })).toBeVisible();
+
+    // The crosshair is drawn where the keyboard put it.
+    const box = (await sampler.boundingBox())!;
+    const mark = (await page.getByTestId("sampler-crosshair").boundingBox())!;
+    expect(Math.abs(mark.x + mark.width / 2 - (box.x + box.width))).toBeLessThan(2);
+  });
+
+  test("adds colors without pointing: crosshair button and main colors", async ({ page }) => {
+    await uploadAndSample(page);
+    await page.getByRole("button", { name: "Add color at crosshair" }).click();
+    await expect(page.getByRole("button", { name: /^Copy #/ })).toHaveText(["Copy #0000FF"]);
+    await page.getByRole("button", { name: "Add main colors" }).click();
+    await expect(page.getByRole("button", { name: /^Copy #/ })).toHaveText(["Copy #0000FF", "Copy #FF0000"]);
+    await expect(page.locator("p[aria-live='polite']").first()).toHaveText("Added 1 main color: #FF0000 (medium, vivid red).");
+  });
+
+  test("works at phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await uploadAndSample(page);
+    for (const name of ["Add color at crosshair", "Add main colors"]) {
+      await expect(page.getByRole("button", { name })).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test("has no serious accessibility violations", async ({ page }) => {
@@ -116,7 +164,7 @@ test.describe("image color picker", () => {
 
     const results = await new AxeBuilder({ page })
       .include("main .space-y-8")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     const serious = results.violations
       .filter((violation) => violation.impact === "serious" || violation.impact === "critical")

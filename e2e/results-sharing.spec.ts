@@ -27,7 +27,7 @@ function answerTokens(answers: Answers) {
   return Object.entries(answers).flatMap(([question, option]) => [question, `${question}=${option}`]);
 }
 
-/** Axe scan of T6 regions. (The guide page has a pre-existing eyebrow contrast issue, tracked separately.) */
+/** Axe scan of T6 regions. Whole pages are scanned in accessibility.spec.ts. */
 async function scan(page: Page, selector = "main") {
   return (await new AxeBuilder({ page }).include(selector).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze())
     .violations.filter((v) => v.impact === "serious" || v.impact === "critical")

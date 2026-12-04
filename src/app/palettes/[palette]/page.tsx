@@ -147,8 +147,14 @@ export default async function PaletteDetailPage({
             }
           />
         </div>
-        <div className="shell relative py-20 sm:py-24">
-          <div className="max-w-6xl">
+        <div className="shell relative py-12 sm:py-24">
+          {/* The panel keeps the text readable over any part of the photo
+              (WCAG 1.4.3): at least 5.7:1 even over pure white or black. */}
+          <div
+            className={`max-w-4xl rounded-4xl p-6 backdrop-blur-sm sm:p-8 ${
+              useLightHeaderText ? "bg-black/60" : "bg-white/85"
+            }`}
+          >
             <h1
               id="palette-heading"
               tabIndex={-1}
@@ -167,7 +173,7 @@ export default async function PaletteDetailPage({
             </p>
             <p
               className={`mt-5 max-w-5xl text-lg leading-8 ${
-                useLightHeaderText ? "text-white/75" : "text-black/75"
+                useLightHeaderText ? "text-white" : "text-stone-900"
               }`}
             >
               {detail.description}
