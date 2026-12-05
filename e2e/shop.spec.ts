@@ -4,7 +4,12 @@ import { expect, paletteSlugs, test } from "./test";
 // Shop Your Palette: preview-only prototype with synthetic fixtures. These
 // tests run against local builds, where the shop is enabled; production 404s
 // are covered by the smoke test and tests/shop-preview-safety.test.ts.
-test.skip(Boolean(process.env.E2E_BASE_URL), "the shop is preview-only; production must 404 (see smoke)");
+// External targets 404 the shop unless they are a preview build with the shop
+// enabled, which E2E_SHOP_PREVIEW=1 declares (e.g. the Cloudflare Worker in CI).
+test.skip(
+  Boolean(process.env.E2E_BASE_URL) && process.env.E2E_SHOP_PREVIEW !== "1",
+  "the shop is preview-only; production must 404 (see smoke)",
+);
 
 const phone = { width: 390, height: 844 };
 

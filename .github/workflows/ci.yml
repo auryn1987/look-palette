@@ -102,15 +102,18 @@ jobs:
           npm run smoke -- http://localhost:3200 || (cat worker-production.log; exit 1)
           kill %1
 
+      # With the synthetic shop, which only a preview build may serve.
       - name: Build (staging target)
         env:
           LOOK_PALETTE_ENV: preview
+          LOOK_PALETTE_SHOP_PREVIEW: "1"
         run: npm run build:cloudflare
 
       - name: Smoke test (staging target)
         env:
           SMOKE_EXPECT_NO_BACKEND: "true"
           SMOKE_EXPECT_NOINDEX: "true"
+          SMOKE_EXPECT_SHOP_PREVIEW: "true"
         run: |
           npm run preview:cloudflare -- --port 3200 > worker-staging.log 2>&1 &
           npm run smoke -- http://localhost:3200 || (cat worker-staging.log; exit 1)
@@ -122,6 +125,7 @@ jobs:
       - name: Browser tests (staging Worker)
         env:
           E2E_BASE_URL: http://localhost:3200
+          E2E_SHOP_PREVIEW: "1"
         run: npm run test:e2e
 
       - name: Upload Playwright report
