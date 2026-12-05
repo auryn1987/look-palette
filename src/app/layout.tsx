@@ -9,7 +9,9 @@ import { SiteHeader } from "@/components/site-header";
 import { getConsentMode } from "@/lib/app-environment";
 
 const inter = localFont({
-  src: "../../public/fonts/Inter-VariableFont_opsz,wght.ttf",
+  // A copy without the comma: Cloudflare static assets redirect a raw comma
+  // in a path to %2C, which costs a round trip on first load.
+  src: "./fonts/Inter-VariableFont_opsz-wght.ttf",
   variable: "--font-inter",
   weight: "100 900",
   display: "swap",
