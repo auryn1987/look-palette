@@ -1,0 +1,95 @@
+/**
+ * Where shop products come from.
+ *
+ * The interface is shaped for Channel3 (product ids, per-variant option
+ * selection, offers refreshed at display time) but only the synthetic
+ * fixture provider exists. There is no Channel3 client, API key or network
+ * request in this codebase yet; see docs/SHOP-ARCHITECTURE.md.
+ *
+ * Providers receive only a category or product id. They never receive the
+ * visitor's season, assessment answers or anything else about the visitor:
+ * seasonal matching happens on our side, after the products arrive.
+ */
+
+import { fixtureProducts } from "./fixtures";
+import type { Offer, Product, ProviderId, ShopCategorySlug } from "./types";
+
+export interface ShopProvider {
+  readonly id: ProviderId;
+  /** True when records are development fixtures that must be labelled as such. */
+  readonly synthetic: boolean;
+  /** Curated products in a category. Live: a fixed list of curated product ids, not open search. */
+  listProducts(category: ShopCategorySlug): Promise<Product[]>;
+  getProduct(productId: string): Promise<Product | null>;
+  /**
+   * Current offers for the given variants of one product. Live: fetched at
+   * display time (Channel3 product detail is free and its offers, prices and
+   * buy links must be refreshed before they are shown).
+   */
+  getOffers(productId: string, variantIds: string[]): Promise<Offer[]>;
+}
+
+/** Preview-only states for reviewing the empty and error UI. */
+export type FixtureScenario = "normal" | "empty" | "error";
+
+export function isFixtureScenario(value: unknown): value is FixtureScenario {
+  return value === "normal" || value === "empty" || value === "error";
+}
+
+/** Small, stable hash so synthetic offers are the same on every render. */
+function hash(text: string) {
+  let value = 2166136261;
+  for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
+  return value >>> 0;
+}
+
+/**
+ * A synthetic offer. Prices and stock are generated from the variant id so
+ * that layouts can be reviewed; they are never real and the UI says so.
+ * `destination` is always null: the preview never links to a retailer.
+ */
+export function syntheticOffer(variantId: string): Offer {
+  const h = hash(variantId);
+  return {
+    variantId,
+    merchant: `Sample Retailer ${"ABC"[h % 3]}`,
+    price: { amountMinor: (29 + (h % 17) * 10) * 100, currency: "USD" },
+    // Roughly one variant in seven is out of stock, to exercise fallbacks.
+    availability: h % 7 === 0 ? "out-of-stock" : "in-stock",
+    destination: null,
+    fetchedAt: "2026-12-05T00:00:00.000Z",
+    synthetic: true,
+  };
+}
+
+export function createFixtureProvider(scenario: FixtureScenario = "normal"): ShopProvider {
+  const fail = () => {
+    if (scenario === "error") throw new Error("Simulated provider failure (preview scenario)");
+  };
+
+  return {
+    id: "fixtures",
+    synthetic: true,
+    async listProducts(category) {
+      fail();
+      if (scenario === "empty") return [];
+      return fixtureProducts.filter((product) => product.category === category);
+    },
+    async getProduct(productId) {
+      fail();
+      return fixtureProducts.find((product) => product.id === productId) ?? null;
+    },
+    async getOffers(productId, variantIds) {
+      fail();
+      return variantIds.map(syntheticOffer);
+    },
+  };
+}
+
+/**
+ * The provider the shop pages use. Only fixtures exist. A live provider will
+ * be added behind its own approval, as a server-only module.
+ */
+export function getShopProvider(options: { scenario?: FixtureScenario } = {}): ShopProvider {
+  return createFixtureProvider(options.scenario);
+}
