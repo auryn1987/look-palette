@@ -8,6 +8,7 @@ import {
 import { resolveConvexTarget } from "@/lib/convex-server";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { checkBuildEnvironment, convexHostsFrom, findConvexUrls } from "../scripts/cloudflare-build.mjs";
+import { checkWorkerTarget } from "../scripts/check-worker-target.mjs";
 import { mkdtempSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -180,11 +181,11 @@ describe("Cloudflare Worker configuration", () => {
     expect(worker).not.toHaveProperty("routes");
   });
 
-  it("caps production CPU per request, and staging stays deployable on Workers Free", async () => {
-    const production = (await loadConfig({ LOOK_PALETTE_ENV: "production" })) as unknown as { limits?: { cpuMs?: number } };
-    expect(production.limits).toEqual({ cpuMs: 300 });
-    const staging = await loadConfig({ LOOK_PALETTE_ENV: "preview" });
-    expect(staging).not.toHaveProperty("limits");
+  it("caps CPU per request on both Workers", async () => {
+    for (const value of ["production", "preview"]) {
+      const worker = (await loadConfig({ LOOK_PALETTE_ENV: value })) as unknown as { limits?: { cpuMs?: number } };
+      expect(worker.limits).toEqual({ cpuMs: 300 });
+    }
   });
 
   it("keeps request logs and traces off", async () => {
@@ -286,5 +287,26 @@ describe("Cloudflare build guard", () => {
     expect(findConvexUrls(dir)).toEqual([expect.stringContaining("leak.js")]);
     writeFileSync(path.join(dir, "assets", "regional.html"), "https://brave-otter-42.ap-southeast-2.convex.cloud");
     expect(findConvexUrls(dir)).toContainEqual(expect.stringContaining("regional.html"));
+  });
+});
+
+describe("Cloudflare deploy target guard", () => {
+  it("accepts a single Worker with the expected name and no hostnames", () => {
+    expect(checkWorkerTarget([{ name: "look-palette" }], "look-palette")).toEqual([]);
+    expect(checkWorkerTarget([{ name: "look-palette-staging", routes: null }], "look-palette-staging")).toEqual([]);
+  });
+
+  it("refuses another Worker, including one built for the other environment", () => {
+    expect(checkWorkerTarget([{ name: "look-palette-staging" }], "look-palette")).toHaveLength(1);
+    expect(checkWorkerTarget([{ name: "look-palette" }], "look-palette-staging")).toHaveLength(1);
+    expect(checkWorkerTarget([{ name: "ozzy-office" }], "look-palette")).toHaveLength(1);
+  });
+
+  it("refuses unknown targets, zero or several Workers, and declared hostnames", () => {
+    expect(checkWorkerTarget([{ name: "ozzy-office" }], "ozzy-office")).toHaveLength(1);
+    expect(checkWorkerTarget([], "look-palette")).toHaveLength(1);
+    expect(checkWorkerTarget([{ name: "look-palette" }, { name: "look-palette" }], "look-palette")).toHaveLength(1);
+    expect(checkWorkerTarget([{ name: "look-palette", routes: [{ pattern: "lookpalette.com/*" }] }], "look-palette")).toHaveLength(1);
+    expect(checkWorkerTarget([{ name: "look-palette", domains: ["lookpalette.com"] }], "look-palette")).toHaveLength(1);
   });
 });

@@ -75,6 +75,11 @@ const analyticsMarkers = [
   "G-VH7XSDP7VY",
   "yb7mjs8mzh",
   "930663906200948",
+  // Cloudflare zone features that inject scripts into proxied HTML: Web
+  // Analytics, Zaraz, Rocket Loader, Email Address Obfuscation and bot
+  // challenges. They must stay off on the lookpalette.com zone.
+  "cloudflareinsights.com",
+  "/cdn-cgi/",
 ];
 const failures = [];
 
@@ -203,6 +208,17 @@ await check("analytics scripts absent on the self-assessment", async () => {
 
 // Headers Vercel sends and the Cloudflare Worker reproduces (worker/).
 const headerRoutes = ["/", "/palettes/warm-autumn", "/tools/seasonal-color-analysis/quiz", "/sitemap.xml"];
+
+// The site sets no cookies from the server; consent is stored client-side.
+// On Cloudflare, Bot Fight Mode and similar zone features would add __cf_bm.
+await check("pages set no cookies", async () => {
+  for (const route of headerRoutes) {
+    const cookie = (await request(route)).headers.get("set-cookie");
+    if (cookie) {
+      throw new Error(`${route}: Set-Cookie ${cookie.split("=")[0]}`);
+    }
+  }
+});
 
 // Deployments only: `next start` itself sends `s-maxage=31536000` for
 // prerendered pages, which Vercel's edge replaces; tests/cloudflare-worker.test.ts

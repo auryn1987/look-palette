@@ -25,8 +25,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || vars.CLOUDFLARE_STAGING_AUTO_DEPLOY == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Holds CLOUDFLARE_API_TOKEN (Workers Scripts: Edit, this account only)
-    # and the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_STAGING_URL variables.
+    # Main only. Holds CLOUDFLARE_API_TOKEN (an account-owned token with
+    # Editor on the look-palette-staging Worker only) and the
+    # CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_STAGING_URL variables.
     environment: cloudflare-staging
     steps:
       - uses: actions/checkout@v5
@@ -42,6 +43,11 @@ jobs:
         env:
           LOOK_PALETTE_ENV: preview
         run: npm run build:cloudflare
+
+      # Before the token is used: the output must be exactly the look-palette-staging
+      # Worker, with no routes or domains.
+      - name: Check the deploy target
+        run: node scripts/check-worker-target.mjs look-palette-staging
 
       - name: Deploy look-palette-staging
         env:

@@ -42,12 +42,11 @@ export default defineConfig({
     // (docs/CLOUDFLARE-DNS-RUNBOOK.md).
     workersDev: !isProduction,
     previewUrls: false,
-    // Production only: about 4× the slowest request measured on staging
-    // (72 ms), so a runaway request fails with error 1102 instead of running
-    // for the 30 s default. Rejected on Workers Free (error 100328), so a
-    // production deploy also fails until the account is on Workers Paid.
-    // Staging gets the same limit once the account is upgraded.
-    ...(isProduction ? { limits: { cpuMs: 300 } } : {}),
+    // About 4× the slowest request measured on staging (72 ms), so a runaway
+    // request fails with error 1102 instead of running for the 30 s default.
+    // Workers Free rejects any CPU limit (error 100328), so neither Worker
+    // deploys unless the account is on Workers Paid.
+    limits: { cpuMs: 300 },
     // Request logs are off; console errors (Convex failures) are kept.
     // Traces are off (the default). See docs/CLOUDFLARE.md, Observability.
     observability: { enabled: true, logs: { invocationLogs: false } },

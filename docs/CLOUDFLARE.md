@@ -181,7 +181,7 @@ Vercel.
 Static asset requests are free and unlimited on both plans. Nothing else
 billable is used.
 
-### Workers Free (current plan, US$0)
+### Workers Free (previous plan)
 
 - 100,000 Worker requests per day ≈ **5,000–10,000 page views per day**
   (at 9–21 requests each). Over the limit, every Worker request fails with
@@ -193,7 +193,7 @@ billable is used.
   bots probing URLs are at risk.
 - Custom CPU limits cannot be configured on Free (verified: error 100328).
 
-### Workers Paid (US$5/month minimum)
+### Workers Paid (current plan since 2026-12-05, US$5/month minimum)
 
 10 million requests and 30 million CPU-ms included per month; then US$0.30 per
 million requests and US$0.02 per million CPU-ms. No daily request cap. Model:
@@ -211,12 +211,14 @@ Compared with Vercel Pro at US$20/month per member.
 
 Usage controls are account-wide. The account also hosts `ozzy-office`
 (a separate project on workers.dev); every Worker in the account shares the
-included usage, the alerts and the spending limit below.
+included usage, the budget alerts and the Workers spending limit below.
+`ozzy-office`'s usage counts towards them, and a limit reached because of
+either project stops both.
 
-### CPU limit (production Worker)
+### CPU limit (both Workers)
 
-`cloudflare.config.ts` sets `limits: { cpuMs: 300 }` on the production Worker
-only.
+`cloudflare.config.ts` sets `limits: { cpuMs: 300 }` on both Workers. It is a
+per-Worker setting: it does not affect `ozzy-office`.
 
 - The slowest requests measured on staging were rendered 404s and shop routes
   (8–72 ms); pages are 2–9 ms. 300 ms is about 4× the worst case, leaving
@@ -230,16 +232,18 @@ only.
 - Review after two weeks of production traffic (Workers → look-palette →
   Metrics → CPU time). If the 99.9th percentile stays below 50 ms, 200 ms is
   reasonable; never set it below 3× the observed maximum.
-- Workers Free rejects any CPU limit (error 100328), so the production deploy
-  fails until the account is on Paid. That is intended: production must not
-  run on Free. Staging has no limit so it keeps deploying on Free; add the
-  same limit to it after the upgrade.
+- Workers Free rejects any CPU limit (error 100328), so a deploy of either
+  Worker fails if the account is ever back on Free. That is intended: the
+  first staging deploy after this change also proves the account is on Paid.
 - Startup is a separate, fixed 1 s limit (error 10021), unaffected by this.
 
-### Spending limit (optional, account-wide)
+### Spending limit (account-wide)
 
-Billing → Spend Management → Workers → Edit the spending limit
-(https://developers.cloudflare.com/billing/manage/spend-management/).
+The owner configured spending controls on 2026-12-05 (dashboard). Their
+values are not recorded here, and the deploy credentials cannot read billing
+settings, so check them in the dashboard: Billing → Spend Management →
+Workers (https://developers.cloudflare.com/billing/manage/spend-management/).
+Changes need the owner's approval.
 
 - It covers Worker requests and CPU time after the included usage, for **every
   Worker in the account**. It cannot be set per Worker. It excludes the
@@ -251,10 +255,13 @@ Billing → Spend Management → Workers → Edit the spending limit
   but every page goes through the Worker, so lookpalette.com would be down.
   `ozzy-office` would stop too. Usage can overshoot the threshold slightly.
 - A limit is a trade-off between a bounded bill and availability. With the CPU
-  cap above, the realistic worst case is small (see the table), so the
-  recommendation is **budget alerts without a spending limit**. If a limit is
-  wanted, set it high (US$50 of usage, about 5× the "very high" scenario)
-  so only abuse can reach it.
+  cap above, the realistic worst case is small (see the table). If a limit is
+  set, keep it well above expected usage (for example US$50 of usage, about
+  5× the "very high" scenario) so only abuse can reach it, and add an email
+  recipient (dashboard-created limits have none by default; the policy then
+  emails at 80% and 100%).
+- If the site returns error 1103, the limit was reached: raise or turn off
+  the limit in Spend Management, or roll back to Vercel (runbook).
 
 ### Billing alerts (informational, never block)
 
@@ -274,9 +281,16 @@ one allowance per account:
 | Free | 0.5 GB ingested per day, 7-day retention | ingestion stops until 00:00 UTC |
 | Paid | 50 GB ingested and 10 GB-month stored per billing cycle | US$0.25/GB ingested, US$0.10/GB-month |
 
-Both Workers have request (invocation) logs off and traces off (verified on
-`look-palette-staging` through the API: `invocation_logs: false`,
-`traces.enabled: false`; production uses the same config). Only `console`
+Checked through the API on 2026-12-05 (read-only):
+
+| Worker | Logs | Invocation logs | Traces | Logpush | Tail consumers |
+|---|---|---|---|---|---|
+| `look-palette-staging` | on | off | off | off | none |
+| `look-palette` (config) | on | off | off | off | none |
+| `ozzy-office` | not configured (off) | – | – | off | none |
+
+The observability allowance is account-wide, so `ozzy-office` would share it
+if its logs were turned on. Only `console`
 output is logged, and the app logs only Convex failures, so normal usage is a
 few KB a day. Each Worker version keeps these settings from the config;
 enabling traces or invocation logs in the dashboard would be overwritten on
@@ -286,6 +300,10 @@ Not used, and not to be enabled without a decision: Logpush (Workers Trace
 Events, US$0.05 per million beyond 10 million), Tail Workers, Workers Builds
 (deploys run in GitHub Actions; connecting Builds as well would build twice)
 and Workers Caching (bills cache hits, including static assets).
+
+Workers Builds connections and account Logpush jobs could not be read with
+the credentials available to the agent; the owner checks them in the
+dashboard (runbook Phase 0).
 
 ## CI and deployments
 
@@ -326,33 +344,39 @@ that command only.
 
 ### API tokens (owner creates)
 
-Two tokens, so either can be revoked alone. Cloudflare cannot scope a token
-to one Worker: both can edit any Worker in the account (including
-`ozzy-office`), so treat each as production-sensitive. Neither can touch DNS,
-zones, billing or members.
+Cloudflare's per-Worker roles
+(https://developers.cloudflare.com/workers/authorization/workers/) let a token
+act on a single Worker. Each Look Palette token is an **account-owned token**
+(a service credential that does not depend on a person's login) with the
+**Editor** role on **one** Worker:
 
-Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token
-→ Get started:
+| Token | Resource | Role | Can | Cannot |
+|---|---|---|---|---|
+| `look-palette-github-staging` | Worker `look-palette-staging` | Editor | deploy versions, settings, secrets of that Worker | create or delete Workers; touch `look-palette`, `ozzy-office` or any other Worker; DNS, zones, routes, custom domains, billing, members |
+| `look-palette-github-production` | Worker `look-palette` | Editor | the same, for `look-palette` only | the same, for every other Worker |
 
-- Token name: `look-palette-github-staging` (then repeat with
-  `look-palette-github-production`).
-- Permissions: **Account → Workers Scripts → Edit**. Nothing else: no Zone,
-  DNS, Account Settings, Workers Routes or Billing permissions.
-- Account Resources: Include → the account `9293b6c27214fde3f4eedbe07907fedf`
-  only.
-- Client IP Address Filtering: none (GitHub-hosted runners have no fixed
-  addresses).
-- TTL: an end date about a year ahead; note it to rotate.
-- Continue to summary → Create Token. Copy the token once, straight into
-  GitHub → Settings → Environments → the environment → Add environment
-  secret → `CLOUDFLARE_API_TOKEN`. Do not paste it anywhere else.
+- Per-Worker access can only be granted on a Worker that already exists, and
+  Editor cannot create Workers (that needs product-level Admin). So the
+  production Worker is created once by the owner in the dashboard, then
+  replaced by the first deploy (runbook Phase 0).
+- No Zone permissions (Workers Routes, DNS) are given: lookpalette.com is
+  attached by the owner in the dashboard at cutover, never by CI.
+- Not stated by Cloudflare, so proved by the first staging run: that Editor
+  covers the static-assets upload session, and that the deploy needs no
+  account-level read (the CLI may read the account's workers.dev subdomain
+  for staging). If the staging deploy fails with an authorization error, add
+  only the permission it names, and record it here; never fall back to the
+  account-wide "Edit Cloudflare Workers" template.
+- Two layers keep a deploy on its own Worker: the workflow refuses a build
+  whose output is not exactly its Worker (`scripts/check-worker-target.mjs`),
+  and the token cannot act on any other Worker.
+- Tokens expire after about a year (set at creation). Rotate by creating a
+  new token, replacing the environment secret, running the staging workflow,
+  then deleting the old token.
+- Tokens go straight from the Cloudflare dashboard into the GitHub
+  environment secret. Never into chat, files, terminals or tickets.
 
-Prove the staging token with a manual run of `Cloudflare staging` (Actions →
-Cloudflare staging → Run workflow → main). If the deploy step reports a
-missing permission, add only the permission it names.
-
-DNS changes and attaching lookpalette.com (the cutover) are done in the
-dashboard by the owner, never with these tokens.
+Exact creation steps are in `docs/CLOUDFLARE-DNS-RUNBOOK.md`, Phase 0.
 
 ### Rollback (Cloudflare)
 
