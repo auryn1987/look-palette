@@ -19,7 +19,7 @@
     "dev:cloudflare": "vite dev --port 3001",
     "build:cloudflare": "node scripts/cloudflare-build.mjs",
     "preview:cloudflare": "vite preview",
-    "deploy:cloudflare": "vinext-cloudflare deploy --skip-build"
+    "deploy:cloudflare": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@vinext/cloudflare": "1.5.0",

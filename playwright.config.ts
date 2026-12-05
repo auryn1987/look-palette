@@ -22,8 +22,17 @@ export default defineConfig({
       : undefined,
   },
   // One engine keeps CI fast. Mobile layouts are covered by setting a phone
-  // viewport in the tests that need it.
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // viewport in the tests that need it. E2E_ALL_BROWSERS=1 adds Firefox and
+  // WebKit (Safari's engine), e.g. for a staging check.
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    ...(process.env.E2E_ALL_BROWSERS
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "webkit", use: { ...devices["Desktop Safari"] } },
+        ]
+      : []),
+  ],
   webServer: externalBaseUrl
     ? undefined
     : {
