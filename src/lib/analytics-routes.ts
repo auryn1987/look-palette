@@ -9,6 +9,34 @@ export function isTrackerFreePath(pathname: string) {
   return trackerFreePaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
+/**
+ * Makes every same-origin link that leaves the tracker-free pages a full page
+ * load, so analytics never load into a document that has shown answers. The
+ * listener runs in the capture phase on window, before the router's link
+ * handlers, so the browser follows the link natively. Returns a remover.
+ *
+ * Self-contained (no imports or outer variables): `QuizExitScript` also inlines
+ * its source, so it is active while the page is still hydrating.
+ */
+export function keepTrackerFreeExitsFullPageLoads(paths: readonly string[]) {
+  function onLinkClick(event: MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download") || (link.target && link.target !== "_self")) {
+      return;
+    }
+    const url = new URL(link.href);
+    const trackerFree = paths.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`));
+    if (url.origin === window.location.origin && !trackerFree) {
+      event.stopPropagation();
+    }
+  }
+  window.addEventListener("click", onLinkClick, true);
+  return () => window.removeEventListener("click", onLinkClick, true);
+}
+
 /** Globals the analytics snippets define (see `src/components/consent/vendors.ts`). */
 export const trackerGlobals = ["gtag", "dataLayer", "fbq", "_fbq", "clarity"] as const;
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHero } from "@/components/page-hero";
+import { QuizExitScript } from "@/components/quiz-exit-script";
 import type { SeasonSummary } from "@/components/season-quiz/result-step";
 import { SeasonQuiz } from "@/components/season-quiz/season-quiz";
 import { TrackerFreeGuard } from "@/components/tracker-free-guard";
@@ -28,6 +29,7 @@ const loading = <p className="text-stone-600">Loading the self-assessment…</p>
 export default function SeasonQuizPage() {
   return (
     <div>
+      <QuizExitScript />
       <PageHero
         title="Find your season"
         description="Answer a few questions about your natural coloring and compare color sets near your face. Free, and your answers stay on your device."

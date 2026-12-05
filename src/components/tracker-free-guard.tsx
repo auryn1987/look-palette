@@ -2,7 +2,12 @@
 
 import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 import { documentHasShownTrackedRoute } from "@/components/document-route-log";
-import { isTrackerFreePath, isTrackerUrl, trackerGlobals } from "@/lib/analytics-routes";
+import {
+  isTrackerUrl,
+  keepTrackerFreeExitsFullPageLoads,
+  trackerFreePaths,
+  trackerGlobals,
+} from "@/lib/analytics-routes";
 
 type DocumentState = "clean" | "reload" | "blocked";
 
@@ -32,26 +37,6 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Leaving the self-assessment for any other page is a full page load, so
- * analytics never load into a document that has shown answers. Runs in the
- * capture phase on window, before React's handlers, so the browser follows
- * the link natively.
- */
-function onLinkClick(event: MouseEvent) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-    return;
-  }
-  const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-  if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download") || (link.target && link.target !== "_self")) {
-    return;
-  }
-  const url = new URL(link.href);
-  if (url.origin === window.location.origin && !isTrackerFreePath(url.pathname)) {
-    event.stopPropagation();
-  }
-}
-
-/**
  * Renders the self-assessment only in a document that has never run, or
  * started loading, third-party analytics.
  */
@@ -65,10 +50,11 @@ export function TrackerFreeGuard({ children, fallback }: { children: ReactNode; 
     }
   }, [state]);
 
+  // QuizExitScript installs the same listener before hydration; this one
+  // covers a document where that inline script did not run.
   useEffect(() => {
     if (state !== "clean") return;
-    window.addEventListener("click", onLinkClick, true);
-    return () => window.removeEventListener("click", onLinkClick, true);
+    return keepTrackerFreeExitsFullPageLoads(trackerFreePaths);
   }, [state]);
 
   if (state === "clean") {
