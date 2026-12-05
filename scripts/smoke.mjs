@@ -162,7 +162,8 @@ for (const route of shopRoutes) {
       if (response.headers.get("x-robots-tag") !== "noindex, nofollow") {
         throw new Error(`X-Robots-Tag was ${response.headers.get("x-robots-tag")}`);
       }
-      if (!(await response.text()).includes('<meta name="robots" content="noindex, nofollow"/>')) {
+      // Next.js closes the tag with "/>"; vinext's streamed pages with ">".
+      if (!/<meta name="robots" content="noindex, nofollow"\s*\/?>/.test(await response.text())) {
         throw new Error("robots meta tag missing");
       }
     });
@@ -203,6 +204,9 @@ await check("analytics scripts absent on the self-assessment", async () => {
 // Headers Vercel sends and the Cloudflare Worker reproduces (worker/).
 const headerRoutes = ["/", "/palettes/warm-autumn", "/tools/seasonal-color-analysis/quiz", "/sitemap.xml"];
 
+// Deployments only: `next start` itself sends `s-maxage=31536000` for
+// prerendered pages, which Vercel's edge replaces; tests/cloudflare-worker.test.ts
+// covers the Worker's own header policy.
 if (baseUrl.startsWith("https://")) {
   await check("HSTS on HTTPS pages", async () => {
     for (const route of headerRoutes) {
@@ -212,16 +216,16 @@ if (baseUrl.startsWith("https://")) {
       }
     }
   });
-}
 
-await check("pages are not cached by shared caches", async () => {
-  for (const route of headerRoutes) {
-    const value = (await request(route)).headers.get("cache-control") ?? "";
-    if (/s-maxage|immutable/i.test(value) || /max-age=[1-9]/.test(value)) {
-      throw new Error(`${route}: Cache-Control was ${value}`);
+  await check("pages are not cached by shared caches", async () => {
+    for (const route of headerRoutes) {
+      const value = (await request(route)).headers.get("cache-control") ?? "";
+      if (/s-maxage|immutable/i.test(value) || /max-age=[1-9]/.test(value)) {
+        throw new Error(`${route}: Cache-Control was ${value}`);
+      }
     }
-  }
-});
+  });
+}
 
 if (expectNoindex) {
   await check("every page is noindex (staging)", async () => {
