@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./test";
 
 // 200 x 100 PNG: left half #FF0000, right half #0000FF.
-const fixture = path.join(__dirname, "fixtures", "red-blue.png");
+const fixture = path.join(import.meta.dirname, "fixtures", "red-blue.png");
 
 test.describe("image color picker", () => {
   test.beforeEach(async ({ page, context }) => {

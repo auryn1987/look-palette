@@ -16,6 +16,10 @@ const eslintConfig = defineConfig([
     "convex/_generated/**",
     "playwright-report/**",
     "test-results/**",
+    // vinext / Cloudflare build output.
+    ".cloudflare/**",
+    ".vinext/**",
+    "dist/**",
   ]),
 ]);
 

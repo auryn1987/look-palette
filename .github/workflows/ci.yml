@@ -69,3 +69,74 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Cloudflare Workers (vinext) build, run in workerd. No secrets: the build
+  # guard refuses to run with dotenv files or Vercel variables, the output is
+  # scanned for Convex URLs, and the Worker under test has no Convex secret,
+  # so the forms must fail closed. See docs/CLOUDFLARE.md.
+  cloudflare:
+    name: cloudflare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (production target)
+        env:
+          LOOK_PALETTE_ENV: production
+        run: npm run build:cloudflare
+
+      # The production Worker, locally: shop 404s, no analytics, no backend.
+      - name: Smoke test (production target)
+        env:
+          SMOKE_EXPECT_NO_BACKEND: "true"
+        # Run vite directly so $! is the server itself, and stop it before the
+        # next build replaces its files.
+        run: |
+          node_modules/.bin/vite preview --port 3200 --strictPort > worker-production.log 2>&1 &
+          server=$!
+          npm run smoke -- http://localhost:3200 || (cat worker-production.log; exit 1)
+          kill "$server"
+          wait "$server" || true
+
+      # With the synthetic shop, which only a preview build may serve.
+      - name: Build (staging target)
+        env:
+          LOOK_PALETTE_ENV: preview
+          LOOK_PALETTE_SHOP_PREVIEW: "1"
+        run: npm run build:cloudflare
+
+      - name: Smoke test (staging target)
+        env:
+          SMOKE_EXPECT_NO_BACKEND: "true"
+          SMOKE_EXPECT_NOINDEX: "true"
+          SMOKE_EXPECT_SHOP_PREVIEW: "true"
+        run: |
+          node_modules/.bin/vite preview --port 3201 --strictPort > worker-staging.log 2>&1 &
+          npm run smoke -- http://localhost:3201 || (cat worker-staging.log; exit 1)
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # The same browser suite as the ci job, against the staging Worker.
+      - name: Browser tests (staging Worker)
+        env:
+          E2E_BASE_URL: http://localhost:3201
+          E2E_SHOP_PREVIEW: "1"
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-cloudflare
+          path: playwright-report/
+          retention-days: 7
+

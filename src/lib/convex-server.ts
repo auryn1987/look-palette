@@ -1,7 +1,7 @@
 import { ConvexHttpClient } from "convex/browser";
 import type { FunctionReference, FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
-import { type AppEnvironment, getAppEnvironment } from "@/lib/app-environment";
+import { type AppEnvironment, getAppEnvironment, getHostingPlatform } from "@/lib/app-environment";
 
 type Env = Record<string, string | undefined>;
 
@@ -124,11 +124,11 @@ export function logConvexError(label: string, error: unknown) {
 
 function assertUsableConvexUrl(url: string) {
   if (
-    process.env.VERCEL &&
+    getHostingPlatform() !== "local" &&
     (url.includes("127.0.0.1") || url.includes("localhost"))
   ) {
     throw new Error(
-      "Convex is pointed at a local deployment. Set the deployed Convex URL for this Vercel environment.",
+      "Convex is pointed at a local deployment. Set the deployed Convex URL for this environment.",
     );
   }
 }

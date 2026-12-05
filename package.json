@@ -15,25 +15,38 @@
     "test:e2e": "playwright test",
     "swatches:sheet": "playwright test -c scripts/swatch-sheet.config.ts",
     "shop:evaluate": "SHOP_EVAL_REPORT=1 vitest run tests/shop-evaluation.test.ts",
-    "build:e2e": "LOOK_PALETTE_E2E_MOCK_ANALYTICS=1 LOOK_PALETTE_SHOP_PREVIEW=1 next build"
+    "build:e2e": "LOOK_PALETTE_E2E_MOCK_ANALYTICS=1 LOOK_PALETTE_SHOP_PREVIEW=1 next build",
+    "dev:cloudflare": "vite dev --port 3001",
+    "build:cloudflare": "node scripts/cloudflare-build.mjs",
+    "preview:cloudflare": "vite preview",
+    "deploy:cloudflare": "cf deploy --prebuilt"
   },
   "dependencies": {
+    "@vinext/cloudflare": "1.5.0",
     "convex": "^1.45.0",
     "next": "16.4.6",
-    "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
+    "vinext": "1.4.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@cloudflare/vite-plugin": "2.0.0-rc.9",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "cf": "1.0.0-rc.7",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "8.3.0",
     "vitest": "^4.1.12"
-  }
+  },
+  "type": "module"
 }
