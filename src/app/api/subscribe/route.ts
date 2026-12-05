@@ -7,6 +7,7 @@ import {
   logConvexError,
   runMutation,
 } from "@/lib/convex-server";
+import { getClientIp } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,10 +15,6 @@ export const dynamic = "force-dynamic";
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS = 5;
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
-
-function getClientIp(request: NextRequest) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-}
 
 function checkRateLimit(ip: string) {
   const now = Date.now();
@@ -38,7 +35,7 @@ function checkRateLimit(ip: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const clientIp = getClientIp(request);
+  const clientIp = getClientIp(request.headers);
 
   if (!checkRateLimit(clientIp)) {
     return Response.json(
