@@ -23,7 +23,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { season } = await params;
-  return isSeasonSlug(season) ? { title: `Shop ${seasons[season].name} (preview)` } : {};
+  return isShopPreviewEnabled() && isSeasonSlug(season) ? { title: `Shop ${seasons[season].name} (preview)` } : {};
 }
 
 export default async function ShopSeasonPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {

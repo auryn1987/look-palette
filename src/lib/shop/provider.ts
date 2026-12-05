@@ -12,7 +12,7 @@
  */
 
 import { fixtureProducts } from "./fixtures";
-import type { Offer, Product, ProviderId, ShopCategorySlug } from "./types";
+import type { Offer, Product, ProductVariant, ProviderId, ShopCategorySlug } from "./types";
 
 export interface ShopProvider {
   readonly id: ProviderId;
@@ -48,7 +48,8 @@ function hash(text: string) {
  * that layouts can be reviewed; they are never real and the UI says so.
  * `destination` is always null: the preview never links to a retailer.
  */
-export function syntheticOffer(variantId: string): Offer {
+export function syntheticOffer(variant: Pick<ProductVariant, "id" | "options">): Offer {
+  const variantId = variant.id;
   const h = hash(variantId);
   return {
     variantId,
@@ -56,6 +57,7 @@ export function syntheticOffer(variantId: string): Offer {
     price: { amountMinor: (29 + (h % 17) * 10) * 100, currency: "USD" },
     // Roughly one variant in seven is out of stock, to exercise fallbacks.
     availability: h % 7 === 0 ? "out-of-stock" : "in-stock",
+    selectedOptions: { ...variant.options },
     destination: null,
     fetchedAt: "2026-12-05T00:00:00.000Z",
     synthetic: true,
@@ -81,7 +83,8 @@ export function createFixtureProvider(scenario: FixtureScenario = "normal"): Sho
     },
     async getOffers(productId, variantIds) {
       fail();
-      return variantIds.map(syntheticOffer);
+      const product = fixtureProducts.find((p) => p.id === productId);
+      return (product?.variants ?? []).filter((v) => variantIds.includes(v.id)).map(syntheticOffer);
     },
   };
 }

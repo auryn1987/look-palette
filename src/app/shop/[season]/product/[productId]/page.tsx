@@ -15,7 +15,9 @@ import { getShopProvider } from "@/lib/shop/provider";
 type Params = Promise<{ season: string; productId: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-export const metadata: Metadata = { title: "Product (preview)" };
+export function generateMetadata(): Metadata {
+  return isShopPreviewEnabled() ? { title: "Product (preview)" } : {};
+}
 
 function Swatch({ hex }: { hex?: string }) {
   return hex ? (

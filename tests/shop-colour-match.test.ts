@@ -104,9 +104,9 @@ describe("garment colour matching", () => {
     });
 
     it("avoid list: rejects a colour nearer to one the palette avoids", () => {
-      const match = matchColour("cool-summer", fixtureColours.Rust);
+      const match = matchColour("soft-autumn", fixtureColours["Optic White"]);
       expect(match.ok).toBe(false);
-      expect(match.reason).toMatch(/a colour Cool Summer avoids/);
+      expect(match.reason).toMatch(/a colour Soft Autumn avoids/);
     });
 
     it("explains accepted colours by naming the nearest swatch", () => {
@@ -179,6 +179,35 @@ describe("garment colour matching", () => {
       expect(matchColour("cool-winter", fixtureColours.Navy).ok).toBe(false);
       expect(matchColour("warm-autumn", fixtureColours.Rust).ok).toBe(false);
       expect(matchColour("warm-autumn", fixtureColours.Olive).ok).toBe(false);
+    });
+
+    it("the proposed extended references fill those gaps", () => {
+      const extended = { references: "extended" } as const;
+      expect(matchColour("cool-winter", fixtureColours.Navy, 1, "main", extended).ok).toBe(true);
+      expect(matchColour("warm-autumn", fixtureColours.Rust, 1, "main", extended).ok).toBe(true);
+      expect(matchColour("warm-autumn", fixtureColours.Olive, 1, "main", extended).ok).toBe(true);
+      // ...and say where the match came from.
+      const rust = matchColour("warm-autumn", fixtureColours.Rust, 1, "main", extended);
+      expect(rust.nearest?.source).toBe("garment-reference");
+      expect(rust.reason).toMatch(/\(a garment reference\)/);
+      // The shop default is still the display swatches until the set is approved.
+      expect(matchColour("cool-winter", fixtureColours.Navy).ok).toBe(false);
+    });
+
+    it("adding references never removes a match (monotonic)", () => {
+      const colours = [...Object.values(fixtureColours), ...seasonSlugs.flatMap((s) => getSeasonPalette(s).worstColors)];
+      for (const season of seasonSlugs) {
+        for (const hex of colours) {
+          if (matchColour(season, hex).ok) {
+            expect(matchColour(season, hex, 1, "main", { references: "extended" }).ok, `${season} ${hex}`).toBe(true);
+          }
+        }
+      }
+    });
+
+    it("warmth: chocolate does not pass for a cool charcoal", () => {
+      const match = matchColour("cool-winter", "#4b3123", 1, "main", { references: "extended" });
+      expect(match.ok).toBe(false);
     });
 
     it("orders suitable variants closest first, ties by id", () => {

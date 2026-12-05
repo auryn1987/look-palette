@@ -14,6 +14,7 @@
     "smoke": "node scripts/smoke.mjs",
     "test:e2e": "playwright test",
     "swatches:sheet": "playwright test -c scripts/swatch-sheet.config.ts",
+    "shop:evaluate": "SHOP_EVAL_REPORT=1 vitest run tests/shop-evaluation.test.ts",
     "build:e2e": "LOOK_PALETTE_E2E_MOCK_ANALYTICS=1 LOOK_PALETTE_SHOP_PREVIEW=1 next build"
   },
   "dependencies": {

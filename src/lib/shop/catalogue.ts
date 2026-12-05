@@ -21,8 +21,20 @@ export interface ShopCard {
   otherSuitableCount: number;
 }
 
-function inStock(offers: Offer[], variantId: string) {
-  return offers.find((offer) => offer.variantId === variantId && offer.availability === "in-stock") ?? null;
+/**
+ * The offer for exactly this variant, or null. An offer whose confirmed
+ * selection differs (the provider substituted another colour or size) is
+ * treated as no offer, so a card never shows one colour and sells another.
+ */
+export function offerForVariant(offers: Offer[], variant: ProductVariant): Offer | null {
+  const sameOptions = (a: Record<string, string>, b: Record<string, string>) =>
+    Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([key, value]) => b[key] === value);
+  return offers.find((offer) => offer.variantId === variant.id && sameOptions(offer.selectedOptions, variant.options)) ?? null;
+}
+
+function inStock(offers: Offer[], variant: ProductVariant) {
+  const offer = offerForVariant(offers, variant);
+  return offer?.availability === "in-stock" ? offer : null;
 }
 
 async function cardFor(provider: ShopProvider, season: SeasonSlug, product: Product): Promise<ShopCard | null> {
@@ -30,10 +42,10 @@ async function cardFor(provider: ShopProvider, season: SeasonSlug, product: Prod
   if (suitable.length === 0) return null;
   // Offers are fetched only for in-palette variants: nothing else is shown.
   const offers = await provider.getOffers(product.id, suitable.map(({ variant }) => variant.id));
-  const available = suitable.filter(({ variant }) => inStock(offers, variant.id));
+  const available = suitable.filter(({ variant }) => inStock(offers, variant));
   if (available.length === 0) return null;
   const [{ variant, match }] = available;
-  return { product, variant, match, offer: inStock(offers, variant.id)!, otherSuitableCount: available.length - 1 };
+  return { product, variant, match, offer: inStock(offers, variant)!, otherSuitableCount: available.length - 1 };
 }
 
 /** Cards for a season, closest matches first. `category` omitted means every category. */
@@ -78,17 +90,17 @@ export async function getSeasonProduct(
   const product = await provider.getProduct(productId);
   if (!product) return null;
   const offers = await provider.getOffers(product.id, product.variants.map((variant) => variant.id));
-  const offerFor = (variantId: string) => offers.find((offer) => offer.variantId === variantId) ?? null;
+  const offerFor = (variant: ProductVariant) => offerForVariant(offers, variant);
 
   const suitable = suitableVariants(season, product.variants).map(({ variant, match }) => ({
     variant,
     match,
-    offer: offerFor(variant.id),
+    offer: offerFor(variant),
   }));
   const suitableIds = new Set(suitable.map(({ variant }) => variant.id));
   const other = product.variants
     .filter((variant) => !suitableIds.has(variant.id))
-    .map((variant) => ({ variant, match: matchVariant(season, variant), offer: offerFor(variant.id) }));
+    .map((variant) => ({ variant, match: matchVariant(season, variant), offer: offerFor(variant) }));
 
   return { product, suitable, other };
 }

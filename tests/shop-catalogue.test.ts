@@ -38,12 +38,34 @@ describe("shop catalogue", () => {
   it("falls back to the next in-palette colour when the closest is out of stock, and hides the product when none is", async () => {
     const outOfStock = fixtureProducts
       .flatMap((p) => p.variants)
-      .filter((v) => syntheticOffer(v.id).availability === "out-of-stock");
+      .filter((v) => syntheticOffer(v).availability === "out-of-stock");
     expect(outOfStock.length).toBeGreaterThan(0);
     for (const season of seasonSlugs) {
       for (const card of await listSeasonCards(provider, season)) {
         expect(outOfStock.map((v) => v.id)).not.toContain(card.variant.id);
       }
+    }
+  });
+
+  it("never shows an offer the provider substituted for another colour", async () => {
+    // A provider that relaxes the colour selection for every variant (as
+    // Channel3 may): it returns the first colourway's offer instead.
+    const substituting: ShopProvider = {
+      ...provider,
+      async getOffers(productId, variantIds) {
+        const offers = await provider.getOffers(productId, variantIds);
+        const product = (await provider.getProduct(productId))!;
+        return offers.map((offer) => ({ ...offer, selectedOptions: { ...product.variants[0].options } }));
+      },
+    };
+    for (const card of await listSeasonCards(substituting, "deep-autumn")) {
+      // Only a variant that really is the first colourway can still be shown.
+      expect(card.variant.id).toBe(card.product.variants[0].id);
+      expect(card.offer.selectedOptions).toEqual(card.variant.options);
+    }
+    const detail = await getSeasonProduct(substituting, "warm-autumn", "fx-wool-coat");
+    for (const view of [...detail!.suitable, ...detail!.other]) {
+      if (view.variant.id !== detail!.product.variants[0].id) expect(view.offer, view.variant.id).toBeNull();
     }
   });
 
