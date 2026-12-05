@@ -2,7 +2,7 @@ import path from "node:path";
 import { test } from "@playwright/test";
 import { type Swatch, comparisons, optionSwatches, questionSwatches, questions, SWATCH_VERSION } from "../src/lib/assessment";
 
-const output = path.join(__dirname, "..", "docs", "images", "swatch-spec.png");
+const output = path.join(import.meta.dirname, "..", "docs", "images", "swatch-spec.png");
 const font = "Inter,system-ui,sans-serif";
 
 function chip(swatch: Swatch, big = false) {
