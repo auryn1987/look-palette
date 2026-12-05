@@ -1,138 +1,414 @@
-# DNS and traffic cutover runbook: Vercel → Cloudflare
+# Cutover runbook: Vercel → Cloudflare (target Sunday 6 December 2026)
 
-**Nothing in this runbook has been done.** Each phase needs the owner's
-explicit approval. Vercel keeps serving lookpalette.com throughout staging.
+**Nothing in Phases 1–3 has been done.** Each phase needs the owner's
+explicit go-ahead on the day, and the cutover goes ahead only if every
+go/no-go gate passes. Vercel keeps serving lookpalette.com until Phase 3, and
+stays fully configured as the rollback target for at least two weeks after.
 
-The domain is registered at Namecheap. DNS is hosted by Vercel
-(`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Mail is Google Workspace
-(hey@lookpalette.com and Google Groups).
+- Domain registered at Namecheap (expires 2027-07-19; registration is not
+  touched). DNS hosted by Vercel (`ns1.vercel-dns.com`,
+  `ns2.vercel-dns.com`). DNSSEC unsigned.
+- Mail: Google Workspace (hey@lookpalette.com and Google Groups). Cloudflare
+  Email Routing is **never** enabled.
+- All dashboard work is done by the owner. Deploy tokens have no DNS, zone,
+  route or domain permission (`docs/CLOUDFLARE.md`, API tokens).
 
-## Current records (inventory, 2026-12-05)
-
-From `vercel dns ls lookpalette.com` and `dig @ns1.vercel-dns.com`:
-
-| Name | Type | Value | Source |
+| Phase | What changes | Live traffic | When |
 |---|---|---|---|
-| `@` | MX | `1 smtp.google.com.` | owner |
-| `@` | TXT | `v=spf1 include:_spf.google.com ~all` | owner |
-| `@` | TXT | `google-site-verification=BHnUYxdWkB6rb37KwBcaiPbHqfR3_jYWf8botQHTTfY` | owner |
-| `google._domainkey` | TXT | `v=DKIM1;k=rsa;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsM0FiSlH3zZNBmfqTo1ic65loQ143iHR7/OGNrFzvRSZp59hY+2LCIQWyjplFGtrpVKD+0ADS1k2KNoCQ7VM0MYzkeWQKmJwL6EJAjIzODnlc27a9RnJ8X9TKbHF3aTSG7s4qLg3cnS0SYeTD1fCdJ37t343qilsE4DVQ+unz2d+nETkLuyrgPJGprtp5il7KSGQeVhEszoO+gDsDL2OQ4btRf1OvTETN8gYS7K7+fb8L2iYVO99C0YIorlRRzuP10TxC0AekR9/Hzb222mU6L2porOQ7VWQF1VFJAkZmHHSl4TBJCFTezNsSw6bRq9L527NdQgQ26FWprRfRTSSXQIDAQAB` | owner |
-| `@` | ALIAS | Vercel (`…vercel-dns-017.com`; resolves to `64.29.17.65`, `64.29.17.1`) | Vercel default |
-| `*` | ALIAS | `cname.vercel-dns-017.com.` (covers `www`) | Vercel default |
-| `@` | CAA | `0 issue "letsencrypt.org"`, `0 issue "pki.goog"`, `0 issue "sectigo.com"` | Vercel default |
+| 0 | Tokens, GitHub secrets, staging deploy, production Worker created with no hostname | none | before Sunday |
+| 1 | DNS authority moves to Cloudflare; every record still points at Vercel/Google | Vercel | Sunday morning |
+| 2 | Temporary test hostname on the production Worker | none (unlinked hostname) | Sunday, after Phase 1 is Active |
+| 3 | lookpalette.com and www to the Worker | Cloudflare | Sunday afternoon, only if all gates pass |
 
-- **No DMARC record.** `_dmarc` only resolves through the wildcard. Adding one
-  is a separate mail change, not part of this migration.
-- **DNSSEC: unsigned** (Namecheap and `whois`). Leave it off until the
-  migration has settled.
-- Re-run the inventory immediately before Phase 1. Anything new must be copied.
+## Current records (re-checked 2026-12-05 against `ns1.vercel-dns.com`)
 
-## Phase 0: prerequisites (no DNS change)
+| Name | Type | Value | TTL | Copy to Cloudflare |
+|---|---|---|---|---|
+| `@` | MX | `1 smtp.google.com.` | 3600 | yes |
+| `@` | TXT | `v=spf1 include:_spf.google.com ~all` | 3600 | yes |
+| `@` | TXT | `google-site-verification=BHnUYxdWkB6rb37KwBcaiPbHqfR3_jYWf8botQHTTfY` | 3600 | yes |
+| `google._domainkey` | TXT | `v=DKIM1;k=rsa;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsM0FiSlH3zZNBmfqTo1ic65loQ143iHR7/OGNrFzvRSZp59hY+2LCIQWyjplFGtrpVKD+0ADS1k2KNoCQ7VM0MYzkeWQKmJwL6EJAjIzODnlc27a9RnJ8X9TKbHF3aTSG7s4qLg3cnS0SYeTD1fCdJ37t343qilsE4DVQ+unz2d+nETkLuyrgPJGprtp5il7KSGQeVhEszoO+gDsDL2OQ4btRf1OvTETN8gYS7K7+fb8L2iYVO99C0YIorlRRzuP10TxC0AekR9/Hzb222mU6L2porOQ7VWQF1VFJAkZmHHSl4TBJCFTezNsSw6bRq9L527NdQgQ26FWprRfRTSSXQIDAQAB` | 3600 | yes, byte-identical |
+| `@` | ALIAS (Vercel default) | Vercel; currently resolves to `216.198.79.1`, `216.198.79.65` | 1800 | as A records with Vercel's published values (Phase 1 step 4) |
+| `*` | ALIAS (Vercel default) | `cname.vercel-dns-017.com.` | 1800 | only `www` (see below) |
+| `@` | CAA | `0 issue "letsencrypt.org"`, `"pki.goog"`, `"sectigo.com"` | 60 | yes, plus `ssl.com` |
 
-1. Staging accepted by the owner (functional, browser, Convex isolation).
-2. Workers Paid enabled, CPU limit and spending limit configured
-   (`docs/CLOUDFLARE.md`, Cost). Recommended before production traffic.
-3. Production Worker created without traffic:
-   - From a clean checkout of main: `LOOK_PALETTE_ENV=production npm run build:cloudflare`.
-   - `npx cf deploy --prebuilt --secrets-file <file with CONVEX_PROD_URL>`
-     (`workersDev: false`, no routes: unreachable).
-4. Check the TTLs of the MX and TXT records on Vercel; if they are long,
-   lower them a day ahead so a Phase 1 rollback settles quickly.
+Google Workspace and Groups needs:
 
-## Phase 1: move DNS authority to Cloudflare, traffic still on Vercel
+- **Mail delivery** (mailbox and every Google Group address): the MX record.
+  Groups need no record of their own.
+- **Sending reputation**: SPF and DKIM above. There is no DMARC record today;
+  adding one is a separate mail change after the migration.
+- **Domain verification**: the `google-site-verification` TXT. It must stay,
+  or Google Workspace may ask to re-verify the domain.
+- **No custom Google URLs** (for example `mail.` or `groups.`): those names
+  only resolve today through Vercel's wildcard, to Vercel's IPs. Nothing
+  uses them, so the wildcard is not copied, and they will stop resolving.
+- **Vercel's apex IPs changed** since the first inventory (`64.29.17.x` →
+  `216.198.79.x`). Phase 1 uses the values Vercel publishes for external DNS
+  on the day, not this table.
 
-Goal: Cloudflare answers DNS; the website still points at Vercel; mail is
-unchanged.
+## Phase 0: before Sunday (no DNS or traffic change)
 
-1. Cloudflare dashboard → Add a domain → `lookpalette.com` → Free plan. Choose
-   **manual record entry** (do not let a scan decide).
-2. Create, all **DNS only (grey cloud)**:
+Done (2026-12-05):
 
-   | Name | Type | Value | TTL |
-   |---|---|---|---|
-   | `@` | MX | `smtp.google.com`, priority 1 | Auto |
-   | `@` | TXT | SPF value above | Auto |
-   | `@` | TXT | google-site-verification value above | Auto |
-   | `google._domainkey` | TXT | DKIM value above (paste as one string; Cloudflare splits it) | Auto |
-   | `@` | CAA | `letsencrypt.org`, `pki.goog`, `sectigo.com`, plus `ssl.com` (Cloudflare's CAs) | Auto |
-   | `@` | A | Vercel's apex IP from Vercel → Project → Domains → lookpalette.com (external DNS instructions) | Auto |
-   | `www` | CNAME | Vercel's value from the same page (e.g. `cname.vercel-dns.com`) | Auto |
+- Staging accepted; PR #19 merged.
+- GitHub environments created: `cloudflare-staging` and
+  `cloudflare-production`, both main only. Production requires the owner's
+  approval and administrators cannot bypass it.
+- `cloudflare` is a required check on main.
+- The account is on Workers Paid, with spending controls configured (owner).
 
-   Do **not** enable Email Routing. Do not add any other MX record.
-3. Before touching Namecheap, verify the zone through Cloudflare's assigned
-   nameservers (shown in the dashboard), e.g.:
+Owner steps, in order. Token values go from the Cloudflare page straight into
+the GitHub secret field. Never paste them into chat, an agent conversation, a
+file or a terminal.
+
+### 0.1 Check account settings (read only)
+
+1. Cloudflare dashboard → the account → Billing → Spend Management. Note the
+   Workers row: whether a limit is on, its amount, and whether it has an email
+   recipient. It applies to every Worker in the account, including
+   `ozzy-office`.
+2. Manage Account → Billing → Billable Usage: confirm the budget alerts exist
+   (suggested US$1, US$10, US$25).
+3. Workers & Pages → `look-palette-staging` → Settings → Build: "No
+   repository connected" (Workers Builds off). Repeat for `ozzy-office`.
+4. Analytics & Logs → Logpush (account level): no jobs.
+
+### 0.2 Staging token
+
+1. Manage Account → Account API Tokens (Cloudflare's documentation also calls
+   it Manage Account → API Tokens) → Create Token → Create Custom Token.
+2. Token name: `look-palette-github-staging`.
+3. Permissions / resources: the **Workers** product, scope **Individual
+   Workers** → select `look-palette-staging` only → role **Editor**.
+   - Add nothing else: no Account-wide Workers permission, no Zone, DNS,
+     Workers Routes, Billing or Account Settings.
+   - If the form only offers account-wide "Workers Scripts", stop: that is
+     the old model, and it would include `ozzy-office`.
+4. Client IP filtering: none (GitHub-hosted runners have no fixed IPs).
+5. TTL: end date 2027-12-01.
+6. Continue to summary. Check the summary shows exactly one resource,
+   `look-palette-staging`, with Editor. Then Create Token.
+7. Keep the token page open for the next step only.
+
+### 0.3 Store it in GitHub
+
+1. GitHub → auryn1987/look-palette → Settings → Environments →
+   `cloudflare-staging` → Environment secrets → Add environment secret.
+2. Name `CLOUDFLARE_API_TOKEN`; paste the value; Add secret.
+3. Close the Cloudflare token page. The value is not needed again.
+
+### 0.4 Run and verify the staging deployment
+
+1. GitHub → Actions → Cloudflare staging → Run workflow → Branch: main → Run
+   workflow.
+2. Expect these steps to pass: Build (staging target), Check the deploy
+   target ("Build output targets look-palette-staging only"), Deploy, and the
+   staging smoke test.
+3. Then verify:
+   - The deploy succeeding proves the single-Worker token can deploy,
+     including the static-assets upload. It also proves the account is on
+     Paid: the config now sets a CPU limit, which Free rejects.
+   - Cloudflare → `look-palette-staging` → Deployments: the newest version's
+     tag is the commit SHA. Settings: CPU time limit 300 ms.
+   - Open https://look-palette-staging.benjamin-curtain.workers.dev. It looks
+     as before and is `noindex`.
+4. **If Deploy fails with an authorization error** (10000 / 403): record the
+   endpoint in the log. It is most likely the account workers.dev subdomain
+   read. Do not widen the token to the whole account; report it to the
+   developer, who will adjust the deploy (for example, skip that read) or
+   name the single extra permission needed.
+
+### 0.5 Create the production Worker (owner's dashboard session)
+
+Editor tokens cannot create Workers, so the owner creates an empty
+placeholder that the first deploy replaces.
+
+1. Workers & Pages → Create → Worker → start from the "Hello World" template.
+2. Name it exactly `look-palette`, then Deploy.
+3. Immediately: `look-palette` → Settings → Domains & Routes → `workers.dev`
+   → Disable (confirm). Preview URLs → Disable. There must be no routes and
+   no custom domains.
+4. Check `https://look-palette.benjamin-curtain.workers.dev` no longer
+   answers with Hello World. (It may take a minute.)
+
+The placeholder serves no hostname, has no secrets and holds no data.
+
+### 0.6 Production token
+
+Same steps as 0.2, with these differences:
+
+- Name `look-palette-github-production`.
+- Individual Worker `look-palette` only, role Editor.
+- The summary must show exactly one resource, `look-palette`.
+
+Store it in GitHub as for 0.3, under `cloudflare-production` → Environment
+secrets → `CLOUDFLARE_API_TOKEN`.
+
+### 0.7 Production Convex URL
+
+1. Copy the production deployment URL. Either:
+   - Convex dashboard → look-palette → Production deployment → Settings →
+     URL & Deploy Key → Deployment URL (`https://<name>.convex.cloud`), or
+   - the value of `CONVEX_PROD_URL` the owner already holds (the same value
+     Vercel production uses).
+2. GitHub → Settings → Environments → `cloudflare-production` → Add
+   environment secret → name `CONVEX_PROD_URL`, value the URL.
+
+This is the URL, never a deploy key.
+
+### 0.8 First production deploy and approval gate (separate approval)
+
+1. Actions → Cloudflare production → Run workflow → Branch main → confirm:
+   `deploy production` → Run workflow.
+2. The run waits with "Waiting for review: cloudflare-production needs
+   approval". **This is the approval gate.** If the run starts deploying
+   without asking, cancel it and stop: protection is not working.
+3. Review deployments → tick `cloudflare-production` → Approve and deploy.
+4. Expect "Build output targets look-palette only", then Deploy. The smoke
+   step is skipped (no `CLOUDFLARE_PRODUCTION_URL` yet).
+5. Check `look-palette` in the dashboard:
+   - Deployments: the new version's tag is the commit SHA.
+   - Settings → Variables and secrets: `LOOK_PALETTE_ENV = production`,
+     secret `CONVEX_PROD_URL`, no `CONVEX_PREVIEW_URL`, no
+     `LOOK_PALETTE_SHOP_PREVIEW`.
+   - CPU time limit 300 ms.
+   - Domains & Routes: workers.dev disabled, nothing else.
+6. Negative checks that the gate holds, without deploying:
+   - Running the workflow from a branch other than main is refused (the job
+     is skipped and the environment allows main only).
+   - Typing anything but `deploy production` skips the job.
+
+Optionally remove the `CONVEX_PROD_URL` environment secret afterwards. The
+Worker keeps its secret, and later deploys do not need it.
+
+### 0.9 Pre-flight (Saturday evening)
+
+- `npm run smoke -- https://lookpalette.com` passes; `server: Vercel`.
+- Re-run the inventory: `dig @ns1.vercel-dns.com` for MX, TXT, CAA, A and
+  `TXT google._domainkey`. Anything new must be added to Phase 1.
+- An external mail account (for example a personal Gmail) is ready for the
+  mail tests, plus the address of one Google Group.
+
+## Phase 1 (Sunday morning): DNS authority to Cloudflare, traffic on Vercel
+
+Go/no-go: Phase 0 complete; Vercel smoke passing; owner available for at
+least 4 hours.
+
+### 1.1 Add the zone
+
+1. Cloudflare → Add a domain → `lookpalette.com` → **Free** zone plan (the
+   Workers Paid subscription covers Workers; the zone needs no paid plan).
+2. Choose **manual DNS record entry**. Do not import a scan.
+
+### 1.2 Zone settings before any traffic
+
+Each of these changes HTML or sets cookies on proxied traffic. They must be
+off for parity with Vercel and the analytics suspension. All of them can be
+set before Phase 3.
+
+- SSL/TLS → Edge Certificates:
+  - Always Use HTTPS: **on**.
+  - Minimum TLS 1.2.
+  - Automatic HTTPS Rewrites: **off**.
+  - HSTS: **off** (the Worker sends HSTS itself).
+- Speed → Optimization: Rocket Loader **off**.
+- Scrape Shield: Email Address Obfuscation **off**; Hotlink Protection off.
+- Security → Bots: Bot Fight Mode **off**. It injects a challenge script and
+  can set `__cf_bm`.
+- Analytics & Logs → Web Analytics: no site for lookpalette.com; **no
+  automatic setup**. Zaraz: not enabled.
+- AI Crawl Control / Bots → managed `robots.txt`: **off**. The site has no
+  robots.txt today, and this migration does not change it.
+- Caching → Configuration: Always Online off; Browser Cache TTL "Respect
+  existing headers".
+- Email → Email Routing: leave **not enabled**.
+
+### 1.3 Records (all **DNS only, grey cloud**)
+
+| Name | Type | Value | TTL |
+|---|---|---|---|
+| `@` | MX | `smtp.google.com`, priority 1 | Auto |
+| `@` | TXT | SPF value from the table above | Auto |
+| `@` | TXT | google-site-verification value from the table above | Auto |
+| `google._domainkey` | TXT | DKIM value from the table above, pasted as one string (Cloudflare splits it) | Auto |
+| `@` | CAA | four records, `0 issue`: `letsencrypt.org`, `pki.goog`, `sectigo.com`, `ssl.com` | Auto |
+| `@` | A | Vercel's value(s) (step 1.4) | 5 min |
+| `www` | CNAME | Vercel's value (step 1.4) | 5 min |
+
+Add no other MX record. Leave Email Routing disabled.
+
+### 1.4 Vercel's values
+
+Vercel → look-palette project → Settings → Domains → lookpalette.com and
+www.lookpalette.com → the external-DNS instructions:
+
+- apex: A record(s);
+- www: a CNAME (project-specific, for example `cname.vercel-dns-017.com`).
+
+Use exactly those values.
+
+### 1.5 Verify the new zone before switching
+
+Use the nameservers Cloudflare assigned (shown on the zone overview):
+
+```bash
+NS=<first>.ns.cloudflare.com
+dig +short MX lookpalette.com @$NS        # 1 smtp.google.com.
+dig +short TXT lookpalette.com @$NS       # SPF and google-site-verification
+dig +short TXT google._domainkey.lookpalette.com @$NS | tr -d '" \n' | shasum
+dig +short TXT google._domainkey.lookpalette.com @ns1.vercel-dns.com | tr -d '" \n' | shasum   # must match
+dig +short CAA lookpalette.com @$NS       # 4 records
+dig +short A lookpalette.com @$NS         # Vercel's A values
+dig +short CNAME www.lookpalette.com @$NS # Vercel's CNAME
+curl -sI --resolve lookpalette.com:443:<Vercel A value> https://lookpalette.com | grep -i server   # Vercel
+```
+
+All must match. **No-go** if any mail record differs.
+
+### 1.6 Switch nameservers (owner approval, Namecheap)
+
+Namecheap → Domain List → lookpalette.com → Manage → Nameservers → Custom
+DNS → the two Cloudflare nameservers → save. Change nothing else in
+Namecheap. DNSSEC stays off.
+
+### 1.7 Wait for Active
+
+Cloudflare shows the zone Active, usually in minutes to a few hours. The
+`.com` delegation can be cached for up to 48 h. Both zones give the same
+answers in the meantime, so mail and the site are unaffected.
+
+### 1.8 Verify (gate for Phase 2)
+
+- `dig NS lookpalette.com @1.1.1.1` and `@8.8.8.8` → Cloudflare.
+- `npm run smoke -- https://lookpalette.com` passes; `curl -sI
+  https://lookpalette.com | grep -i server` → `Vercel`.
+- Mail tests:
+  1. From an external account, send to hey@lookpalette.com → arrives.
+  2. From the external account, send to a Google Group address → arrives
+     for its members.
+  3. From hey@lookpalette.com, reply to the external account → arrives.
+     Show original: `SPF: PASS`, `DKIM: PASS` (d=lookpalette.com).
+  4. Google Admin → Account → Domains → Manage domains: lookpalette.com
+     verified.
+  5. Google Admin Toolbox Check MX (https://toolbox.googleapps.com/apps/checkmx/)
+     reports no errors.
+
+### Rollback for Phase 1
+
+Namecheap → Nameservers → Custom DNS → `ns1.vercel-dns.com`,
+`ns2.vercel-dns.com`. The Vercel DNS zone is untouched, so it answers again
+as propagation allows. Do not delete either zone.
+
+## Phase 2 (Sunday, after 1.8): validate production on a test hostname (owner approval)
+
+This proves the production Worker, its certificate and the zone settings
+with real production configuration before any visitor reaches it. The
+hostname is unlinked; canonical URLs and the sitemap point to
+lookpalette.com.
+
+1. Workers & Pages → `look-palette` → Settings → Domains & Routes → Add →
+   Custom domain → `cf-check.lookpalette.com`. Note how long the certificate
+   takes; Phase 3 takes about the same.
+2. Verify:
    ```bash
-   NS=<name>.ns.cloudflare.com
-   for t in MX TXT CAA A; do dig +short $t lookpalette.com @$NS; done
-   dig +short TXT google._domainkey.lookpalette.com @$NS
-   dig +short CNAME www.lookpalette.com @$NS
+   npm run smoke -- https://cf-check.lookpalette.com
+   curl -sI https://cf-check.lookpalette.com | grep -iE 'server|strict-transport|x-robots|set-cookie'
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://cf-check.lookpalette.com/api/subscribe \
+     -H 'content-type: application/json' -d '{"email":"not-an-email","source":"cutover-check"}'   # 400, writes nothing
    ```
-   Compare with the inventory: MX, both TXT, DKIM (byte-identical) and CAA must
-   match.
-4. Namecheap → Domain List → lookpalette.com → Nameservers → Custom DNS →
-   the two Cloudflare nameservers. (DNSSEC is off, so there is no DS record to
-   remove.)
-5. Wait for Cloudflare to show the zone **Active** (minutes to hours; `.com`
-   NS records can be cached up to 48 h). During propagation both zones answer
-   with the same mail records, so mail is unaffected.
-6. Verify:
-   - `dig NS lookpalette.com` shows Cloudflare.
-   - https://lookpalette.com and https://www.lookpalette.com still served by
-     Vercel (`server: Vercel`), `npm run smoke -- https://lookpalette.com`.
-   - Mail: send from an external account (e.g. Gmail) to hey@lookpalette.com
-     and to a Google Group address; reply from hey@lookpalette.com to the
-     external account; in the received message's original, SPF and DKIM
-     `pass`. Google Admin → Domains shows the domain verified. Google Admin
-     Toolbox Check MX reports no problems.
+   - The smoke test checks:
+     - pages, redirects, trailing slashes and the sitemap;
+     - shop routes 404;
+     - analytics markers absent, including Cloudflare injections (`/cdn-cgi/`,
+       `cloudflareinsights.com`);
+     - no cookies;
+     - HSTS;
+     - no shared caching.
+   - Expect `server: cloudflare`.
+   - Expect no `x-robots-tag` (production).
+   - Open the homepage, a guide, the quiz (complete it) and the colour
+     picker in a browser.
+   - Workers → `look-palette` → Observability: no errors.
+   - Developer runs the read-only production Convex count check: unchanged.
+3. Gate for Phase 3: all of the above pass.
 
-Rollback for Phase 1: set Namecheap back to `ns1.vercel-dns.com` and
-`ns2.vercel-dns.com`. Do not delete the Vercel DNS zone until the migration
-is complete.
+## Phase 3 (Sunday afternoon): route lookpalette.com to the Worker (owner approval)
 
-## Phase 2: route the website to the Worker
+Do it when the owner can watch for the next two hours.
 
-Only after Phase 1 is stable and the owner approves the cutover.
-
-1. Cloudflare → SSL/TLS → Edge Certificates: **Always Use HTTPS** on, minimum
-   TLS 1.2. Leave HSTS off in the dashboard (the Worker sends Vercel's HSTS
-   header).
-2. Workers → `look-palette` → Settings → Domains & Routes → Add → Custom
-   domain → `lookpalette.com`. Cloudflare replaces the grey-cloud apex A record
-   with a proxied record and issues the certificate (usually minutes).
-3. `www`: delete the Vercel CNAME, add `www` AAAA `100::` **proxied**, and a
-   Rules → Redirect Rule: hostname equals `www.lookpalette.com` → dynamic
-   `concat("https://lookpalette.com", http.request.uri.path)`, status **308**,
-   preserve query string. (Redirects at the edge cost no Worker requests.)
-4. Set GitHub variable `CLOUDFLARE_PRODUCTION_URL=https://lookpalette.com`.
+1. Attach the apex. Workers & Pages → `look-palette` → Settings → Domains &
+   Routes → Add → Custom domain → `lookpalette.com`.
+   - If the dashboard refuses because a DNS record exists, delete the grey
+     apex A record(s) in DNS and add the custom domain straight away.
+   - Resolvers keep the old 5-minute answer during the gap, so visitors keep
+     reaching Vercel until the new record is served.
+2. Wait until SSL/TLS → Edge Certificates lists an active certificate for
+   `lookpalette.com`. Timing is as measured in Phase 2.
+3. www:
+   - DNS: delete the `www` CNAME, then add `www` AAAA `100::` **proxied**.
+   - Rules → Redirect Rules → Create:
+     - When hostname equals `www.lookpalette.com`;
+     - dynamic `concat("https://lookpalette.com", http.request.uri.path)`;
+     - 308;
+     - preserve query string.
+4. GitHub → `cloudflare-production` environment → variable
+   `CLOUDFLARE_PRODUCTION_URL = https://lookpalette.com`.
 5. Verify within 15 minutes:
-   - `curl -sI https://lookpalette.com | grep -i server` → `cloudflare`.
-   - `npm run smoke -- https://lookpalette.com` (HSTS, caching, indexable,
-     shop 404s, analytics absent).
-   - `curl -sI https://www.lookpalette.com/palettes` → 308 to
-     `https://lookpalette.com/palettes`; `curl -sI http://lookpalette.com/` →
-     301/308 to https; `curl -sI https://lookpalette.com/about/` → 308 `/about`.
-   - Certificate: `curl -vI https://lookpalette.com 2>&1 | grep -i "issuer"`.
-   - Submit the waitlist with an invalid email (must return 400 and write
-     nothing); production Convex counts unchanged.
-   - Repeat the mail checks from Phase 1.
-   - Workers analytics: errors 0, CPU within limits.
+   ```bash
+   curl -sI https://lookpalette.com | grep -i server                 # cloudflare
+   npm run smoke -- https://lookpalette.com                          # incl. indexable, no cookies, no /cdn-cgi/
+   curl -sI https://www.lookpalette.com/palettes | grep -iE '^HTTP|location'   # 308 https://lookpalette.com/palettes
+   curl -sI http://lookpalette.com/ | grep -iE '^HTTP|location'      # 301 to https
+   curl -sI https://lookpalette.com/about/ | grep -iE '^HTTP|location' # 308 /about
+   curl -vI https://lookpalette.com 2>&1 | grep -iE 'issuer|expire'
+   ```
+   - Invalid-email POST to `/api/subscribe` → 400. Production Convex counts
+     are unchanged (developer, read-only).
+   - Browser: home, a guide, the quiz (keyboard exit is a full page load), the
+     colour picker, a shared result link, the contact page (do not submit).
+   - Repeat the mail tests from 1.8 (1 and 3 at least).
+   - Workers → `look-palette` → Metrics: errors 0; CPU p99 well under 300 ms.
+6. Remove `cf-check.lookpalette.com` from the Worker.
+7. Monitor for 24 h:
+   - Workers metrics (errors, CPU, requests);
+   - Google Search Console coverage;
+   - the budget alerts.
 
-### Rollback for Phase 2 (back to Vercel, minutes)
+### Rollback for Phase 3 (back to Vercel in minutes)
+
+Trigger it for any of these:
+
+- smoke failures;
+- errors in Workers metrics;
+- certificate problems;
+- error 1102 (CPU) or 1103 (spending limit);
+- a regression you can see in the browser.
 
 1. Workers → `look-palette` → Domains & Routes → remove `lookpalette.com`.
-2. DNS: add `@` A → Vercel IP and `www` CNAME → Vercel value, **DNS only**;
-   remove the redirect rule and the `www` AAAA.
-3. Vercel still has the domain on the project and re-issues its certificate if
-   needed (HTTP-01; allow a few minutes).
-4. `npm run smoke -- https://lookpalette.com` and check `server: Vercel`.
+2. DNS:
+   - add `@` A → Vercel's values, **DNS only**;
+   - add `www` CNAME → Vercel's value, **DNS only**;
+   - delete the `www` AAAA and the redirect rule.
+3. Vercel keeps the domain on the project; if its certificate needs
+   re-issuing, it does so over HTTP (allow a few minutes).
+4. `npm run smoke -- https://lookpalette.com`; `server: Vercel`.
+5. Remove the `CLOUDFLARE_PRODUCTION_URL` variable.
 
-Because the records are on Cloudflare, rollback does not wait for nameserver
-propagation. Vercel's production deployment is never deleted during the
-migration.
+The records live on Cloudflare, so this does not wait for nameserver
+propagation.
+
+Rolling back the code without leaving Cloudflare: Workers → `look-palette`
+→ Deployments → previous version → Rollback.
 
 ## After the migration (separate approvals)
 
-- Keep Vercel (project, domain and DNS zone) for at least 2 weeks.
-- Then consider: DNSSEC on Cloudflare (DS record at Namecheap), a DMARC record
-  (`p=none` first), removing the Vercel project.
+- Keep the Vercel project, its domains, its DNS zone and its production
+  deployment for at least two weeks. Vercel CI stays until then.
+- Then consider:
+  - DNSSEC on Cloudflare (DS record at Namecheap);
+  - a DMARC record (`p=none` first);
+  - removing the Vercel project.
 - Update `docs/DEPLOYMENT.md` to make Cloudflare the production path.
+- Revoke the Advanced Certificate left behind by `cf-check` (SSL/TLS → Edge
+  Certificates). Deleting a custom domain does not delete its certificate.
