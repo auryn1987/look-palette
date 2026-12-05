@@ -100,6 +100,18 @@ describe("Shop Your Palette stays a preview", () => {
     }
   });
 
+  it("keeps extended garment matching off: nothing outside the matcher and evaluation selects it", () => {
+    const allowed = ["src/lib/shop/colour-match.ts", "src/lib/shop/garment-references.ts", "src/lib/shop/evaluation/"];
+    for (const file of files(path.join(root, "src"))) {
+      const relative = path.relative(root, file);
+      if (allowed.some((prefix) => relative.startsWith(prefix))) continue;
+      const source = readFileSync(file, "utf8");
+      expect(source, relative).not.toMatch(/references:\s*["']extended["']|garmentReferences/);
+    }
+    const matcher = readFileSync(path.join(root, "src/lib/shop/colour-match.ts"), "utf8");
+    expect(matcher).toMatch(/options\.references \?\? "display"/);
+  });
+
   it("labels every fixture as synthetic and never gives it a retailer link", () => {
     for (const product of fixtureProducts) {
       expect(product.synthetic).toBe(true);

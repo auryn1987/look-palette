@@ -1,87 +1,108 @@
-# Channel3 enquiry — DRAFT for owner review (not sent)
+# Channel3 enquiry — FINAL DRAFT for owner review (not sent)
 
-**To:** support@channel3.ai
-(Verified 2026-12-05: Channel3's Publisher Terms §19 "Notices" and §24 "Contact
-us" at https://channel3.ai/terms, and its support FAQ at
-https://channel3.ai/docs/faq/support.md, all give this address.)
+Revision 2, 2026-12-05. **Do not send without the owner's authorisation.**
 
-**Subject:** Publisher questions before integration — Look Palette (seasonal colour shopping, US)
+- **To:** support@channel3.ai. Verified 2026-12-05: Publisher Terms §19
+  "Notices" and §24 "Contact us" (https://channel3.ai/terms), and the support
+  FAQ (https://channel3.ai/docs/faq/support.md).
+- **From / reply-to:** hey@lookpalette.com
+- **Subject:** Publisher questions before a small pilot — Look Palette (seasonal colour shopping, US)
 
 ---
 
 Hello Channel3 team,
 
-I run Look Palette (lookpalette.com), a free website that helps people find
-clothing in their seasonal colour palette. We plan to use the Channel3 API as
-a publisher, US first, and earn through the affiliate links in your offers.
-We haven't created an API key or made any requests yet. Before we build, we'd
-like written confirmation on the points below, which the Publisher Terms
-(effective 2 November 2026) and the docs don't settle for our use case.
+Look Palette (lookpalette.com) is a free website that helps people find
+clothing in their seasonal colour palette, such as "Warm Autumn" or "Cool
+Winter". We'd like to use the Channel3 API as a publisher, starting in the
+US, and earn through the affiliate links in your offers. We haven't created
+an API key, made a request or used any of your data yet. Before we build,
+we'd appreciate written answers to the questions below, which the Publisher
+Terms (effective 2 November 2026) and your documentation don't settle for our
+use case.
 
-**How we would use the API**
+**What we're planning**
 
-- A person on our team uses search to choose a small, curated list of
-  products, roughly 500–2,000 product ids.
-- On each page view we call product detail (`/v1/products/{id}`) with
-  `option_Color=<label>`, `country=US` and `currency=USD`. We show the fresh
-  price, availability and buy link, and never cache offers.
-- For each product's colour option we record our own colour description
-  (hex values and coverage), so we can say whether that colourway suits a
-  seasonal palette. We don't send any visitor data, quiz answers or `x-user-id`.
+- **Initial pilot: 30–50 curated colour variants.** A person on our team uses
+  search to choose a small number of products, then records which colourways
+  suit which seasonal palettes.
+- **Possible future scale:** if the pilot works, perhaps 500–2,000 curated
+  product ids. We aren't asking for that now. We mention it so that your
+  answers about caching and storage can take it into account.
+- **At display time:** we call product detail (`/v1/products/{id}`) with
+  `option_Color=<label>`, `country=US` and `currency=USD`, check
+  `variants.selected`, and show the fresh price, availability and buy link.
+  We never cache offers or links.
+- **Privacy:** we send no visitor data, quiz answers or `x-user-id`.
 
 **Questions**
 
-1. **Derived colour data.** May we store our own colour records long term,
-   keyed by product id and colour option label (hex values, coverage and a
-   suitability flag)? A person makes them by looking at the product. Are
-   such records "Customer Output" under the Terms, and does §7's limit on
-   storing "a significant portion" of the catalogue apply to them?
-2. **Colour analysis of images.** May we run deterministic, non-ML colour
-   measurement (pixel sampling, no model training or fine-tuning) on product
-   images returned by the API, and store only the resulting colour values?
-   Please confirm whether §7's machine-learning restriction applies.
-3. **Images.** May we display product images to our visitors by hotlinking
-   `images[].cleaned_url` or `url`? May we proxy or resize them (for example
-   with Next.js image optimisation) and cache them? If so, for how long?
-   Must any credit or attribution appear with images?
-4. **Merchant rights.** §8 says merchants and licensors keep rights in product
-   data. Do the rights Channel3 grants cover displaying images and deriving
-   colour data, or do we need separate permission from merchants? Are any
-   merchants or brands excluded from display or affiliate links?
-5. **Variant-specific links.** When we call product detail with
-   `option_Color=…` and `variants.selected` confirms that colour, does the
-   offer `url` land on that colourway at the retailer? If it doesn't, what is
-   the recommended way to send a shopper to the selected colour?
-6. **Catalogue caching.** Would a curated list of about 500–2,000 product
-   ids, with titles and thumbnail URLs cached for up to one hour (offers never
-   cached), fall within §7? Is there a figure or rule for "significant
-   portion"?
-7. **Commission.** What take rate would apply to our account at launch, and
-   how is the commission shown in the API (before or after Channel3's take)
-   reported to us?
-8. **End-customer terms and attribution.** §5 requires us to bind end
+1. **Colour metadata vs image analysis.** May we use the colour information
+   the API already returns (the `colors` field and the colour option labels)
+   to help decide which colourways suit a palette? Separately, may we
+   measure colour from the pixels of product images returned by the API,
+   using deterministic, non-ML pixel sampling with no model training or
+   fine-tuning, and store only the resulting colour values? Does §7's
+   machine-learning restriction apply to either?
+2. **Storing our own colour records.** May we store, long term, colour
+   records we derive independently, keyed by product id and colour option
+   label (hex values, coverage and a palette-suitability flag)? Are these
+   "Customer Output" under the Terms, and does §7's limit on storing "a
+   significant portion" of the catalogue apply to them?
+3. **Images.** May we show product images to visitors by hotlinking
+   `images[].cleaned_url` or `url`? May we proxy, resize or cache them (for
+   example with Next.js image optimisation), and if so for how long? Must
+   any credit or attribution appear with images?
+4. **Merchant permissions.** §8 says merchants and licensors keep rights in
+   product data. Do the rights Channel3 grants cover displaying images and
+   deriving colour records, or do publishers need separate permission from
+   merchants or brands? Are any merchants excluded from display or affiliate
+   links?
+5. **Variant-specific links and ids.**
+   a. When product detail is called with `option_Color=…` and
+      `variants.selected` confirms that colour, does the offer `url` land on
+      that colourway at the retailer?
+   b. `variants.options[].values[].product_id` suggests a colourway can be
+      its own product id. Is that id stable, and should we store and request
+      the colourway's own product id instead of the parent's plus
+      `option_Color`?
+   c. If a selection is relaxed, what is the recommended way to send a
+      shopper to the colour we showed?
+6. **Catalogue caching.** For the pilot, we'd cache product ids indefinitely,
+   titles and image URLs for up to one hour, and offers not at all. Is that
+   within §7? Is there a figure or rule for "significant portion" that we
+   should plan against if we later grow towards 500–2,000 ids?
+7. **Commission share.** What take rate would apply to our account at launch,
+   and is the commission shown in the API before or after Channel3's take?
+8. **Spending limits.** Can a hard credit or spend cap be set at account
+   level, so requests fail rather than bill once it's reached? Are usage or
+   budget alerts available?
+9. **End-customer terms and disclosure.** §5 requires us to bind end
    customers to terms "at least as protective of Channel3 IP". Is there
-   standard wording you expect in our Terms of Use? Are there other
-   attribution or "powered by" requirements, beyond the commission disclosure
-   near links in §9?
-9. **Spend controls.** Can a hard monthly credit cap be set on the account,
-   so requests fail rather than bill once the cap is reached? Are budget
-   alerts available?
+   standard wording you expect in our Terms of Use? Beyond the commission
+   disclosure near links in §9, are there attribution or "powered by"
+   requirements? Our planned disclosure, shown directly beside every
+   retailer link, reads: "Look Palette may earn a commission when you buy
+   through retailer links, at no extra cost to you." Is that sufficient?
 10. **US market.** Does `country=US` with `currency=USD` limit offers to
-    retailers that ship to the US? Should we also filter by `website_ids`?
+    retailers that ship to the US, or should we also filter by `website_ids`?
 
-Our planned disclosure, placed directly beside every retailer link, reads:
-"Look Palette may earn a commission when you buy through retailer links, at no
-extra cost to you." Please let us know if you need different wording.
-
-Thank you. Written answers would let us design the integration to fit your
-terms from the start.
+Thank you. Written answers would let us design the pilot to fit your terms
+from the start.
 
 Kind regards,
 [Owner name]
-Look Palette — hey@lookpalette.com
+Look Palette
+hey@lookpalette.com
 
 ---
 
-*Before sending: confirm the sender name and add any account details.
-Sending this email is the owner's decision.*
+## Notes for the owner (not part of the email)
+
+- Fill in the sender name. Check that hey@lookpalette.com receives mail
+  before sending.
+- Nothing in the email commits us to anything, and it shares no data.
+- Keep Channel3's written replies with the repo's records (for example
+  `docs/CHANNEL3-READINESS.md` §6), with the date and the person who answered.
+- Until written answers arrive, the release boundaries stay in place: no API
+  key, no credits, no real product data or images, and no affiliate links.

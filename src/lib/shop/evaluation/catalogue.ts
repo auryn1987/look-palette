@@ -23,6 +23,19 @@
  * (reasonable people disagree; reported separately, not scored).
  */
 
+/**
+ * Version of the expectations below. They are frozen: tests pin a hash of
+ * every label, so a change cannot happen silently. To revise labels, add a
+ * new versioned set (keep this one) and record who reviewed it and when,
+ * and whether the matcher's output had been seen. Never edit v1 in place.
+ */
+export const expectationsVersion = {
+  id: "v1",
+  date: "2026-12-05",
+  author: "Claude (same author as the proposed references; not independent)",
+  committedBeforeFirstRun: "051c710 (originally 69b1973 before a rebase)",
+} as const;
+
 export const evaluationSeasons = ["light-spring", "soft-summer", "warm-autumn", "cool-winter"] as const;
 export type EvaluationSeason = (typeof evaluationSeasons)[number];
 export type Expectation = "yes" | "no" | "unsure";
