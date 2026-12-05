@@ -7,7 +7,7 @@ import {
 } from "@/lib/app-environment";
 import { resolveConvexTarget } from "@/lib/convex-server";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
-import { checkBuildEnvironment, findConvexUrls } from "../scripts/cloudflare-build.mjs";
+import { checkBuildEnvironment, convexHostsFrom, findConvexUrls } from "../scripts/cloudflare-build.mjs";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -226,11 +226,26 @@ describe("Cloudflare build guard", () => {
     expect(problems).toEqual([expect.stringContaining(".env.local")]);
   });
 
+  it("collects the hosts of Convex URLs in the build environment", () => {
+    expect(convexHostsFrom({ CONVEX_PROD_URL: `${PROD_URL}/`, CONVEX_PREVIEW_URL: " not a url " })).toEqual([
+      "prod-example-123.convex.cloud",
+    ]);
+  });
+
   it("finds a Convex URL anywhere in the build output", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "cf-output-"));
     mkdirSync(path.join(dir, "assets"));
     writeFileSync(path.join(dir, "assets", "clean.js"), "fetch('/api/subscribe')");
+    // The convex package's own sources, embedded in the server source maps.
+    writeFileSync(
+      path.join(dir, "assets", "convex.js.map"),
+      'if (url.endsWith(".convex.site")) {} // e.g. https://small-mouse-123.convex.cloud',
+    );
+    writeFileSync(path.join(dir, "assets", "server.js"), 'if (url.endsWith(".convex.site")) {}');
     expect(findConvexUrls(dir)).toEqual([]);
+    expect(findConvexUrls(dir, ["custom.example.com"])).toEqual([]);
+    writeFileSync(path.join(dir, "assets", "known.js"), 'const u = "https://custom.example.com"');
+    expect(findConvexUrls(dir, ["custom.example.com"])).toEqual([expect.stringContaining("known.js")]);
     writeFileSync(path.join(dir, "assets", "leak.js"), `const u = "${PROD_URL}"`);
     expect(findConvexUrls(dir)).toEqual([expect.stringContaining("leak.js")]);
   });

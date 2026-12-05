@@ -45,7 +45,24 @@ export function checkBuildEnvironment(env, { root = process.cwd(), fileExists = 
   return problems;
 }
 
-const CONVEX_URL_PATTERN = /[a-z0-9-]+\.convex\.(cloud|site)/i;
+// Convex deployment hostnames look like `word-word-123.convex.cloud`. Source
+// maps are checked only for known hosts: they embed the convex package's
+// sources, whose doc comments use made-up deployments as examples.
+const CONVEX_HOST_PATTERN = /\b[a-z]+-[a-z]+-\d+\.convex\.(?:cloud|site)\b/i;
+const CONVEX_URL_VARIABLES = ["CONVEX_PROD_URL", "CONVEX_PREVIEW_URL", "CONVEX_URL", "NEXT_PUBLIC_CONVEX_URL"];
+
+/** Hosts of any Convex URLs present in this environment. */
+export function convexHostsFrom(env) {
+  const hosts = [];
+  for (const name of CONVEX_URL_VARIABLES) {
+    try {
+      if (env[name]) hosts.push(new URL(env[name].trim()).host);
+    } catch {
+      // Not a URL; nothing to look for.
+    }
+  }
+  return hosts;
+}
 
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {
@@ -58,14 +75,19 @@ function* walk(dir) {
   }
 }
 
-/** Returns output files that contain a Convex deployment URL. */
-export function findConvexUrls(outputDir) {
+/**
+ * Returns output files that contain a Convex deployment hostname, or any of
+ * the given hosts (the Convex URLs in the build environment, if any).
+ */
+export function findConvexUrls(outputDir, knownHosts = []) {
   const hits = [];
   for (const file of walk(outputDir)) {
     if (!/\.(m?js|json|html|rsc|txt|map)$/.test(file)) {
       continue;
     }
-    if (CONVEX_URL_PATTERN.test(readFileSync(file, "utf8"))) {
+    const text = readFileSync(file, "utf8");
+    const looksLikeDeployment = !file.endsWith(".map") && CONVEX_HOST_PATTERN.test(text);
+    if (looksLikeDeployment || knownHosts.some((host) => text.includes(host))) {
       hits.push(path.relative(process.cwd(), file));
     }
   }
@@ -86,7 +108,7 @@ function main() {
     process.exit(build.status ?? 1);
   }
 
-  const hits = findConvexUrls(".cloudflare/output");
+  const hits = findConvexUrls(".cloudflare/output", convexHostsFrom(process.env));
   if (hits.length) {
     console.error("A Convex URL was built into the output:");
     for (const hit of hits) console.error(`  - ${hit}`);
