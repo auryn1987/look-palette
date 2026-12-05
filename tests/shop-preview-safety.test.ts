@@ -70,6 +70,15 @@ describe("Shop Your Palette stays a preview", () => {
     }
   });
 
+  it("gates metadata as well, so a production 404 carries no shop titles", () => {
+    const routes = files(path.join(root, "src/app/shop")).filter((f) => /\/(page|layout)\.tsx$/.test(f));
+    for (const file of routes) {
+      const source = readFileSync(file, "utf8");
+      expect(source, path.relative(root, file)).not.toMatch(/export const metadata/);
+      expect(source, path.relative(root, file)).toMatch(/export (async )?function generateMetadata[\s\S]*?isShopPreviewEnabled\(\)/);
+    }
+  });
+
   it("is noindex by metadata and by header, and absent from the sitemap", async () => {
     const layout = readFileSync(path.join(root, "src/app/shop/layout.tsx"), "utf8");
     expect(layout).toMatch(/robots: \{ index: false, follow: false \}/);
@@ -97,7 +106,7 @@ describe("Shop Your Palette stays a preview", () => {
       expect(product.title).toMatch(/^Sample /);
       expect(product.brand).toBe("Sample Brand");
       for (const variant of product.variants) {
-        const offer = syntheticOffer(variant.id);
+        const offer = syntheticOffer(variant);
         expect(offer.synthetic).toBe(true);
         expect(offer.destination).toBeNull();
         expect(offer.merchant).toMatch(/^Sample Retailer /);

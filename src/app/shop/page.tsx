@@ -6,9 +6,9 @@ import { getSeasonPalette } from "@/lib/seasons/palette";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { shopSeasonPath } from "@/lib/shop/paths";
 
-export const metadata: Metadata = {
-  title: "Shop your palette (preview)",
-};
+export function generateMetadata(): Metadata {
+  return isShopPreviewEnabled() ? { title: "Shop your palette (preview)" } : {};
+}
 
 const familyNames = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" } as const;
 
