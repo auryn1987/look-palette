@@ -8,7 +8,7 @@ import {
 import { resolveConvexTarget } from "@/lib/convex-server";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { checkBuildEnvironment, convexHostsFrom, findConvexUrls } from "../scripts/cloudflare-build.mjs";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -180,6 +180,21 @@ describe("Cloudflare Worker configuration", () => {
     expect(worker).not.toHaveProperty("routes");
   });
 
+  it("serves every public/ file as a static asset, and pages through the Worker", async () => {
+    const { PUBLIC_ASSET_PATHS } = await import("../cloudflare.config");
+    const entries = readdirSync(path.join(process.cwd(), "public"), { withFileTypes: true })
+      .filter((entry) => !entry.name.startsWith("."))
+      .map((entry) => (entry.isDirectory() ? `/${entry.name}/*` : `/${entry.name}`))
+      .sort();
+    expect([...PUBLIC_ASSET_PATHS].sort()).toEqual(entries);
+
+    const worker = (await loadConfig({ LOOK_PALETTE_ENV: "preview" })) as unknown as {
+      assets: { runWorkerFirst: string[] };
+    };
+    expect(worker.assets.runWorkerFirst[0]).toBe("/*");
+    expect(worker.assets.runWorkerFirst).not.toContain("!/_vinext/*");
+  });
+
   it("anything that is not production is the staging Worker", async () => {
     for (const value of ["", "staging", "Production"]) {
       const worker = await loadConfig({ LOOK_PALETTE_ENV: value });
@@ -248,5 +263,7 @@ describe("Cloudflare build guard", () => {
     expect(findConvexUrls(dir, ["custom.example.com"])).toEqual([expect.stringContaining("known.js")]);
     writeFileSync(path.join(dir, "assets", "leak.js"), `const u = "${PROD_URL}"`);
     expect(findConvexUrls(dir)).toEqual([expect.stringContaining("leak.js")]);
+    writeFileSync(path.join(dir, "assets", "regional.html"), "https://brave-otter-42.ap-southeast-2.convex.cloud");
+    expect(findConvexUrls(dir)).toContainEqual(expect.stringContaining("regional.html"));
   });
 });

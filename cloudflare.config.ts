@@ -5,6 +5,29 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 // prerendered on the build machine, so the build and the Worker must agree;
 // this file declares the same values as Worker variables. See docs/CLOUDFLARE.md.
 const target = process.env.LOOK_PALETTE_ENV;
+
+/** Everything in public/. tests/cloudflare-environment.test.ts keeps it in sync. */
+export const PUBLIC_ASSET_PATHS = [
+  "/blog/*",
+  "/eyes/*",
+  "/fonts/*",
+  "/gemstones/*",
+  "/hair/*",
+  "/hero/*",
+  "/images/*",
+  "/metal/*",
+  "/models/*",
+  "/social/*",
+  "/favicon-32x32.png",
+  "/favicon.svg",
+  "/file.svg",
+  "/globe.svg",
+  "/google.svg",
+  "/next.svg",
+  "/vercel.svg",
+  "/window.svg",
+];
+
 const isProduction = target === "production";
 const shopPreview = !isProduction && process.env.LOOK_PALETTE_SHOP_PREVIEW === "1";
 
@@ -24,7 +47,15 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      // The Worker must run first for pages, so the prerendered page cache in
+      // the assets is never served directly. Public files are excluded: they
+      // are served as static assets, which are free and need no Worker CPU.
+      runWorkerFirst: [
+        "/*",
+        "!/_next/static/*",
+        "!/*/_next/static/*",
+        ...PUBLIC_ASSET_PATHS.map((assetPath) => `!${assetPath}`),
+      ],
     },
     env: {
       ASSETS: bindings.assets(),

@@ -45,10 +45,11 @@ export function checkBuildEnvironment(env, { root = process.cwd(), fileExists = 
   return problems;
 }
 
-// Convex deployment hostnames look like `word-word-123.convex.cloud`. Source
+// Convex deployment hostnames look like `word-word-123.convex.cloud`, with an
+// optional region (`word-word-123.ap-southeast-2.convex.cloud`). Source
 // maps are checked only for known hosts: they embed the convex package's
 // sources, whose doc comments use made-up deployments as examples.
-const CONVEX_HOST_PATTERN = /\b[a-z]+-[a-z]+-\d+\.convex\.(?:cloud|site)\b/i;
+const CONVEX_HOST_PATTERN = /\b[a-z]+-[a-z]+-\d+(?:\.[a-z0-9-]+)?\.convex\.(?:cloud|site)\b/i;
 const CONVEX_URL_VARIABLES = ["CONVEX_PROD_URL", "CONVEX_PREVIEW_URL", "CONVEX_URL", "NEXT_PUBLIC_CONVEX_URL"];
 
 /** Hosts of any Convex URLs present in this environment. */

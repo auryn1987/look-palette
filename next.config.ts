@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Cloudflare builds (LOOK_PALETTE_ENV is set only there) link images
+  // directly, so they are served as free static assets without running the
+  // Worker. Vercel's optimiser returns these AVIF files byte-for-byte at every
+  // width (measured 2026-12-05), so visitors get the same bytes either way.
+  // Vercel builds keep the default. See docs/CLOUDFLARE.md.
+  ...(process.env.LOOK_PALETTE_ENV ? { images: { unoptimized: true } } : {}),
   async headers() {
     return [
       {
