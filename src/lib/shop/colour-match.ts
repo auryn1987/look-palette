@@ -12,6 +12,7 @@
 import { describeColor, hexToOklch } from "@/lib/color-description";
 import { type SeasonSlug, seasons } from "@/lib/seasons";
 import { getSeasonPalette } from "@/lib/seasons/palette";
+import { type GarmentReference, garmentReferences } from "./garment-references";
 import type { ColourEvidence, ColourMatch, ProductVariant, VariantMatch } from "./types";
 
 /** Distances are Euclidean OKLab distance ×100 (roughly 1 = just noticeable). */
@@ -52,6 +53,8 @@ interface Lab {
   b: number;
   c: number;
   h: number;
+  /** Set when this is an extended garment reference rather than a display swatch. */
+  garment?: GarmentReference;
 }
 
 function toLab(hex: string): Lab {
@@ -79,14 +82,30 @@ interface PaletteReference {
   maxC: number;
 }
 
-const referenceCache = new Map<SeasonSlug, PaletteReference>();
+/**
+ * Which references to match against:
+ * - `display`: the season's 15 palette-guide swatches (the shop's current default);
+ * - `extended`: those plus the proposed garment references in
+ *   `garment-references.ts` (pending owner review).
+ */
+export type ReferenceSet = "display" | "extended";
 
-function paletteReference(season: SeasonSlug): PaletteReference {
-  const cached = referenceCache.get(season);
+export interface MatchOptions {
+  references?: ReferenceSet;
+}
+
+const referenceCache = new Map<string, PaletteReference>();
+
+function paletteReference(season: SeasonSlug, set: ReferenceSet): PaletteReference {
+  const key = `${season}:${set}`;
+  const cached = referenceCache.get(key);
   if (cached) return cached;
   const palette = getSeasonPalette(season);
-  const colours = palette.bestColors.map(toLab);
-  const neutrals = palette.bestNeutrals.map(toLab);
+  const extra = set === "extended" ? garmentReferences[season] : [];
+  const garment = (kind: GarmentReference["kind"]) =>
+    extra.filter((ref) => ref.kind === kind).map((ref) => ({ ...toLab(ref.hex), garment: ref }));
+  const colours = [...palette.bestColors.map(toLab), ...garment("colour")];
+  const neutrals = [...palette.bestNeutrals.map(toLab), ...garment("neutral")];
   const all = [...colours, ...neutrals];
   const reference = {
     colours,
@@ -96,8 +115,13 @@ function paletteReference(season: SeasonSlug): PaletteReference {
     maxL: Math.max(...all.map((x) => x.l)),
     maxC: Math.max(...all.map((x) => x.c)),
   };
-  referenceCache.set(season, reference);
+  referenceCache.set(key, reference);
   return reference;
+}
+
+/** How a reference is named in reasons: garment references say so. */
+function referenceName(ref: Lab) {
+  return ref.garment ? `${ref.garment.name} (a garment reference)` : describeColor(ref.hex);
 }
 
 function hueGap(p: Lab, q: Lab) {
@@ -123,12 +147,14 @@ function nearest(target: Lab, candidates: Lab[], tintWeight = 1) {
  *   tint differences are weighted up, so a cool grey does not pass for a warm one.
  * - Chromatic colours are compared with every swatch (palettes' neutral lists
  *   include camels, navies and olives that have real colour).
- * - Warmth is judged by hue against the nearest swatch, not by a warm/cool
- *   label: a vivid colour must be within `hueTolerance` degrees of it (so a
- *   blue-red does not pass for an orange-red), and a tinted neutral must lean
- *   the same way as its nearest neutral (so a bluish charcoal does not pass
- *   for a brownish one). Garment-level "warm"/"cool" labels are a common
- *   source of false positives, so none are used.
+ * - Warmth is judged against the matched reference, not by a warm/cool
+ *   label: when both have a tint, vivid pairs must be within `hueTolerance`
+ *   degrees (so a blue-red does not pass for an orange-red) and low-chroma
+ *   pairs must lean the same way (so a bluish charcoal does not pass for a
+ *   brownish one, nor chocolate for charcoal). Garment-level "warm"/"cool"
+ *   labels are a common source of false positives, so none are used.
+ * - The colour matches the closest reference that passes every per-reference
+ *   rule (warmth, chroma, distance), so adding references never removes a match.
  * - Guards for lightness and chroma reject colours outside the palette's own
  *   range even when one swatch happens to be near, and a chromatic colour
  *   must be about as vivid as its nearest swatch (clear vs soft palettes).
@@ -140,8 +166,9 @@ export function matchColour(
   hex: string,
   coverage = 1,
   role: ColourMatch["role"] = "main",
+  options: MatchOptions = {},
 ): ColourMatch {
-  const reference = paletteReference(season);
+  const reference = paletteReference(season, options.references ?? "display");
   const target = toLab(hex);
   const neutral = target.c < thresholds.neutralChroma;
   const name = seasons[season].name;
@@ -152,17 +179,19 @@ export function matchColour(
   const candidates = neutral ? neutralCandidates : [...reference.colours, ...reference.neutrals];
   const tintWeight = neutral ? thresholds.neutralTintWeight : 1;
   const found = nearest(target, candidates, tintWeight);
-  const result = (ok: boolean, reason: string): ColourMatch => ({
+  // `nearest` reports the reference that was matched, or the nearest one on failure.
+  const result = (ok: boolean, reason: string, matched = found): ColourMatch => ({
     hex: target.hex,
     coverage,
     role,
     neutral,
-    nearest: found
+    nearest: matched
       ? {
-          hex: found.ref.hex,
-          name: describeColor(found.ref.hex),
-          distance: found.distance,
-          set: reference.neutrals.includes(found.ref) ? "neutrals" : "colours",
+          hex: matched.ref.hex,
+          name: matched.ref.garment ? matched.ref.garment.name : describeColor(matched.ref.hex),
+          distance: matched.distance,
+          set: reference.neutrals.includes(matched.ref) ? "neutrals" : "colours",
+          source: matched.ref.garment ? "garment-reference" : "palette",
         }
       : null,
     ok,
@@ -173,6 +202,7 @@ export function matchColour(
     return result(false, `${name} has no neutral like ${describeColor(hex)}.`);
   }
 
+  // Palette-wide guards.
   if (target.l > reference.maxL + thresholds.lightnessMargin) {
     return result(false, `Lighter than any colour in the ${name} palette.`);
   }
@@ -183,40 +213,49 @@ export function matchColour(
     return result(false, `More vivid than any colour in the ${name} palette.`);
   }
 
+  // Per-reference rules. The colour matches the closest reference that passes
+  // all of them, so adding references can only add matches, never remove one.
+  const failure = (ref: Lab, distance: number): string | null => {
+    // Warmth: compared only when both colours have a tint. Vivid pairs must
+    // share a hue; low-chroma pairs must at least lean the same way.
+    if (target.c >= thresholds.tintChroma && ref.c >= thresholds.tintChroma) {
+      const vivid = target.c >= thresholds.hueChroma && ref.c >= thresholds.hueChroma;
+      if (vivid && hueGap(target, ref) > thresholds.hueTolerance) {
+        return `A different hue from the nearest ${name} colour, ${referenceName(ref)}.`;
+      }
+      if (!vivid && hueGap(target, ref) > 90) {
+        return `Its tint leans the opposite way to the nearest ${name} ${neutral ? "neutral" : "colour"}, ${referenceName(ref)}.`;
+      }
+    }
+    if (!neutral && Math.abs(target.c - ref.c) > thresholds.chromaTolerance) {
+      return `${target.c > ref.c ? "More vivid" : "More muted"} than the nearest ${name} colour, ${referenceName(ref)}.`;
+    }
+    if (distance > thresholds.good) {
+      return `Not close to any ${name} ${neutral ? "neutral" : "colour"} (nearest is ${referenceName(ref)}).`;
+    }
+    return null;
+  };
+
+  const ranked = candidates
+    .map((ref, index) => ({ ref, index, distance: labDistance(target, ref, tintWeight) }))
+    .sort((x, y) => x.distance - y.distance || x.index - y.index);
+  const passing = ranked.find(({ ref, distance }) => failure(ref, distance) === null);
+
+  if (!passing) {
+    return result(false, failure(found.ref, found.distance)!);
+  }
+
   const avoided = nearest(target, reference.avoid, tintWeight);
-  if (avoided && avoided.distance < found.distance) {
+  if (avoided && avoided.distance < passing.distance) {
     return result(false, `Closer to ${describeColor(avoided.ref.hex)}, a colour ${name} avoids, than to its best colours.`);
   }
 
-  // Hue is compared only when both colours are vivid enough to have a clear
-  // hue; otherwise the chroma rule below decides.
-  if (
-    target.c >= thresholds.hueChroma &&
-    found.ref.c >= thresholds.hueChroma &&
-    hueGap(target, found.ref) > thresholds.hueTolerance
-  ) {
-    return result(false, `A different hue from the nearest ${name} colour, ${describeColor(found.ref.hex)}.`);
-  }
-  if (
-    neutral &&
-    target.c >= thresholds.tintChroma &&
-    found.ref.c >= thresholds.tintChroma &&
-    hueGap(target, found.ref) > 90
-  ) {
-    return result(false, `Its tint leans the opposite way to the nearest ${name} neutral, ${describeColor(found.ref.hex)}.`);
-  }
-
-  if (!neutral && Math.abs(target.c - found.ref.c) > thresholds.chromaTolerance) {
-    const comparison = target.c > found.ref.c ? "More vivid" : "More muted";
-    return result(false, `${comparison} than the nearest ${name} colour, ${describeColor(found.ref.hex)}.`);
-  }
-
-  if (found.distance > thresholds.good) {
-    return result(false, `Not close to any ${name} ${neutral ? "neutral" : "colour"} (nearest is ${describeColor(found.ref.hex)}).`);
-  }
-
-  const closeness = found.distance <= thresholds.close ? "Close to" : "Near";
-  return result(true, `${closeness} ${describeColor(found.ref.hex)} in the ${name} ${neutral ? "neutrals" : "palette"}.`);
+  const closeness = passing.distance <= thresholds.close ? "Close to" : "Near";
+  return result(
+    true,
+    `${closeness} ${referenceName(passing.ref)} in the ${name} ${neutral ? "neutrals" : "palette"}.`,
+    passing,
+  );
 }
 
 function invalidEvidence(evidence: ColourEvidence): string | null {
@@ -233,7 +272,7 @@ function invalidEvidence(evidence: ColourEvidence): string | null {
  * own colour evidence, never from the product title, the merchant's colour
  * name or any other variant.
  */
-export function matchVariant(season: SeasonSlug, variant: ProductVariant): VariantMatch {
+export function matchVariant(season: SeasonSlug, variant: ProductVariant, options: MatchOptions = {}): VariantMatch {
   const base = { season, variantId: variant.id, tier: null, distance: null, colours: [] };
   const evidence = variant.colour;
 
@@ -263,6 +302,7 @@ export function matchVariant(season: SeasonSlug, variant: ProductVariant): Varia
       colour.hex,
       colour.coverage,
       index === 0 ? "main" : colour.coverage >= thresholds.significantCoverage ? "significant" : "ignored",
+      options,
     ),
   );
   const counted = colours.filter((colour) => colour.role !== "ignored");
@@ -291,9 +331,9 @@ export function matchVariant(season: SeasonSlug, variant: ProductVariant): Varia
 }
 
 /** The variants of a product that suit a season, closest first. */
-export function suitableVariants(season: SeasonSlug, variants: ProductVariant[]) {
+export function suitableVariants(season: SeasonSlug, variants: ProductVariant[], options: MatchOptions = {}) {
   return variants
-    .map((variant) => ({ variant, match: matchVariant(season, variant) }))
+    .map((variant) => ({ variant, match: matchVariant(season, variant, options) }))
     .filter(({ match }) => match.status === "recommended")
     .sort((x, y) => x.match.distance! - y.match.distance! || x.variant.id.localeCompare(y.variant.id));
 }

@@ -89,7 +89,14 @@ export interface ColourMatch {
   role: "main" | "significant" | "ignored";
   neutral: boolean;
   /** Nearest palette swatch and its distance (×100 OKLab units). */
-  nearest: { hex: string; name: string; distance: number; set: "colours" | "neutrals" } | null;
+  nearest: {
+    hex: string;
+    name: string;
+    distance: number;
+    set: "colours" | "neutrals";
+    /** A palette-guide swatch, or a proposed extended garment reference. */
+    source: "palette" | "garment-reference";
+  } | null;
   ok: boolean;
   reason: string;
 }
@@ -103,6 +110,12 @@ export interface Offer {
   /** Minor units avoid floating-point prices. */
   price: { amountMinor: number; currency: "USD" } | null;
   availability: Availability;
+  /**
+   * The option selection the provider confirms this offer is for, e.g.
+   * { Color: "Sage" } (Channel3: `variants.selected`). Providers may relax a
+   * selection, so an offer is used only if this equals the variant's options.
+   */
+  selectedOptions: Record<string, string>;
   /**
    * Where "View at retailer" goes. `null` in fixtures: the preview never
    * links to a retailer. Live affiliate URLs are short-lived and must not be
