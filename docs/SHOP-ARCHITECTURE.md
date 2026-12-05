@@ -1,7 +1,7 @@
 # Shop Your Palette — architecture
 
 Status: **preview-only prototype with synthetic fixtures** (2026-12-05).
-Every shop route 404s in production. Nothing here is a launch.
+Every shop route 404s in production and anywhere not explicitly allowed. Nothing here is a launch.
 
 Related: `SHOP-COLOUR-MATCHING.md` (matching design),
 `CHANNEL3-READINESS.md` (provider terms and open questions).
@@ -97,7 +97,7 @@ distance, then by id.
 
 | Control | Where | Test |
 | --- | --- | --- |
-| Every shop layout and page calls `notFound()` when `VERCEL_ENV=production` | `access.ts`, each `page.tsx` / `layout.tsx` | unit test (source check); smoke (default expects 404); local production build verified |
+| Allow-list guard, failing closed: on Vercel only `VERCEL=1` + `VERCEL_ENV=preview`; off Vercel only with the explicit `LOOK_PALETTE_SHOP_PREVIEW=1` (ignored on Vercel). Every shop layout and page calls `notFound()` otherwise. | `access.ts`, each `page.tsx` / `layout.tsx` | unit tests (production, preview, local, missing/invalid values; source check); smoke (default expects 404); local production and no-opt-in builds verified |
 | `noindex, nofollow` meta tag | `src/app/shop/layout.tsx` | unit + e2e + smoke |
 | `X-Robots-Tag: noindex, nofollow` header | `next.config.ts` | unit + e2e + smoke |
 | Not in the sitemap; no links from the site | `sitemap.ts` unchanged | unit + smoke |

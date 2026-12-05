@@ -46,7 +46,9 @@ jobs:
       - name: Smoke test
         env:
           SMOKE_EXPECT_NO_BACKEND: "true"
-          # A CI build is not production, so the preview-only shop is served.
+          # build:e2e opts in to the preview-only shop; the server needs the
+          # same opt-in at runtime for its dynamic routes.
+          LOOK_PALETTE_SHOP_PREVIEW: "1"
           SMOKE_EXPECT_SHOP_PREVIEW: "true"
         run: |
           npm run start -- --port 3000 > next-start.log 2>&1 &

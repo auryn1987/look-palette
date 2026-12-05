@@ -43,6 +43,8 @@ export default defineConfig({
           CONVEX_PREVIEW_URL: "",
           VERCEL: "",
           VERCEL_ENV: "",
+          // Serves the preview-only synthetic shop (src/lib/shop/access.ts).
+          LOOK_PALETTE_SHOP_PREVIEW: "1",
         },
       },
 });

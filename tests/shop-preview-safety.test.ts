@@ -17,11 +17,48 @@ function files(dir: string): string[] {
 }
 
 describe("Shop Your Palette stays a preview", () => {
-  it("is off in production and on everywhere else", () => {
-    expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(false);
-    expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe(true);
-    expect(isShopPreviewEnabled({ VERCEL: "1" })).toBe(true);
-    expect(isShopPreviewEnabled({})).toBe(true);
+  describe("access guard (allow-list, fails closed)", () => {
+    const flag = { LOOK_PALETTE_SHOP_PREVIEW: "1" };
+
+    it("is off in production, even with the local opt-in", () => {
+      expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(false);
+      expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV: "production", ...flag })).toBe(false);
+    });
+
+    it("is on for Vercel previews only", () => {
+      expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe(true);
+      expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV: "development" })).toBe(false);
+    });
+
+    it("is off on Vercel when the environment is missing, unknown or malformed", () => {
+      for (const VERCEL_ENV of [undefined, "", "staging", "Preview", "PREVIEW", " preview", "preview ", "prod"]) {
+        expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV }), `VERCEL_ENV=${VERCEL_ENV}`).toBe(false);
+        expect(isShopPreviewEnabled({ VERCEL: "1", VERCEL_ENV, ...flag }), `VERCEL_ENV=${VERCEL_ENV} + flag`).toBe(false);
+      }
+      // A Vercel variable without VERCEL=1 is not a recognised deployment.
+      expect(isShopPreviewEnabled({ VERCEL_ENV: "preview" })).toBe(false);
+      expect(isShopPreviewEnabled({ VERCEL_ENV: "preview", ...flag })).toBe(false);
+      expect(isShopPreviewEnabled({ VERCEL: "true", VERCEL_ENV: "preview" })).toBe(false);
+    });
+
+    it("is off locally unless explicitly opted in", () => {
+      expect(isShopPreviewEnabled({})).toBe(false);
+      expect(isShopPreviewEnabled({ VERCEL: "", VERCEL_ENV: "" })).toBe(false);
+      expect(isShopPreviewEnabled({ NODE_ENV: "development" })).toBe(false);
+      for (const value of ["true", "yes", "0", "", " 1"]) {
+        expect(isShopPreviewEnabled({ LOOK_PALETTE_SHOP_PREVIEW: value }), `flag=${value}`).toBe(false);
+      }
+      expect(isShopPreviewEnabled(flag)).toBe(true);
+      expect(isShopPreviewEnabled({ VERCEL: "", VERCEL_ENV: "", ...flag })).toBe(true);
+    });
+
+    it("opts in only for local test builds, the Playwright server and CI smoke, never the production build", () => {
+      const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { scripts: Record<string, string> };
+      expect(pkg.scripts["build:e2e"]).toMatch(/LOOK_PALETTE_SHOP_PREVIEW=1/);
+      expect(pkg.scripts.build).not.toMatch(/SHOP_PREVIEW/);
+      expect(readFileSync(path.join(root, "playwright.config.ts"), "utf8")).toMatch(/LOOK_PALETTE_SHOP_PREVIEW: "1"/);
+      expect(readFileSync(path.join(root, "vercel.json"), "utf8")).not.toMatch(/SHOP_PREVIEW/);
+    });
   });
 
   it("every shop page and layout checks the gate and 404s", () => {
