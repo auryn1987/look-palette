@@ -100,12 +100,12 @@ Never commit values. Secrets persist across deploys; plain variables come from
 | Name | Worker | Type | Value |
 |---|---|---|---|
 | `LOOK_PALETTE_ENV` | both | text (from config) | `production` / `preview` |
-| `CONVEX_PREVIEW_URL` | staging | secret | dev deployment `woozy-starling-17` (`https://woozy-starling-17.ap-southeast-2.convex.cloud`) |
+| `CONVEX_PREVIEW_URL` | staging | secret | URL of the dev deployment `woozy-starling-17` (region `ap-southeast-2`) |
 | `CONVEX_PROD_URL` | production | secret | production Convex URL (owner sets at cutover) |
 | `LOOK_PALETTE_SHOP_PREVIEW` | staging, optional | text (from config) | `1` only for a build with `LOOK_PALETTE_SHOP_PREVIEW=1` |
 
-The dev deployment's URL includes its region; `woozy-starling-17.convex.cloud`
-returns 404.
+The dev deployment's URL includes its region (Convex dashboard → deployment
+settings → URL); the form without the region returns 404.
 
 First deploy of a Worker with a secret (a secret cannot be set before the
 Worker exists):
