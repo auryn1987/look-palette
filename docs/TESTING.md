@@ -66,6 +66,32 @@ No server is started. The test that POSTs to `/api/subscribe` is skipped for
 external targets. Do not point the suite at production: it only reads, but
 production is covered by the smoke test.
 
+### Cloudflare Workers build
+
+```bash
+LOOK_PALETTE_ENV=preview LOOK_PALETTE_SHOP_PREVIEW=1 npm run build:cloudflare
+npm run preview:cloudflare -- --port 3200
+SMOKE_EXPECT_NO_BACKEND=true SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_SHOP_PREVIEW=true \
+  npm run smoke -- http://localhost:3200
+E2E_BASE_URL=http://localhost:3200 E2E_SHOP_PREVIEW=1 npm run test:e2e
+```
+
+Build from a checkout without `.env.local` (the build guard refuses
+otherwise). The `cloudflare` CI job runs these steps. Against the deployed
+staging Worker: `SMOKE_EXPECT_NOINDEX=true npm run smoke -- <staging URL>` and
+`E2E_BASE_URL=<staging URL> npm run test:e2e`.
+
+- `E2E_SHOP_PREVIEW=1` runs `shop.spec.ts` against an external target that
+  serves the preview shop.
+- `E2E_ALL_BROWSERS=1` adds Firefox and WebKit projects. The suite is tuned for
+  Chromium: on 2026-12-05 the same Firefox/WebKit tests (clipboard, focus,
+  colour picker upload) failed on both the Next.js build and the Cloudflare
+  build, so compare the two rather than expecting a clean run.
+- `tests/cloudflare-environment.test.ts`, `tests/cloudflare-worker.test.ts`
+  and `tests/client-ip.test.ts` cover environment resolution, Convex
+  isolation, shop gating, the Worker config, the build guard and the Worker's
+  response headers.
+
 ### Notes
 
 - Locally, Playwright reuses a server already listening on port 3100. Stop any

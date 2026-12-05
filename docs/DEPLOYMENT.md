@@ -1,5 +1,8 @@
 # Deployment, environments and rollback
 
+> Cloudflare Workers migration in progress: staging only, Vercel still serves
+> production. See `docs/CLOUDFLARE.md` and `docs/CLOUDFLARE-DNS-RUNBOOK.md`.
+
 ## Environments
 
 | Environment | Trigger | URL | Convex deployment | Analytics |
@@ -7,10 +10,12 @@
 | Production | Merge to `main` | https://lookpalette.com | Production, via `CONVEX_PROD_URL` | GA4, Clarity, Meta Pixel |
 | Preview | Push to any other branch | `*.vercel.app` | `woozy-starling-17` (dev), via `CONVEX_PREVIEW_URL` | None |
 | Local | `npm run dev` / `npm run dev:all` | http://localhost:3000 | Local Convex, via `NEXT_PUBLIC_CONVEX_URL` or `CONVEX_URL` | None |
+| Cloudflare staging | Manual (`cloudflare-staging.yml`) | https://look-palette-staging.benjamin-curtain.workers.dev | `woozy-starling-17` (dev), via the Worker's `CONVEX_PREVIEW_URL` secret | None |
 
 The environment is chosen in `src/lib/app-environment.ts` from Vercel's
 `VERCEL_ENV`. A server on Vercel without a recognised `VERCEL_ENV` is treated as
-a preview.
+a preview. On Cloudflare it comes from `LOOK_PALETTE_ENV`; only `production`
+is production, and anything else in a Worker is a preview.
 
 `src/lib/convex-server.ts` picks the Convex URL:
 

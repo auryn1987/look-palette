@@ -1,0 +1,265 @@
+# Cloudflare Workers hosting (migration from Vercel)
+
+Status (2026-12-05): **staging only.** lookpalette.com is still served by
+Vercel. Nothing here changes production until the owner approves the cutover
+in `docs/CLOUDFLARE-DNS-RUNBOOK.md`.
+
+| | |
+|---|---|
+| Staging URL | https://look-palette-staging.benjamin-curtain.workers.dev |
+| Staging Worker | `look-palette-staging` (workers.dev, `noindex`) |
+| Production Worker | `look-palette` (not created yet; no workers.dev URL, no route) |
+| Cloudflare account | Benjamin.curtain@gmail.com's Account, **Workers Free plan** (verified: Cloudflare rejects CPU limits with error 100328) |
+
+## Architecture
+
+- **vinext 1.4.7** (Cloudflare's recommended Next.js-on-Workers runtime, a Vite
+  reimplementation of the Next.js API) builds the same `src/app` code. Vercel
+  keeps building it with Next.js 16.4.6; both builds work from one branch.
+- `vinext init --platform=cloudflare --cdn-cache=static-assets
+  --data-cache=none --image-optimization=none --prerender`:
+  - **static-assets**: the 29 static routes are prerendered at build time, as
+    Next.js does on Vercel, and served from Workers Static Assets through the
+    Worker. Dynamic routes (`/shop/*`, unknown URLs, `/api/*`) render in the
+    Worker.
+  - **No data cache**: the app has no ISR, `revalidate`, `"use cache"` or
+    `revalidatePath`/`revalidateTag`.
+  - **No image optimiser**: Vercel's `/_next/image` already returns every AVIF
+    byte-for-byte at every width (measured for 15 image/width pairs), so
+    Cloudflare Images would add cost for no change. Cloudflare builds set
+    `images.unoptimized` (`next.config.ts`) and link images directly.
+- No KV, R2, D1, Durable Objects, Images, Queues or other billable services.
+- `worker/index.ts` wraps vinext's handler and applies `worker/response-policy.ts`:
+  - pages: `Cache-Control: public, max-age=0, must-revalidate` (Vercel's value;
+    vinext sends `s-maxage=31536000` for prerendered pages);
+  - `Strict-Transport-Security: max-age=63072000` (Vercel's default);
+  - `X-Robots-Tag: noindex, nofollow` on every response unless
+    `LOOK_PALETTE_ENV=production`.
+- `cloudflare.config.ts` defines the Worker. `runWorkerFirst` sends every
+  request through the Worker (so the prerender cache under `/_vinext/` is never
+  served raw) except `/_next/static/*` and the files in `public/`, which are
+  free static-asset requests.
+
+### Commands
+
+Node.js 22.12 or later (CI uses 24).
+
+```bash
+LOOK_PALETTE_ENV=preview npm run build:cloudflare     # guarded build (see below)
+npm run preview:cloudflare -- --port 3200              # run the build in workerd
+npm run deploy:cloudflare                              # cf deploy --prebuilt
+```
+
+`npm run dev:cloudflare` runs the vinext dev server. Vercel scripts (`dev`,
+`build`, `start`, `build:e2e`) are unchanged.
+
+## Environments and Convex isolation
+
+Cloudflare has no `VERCEL_ENV`. The environment is explicit:
+
+| `LOOK_PALETTE_ENV` | Where | Environment | Convex | Shop | Analytics |
+|---|---|---|---|---|---|
+| `production` | `look-palette` Worker | production | `CONVEX_PROD_URL` only | 404 | suspended (`off`) |
+| `preview` | `look-palette-staging` Worker | preview | `CONVEX_PREVIEW_URL` only | 404 unless `LOOK_PALETTE_SHOP_PREVIEW=1` | `inert` |
+| `local` | local Next.js only | development | `CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL` | with `LOOK_PALETTE_SHOP_PREVIEW=1` | `off` / `mock` |
+| missing, unknown, malformed | inside a Worker | **preview** (fails closed) | `CONVEX_PREVIEW_URL` only | 404 | `inert` |
+
+Rules (`src/lib/app-environment.ts`, `src/lib/convex-server.ts`,
+`src/lib/shop/access.ts`):
+
+- Only the exact value `production` is production. Anything else in a Worker,
+  including `local` and a missing value, is preview.
+- Preview never reads `CONVEX_PROD_URL` and refuses a URL equal to it.
+- The staging Worker declares only the `CONVEX_PREVIEW_URL` secret, and the
+  production Worker only `CONVEX_PROD_URL` (`cloudflare.config.ts`), so staging
+  has no production URL to fall back to.
+- Vercel and Cloudflare variables together are treated as preview.
+- Rate limiting reads the platform's own client-IP header: `cf-connecting-ip`
+  on Cloudflare, `x-forwarded-for` on Vercel (`src/lib/client-ip.ts`).
+
+### Build guard
+
+`scripts/cloudflare-build.mjs` (`npm run build:cloudflare`) refuses to build when:
+
+- `LOOK_PALETTE_ENV` is not `production` or `preview`;
+- `VERCEL` or `VERCEL_ENV` is set, or `LOOK_PALETTE_E2E_MOCK_ANALYTICS` is set;
+- a production build has `LOOK_PALETTE_SHOP_PREVIEW`;
+- `.env`, `.env.local`, `.env.production` or `.env.production.local` exists.
+  vinext loads dotenv files like Next.js, and `.env.local` holds
+  `CONVEX_PROD_URL`. Build in CI or a clean checkout (`git worktree add`).
+
+After the build it fails if any Convex deployment hostname, or any Convex URL
+present in the build environment, appears in the output. Convex URLs reach the
+Worker only as runtime secrets.
+
+### Secrets and variables
+
+Never commit values. Secrets persist across deploys; plain variables come from
+`cloudflare.config.ts` on every deploy.
+
+| Name | Worker | Type | Value |
+|---|---|---|---|
+| `LOOK_PALETTE_ENV` | both | text (from config) | `production` / `preview` |
+| `CONVEX_PREVIEW_URL` | staging | secret | dev deployment `woozy-starling-17` (`https://woozy-starling-17.ap-southeast-2.convex.cloud`) |
+| `CONVEX_PROD_URL` | production | secret | production Convex URL (owner sets at cutover) |
+| `LOOK_PALETTE_SHOP_PREVIEW` | staging, optional | text (from config) | `1` only for a build with `LOOK_PALETTE_SHOP_PREVIEW=1` |
+
+The dev deployment's URL includes its region; `woozy-starling-17.convex.cloud`
+returns 404.
+
+First deploy of a Worker with a secret (a secret cannot be set before the
+Worker exists):
+
+```bash
+umask 077
+printf '{"CONVEX_PREVIEW_URL":"https://…"}' > /tmp/secrets.json
+CLOUDFLARE_ACCOUNT_ID=… npx cf deploy --prebuilt --secrets-file /tmp/secrets.json
+rm /tmp/secrets.json
+```
+
+Later changes: Cloudflare dashboard → Workers → the Worker → Settings →
+Variables and secrets, or `npx cf workers secrets update`.
+
+## Behavioural differences from Vercel
+
+Verified on staging unless noted.
+
+| Area | Vercel (lookpalette.com) | Cloudflare staging | Impact |
+|---|---|---|---|
+| Image URLs | `/_next/image?url=…&w=…` srcset; returns the original file | direct `/models/…avif`; same bytes | none for visitors; no srcset in HTML |
+| Missing public file (e.g. `/models/x.avif`) | Next.js 404 page | plain 404, no body | negligible |
+| `/fonts/Inter-VariableFont_opsz,wght.ttf` (unused public copy) | 200 | 307 to `%2C` form, then 200 | none; pages load a comma-free copy |
+| Robots meta on dynamic pages | `<meta …/>` | `<meta …>` | none |
+| `http://` → `https://` | 308 | zone setting "Always Use HTTPS" (301), see runbook | none in practice |
+| `www` → apex | 308 (Vercel domain) | zone redirect rule (308), see runbook | none |
+| Quiz hydration | questions render before `load` | header links hydrate before the quiz | fixed: `QuizExitScript` installs the full-page-load exits during parsing |
+| `export const runtime = "nodejs"` | honoured | ignored (all routes run on Workers) | none |
+| `/api/*` rate limit store | per function instance | per Worker isolate | equivalent (both best effort) |
+| Runtime logs | Vercel runtime logs | Workers Logs: console output only, request logs off | no request URLs or visitor details are stored |
+
+Same on both (verified): routes and status codes, trailing-slash 308s, 404
+pages, all 12 guides, sitemap (no shop), `robots.txt` absent (404 on both),
+SEO titles and metadata, shop 404s with no shop text in production builds,
+`/api/seasonal-analysis` 404, analytics absent, no cookies.
+
+## Measurements (2026-12-05)
+
+From Melbourne, cold browser cache, median of 5 (Chromium, Playwright).
+
+| Page | Vercel LCP / load / transfer | Cloudflare LCP / load / transfer |
+|---|---|---|
+| `/` desktop | 272 / 260 ms / 2,886 KB | 204 / 207 ms / 2,479 KB |
+| `/palettes/warm-autumn` desktop | 196 / 264 ms / 2,837 KB | 172 / 194 ms / 2,440 KB |
+| quiz desktop | 192 / 204 ms / 1,212 KB | 168 / 171 ms / 850 KB |
+| `/` mobile (Pixel 7) | 224 / 271 ms / 2,098 KB | 184 / 185 ms / 1,684 KB |
+| `/palettes/warm-autumn` mobile | 204 / 202 ms / 1,488 KB | 160 / 173 ms / 1,082 KB |
+
+Server TTFB (curl, median of 10): Vercel 87–92 ms, Cloudflare 61–73 ms for
+pages, 82 ms for unknown-URL 404s. One location only; not a global benchmark.
+
+### Worker CPU time per request
+
+Measured with `wrangler tail` at a low request rate (55 of 56 requests
+captured), confirmed by Workers analytics.
+
+| Request | CPU |
+|---|---|
+| Prerendered page (all 12 guides, home, tools, quiz) | 2–5 ms (up to 9 ms on a cold isolate) |
+| RSC navigation / prefetch | 0–2 ms |
+| Redirect, sitemap | 0.5–2 ms |
+| `/api/subscribe`, `/api/contact` | 1–4 ms (Convex time is wall time, not CPU) |
+| **Unknown URL 404 (rendered)** | **8–67 ms** |
+| **Shop routes (404 in production)** | **20–72 ms** |
+| Public images, fonts, `/_next/static` | not a Worker request |
+
+Worker invocations per page view (desktop, scrolled; documents plus `<Link>`
+prefetches): 9–21, about 12 on average. Next.js prefetches the same way on
+Vercel.
+
+## Cost
+
+Static asset requests are free and unlimited on both plans. Nothing else
+billable is used.
+
+### Workers Free (current plan, US$0)
+
+- 100,000 Worker requests per day ≈ **5,000–10,000 page views per day**
+  (at 9–21 requests each). Over the limit, every Worker request fails with
+  error 1027 until 00:00 UTC (10:00–11:00 in Sydney). A traffic spike would
+  take the site down for the rest of the UTC day.
+- 10 ms CPU per request: prerendered pages fit (2–9 ms). **Rendered 404s and
+  shop routes measured 8–72 ms.** They did not fail on staging, but the
+  documented result of exceeding the limit is error 1102, so broken links and
+  bots probing URLs are at risk.
+- Custom CPU limits cannot be configured on Free (verified: error 100328).
+
+### Workers Paid (US$5/month minimum)
+
+10 million requests and 30 million CPU-ms included per month; then US$0.30 per
+million requests and US$0.02 per million CPU-ms. No daily request cap. Model:
+12 Worker requests and about 2.5 ms CPU per page view.
+
+| Scenario | Page views/month | Worker requests | CPU-ms | Cost |
+|---|---|---|---|---|
+| Low | 15,000 (500/day) | 0.18 M | 0.45 M | US$5.00 |
+| Moderate | 300,000 (10,000/day) | 3.6 M | 9 M | US$5.00 |
+| Moderate + one 200,000-view spike day | 500,000 | 6 M | 15 M | US$5.00 |
+| High | 1,000,000 | 12 M | 30 M | ≈ US$5.60 |
+| Very high | 3,000,000 | 36 M | 90 M | ≈ US$14.00 |
+
+Compared with Vercel Pro at US$20/month per member.
+
+Safeguards after upgrading to Paid:
+
+1. Add `limits: { cpuMs: 100 }` to the Worker in `cloudflare.config.ts`
+   (measured maximum 72 ms). A request over it fails with error 1102 instead
+   of running on. This is rejected on Free (error 100328).
+2. Cloudflare's limits page describes an optional Workers spending limit that
+   blocks new invocations at a threshold. If it is offered on the account, set
+   it well above expected usage (e.g. US$25), since reaching it takes the site
+   down.
+3. Billing notifications in the dashboard.
+
+## CI and deployments
+
+| Workflow | Trigger | Secrets | What it does |
+|---|---|---|---|
+| `ci.yml` job `ci` (unchanged) | every PR and push to main | none | lint, types, unit, Next.js build, smoke, Playwright |
+| `ci.yml` job `cloudflare` (new) | every PR and push to main | none | guarded production and staging builds, smoke both in workerd (forms must fail closed), Playwright (incl. preview shop) against the staging build |
+| `cloudflare-staging.yml` | manual; push to main only if variable `CLOUDFLARE_STAGING_AUTO_DEPLOY=true` | `cloudflare-staging` environment | build, deploy `look-palette-staging`, smoke |
+| `cloudflare-production.yml` | manual, on main, typed confirmation | `cloudflare-production` environment (require owner review) | build, deploy `look-palette`, smoke if a URL is set |
+
+Pull requests never run a workflow with a deployment token. Vercel's Git
+integration and the `ci` check stay as they are.
+
+Owner setup (once):
+
+1. Cloudflare API token (My Profile → API Tokens → Create → "Edit Cloudflare
+   Workers" template), restricted to this account; for staging, ideally a
+   second token with only Workers Scripts: Edit.
+2. GitHub → Settings → Environments: `cloudflare-staging` and
+   `cloudflare-production`, each with secret `CLOUDFLARE_API_TOKEN` and
+   variable `CLOUDFLARE_ACCOUNT_ID` (`9293b6c27214fde3f4eedbe07907fedf`).
+   Staging: variable `CLOUDFLARE_STAGING_URL` =
+   `https://look-palette-staging.benjamin-curtain.workers.dev`. Production:
+   required reviewer = owner, deployment branch = main.
+3. Branch protection on main: add `cloudflare` to the required checks.
+
+### Rollback (Cloudflare)
+
+- Dashboard → Workers → the Worker → Deployments → pick the previous version
+  → Rollback. Instant; secrets are kept.
+- To return traffic to Vercel, see the runbook.
+
+## Beta risk (vinext)
+
+- vinext 1.4.7 and `@cloudflare/vite-plugin` 2.0.0-rc.9 / `cf` 1.0.0-rc.7 are
+  pinned exactly. vinext is a reimplementation of the Next.js API, not
+  Next.js itself, and is described by Cloudflare as beta.
+- Found and fixed during this migration: hydration order (quiz exits), header
+  caching, client-IP header, comma in a font file name.
+- Every upgrade of vinext, the Vite plugin or `cf` must pass the `cloudflare`
+  CI job and a staging run of `E2E_BASE_URL=<staging> npm run test:e2e`.
+- The alternative is OpenNext (`@opennextjs/cloudflare`), which runs Next.js's
+  own build output and is the more mature option. It was not needed: vinext
+  had no blocking incompatibility.
