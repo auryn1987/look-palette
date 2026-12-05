@@ -180,6 +180,27 @@ describe("Cloudflare Worker configuration", () => {
     expect(worker).not.toHaveProperty("routes");
   });
 
+  it("caps production CPU per request, and staging stays deployable on Workers Free", async () => {
+    const production = (await loadConfig({ LOOK_PALETTE_ENV: "production" })) as unknown as { limits?: { cpuMs?: number } };
+    expect(production.limits).toEqual({ cpuMs: 300 });
+    const staging = await loadConfig({ LOOK_PALETTE_ENV: "preview" });
+    expect(staging).not.toHaveProperty("limits");
+  });
+
+  it("keeps request logs and traces off", async () => {
+    for (const value of ["production", "preview"]) {
+      const worker = (await loadConfig({ LOOK_PALETTE_ENV: value })) as unknown as {
+        observability: { enabled: boolean; logs: { invocationLogs: boolean }; traces?: unknown };
+        logpush?: unknown;
+        tailConsumers?: unknown;
+      };
+      expect(worker.observability.logs.invocationLogs).toBe(false);
+      expect(worker.observability.traces).toBeUndefined();
+      expect(worker.logpush).toBeUndefined();
+      expect(worker.tailConsumers).toBeUndefined();
+    }
+  });
+
   it("serves every public/ file as a static asset, and pages through the Worker", async () => {
     const { PUBLIC_ASSET_PATHS } = await import("../cloudflare.config");
     const entries = readdirSync(path.join(process.cwd(), "public"), { withFileTypes: true })

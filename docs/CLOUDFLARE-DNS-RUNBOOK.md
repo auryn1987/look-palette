@@ -29,14 +29,33 @@ From `vercel dns ls lookpalette.com` and `dig @ns1.vercel-dns.com`:
 
 ## Phase 0: prerequisites (no DNS change)
 
-1. Staging accepted by the owner (functional, browser, Convex isolation).
-2. Workers Paid enabled, CPU limit and spending limit configured
-   (`docs/CLOUDFLARE.md`, Cost). Recommended before production traffic.
-3. Production Worker created without traffic:
-   - From a clean checkout of main: `LOOK_PALETTE_ENV=production npm run build:cloudflare`.
-   - `npx cf deploy --prebuilt --secrets-file <file with CONVEX_PROD_URL>`
-     (`workersDev: false`, no routes: unreachable).
-4. Check the TTLs of the MX and TXT records on Vercel; if they are long,
+Done (2026-12-05): staging accepted by the owner; PR #19 merged; GitHub
+environments `cloudflare-staging` and `cloudflare-production` created
+(main only; production requires the owner's approval, no admin bypass);
+`cloudflare` is a required check on main.
+
+Owner, in this order (each needs the owner; none changes DNS or traffic):
+
+1. Workers Paid: Cloudflare dashboard → Workers & Pages → Plans (or
+   Compute → Workers → Plans) → Workers Paid → Purchase. US$5/month for the
+   whole account, billed to the payment method on the account.
+2. Budget alerts at US$1, US$10, US$25 (`docs/CLOUDFLARE.md`, Billing
+   alerts). Decide on the spending limit (recommended: none; see the same
+   file).
+3. Confirm Workers Builds is not connected for either Worker (Workers →
+   the Worker → Settings → Build) and no Logpush job exists (Analytics &
+   Logs → Logpush).
+4. API tokens and environment secrets (`docs/CLOUDFLARE.md`, API tokens).
+5. Prove the staging token: Actions → Cloudflare staging → Run workflow.
+6. Store `CONVEX_PROD_URL` as a `cloudflare-production` environment secret.
+7. Create the production Worker without traffic (separate approval): Actions
+   → Cloudflare production → Run workflow on main → type
+   `deploy production` → approve the paused job. The Worker has no
+   workers.dev URL and no route, so it serves nothing. Check in the
+   dashboard: Settings → Variables shows `LOOK_PALETTE_ENV=production` and
+   the `CONVEX_PROD_URL` secret, no `LOOK_PALETTE_SHOP_PREVIEW`; CPU limit
+   300 ms; Domains & Routes empty; workers.dev disabled.
+8. Check the TTLs of the MX and TXT records on Vercel; if they are long,
    lower them a day ahead so a Phase 1 rollback settles quickly.
 
 ## Phase 1: move DNS authority to Cloudflare, traffic still on Vercel

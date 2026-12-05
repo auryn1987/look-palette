@@ -101,7 +101,7 @@ Never commit values. Secrets persist across deploys; plain variables come from
 |---|---|---|---|
 | `LOOK_PALETTE_ENV` | both | text (from config) | `production` / `preview` |
 | `CONVEX_PREVIEW_URL` | staging | secret | URL of the dev deployment `woozy-starling-17` (region `ap-southeast-2`) |
-| `CONVEX_PROD_URL` | production | secret | production Convex URL (owner sets at cutover) |
+| `CONVEX_PROD_URL` | production | secret | production Convex URL; the owner stores it as the `cloudflare-production` environment secret, and the first production deploy passes it to the Worker |
 | `LOOK_PALETTE_SHOP_PREVIEW` | staging, optional | text (from config) | `1` only for a build with `LOOK_PALETTE_SHOP_PREVIEW=1` |
 
 The dev deployment's URL includes its region (Convex dashboard → deployment
@@ -209,16 +209,83 @@ million requests and US$0.02 per million CPU-ms. No daily request cap. Model:
 
 Compared with Vercel Pro at US$20/month per member.
 
-Safeguards after upgrading to Paid:
+Usage controls are account-wide. The account also hosts `ozzy-office`
+(a separate project on workers.dev); every Worker in the account shares the
+included usage, the alerts and the spending limit below.
 
-1. Add `limits: { cpuMs: 100 }` to the Worker in `cloudflare.config.ts`
-   (measured maximum 72 ms). A request over it fails with error 1102 instead
-   of running on. This is rejected on Free (error 100328).
-2. Cloudflare's limits page describes an optional Workers spending limit that
-   blocks new invocations at a threshold. If it is offered on the account, set
-   it well above expected usage (e.g. US$25), since reaching it takes the site
-   down.
-3. Billing notifications in the dashboard.
+### CPU limit (production Worker)
+
+`cloudflare.config.ts` sets `limits: { cpuMs: 300 }` on the production Worker
+only.
+
+- The slowest requests measured on staging were rendered 404s and shop routes
+  (8–72 ms); pages are 2–9 ms. 300 ms is about 4× the worst case, leaving
+  room for cold isolates, slower machines and pages that grow, so real
+  visitors should never hit it.
+- 100 ms would leave only 1.4× headroom over the measured 72 ms: an
+  unusually slow 404 could fail with error 1102 for a real visitor.
+- Without a limit, Paid allows 30 s per request. The cap bounds the cost of a
+  bug or of bots hammering rendered 404s: at 300 ms, a million such requests
+  cost at most about US$6 in CPU, against US$600 at 30 s.
+- Review after two weeks of production traffic (Workers → look-palette →
+  Metrics → CPU time). If the 99.9th percentile stays below 50 ms, 200 ms is
+  reasonable; never set it below 3× the observed maximum.
+- Workers Free rejects any CPU limit (error 100328), so the production deploy
+  fails until the account is on Paid. That is intended: production must not
+  run on Free. Staging has no limit so it keeps deploying on Free; add the
+  same limit to it after the upgrade.
+- Startup is a separate, fixed 1 s limit (error 10021), unaffected by this.
+
+### Spending limit (optional, account-wide)
+
+Billing → Spend Management → Workers → Edit the spending limit
+(https://developers.cloudflare.com/billing/manage/spend-management/).
+
+- It covers Worker requests and CPU time after the included usage, for **every
+  Worker in the account**. It cannot be set per Worker. It excludes the
+  US$5 subscription and other products (KV, R2, Durable Objects have their
+  own).
+- When reached, Cloudflare rejects new invocations of **all** Workers:
+  visitors get error 1103, until the next billing period or until the limit
+  is raised or removed. Static assets served without the Worker keep working,
+  but every page goes through the Worker, so lookpalette.com would be down.
+  `ozzy-office` would stop too. Usage can overshoot the threshold slightly.
+- A limit is a trade-off between a bounded bill and availability. With the CPU
+  cap above, the realistic worst case is small (see the table), so the
+  recommendation is **budget alerts without a spending limit**. If a limit is
+  wanted, set it high (US$50 of usage, about 5× the "very high" scenario)
+  so only abuse can reach it.
+
+### Billing alerts (informational, never block)
+
+Budget alerts: Manage Account → Billing → Billable Usage → Create budget
+alert (https://developers.cloudflare.com/billing/manage/budget-alerts/).
+They cover account-wide usage-based spend and only send email. Recommended:
+US$1 (any usage beyond the included amounts), US$10 and US$25.
+
+### Observability (logs and traces)
+
+Since 1 December 2026, Workers Logs and Traces are billed under Cloudflare
+Observability pricing (https://developers.cloudflare.com/observability/pricing/),
+one allowance per account:
+
+| | Included | Beyond |
+|---|---|---|
+| Free | 0.5 GB ingested per day, 7-day retention | ingestion stops until 00:00 UTC |
+| Paid | 50 GB ingested and 10 GB-month stored per billing cycle | US$0.25/GB ingested, US$0.10/GB-month |
+
+Both Workers have request (invocation) logs off and traces off (verified on
+`look-palette-staging` through the API: `invocation_logs: false`,
+`traces.enabled: false`; production uses the same config). Only `console`
+output is logged, and the app logs only Convex failures, so normal usage is a
+few KB a day. Each Worker version keeps these settings from the config;
+enabling traces or invocation logs in the dashboard would be overwritten on
+the next deploy.
+
+Not used, and not to be enabled without a decision: Logpush (Workers Trace
+Events, US$0.05 per million beyond 10 million), Tail Workers, Workers Builds
+(deploys run in GitHub Actions; connecting Builds as well would build twice)
+and Workers Caching (bills cache hits, including static assets).
 
 ## CI and deployments
 
@@ -227,23 +294,65 @@ Safeguards after upgrading to Paid:
 | `ci.yml` job `ci` (unchanged) | every PR and push to main | none | lint, types, unit, Next.js build, smoke, Playwright |
 | `ci.yml` job `cloudflare` (new) | every PR and push to main | none | guarded production and staging builds, smoke both in workerd (forms must fail closed), Playwright (incl. preview shop) against the staging build |
 | `cloudflare-staging.yml` | manual; push to main only if variable `CLOUDFLARE_STAGING_AUTO_DEPLOY=true` | `cloudflare-staging` environment | build, deploy `look-palette-staging`, smoke |
-| `cloudflare-production.yml` | manual, on main, typed confirmation | `cloudflare-production` environment (require owner review) | build, deploy `look-palette`, smoke if a URL is set |
+| `cloudflare-production.yml` | manual, on main, typed confirmation, owner approval | `cloudflare-production` environment | build, deploy `look-palette` (CPU limit 300 ms), smoke if a URL is set |
 
 Pull requests never run a workflow with a deployment token. Vercel's Git
-integration and the `ci` check stay as they are.
+integration stays as it is. Branch protection on main requires both `ci` and
+`cloudflare` (strict off, admins included, linear history, conversations
+resolved, no force pushes or deletions).
 
-Owner setup (once):
+### GitHub environments (configured 2026-12-05)
 
-1. Cloudflare API token (My Profile → API Tokens → Create → "Edit Cloudflare
-   Workers" template), restricted to this account; for staging, ideally a
-   second token with only Workers Scripts: Edit.
-2. GitHub → Settings → Environments: `cloudflare-staging` and
-   `cloudflare-production`, each with secret `CLOUDFLARE_API_TOKEN` and
-   variable `CLOUDFLARE_ACCOUNT_ID` (`9293b6c27214fde3f4eedbe07907fedf`).
-   Staging: variable `CLOUDFLARE_STAGING_URL` =
-   `https://look-palette-staging.benjamin-curtain.workers.dev`. Production:
-   required reviewer = owner, deployment branch = main.
-3. Branch protection on main: add `cloudflare` to the required checks.
+The repository is public, so environment protection rules (required
+reviewers, branch policies) are available on GitHub Free.
+
+| Environment | Deployment branches | Protection | Variables | Secrets (owner adds) |
+|---|---|---|---|---|
+| `cloudflare-staging` | `main` only | none | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STAGING_URL` | `CLOUDFLARE_API_TOKEN` (staging token) |
+| `cloudflare-production` | `main` only | required reviewer `auryn1987`, self-review allowed (single maintainer), administrators cannot bypass | `CLOUDFLARE_ACCOUNT_ID`; `CLOUDFLARE_PRODUCTION_URL` after cutover | `CLOUDFLARE_API_TOKEN` (production token); `CONVEX_PROD_URL` for the first deploy only |
+
+A production deploy needs three separate acts: running the workflow from
+main, typing `deploy production`, and approving the paused job (Actions →
+the run → Review deployments → `cloudflare-production` → Approve and
+deploy). Until a deploy token is stored in the environment, the workflow
+cannot deploy at all.
+
+If required reviewers ever become unavailable (for example, the repository
+is made private on GitHub Free), do not store the production token in
+GitHub. Deploy production by hand instead, from a clean checkout of main on
+the owner's machine: `LOOK_PALETTE_ENV=production npm run build:cloudflare`
+then `npx cf deploy --prebuilt` with the token in `CLOUDFLARE_API_TOKEN` for
+that command only.
+
+### API tokens (owner creates)
+
+Two tokens, so either can be revoked alone. Cloudflare cannot scope a token
+to one Worker: both can edit any Worker in the account (including
+`ozzy-office`), so treat each as production-sensitive. Neither can touch DNS,
+zones, billing or members.
+
+Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token
+→ Get started:
+
+- Token name: `look-palette-github-staging` (then repeat with
+  `look-palette-github-production`).
+- Permissions: **Account → Workers Scripts → Edit**. Nothing else: no Zone,
+  DNS, Account Settings, Workers Routes or Billing permissions.
+- Account Resources: Include → the account `9293b6c27214fde3f4eedbe07907fedf`
+  only.
+- Client IP Address Filtering: none (GitHub-hosted runners have no fixed
+  addresses).
+- TTL: an end date about a year ahead; note it to rotate.
+- Continue to summary → Create Token. Copy the token once, straight into
+  GitHub → Settings → Environments → the environment → Add environment
+  secret → `CLOUDFLARE_API_TOKEN`. Do not paste it anywhere else.
+
+Prove the staging token with a manual run of `Cloudflare staging` (Actions →
+Cloudflare staging → Run workflow → main). If the deploy step reports a
+missing permission, add only the permission it names.
+
+DNS changes and attaching lookpalette.com (the cutover) are done in the
+dashboard by the owner, never with these tokens.
 
 ### Rollback (Cloudflare)
 
