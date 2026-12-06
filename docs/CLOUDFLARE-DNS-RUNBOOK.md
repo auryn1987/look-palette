@@ -1,9 +1,110 @@
-# Cutover runbook: Vercel → Cloudflare (target Sunday 6 December 2026)
+# Cutover runbook: Vercel → Cloudflare (completed 6 December 2026)
 
-**Nothing in Phases 1–3 has been done.** Each phase needs the owner's
-explicit go-ahead on the day, and the cutover goes ahead only if every
-go/no-go gate passes. Vercel keeps serving lookpalette.com until Phase 3, and
-stays fully configured as the rollback target for at least two weeks after.
+**Status: done.** lookpalette.com has been served by the `look-palette`
+Worker on Cloudflare since 2026-12-06, about 10:05 UTC. Vercel stays fully
+configured as the rollback target until at least 2026-12-20. The final
+state and the rollback procedure come first; the phases below are the
+record of how it was done.
+
+## Final state (verified 2026-12-06, about 10:50 UTC)
+
+**Nameservers:** `emily.ns.cloudflare.com`, `rajeev.ns.cloudflare.com` (set
+at Namecheap; registration unchanged; DNSSEC off).
+
+**DNS records on Cloudflare:**
+
+| Name | Type | Value | Proxy |
+|---|---|---|---|
+| `lookpalette.com` | Worker custom domain | `look-palette` (production) | proxied (managed by Workers) |
+| `www` | AAAA | `100::` | proxied |
+| `cf-check` | Worker custom domain | `look-palette` (temporary; to remove) | proxied |
+| `@` | MX | `1 smtp.google.com` | – |
+| `@` | TXT | `v=spf1 include:_spf.google.com ~all` | – |
+| `@` | TXT | `google-site-verification=BHnUYxdWkB6rb37KwBcaiPbHqfR3_jYWf8botQHTTfY` | – |
+| `google._domainkey` | TXT | DKIM (byte-identical to the Vercel zone; see inventory below) | – |
+| `@` | CAA | `letsencrypt.org`, `pki.goog`, `sectigo.com`, `ssl.com` (+ Cloudflare's automatic CAA entries) | – |
+
+**Zone settings:**
+
+- SSL/TLS: Always Use HTTPS on (HTTP → HTTPS 301); minimum TLS 1.2 (1.0 and
+  1.1 refused).
+- Edge certificate for `lookpalette.com` and `*.lookpalette.com`, Google
+  Trust Services, valid until 2027-03-06.
+- Redirect Rule `www to apex`: `(http.host eq "www.lookpalette.com")` →
+  dynamic `concat("https://lookpalette.com", http.request.uri.path)`, 308,
+  query string preserved. The filter must stay exactly this: on
+  2026-12-06 a rule matching all hosts sent the apex into a 308 loop.
+- Configuration Rule (all incoming requests): **Disable RUM** and **Disable
+  Zaraz** on. **Keep it.** Without it, Cloudflare's edge injects the Web
+  Analytics beacon (`static.cloudflareinsights.com/beacon.min.js`, posting to
+  `/cdn-cgi/rum`) into HTML for any request with `Accept: text/html`. That
+  breaks the analytics suspension, including on the self-assessment.
+- Email Routing: not enabled. Zaraz: not configured. Web Analytics: no site.
+
+**Worker `look-palette`:**
+
+- Deployed by the approved `cloudflare-production.yml` run from `4a14679`
+  (version `7f6b1e28`).
+- `LOOK_PALETTE_ENV=production`; `CONVEX_PROD_URL` secret; no preview URL or
+  shop flag.
+- CPU limit 300 ms; workers.dev and preview URLs off.
+- GitHub `cloudflare-production` variable
+  `CLOUDFLARE_PRODUCTION_URL=https://lookpalette.com`, so each production
+  deploy is smoke-tested.
+
+**Vercel (rollback target, unchanged):**
+
+- Project `look-palette`, with both domains on it (`www → lookpalette.com`
+  308).
+- Vercel DNS zone intact.
+- Production deployment answering at `216.198.79.1` and `64.29.17.1`.
+
+## Rollback to Vercel (minutes)
+
+Use the pre-cutover values recorded on 2026-12-06 at 10:02 UTC, not older
+IPs.
+
+1. Workers & Pages → `look-palette` → Settings → Domains & Routes → remove
+   `lookpalette.com`.
+2. DNS → add `@` CNAME → `b0084e9b006d14e3.vercel-dns-017.com`, **DNS only**.
+   Cloudflare flattens it to `64.29.17.1` and `216.198.79.1`.
+3. Rules → Redirect Rules → turn **off** `www to apex`.
+4. DNS → delete `www` AAAA `100::`, add `www` CNAME →
+   `cname.vercel-dns-017.com`, **DNS only**. Vercel's own `www` → apex 308
+   takes over.
+5. Leave Always Use HTTPS, minimum TLS and the RUM/Zaraz Configuration Rule as
+   they are (they don't affect DNS-only records).
+6. Check:
+   - `curl -sI https://lookpalette.com | grep -i server` → `Vercel`;
+   - `npm run smoke -- https://lookpalette.com`.
+   Vercel may take a few minutes to re-issue its certificate.
+
+Mail is unaffected by any of this. For a bad release only (staying on
+Cloudflare): Workers → `look-palette` → Deployments → previous version →
+Rollback.
+
+## Verifying through stale DNS
+
+Some resolvers (for example a home router) can keep returning Vercel's
+answers for up to 48 h after a nameserver change. Test the Cloudflare path
+directly by resolving through the authoritative nameserver:
+
+```bash
+IP=$(dig +short A lookpalette.com @emily.ns.cloudflare.com | head -1)
+curl -sI --resolve lookpalette.com:443:$IP https://lookpalette.com/
+```
+
+Check analytics with browser headers. The edge injects only when
+`Accept: text/html` is sent, which the smoke test does not do yet:
+
+```bash
+curl -s --compressed --resolve lookpalette.com:443:$IP -H 'accept: text/html' \
+  https://lookpalette.com/ | grep -c cloudflareinsights   # must be 0
+```
+
+---
+
+## How the cutover was planned
 
 - Domain registered at Namecheap (expires 2027-07-19; registration is not
   touched). DNS hosted by Vercel (`ns1.vercel-dns.com`,
