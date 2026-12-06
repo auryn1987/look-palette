@@ -1,15 +1,17 @@
 # Cloudflare Workers hosting (migration from Vercel)
 
-Status (2026-12-05): **staging only.** lookpalette.com is still served by
-Vercel. Nothing here changes production until the owner approves the cutover
-in `docs/CLOUDFLARE-DNS-RUNBOOK.md`.
+Status (2026-12-06): **production.** lookpalette.com has been served by the
+`look-palette` Worker since 2026-12-06. Vercel is kept as the rollback target
+until at least 2026-12-20. Final DNS, zone settings and rollback:
+`docs/CLOUDFLARE-DNS-RUNBOOK.md`.
 
 | | |
 |---|---|
+| Production | https://lookpalette.com (custom domain on `look-palette`; `www` redirects 308 at the edge) |
 | Staging URL | https://look-palette-staging.benjamin-curtain.workers.dev |
 | Staging Worker | `look-palette-staging` (workers.dev, `noindex`) |
-| Production Worker | `look-palette` (not created yet; no workers.dev URL, no route) |
-| Cloudflare account | Benjamin.curtain@gmail.com's Account, **Workers Free plan** (verified: Cloudflare rejects CPU limits with error 100328) |
+| Production Worker | `look-palette` (no workers.dev URL; CPU limit 300 ms) |
+| Cloudflare account | Benjamin.curtain@gmail.com's Account, **Workers Paid** (since 2026-12-05); also hosts `ozzy-office` and `petri-exe` (petriexe.com) |
 
 ## Architecture
 
@@ -210,7 +212,7 @@ million requests and US$0.02 per million CPU-ms. No daily request cap. Model:
 Compared with Vercel Pro at US$20/month per member.
 
 Usage controls are account-wide. The account also hosts `ozzy-office`
-(a separate project on workers.dev); every Worker in the account shares the
+(workers.dev) and `petri-exe` (petriexe.com); every Worker in the account shares the
 included usage, the budget alerts and the Workers spending limit below.
 `ozzy-office`'s usage counts towards them, and a limit reached because of
 either project stops both.
@@ -236,6 +238,11 @@ per-Worker setting: it does not affect `ozzy-office`.
   Worker fails if the account is ever back on Free. That is intended: the
   first staging deploy after this change also proves the account is on Paid.
 - Startup is a separate, fixed 1 s limit (error 10021), unaffected by this.
+- **Measured in production on cutover day (2026-12-06, about 4,000 requests,
+  including test runs):** median 4.8 ms, p99 65 ms, p99.9 164 ms, maximum
+  173 ms, 0 errors. That is under 2× headroom, short of the 3× rule above. A
+  follow-up should raise the limit (for example to 500 ms) after checking
+  real-traffic metrics.
 
 ### Spending limit (account-wide)
 

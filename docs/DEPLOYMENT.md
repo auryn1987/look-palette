@@ -1,13 +1,17 @@
 # Deployment, environments and rollback
 
-> Cloudflare Workers migration in progress: staging only, Vercel still serves
-> production. See `docs/CLOUDFLARE.md` and `docs/CLOUDFLARE-DNS-RUNBOOK.md`.
+> **Production moved to Cloudflare Workers on 2026-12-06.** lookpalette.com is
+> served by the `look-palette` Worker. Vercel stays fully configured as the
+> rollback target until at least 2026-12-20, and still deploys every merge to
+> main so it stays current. See `docs/CLOUDFLARE.md` and
+> `docs/CLOUDFLARE-DNS-RUNBOOK.md` (final state and rollback).
 
 ## Environments
 
 | Environment | Trigger | URL | Convex deployment | Analytics |
 |---|---|---|---|---|
-| Production | Merge to `main` | https://lookpalette.com | Production, via `CONVEX_PROD_URL` | GA4, Clarity, Meta Pixel |
+| Production (Cloudflare) | Manual, approved `cloudflare-production.yml` run on `main` | https://lookpalette.com | Production, via the Worker's `CONVEX_PROD_URL` secret | Suspended |
+| Vercel production (rollback target) | Merge to `main` | `*.vercel.app` production deployment; lookpalette.com only after a rollback | Production, via `CONVEX_PROD_URL` | Suspended |
 | Preview | Push to any other branch | `*.vercel.app` | `woozy-starling-17` (dev), via `CONVEX_PREVIEW_URL` | None |
 | Local | `npm run dev` / `npm run dev:all` | http://localhost:3000 | Local Convex, via `NEXT_PUBLIC_CONVEX_URL` or `CONVEX_URL` | None |
 | Cloudflare staging | Manual (`cloudflare-staging.yml`) | https://look-palette-staging.benjamin-curtain.workers.dev | `woozy-starling-17` (dev), via the Worker's `CONVEX_PREVIEW_URL` secret | None |
@@ -52,10 +56,13 @@ Never commit values. `.env.example` lists the names.
    - Submit the waitlist or contact form if the change touches them, and
      confirm the record appears in the **dev** deployment
      (`npx convex data waitlist` against `woozy-starling-17`), not production.
-4. Get approval, then squash-merge. `main` is protected: a pull request and a
-   passing `ci` check are required.
-5. Vercel deploys production. Run `npm run smoke -- https://lookpalette.com`
-   and watch Vercel runtime logs for 15 minutes. GA4, Clarity and the Meta
+4. Get approval, then squash-merge. `main` is protected: a pull request and
+   passing `ci` and `cloudflare` checks are required.
+5. Vercel deploys its (rollback) production automatically. Production on
+   Cloudflare needs a separate approved deploy: Actions → Cloudflare
+   production → Run workflow on main → `deploy production` → approve. The
+   workflow smoke-tests https://lookpalette.com afterwards. Watch Workers →
+   `look-palette` → Observability for 15 minutes. GA4, Clarity and the Meta
    Pixel load only in the browser after consent (`src/components/consent/`),
    so the smoke test requires their markers to be absent from every page's
    HTML. They are also suspended in production (`analyticsSuspended` in
@@ -105,7 +112,14 @@ Known-good production revision before v1.0 work:
 | Vercel deployment | `dpl_3JrkK3Rdss2UA3eiEF4F6wSFmvca` |
 | Deployment URL | https://look-palette-ctuafpnxk-auryn1987s-projects.vercel.app |
 
-### Frontend (Vercel)
+### Frontend (Cloudflare, current production)
+
+- Bad release: Workers → `look-palette` → Deployments → previous version →
+  Rollback (instant; secrets are kept).
+- Back to Vercel entirely: `docs/CLOUDFLARE-DNS-RUNBOOK.md`, "Rollback to
+  Vercel".
+
+### Frontend (Vercel, before 2026-12-06 or after a rollback to Vercel)
 
 1. Vercel dashboard → look-palette → Deployments → pick the last good
    production deployment → **Instant Rollback**. Or from the CLI:
