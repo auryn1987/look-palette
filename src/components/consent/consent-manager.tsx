@@ -272,7 +272,7 @@ function PreferencesDialog({
                   checked={draft[category]}
                   onChange={(event) => setDraft({ ...draft, [category]: event.target.checked })}
                   aria-describedby={`${id}-${category}-description`}
-                  className="mt-1 size-5 shrink-0 accent-[var(--color-brand)]"
+                  className="mt-1 size-5 shrink-0 accent-[var(--color-ink)]"
                 />
                 <div>
                   <label htmlFor={`${id}-${category}`} className="font-semibold">
