@@ -58,7 +58,7 @@ export default function HomePage() {
               Pick from all 12 seasons and open your palette guide straight away.
               No quiz, account or email needed.
             </p>
-            <Link className="button-outline mt-4 text-base! sm:mt-5" href="#choose-your-season">
+            <Link className="button-primary mt-4 text-base! sm:mt-5" href="#choose-your-season">
               Choose my season
             </Link>
           </section>
@@ -75,7 +75,7 @@ export default function HomePage() {
               answer 7 or 14 questions in your browser for a suggested season
               and its palette guide.
             </p>
-            <a className="button-outline mt-4 text-base! sm:mt-5" href={quizHref}>
+            <a className="button-primary mt-4 text-base! sm:mt-5" href={quizHref}>
               Take the free assessment
             </a>
           </section>
