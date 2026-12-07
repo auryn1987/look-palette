@@ -123,13 +123,18 @@ also fails if the `Sitemap:` line is missing):
 curl -s https://lookpalette.com/robots.txt | grep -i '^sitemap:'
 ```
 
-## Editorial review (open)
+## Articles
 
 | Article | Status | Notes |
 | --- | --- | --- |
-| `how-seasonal-color-analysis-works` | draft, new | Written for T12. Needs owner review and a publication date. |
-| `the-psychology-of-color-in-fashion` | draft, from the original site | Title, description, date (2025-10-25) and author ("Look Palette Team") are as recorded in the original SvelteKit file; the body is unchanged. Before publishing, decide whether to revise or retire it: it says color psychology is "backed by scientific research in psychology and neuroscience" without citations, presents color–emotion associations (red commands attention, green promotes harmony, and so on) as fact, says the right colors "can significantly boost your confidence", and maps seasons to personality traits. These conflict with the site's no-unsupported-claims rule. |
+| `how-seasonal-color-analysis-works` | published | Written for T12 and approved by the owner with ten corrections (sister seasons, assessment details, alternative season names, terminology, contrast, qualified claims). `publishedAt` is set to the production release date. |
 
-Publication rights: both articles are Look Palette's own text. The original
-article's authorship is recorded only as "Look Palette Team"; there is no
-record of an individual author or of earlier publication outside lookpalette.com.
+### Archived
+
+"The Psychology of Color in Fashion" (2025-10-25, "Look Palette Team") from
+the original site was reviewed and archived, not published. It stated colour
+psychology effects as established science without sources ("backed by
+scientific research in psychology and neuroscience"), promised outcomes such
+as "significantly boost your confidence", and mapped seasons to personality
+traits. The original remains in `look-palette-main/src/routes/blog/` and in
+git history. A sourced article on colour and mood would be new work.

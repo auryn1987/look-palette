@@ -31,7 +31,6 @@ test.describe("automated WCAG 2.2 AA checks (axe, every impact level)", () => {
     "/palettes/soft-summer?from=assessment",
     "/blog",
     "/blog/how-seasonal-color-analysis-works",
-    "/blog/the-psychology-of-color-in-fashion",
     "/no-such-page",
   ];
 

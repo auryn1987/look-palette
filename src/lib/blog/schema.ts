@@ -11,7 +11,7 @@ export const blogAuthors = {
 } as const;
 export type BlogAuthorId = keyof typeof blogAuthors;
 
-export const blogCategories = ["Color basics", "Color psychology", "Styling"] as const;
+export const blogCategories = ["Color basics", "Styling"] as const;
 export type BlogCategory = (typeof blogCategories)[number];
 
 export type ArticleStatus = "draft" | "published";

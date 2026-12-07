@@ -1,16 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 
-// Both articles are drafts until editorial approval. Local builds and staging
-// show drafts for review; production must not. The suite checks whichever
-// behaviour the target should have, based on whether drafts are served.
+// The first published article. Draft handling (404 in production, never in
+// the sitemap) is covered by tests/blog-content.test.ts and the smoke test.
 const guide = "/blog/how-seasonal-color-analysis-works";
-const legacy = "/blog/the-psychology-of-color-in-fashion";
-
-async function draftsServed(page: Page) {
-  const response = await page.request.get(guide);
-  return response.status() === 200;
-}
+const guideTitle = "How Seasonal Color Analysis Works: A Beginner's Guide";
 
 async function jsonLd(page: Page) {
   const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -36,114 +30,114 @@ test.describe("blog index", () => {
     await expect(page).toHaveTitle("Blog: Seasonal Color Guides | Look Palette");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://lookpalette.com/blog");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /seasonal color analysis/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://lookpalette.com/blog");
 
     const crumbs = (await jsonLd(page)).find((item) => item["@type"] === "BreadcrumbList");
     expect(crumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual(["Home", "Blog"]);
   });
 
-  test("lists drafts for review only where drafts are served", async ({ page }) => {
-    const drafts = await draftsServed(page);
+  test("lists the published guide and is indexable", async ({ page }) => {
     await page.goto("/blog");
 
-    const cards = page.getByRole("main").getByRole("article");
-    if (drafts) {
-      await expect(cards).toHaveCount(2);
-      await expect(cards.filter({ hasText: "Draft" })).toHaveCount(2);
-      await cards.getByRole("link", { name: /How Seasonal Color Analysis Works/ }).click();
-      await expect(page).toHaveURL(guide);
-    } else {
-      await expect(cards).toHaveCount(0);
-      await expect(page.getByText("The first articles are on their way")).toBeVisible();
-      // Nothing published yet: the empty index stays out of search results.
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    }
+    // With published articles, the index must not carry a robots noindex tag.
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    const card = page.getByRole("main").getByRole("article").filter({ hasText: guideTitle });
+    await expect(card).toHaveCount(1);
+    await expect(card.getByText("Draft", { exact: true })).toHaveCount(0);
+    await expect(card.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
+    await card.getByRole("link", { name: guideTitle }).click();
+    await expect(page).toHaveURL(guide);
+  });
+
+  test("is linked from the footer", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
   });
 
   test("cards show a visible focus outline from the keyboard", async ({ page, browserName }) => {
-    test.skip(!(await draftsServed(page)), "no articles on this target");
     await page.goto("/blog");
 
-    const link = page.getByRole("main").getByRole("link", { name: /How Seasonal Color Analysis Works/ });
+    const link = page.getByRole("main").getByRole("link", { name: guideTitle });
     for (let presses = 0; presses < 40 && !(await link.evaluate((element) => element === document.activeElement)); presses += 1) {
       // Safari's Tab skips links unless Option is held.
       await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
     }
     await expect(link).toBeFocused();
     const card = link.locator("xpath=ancestor::article[1]");
-    const outline = await card.evaluate((element) => getComputedStyle(element).outlineStyle);
-    expect(outline).toBe("solid");
+    expect(await card.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
   });
 });
 
 test.describe("blog article", () => {
-  test.beforeEach(async ({ page }) => {
-    test.skip(!(await draftsServed(page)), "drafts are not served on this target");
-  });
-
-  test("has metadata, canonical and Open Graph tags, and is noindex while a draft", async ({ page }) => {
+  test("has metadata, canonical and Open Graph tags, and is indexable", async ({ page }) => {
     await page.goto(guide);
 
-    await expect(page).toHaveTitle("How Seasonal Color Analysis Works: A Beginner's Guide | Look Palette");
+    await expect(page).toHaveTitle(`${guideTitle} | Look Palette`);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /warmth, lightness and chroma/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://lookpalette.com${guide}`);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://lookpalette.com${guide}`);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-    await expect(page.getByRole("note")).toContainText("Draft for editorial review");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", guideTitle);
+    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute("content", /^\d{4}-\d{2}-\d{2}/);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.getByRole("note")).toHaveCount(0);
   });
 
   test("has accurate BlogPosting and breadcrumb structured data", async ({ page }) => {
-    await page.goto(legacy);
+    await page.goto(guide);
     await page.waitForLoadState("networkidle");
     const data = await jsonLd(page);
     const posting = data.find((item) => item["@type"] === "BlogPosting");
     const crumbs = data.find((item) => item["@type"] === "BreadcrumbList");
+    const published = await page.locator("main header time").getAttribute("datetime");
 
-    expect(posting).toMatchObject({
-      headline: "The Psychology of Color in Fashion: How Colors Affect Your Mood and Perception",
-      url: `https://lookpalette.com${legacy}`,
+    expect(posting).toEqual({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: guideTitle,
+      description: expect.stringContaining("warmth, lightness and chroma"),
+      url: `https://lookpalette.com${guide}`,
+      mainEntityOfPage: `https://lookpalette.com${guide}`,
+      inLanguage: "en",
+      articleSection: "Color basics",
       author: { "@type": "Organization", name: "Look Palette Team" },
-      datePublished: "2025-10-25",
-      image: "https://lookpalette.com/images/blog/the-psychology-of-color-in-fashion.avif",
+      publisher: { "@type": "Organization", name: "Look Palette", url: "https://lookpalette.com/" },
+      datePublished: published,
+      dateModified: published,
     });
-    expect(crumbs.itemListElement).toHaveLength(3);
-
-    const guideData = await (async () => {
-      await page.goto(guide);
-      return (await jsonLd(page)).find((item) => item["@type"] === "BlogPosting");
-    })();
-    // The new guide has no publication date yet, so none is claimed.
-    expect(guideData).not.toHaveProperty("datePublished");
+    expect(crumbs.itemListElement.map((item: { item: string }) => item.item)).toEqual([
+      "https://lookpalette.com/",
+      "https://lookpalette.com/blog",
+      `https://lookpalette.com${guide}`,
+    ]);
   });
 
   test("has one h1 and no skipped heading levels", async ({ page }) => {
-    for (const path of [guide, legacy]) {
-      await page.goto(path);
-      // Let prefetches finish: WebKit reports cancelled ones as page errors.
-      await page.waitForLoadState("networkidle");
-      const levels = await headingLevels(page);
+    await page.goto(guide);
+    const levels = await headingLevels(page);
 
-      expect(levels.filter((level) => level === 1), path).toHaveLength(1);
-      expect(levels[0], path).toBe(1);
-      levels.forEach((level, index) => {
-        if (index > 0) {
-          expect(level - levels[index - 1], `${path} heading ${index}`).toBeLessThanOrEqual(1);
-        }
-      });
-    }
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    expect(levels[0]).toBe(1);
+    levels.forEach((level, index) => {
+      if (index > 0) {
+        expect(level - levels[index - 1], `heading ${index}`).toBeLessThanOrEqual(1);
+      }
+    });
   });
 
-  test("shows the author, reading time and breadcrumbs", async ({ page }) => {
-    await page.goto(legacy);
+  test("shows the author, date, reading time and breadcrumbs", async ({ page }) => {
+    await page.goto(guide);
 
     await expect(page.getByText("By Look Palette Team")).toBeVisible();
-    await expect(page.locator("main time").first()).toHaveAttribute("datetime", "2025-10-25");
+    await expect(page.locator("main header time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
     await expect(page.getByText(/\d+ min read/).first()).toBeVisible();
     const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(breadcrumb.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
-    await expect(breadcrumb.locator('[aria-current="page"]')).toContainText("The Psychology of Color");
+    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(guideTitle);
   });
 
-  test("links to all 12 palette guides, the assessment and related articles", async ({ page }) => {
+  test("links to all 12 palette guides, the assessment and the color picker", async ({ page }) => {
     await page.goto(guide);
     const main = page.getByRole("main");
 
@@ -153,15 +147,16 @@ test.describe("blog article", () => {
       "href",
       "/tools/seasonal-color-analysis",
     );
-    await expect(main.getByRole("region", { name: "More articles" }).getByRole("article")).toHaveCount(1);
+    await expect(main.getByRole("link", { name: "image color picker" })).toHaveAttribute("href", "/tools/color-picker");
 
     await palettes.filter({ hasText: "Deep Winter" }).click();
     await expect(page).toHaveURL("/palettes/deep-winter");
   });
 
   test("never links to the hidden shop", async ({ page }) => {
-    for (const path of ["/blog", guide, legacy]) {
+    for (const path of ["/blog", guide]) {
       await page.goto(path);
+      // Let prefetches finish: WebKit reports cancelled ones as page errors.
       await page.waitForLoadState("networkidle");
       await expect(page.locator('a[href^="/shop"]'), path).toHaveCount(0);
     }
@@ -169,12 +164,14 @@ test.describe("blog article", () => {
 });
 
 test.describe("blog 404s and crawling", () => {
-  test("unknown articles render the 404 page", async ({ page }) => {
-    const response = await page.goto("/blog/not-an-article");
+  for (const path of ["/blog/not-an-article", "/blog/the-psychology-of-color-in-fashion"]) {
+    test(`${path} renders the 404 page`, async ({ page }) => {
+      const response = await page.goto(path);
 
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1, name: "That page does not exist." })).toBeVisible();
-  });
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1, name: "That page does not exist." })).toBeVisible();
+    });
+  }
 
   test("robots.txt names the sitemap and keeps the shop out", async ({ request }) => {
     const text = await (await request.get("/robots.txt")).text();
@@ -184,12 +181,12 @@ test.describe("blog 404s and crawling", () => {
     expect(text).toContain("Disallow: /shop");
   });
 
-  test("the sitemap never lists drafts, the shop or the API", async ({ request }) => {
+  test("the sitemap lists the blog and the published guide, never the shop or the API", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
 
-    expect(xml).not.toContain("how-seasonal-color-analysis-works");
+    expect(xml).toContain("<loc>https://lookpalette.com/blog</loc>");
+    expect(xml).toContain(`<loc>https://lookpalette.com${guide}</loc>`);
     expect(xml).not.toContain("the-psychology-of-color-in-fashion");
     expect(xml).not.toMatch(/\/shop|\/api\//);
-    expect(xml).toContain("https://lookpalette.com/palettes/deep-winter");
   });
 });

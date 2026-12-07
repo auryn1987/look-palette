@@ -1,37 +1,40 @@
 ---
 title: "How Seasonal Color Analysis Works: A Beginner's Guide"
 description: "Learn how seasonal color analysis sorts colors by warmth, lightness and chroma, how the four seasons become 12, and how to explore your own palette."
-status: draft
+status: published
+# Provisional: set to the production release date before merging.
+publishedAt: 2026-12-08
 author: look-palette-team
 category: Color basics
 palettes: [light-spring, warm-spring, clear-spring, light-summer, cool-summer, soft-summer, soft-autumn, warm-autumn, deep-autumn, deep-winter, cool-winter, clear-winter]
-related: [the-psychology-of-color-in-fashion]
 ---
 
 Seasonal color analysis is a way of choosing clothing colors that sit comfortably with your natural coloring: the color of your skin, hair and eyes. It groups colors into palettes named after the four seasons, then splits each season into three, giving 12 palettes in total.
 
-It is a styling framework, not a medical or scientific test. Its value is practical: it gives you a consistent way to compare colors, so shopping and getting dressed involve fewer guesses. This guide explains the ideas behind it and how to start exploring your own palette.
+It is a styling framework, not a medical or scientific test, and it hasn't been validated as a scientific method. Its value is practical: it gives you a consistent way to compare colors, so shopping and getting dressed involve fewer guesses. This guide explains the ideas behind it and how to start exploring your own palette.
 
 ## The three qualities of a color
 
 Every color in the system is described by three qualities. Once you can see them, the seasons make much more sense.
 
-- **Warmth (hue).** Warm colors lean towards yellow, like camel, tomato red and olive. Cool colors lean towards blue, like icy pink, burgundy and navy. Some colors sit in between and are called neutral.
+- **Warmth (hue).** Warm colors lean towards yellow, like camel, tomato red and olive. Cool colors lean towards blue, like icy pink, fuchsia and navy. Some colors sit in between and are called neutral. In people, warmth is usually described as the skin's undertone: warm, cool or neutral.
 - **Lightness (value).** How light or dark a color is, from pale blush to deep espresso.
-- **Chroma (clarity).** How pure or muted a color is. A clear color looks bright and saturated, like a primary red. A soft color looks slightly grayed or dusty, like sage or mauve.
+- **Chroma (clear or muted).** How pure or grayed a color is. A clear color looks bright and saturated, like a primary red. A soft color (also called muted) looks slightly grayed or dusty, like sage or mauve.
 
-Seasonal color analysis looks at the same qualities in you. Some people's coloring reads as warm or cool overall, some as light or deep, and some as clear (strong contrast, bright eyes) or soft (gentle, blended contrast).
+Seasonal color analysis looks at the same qualities in you. Some people's coloring reads as warm or cool overall, some as light or deep, and some as clear or soft.
+
+Contrast is also a useful clue: how much your hair, skin and eyes differ in lightness. Strong contrast often goes with clear or deep seasons, and gentle, blended contrast with soft or light ones. It supports the three qualities rather than replacing them.
 
 ## The four seasonal families
 
-The four seasons combine warmth with the other two qualities:
+The four seasons combine warmth with the other two qualities. Each family's three seasons vary, so treat these as overall tendencies:
 
-- **Spring** is warm and fairly light, with clear, fresh colors such as coral, golden yellow and turquoise.
-- **Summer** is cool and fairly light, with soft colors such as powder blue, rose and lavender gray.
-- **Autumn** is warm and fairly deep, with soft, earthy colors such as rust, mustard and olive.
-- **Winter** is cool and fairly deep, with clear, high-contrast colors such as true red, emerald and black.
+- **Spring** tends to be warm, lighter and clear, with fresh colors such as coral, golden yellow and turquoise.
+- **Summer** tends to be cool, lighter and soft, with colors such as powder blue, rose and lavender gray.
+- **Autumn** tends to be warm, deeper and soft, with earthy colors such as rust, mustard and olive.
+- **Winter** tends to be cool, deeper and clear, with high-contrast colors such as true red, emerald and black.
 
-The four-season approach became widely known in the 1980s. It works well for people whose coloring is a strong match for one family, but many people sit between two. That is why the 12-season system was developed.
+The four-season approach works well for people whose coloring is a strong match for one family, but many people sit between two. That is why the 12-season system was developed.
 
 ## From four seasons to 12
 
@@ -61,9 +64,13 @@ In the 12-season system, each season is defined by its **dominant quality**: the
 - [Cool Winter](/palettes/cool-winter): cool first, then clear.
 - [Clear Winter](/palettes/clear-winter): clear first, then cool.
 
+### Other names you may see
+
+Some systems use other names for the same seasons. Clear seasons are also called Bright, Soft seasons Muted, and Deep seasons Dark. Warm Spring, Warm Autumn, Cool Summer and Cool Winter are sometimes called True Spring, True Autumn, True Summer and True Winter.
+
 ### Sister seasons
 
-Seasons in different families can share a dominant quality. Light Spring and Light Summer are both light first, for example, and Deep Autumn and Deep Winter are both deep first. These pairs are sometimes called sister seasons. If you are unsure between two seasons, comparing a pair like this is often a good place to start, because the main difference between them is warmth.
+Seasons in different families can share a dominant quality. Light Spring and Light Summer are both light first, for example, and Deep Autumn and Deep Winter are both deep first. These pairs are sometimes called sister seasons. If you are unsure between two seasons, comparing a pair like this is often a good place to start. For the light, clear, soft and deep pairs the main difference is warmth; Warm Spring and Warm Autumn differ in lightness and clarity, and Cool Summer and Cool Winter mainly in clarity.
 
 ## What a palette guide gives you
 
@@ -77,7 +84,7 @@ There are two simple ways to start.
 
 **If you already know your season**, open its guide from the [palette guides](/palettes) and use it while you shop or sort your wardrobe.
 
-**If you're not sure**, take the [free self-assessment](/tools/seasonal-color-analysis). It asks 7 or 14 questions about your natural coloring and how color sets look near your face, and every question has a "Not sure" option. It runs in your browser and doesn't need a photo, an account or an email address. You'll get a suggested season and a link to its palette guide.
+**If you're not sure**, take the [free self-assessment](/tools/seasonal-color-analysis). It asks 7 questions (quick) or 14 (full) about your natural coloring and how color sets look near your face; the full version may add up to three follow-up comparisons if your answers are close. Every question has a "Not sure" option. It runs in your browser and doesn't need a photo, an account or an email address. On-screen colors are approximate, so fabric in daylight is best for the comparisons. You'll get a suggested season and a link to its palette guide.
 
 A suggested season is a starting point. If the result doesn't feel right, look at the neighboring seasons and the sister season, and compare their colors against your own coloring.
 
