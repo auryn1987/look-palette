@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   // width (measured 2026-12-05), so visitors get the same bytes either way.
   // Vercel builds keep the default. See docs/CLOUDFLARE.md.
   ...(process.env.LOOK_PALETTE_ENV ? { images: { unoptimized: true } } : {}),
+  turbopack: {
+    rules: {
+      // Blog articles (content/blog/*.md) are bundled as text through
+      // `import.meta.glob(..., { query: "?raw" })`, as Vite does natively for
+      // the Cloudflare build. See src/lib/blog/articles.ts.
+      "*.md": { condition: { query: "?raw" }, type: "text" },
+    },
+  },
   async headers() {
     return [
       {

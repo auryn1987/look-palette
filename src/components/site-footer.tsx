@@ -2,11 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { PrivacyChoicesButton } from "@/components/consent/privacy-choices-button";
 import { EarlyAccessForm } from "@/components/early-access-form";
+import { getArticles } from "@/lib/blog/articles";
 import { footerGroups, socialLinks } from "@/lib/site-data";
 
 /** `privacyChoices` shows the control that reopens consent preferences. */
 export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolean }) {
   const year = new Date().getFullYear();
+  // The blog is linked once it has something to read here: published
+  // articles in production, drafts too on staging.
+  const groups = getArticles().length > 0
+    ? footerGroups.map((group) =>
+        group.title === "Look Palette"
+          ? { ...group, links: [{ href: "/blog", label: "Blog" }, ...group.links] }
+          : group,
+      )
+    : footerGroups;
 
   return (
     <footer className="mt-20 bg-ink text-white">
@@ -43,7 +53,7 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           </div>
 
           <div className="grid gap-8 md:grid-cols-[1fr_1fr_1.2fr]">
-            {footerGroups.map((group) => (
+            {groups.map((group) => (
               <div key={group.title}>
                 <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">
                   {group.title}

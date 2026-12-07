@@ -20,6 +20,7 @@ function listFiles(dir: string, pattern: RegExp): string[] {
 const publicFiles = [
   ...listFiles("src/app", /\.tsx$/),
   ...listFiles("src/components", /\.tsx$/),
+  ...listFiles("content/blog", /\.md$/),
   "look-palette-main/src/routes/about/+page.svelte",
   "look-palette-main/src/routes/privacy-policy/+page.svelte",
   "look-palette-main/src/routes/terms-and-conditions/+page.svelte",
