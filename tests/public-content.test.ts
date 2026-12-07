@@ -39,6 +39,8 @@ const forbidden: Array<[string, RegExp]> = [
   ["assessment described as early access", /still in early access|analysis early access|early access for (personalized )?seasonal/i],
   ["generic early-access call to action", /"(Get|Join) Early Access"/],
   // No newsletter provider is connected.
+  // The old green (#1f4a46) was replaced by the header ink site-wide.
+  ["retired green colour", /-brand(-soft)?\b|#1f4a46|#d8ebe6/i],
   ["newsletter offer", /(subscribe to|sign up for|join) (our|the) newsletter|our newsletter/i],
 ];
 

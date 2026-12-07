@@ -88,7 +88,7 @@ function Column({
       </div>
 
       <Link
-        className="mt-4 inline-flex text-sm font-semibold text-brand underline-offset-4 hover:underline sm:text-base"
+        className="mt-4 inline-flex text-sm font-semibold text-ink underline-offset-4 hover:underline sm:text-base"
         href={paletteGuidePath(slug, { fromAssessment })}
       >
         View the {name} guide -&gt;
@@ -138,7 +138,7 @@ export function SeasonComparison({
                 />
                 <label
                   htmlFor={`${groupName}-${season}`}
-                  className="inline-flex cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
+                  className="inline-flex cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
                 >
                   {seasons[season].name}
                   {reason ? <span className="ml-1 font-normal opacity-80">· {reason}</span> : null}

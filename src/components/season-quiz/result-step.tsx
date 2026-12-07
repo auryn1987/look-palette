@@ -67,7 +67,7 @@ function SeasonCard({
         </p>
         <p className="mt-2 leading-7 text-stone-600">{summary.subtitle}</p>
         <Link
-          className="mt-4 inline-flex font-semibold text-brand underline-offset-4 hover:underline"
+          className="mt-4 inline-flex font-semibold text-ink underline-offset-4 hover:underline"
           href={paletteGuidePath(slug, { fromAssessment: true })}
         >
           View the {name} palette guide -&gt;
@@ -279,7 +279,7 @@ export function ResultStep({
   return (
     <div className="surface rounded-4xl p-5 sm:p-8">
       {quick ? (
-        <p className="eyebrow mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-brand">Preliminary result</p>
+        <p className="eyebrow mb-3 inline-flex rounded-full bg-ink-soft px-3 py-1 text-ink">Preliminary result</p>
       ) : null}
       <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-3xl font-semibold text-stone-950 outline-none sm:text-4xl">
         {heading}
@@ -287,7 +287,7 @@ export function ResultStep({
       <p className="mt-3 max-w-3xl text-lg leading-8 text-stone-600">{intro}</p>
 
       {quick && result.status !== "ok" ? (
-        <div className="mt-6 rounded-3xl border border-brand/30 bg-brand-soft p-5">
+        <div className="mt-6 rounded-3xl border border-ink/30 bg-ink-soft p-5">
           <p className="font-semibold text-stone-950">The full assessment can help.</p>
           <p className="mt-1 leading-7 text-stone-700">
             It keeps your answers and adds {fullExtraQuestions} more questions, mostly side-by-side color comparisons.

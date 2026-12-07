@@ -5,8 +5,7 @@
   --color-paper: #fffdf9;
   --color-ink: #191510;
   --color-muted: #5f564f;
-  --color-brand: #1f4a46;
-  --color-brand-soft: #d8ebe6;
+  --color-ink-soft: #efe8de;
   --color-accent: #b34f24;
   --color-line: #ddd2c5;
   --shadow-card: 0 18px 50px rgba(51, 38, 22, 0.08);
@@ -17,8 +16,7 @@
   --color-paper: #fffdf9;
   --color-ink: #191510;
   --color-muted: #5f564f;
-  --color-brand: #1f4a46;
-  --color-brand-soft: #d8ebe6;
+  --color-ink-soft: #efe8de;
   --color-accent: #b34f24;
   --color-line: #ddd2c5;
   --color-background: var(--color-cream);
@@ -196,7 +194,7 @@ summary::-webkit-details-marker {
 }
 
 .legacy-content a {
-  color: var(--color-brand);
+  color: var(--color-ink);
   text-decoration: underline;
 }
 

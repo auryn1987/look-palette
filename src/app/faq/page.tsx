@@ -14,18 +14,18 @@ const faqs = [
         <p className="mt-4">
           Today you can take the free{" "}
           <Link
-            className="font-semibold text-brand"
+            className="font-semibold text-ink! underline underline-offset-4"
             href="/tools/seasonal-color-analysis"
           >
             self-assessment
           </Link>
           , explore all 12{" "}
-          <Link className="font-semibold text-brand" href="/palettes">
+          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
             palette guides
           </Link>{" "}
           and use the{" "}
           <Link
-            className="font-semibold text-brand"
+            className="font-semibold text-ink! underline underline-offset-4"
             href="/tools/color-picker"
           >
             image color picker
@@ -58,7 +58,7 @@ const faqs = [
       <>
         <p>
           The <Link
-            className="font-semibold text-brand"
+            className="font-semibold text-ink! underline underline-offset-4"
             href="/tools/seasonal-color-analysis"
           >
             free self-assessment
@@ -139,7 +139,7 @@ const faqs = [
         </div>
         <p className="mt-4">
           You can explore all 12 in our free{" "}
-          <Link className="font-semibold text-brand" href="/palettes">
+          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
             Palette Library
           </Link>
           .
@@ -153,7 +153,7 @@ const faqs = [
       <>
         <p>
           No. If you don&apos;t know it, the <Link
-            className="font-semibold text-brand"
+            className="font-semibold text-ink! underline underline-offset-4"
             href="/tools/seasonal-color-analysis"
           >
             free self-assessment
@@ -161,7 +161,7 @@ const faqs = [
         </p>
         <p className="mt-4">
           If you already know your season, you can go straight to it in the{" "}
-          <Link className="font-semibold text-brand" href="/palettes">
+          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
             Palette Library
           </Link>{" "}
           without answering any questions.
@@ -208,12 +208,12 @@ const faqs = [
         <p>Yes.</p>
         <p className="mt-4">
           Our{" "}
-          <Link className="font-semibold text-brand" href="/palettes">
+          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
             Palette Library
           </Link>{" "}
           is available for anyone who wants to explore the 12 seasons, and the{" "}
           <Link
-            className="font-semibold text-brand"
+            className="font-semibold text-ink! underline underline-offset-4"
             href="/tools/color-picker"
           >
             Image Color Picker
@@ -252,7 +252,7 @@ const faqs = [
         <p className="mt-4">
           You can read our{" "}
           <Link
-            className="font-semibold text-brand"
+            className="font-semibold text-ink! underline underline-offset-4"
             href="/privacy-policy"
           >
             Privacy Policy
@@ -284,7 +284,7 @@ const faqs = [
     answer: (
       <p>
         We&apos;d be happy to hear from you. Visit our{" "}
-        <Link className="font-semibold text-brand" href="/contact">
+        <Link className="font-semibold text-ink! underline underline-offset-4" href="/contact">
           Contact page
         </Link>{" "}
         to get in touch.

@@ -54,7 +54,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
       aria-current={view === selected ? "true" : undefined}
       replace
       scroll={false}
-      className="flex min-h-11 items-center gap-3 rounded-2xl border border-transparent px-3 py-2 text-sm hover:border-line aria-[current=true]:border-ink aria-[current=true]:bg-white focus-visible:outline-2 focus-visible:outline-brand"
+      className="flex min-h-11 items-center gap-3 rounded-2xl border border-transparent px-3 py-2 text-sm hover:border-line aria-[current=true]:border-ink aria-[current=true]:bg-white focus-visible:outline-2 focus-visible:outline-ink"
     >
       <Swatch hex={view.variant.colour?.colours[0]?.hex} />
       <span className="font-medium">{view.variant.merchantColourName}</span>
@@ -132,7 +132,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
             )}
             {other.length > 0 ? (
               <details className="group">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-brand underline underline-offset-4">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4">
                   {other.length} other {other.length === 1 ? "colour" : "colours"}, not recommended for {name}
                 </summary>
                 <ul className="mt-2 grid gap-1 sm:grid-cols-2">

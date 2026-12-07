@@ -18,7 +18,7 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
   const main = colours[0]?.hex;
 
   return (
-    <article className="surface group relative flex h-full flex-col overflow-hidden rounded-3xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+    <article className="surface group relative flex h-full flex-col overflow-hidden rounded-3xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
       <div className="flex aspect-square items-center justify-center bg-stone-100 p-6">
         <GarmentImage
           id={variant.id}

@@ -178,7 +178,7 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
     // Masked from session-recording analytics on production (Microsoft Clarity).
     <div className="space-y-6" data-clarity-mask="True">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link className="font-semibold text-brand underline-offset-4 hover:underline" href={exitHref}>
+        <Link className="font-semibold text-ink underline-offset-4 hover:underline" href={exitHref}>
           I already know my season
         </Link>
         <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-stone-700">
@@ -186,14 +186,14 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
             type="checkbox"
             checked={saving}
             onChange={(event) => toggleSaving(event.target.checked)}
-            className="h-5 w-5 accent-brand"
+            className="h-5 w-5 accent-ink"
           />
           Save progress on this device
         </label>
       </div>
 
       {showResume ? (
-        <div role="region" aria-label="Saved progress" className="rounded-3xl border border-brand/30 bg-brand-soft p-5">
+        <div role="region" aria-label="Saved progress" className="rounded-3xl border border-ink/30 bg-ink-soft p-5">
           <p className="font-semibold text-stone-950">You have saved answers on this device.</p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <button type="button" className="button-primary" onClick={() => resume(saved)}>
@@ -228,7 +228,7 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
       {saving ? (
         <p className="text-sm text-stone-600">
           Your answers are saved in this browser only.{" "}
-          <button type="button" className="font-semibold text-brand underline" onClick={() => toggleSaving(false)}>
+          <button type="button" className="font-semibold text-ink underline" onClick={() => toggleSaving(false)}>
             Delete saved answers
           </button>
         </p>
@@ -292,7 +292,7 @@ function Intro({
         <button
           type="button"
           onClick={() => onStart("quick")}
-          className="rounded-3xl border-2 border-stone-200 bg-white p-5 text-left transition hover:border-brand focus-visible:outline-3 focus-visible:outline-brand"
+          className="rounded-3xl border-2 border-stone-200 bg-white p-5 text-left transition hover:border-ink focus-visible:outline-3 focus-visible:outline-ink"
         >
           <span className="block text-xl font-semibold text-stone-950">Quick assessment</span>
           <span className="mt-1 block text-stone-600">7 questions for a preliminary suggestion.</span>
@@ -300,7 +300,7 @@ function Intro({
         <button
           type="button"
           onClick={() => onStart("full")}
-          className="rounded-3xl border-2 border-stone-200 bg-white p-5 text-left transition hover:border-brand focus-visible:outline-3 focus-visible:outline-brand"
+          className="rounded-3xl border-2 border-stone-200 bg-white p-5 text-left transition hover:border-ink focus-visible:outline-3 focus-visible:outline-ink"
         >
           <span className="block text-xl font-semibold text-stone-950">Full assessment</span>
           <span className="mt-1 block text-stone-600">14 questions, plus up to 3 extra comparisons if needed.</span>

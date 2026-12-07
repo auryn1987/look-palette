@@ -23,7 +23,7 @@ export function CategoryNav({ season, category }: { season: SeasonSlug; category
               <Link
                 href={shopSeasonPath(season, item.slug)}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                   current ? "border-ink bg-ink" : "border-ink/20 bg-white hover:border-ink"
                 }`}
               >
