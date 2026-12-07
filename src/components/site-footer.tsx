@@ -17,8 +17,9 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
               LOOK PALETTE
             </Link>
             <p className="mt-4 max-w-md text-sm leading-7 text-white/70">
-              Discover the colors that complement you, explore your seasonal
-              palette, and find clothing in colors made for you.
+              Find your seasonal palette and use it to choose clothing in
+              colors that suit you. The assessment, palette guides and color
+              picker are free; seasonal shopping is in development.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               {socialLinks.map((link) => (
@@ -66,14 +67,14 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
         <div className="mt-12 grid gap-8 border-t border-white/10 pt-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">
-              Get Early Access
+              Shopping updates
             </p>
             <p className="mt-3 max-w-lg text-sm leading-7 text-white/70">
               Optional: hear when Look Palette&apos;s upcoming seasonal shopping
               features are ready to try. Not needed for the free assessment.
             </p>
           </div>
-          <EarlyAccessForm source="footer" buttonLabel="Get Early Access" />
+          <EarlyAccessForm source="footer" buttonLabel="Notify me" />
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/55">

@@ -138,7 +138,7 @@ test.describe("shop: states", () => {
     await page.goto("/shop/soft-summer?state=error");
     await expect(page.getByRole("alert").filter({ hasText: "Products couldn’t load" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Palette guides" })).toHaveAttribute("href", "/palettes");
+    await expect(page.getByRole("main").getByRole("link", { name: "Palette guides" })).toHaveAttribute("href", "/palettes");
   });
 });
 

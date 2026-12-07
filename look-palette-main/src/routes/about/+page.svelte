@@ -35,8 +35,9 @@
 					we set out to make it easier to explore.
 				</p>
 				<p class="text-gray-600 mb-4">
-					Today you can explore detailed guides to all 12 seasonal color palettes and use our free
-					image color picker, and we're working on more ways to help you find your palette.
+					Today you can take our free seasonal color self-assessment, explore detailed guides to all
+					12 seasonal color palettes and use our free image color picker. Next, we're working on a way
+					to shop for clothing in colors that suit your palette.
 				</p>
 				<p class="text-gray-600">
 					Our guides draw on established seasonal color theory and focus on clear, practical advice
@@ -134,8 +135,8 @@
 					</div>
 					<h3 class="text-xl font-semibold text-gray-900 mb-3">Tools</h3>
 					<p class="text-gray-600">
-						A free image color picker for sampling colors from photos and exporting your own
-						palettes.
+						A free self-assessment that suggests your season, and an image color picker for sampling
+						colors from photos and exporting your own palettes.
 					</p>
 				</div>
 			</div>

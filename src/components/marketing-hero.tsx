@@ -1,23 +1,23 @@
 import Image from "next/image";
-import Link from "next/link";
-import { EarlyAccessForm } from "@/components/early-access-form";
+import type { ReactNode } from "react";
 
 interface MarketingHeroProps {
   title: string;
   description: string;
   image: string;
-  source: string;
   eyebrow?: string;
   id?: string;
+  /** Calls to action, shown below the description. */
+  children?: ReactNode;
 }
 
 export function MarketingHero({
   title,
   description,
   image,
-  source,
   eyebrow,
   id,
+  children,
 }: MarketingHeroProps) {
   return (
     <section
@@ -35,7 +35,7 @@ export function MarketingHero({
         />
         <div className="absolute inset-0 bg-white/28" />
       </div>
-      <div className="shell relative py-12 sm:py-20 lg:py-32">
+      <div className="shell relative py-5 sm:py-20 lg:py-28">
         <div className="max-w-4xl rounded-3xl bg-paper/82 p-5 shadow-[0_24px_60px_rgba(51,38,22,0.1)] backdrop-blur-sm sm:rounded-4xl sm:p-8 lg:p-10">
           {eyebrow ? (
             <p className="eyebrow text-stone-950">{eyebrow}</p>
@@ -48,24 +48,7 @@ export function MarketingHero({
           <p className="mt-4 max-w-3xl text-base leading-7 text-stone-700 sm:mt-6 sm:text-lg sm:leading-8 lg:text-xl">
             {description}
           </p>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-stone-950 sm:mt-6 sm:text-sm sm:tracking-[0.16em]">
-            <Link className="underline-offset-4 hover:underline" href="/tools/seasonal-color-analysis">
-              Find your season with our free self-assessment -&gt;
-            </Link>
-          </p>
-          <div className="mt-6 max-w-2xl rounded-[1.25rem] bg-white p-4 sm:mt-10 sm:rounded-3xl sm:p-5">
-            <EarlyAccessForm
-              source={source}
-              buttonLabel="Join Waitlist"
-              placeholder="Email address"
-              theme="light"
-            />
-            <p className="mt-3 text-sm leading-6 text-stone-600">
-              Optional: join the early access list to hear when seasonal
-              shopping launches. You don&apos;t need it to use the free
-              assessment.
-            </p>
-          </div>
+          {children}
         </div>
       </div>
     </section>

@@ -79,7 +79,7 @@ test.describe("tracker-free self-assessment", () => {
 
     await page.goto(`${quiz}?mode=quick`);
     await markDocument(page);
-    const palettes = page.getByRole("banner").getByRole("link", { name: "Palettes" }).first();
+    const palettes = page.getByRole("banner").getByRole("link", { name: "Palette Guides" }).first();
     await palettes.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/palettes");

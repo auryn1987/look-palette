@@ -12,9 +12,26 @@ const faqs = [
           coloring.
         </p>
         <p className="mt-4">
-          We&apos;re creating a free seasonal color analysis experience that will
-          help you discover your season, understand your personal palette, and
-          eventually find clothing in colors that work beautifully with it.
+          Today you can take the free{" "}
+          <Link
+            className="font-semibold text-brand"
+            href="/tools/seasonal-color-analysis"
+          >
+            self-assessment
+          </Link>
+          , explore all 12{" "}
+          <Link className="font-semibold text-brand" href="/palettes">
+            palette guides
+          </Link>{" "}
+          and use the{" "}
+          <Link
+            className="font-semibold text-brand"
+            href="/tools/color-picker"
+          >
+            image color picker
+          </Link>
+          . We&apos;re also building a way to shop for clothing in colors that
+          suit your season; that isn&apos;t available yet.
         </p>
       </>
     ),
@@ -68,6 +85,20 @@ const faqs = [
         <p className="mt-4">
           In the future, we may introduce optional premium features for people
           who want additional wardrobe and personal styling tools.
+        </p>
+      </>
+    ),
+  },
+  {
+    question: "What's the difference between the color picker and the self-assessment?",
+    answer: (
+      <>
+        <p>
+          The self-assessment suggests your seasonal palette from your answers
+          about your natural coloring. The image color picker doesn&apos;t
+          suggest a season: it samples exact colors from an image you choose,
+          such as an outfit or inspiration photo, so you can save or compare
+          them.
         </p>
       </>
     ),
@@ -158,11 +189,10 @@ const faqs = [
     question: "Will Look Palette recommend clothes for my season?",
     answer: (
       <>
-        <p>That&apos;s where we&apos;re heading.</p>
+        <p>Not yet. Seasonal clothing shopping is in development.</p>
         <p className="mt-4">
-          We want Look Palette to make your seasonal palette useful in everyday
-          life by helping you discover clothing in colors that complement your
-          season.
+          Until then, your palette guide shows the colors, neutrals and metals
+          to look for when you shop.
         </p>
         <p className="mt-4">
           Shopping features will follow, and they won&apos;t require taking the
@@ -194,12 +224,13 @@ const faqs = [
     ),
   },
   {
-    question: "What happens when I join early access?",
+    question: "What happens if I join the shopping updates list?",
     answer: (
       <>
         <p>
           We&apos;ll save your email address and let you know when new
           Look Palette features, such as seasonal shopping, are ready to try.
+          It isn&apos;t a regular newsletter.
         </p>
         <p className="mt-4">
           Joining is optional and free. You don&apos;t need to join to use the
@@ -273,7 +304,7 @@ export default function FaqPage() {
     <div>
       <PageHero
         title="Frequently Asked Questions"
-        description="Everything you need to know about Look Palette, seasonal color analysis, and early access."
+        description="Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment."
         image="/hero/hero-image-faq.avif"
         tone="light"
       />
@@ -285,7 +316,7 @@ export default function FaqPage() {
             </h2>
             <p className="mt-4 text-lg leading-8 text-stone-600">
               Everything you need to know about Look Palette, seasonal color
-              analysis, and early access.
+              analysis and the free self-assessment.
             </p>
           </div>
           <div className="mt-10 space-y-6">

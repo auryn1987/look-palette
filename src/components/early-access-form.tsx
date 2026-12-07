@@ -69,7 +69,7 @@ declare global {
 }
 
 export function EarlyAccessForm({
-  buttonLabel = "Join Early Access",
+  buttonLabel = "Notify me",
   placeholder = "Enter your email",
   theme = "dark",
   source = "site",

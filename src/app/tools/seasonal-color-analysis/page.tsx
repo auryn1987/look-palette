@@ -26,33 +26,6 @@ const steps = [
   },
 ] as const;
 
-const productPreviews = [
-  {
-    name: "Soft camel knit",
-    palette: "Warm Autumn",
-    note: "Easy everyday neutrals chosen to work with rich, golden coloring.",
-    colors: ["#eadcbe", "#d8997a", "#d6bc94"],
-  },
-  {
-    name: "Berry wrap dress",
-    palette: "Cool Summer",
-    note: "Muted cool tones that feel polished without overpowering soft contrast.",
-    colors: ["#e8a2b4", "#904c90", "#99bee3"],
-  },
-  {
-    name: "Forest overshirt",
-    palette: "Deep Autumn",
-    note: "Deeper shades that echo earthy warmth and stronger natural contrast.",
-    colors: ["#7b1313", "#9e7200", "#007da1"],
-  },
-  {
-    name: "Clear blue blouse",
-    palette: "Clear Spring",
-    note: "Bright, fresh color picks designed to keep clear coloring looking lively.",
-    colors: ["#fccd63", "#019cd9", "#ea2282"],
-  },
-] as const;
-
 export const metadata: Metadata = {
   title: "Free Seasonal Color Analysis",
   description:
@@ -178,52 +151,16 @@ export default function SeasonalColorAnalysisPage() {
         </div>
       </section>
 
-      <section className="shell section-space pt-0">
-        <div className="surface rounded-4xl px-6 py-10 sm:px-10">
-          <div className="max-w-3xl">
-            <p className="eyebrow text-accent">Coming Soon</p>
-            <h2 className="mt-3 text-4xl font-semibold text-stone-950">
-              Know your colors. Shop with confidence.
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-stone-600">
-              We&apos;re building Look Palette to go beyond discovering your
-              season. You&apos;ll be able to explore clothing selected to complement
-              your palette, making it easier to find colors that work for you.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {productPreviews.map((item) => (
-              <div
-                key={item.name}
-                className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-white"
-              >
-                <div className="flex h-44 items-end bg-linear-[160deg,#f8f3ea,#ede3d5] p-5">
-                  <div className="w-full rounded-[1.25rem] border border-black/10 bg-white/85 p-4 backdrop-blur">
-                    <p className="eyebrow text-accent">Preview</p>
-                    <h3 className="mt-2 text-xl font-semibold text-stone-950">{item.name}</h3>
-                    <p className="mt-2 text-sm font-medium text-stone-600">Best for {item.palette}</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3" aria-hidden="true">
-                  {item.colors.map((color) => (
-                    <div key={color} className="h-4" style={{ backgroundColor: color }} />
-                  ))}
-                </div>
-                <div className="p-5">
-                  <p className="text-sm leading-7 text-stone-600">{item.note}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section id="early-access" className="shell section-space scroll-mt-24 pt-0">
         <div className="overflow-hidden rounded-4xl bg-ink px-6 py-10 text-white sm:px-10">
           <div className="max-w-3xl">
-            <p className="eyebrow text-white/72">Early Access</p>
+            <p className="eyebrow text-white/72">In development</p>
             <h2 className="mt-3 text-4xl font-semibold">Hear when shopping launches</h2>
             <p className="mt-4 text-lg leading-8 text-white/78">
+              We&apos;re building a way to browse clothing in colors that suit
+              your season. It isn&apos;t available yet.
+            </p>
+            <p className="mt-4 leading-7 text-white/78">
               Optional. This list is for Look Palette&apos;s upcoming seasonal
               shopping features: we&apos;ll email you when they&apos;re ready to
               try. You don&apos;t need to join to use the free assessment or the
@@ -233,7 +170,7 @@ export default function SeasonalColorAnalysisPage() {
           <div className="mt-8 max-w-2xl">
             <EarlyAccessForm
               source="seasonal-analysis-footer"
-              buttonLabel="Get Early Access"
+              buttonLabel="Notify me"
               placeholder="Enter your email"
             />
           </div>

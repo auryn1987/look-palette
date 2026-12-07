@@ -22,22 +22,12 @@ const paletteCollections = {
   64: palettesHex64,
 } as const;
 
-export const navigationLinks = [
-  { href: "/", label: "Home" },
-  { href: "/palettes", label: "Palettes" },
-  { href: "/tools/seasonal-color-analysis", label: "Early Access" },
-  { href: "/tools/color-picker", label: "Color Picker" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-] as const;
-
 export const footerGroups = [
   {
     title: "Explore",
     links: [
-      { href: "/tools/seasonal-color-analysis", label: "Color Analysis" },
-      { href: "/palettes", label: "Palettes" },
+      { href: "/palettes", label: "Palette Guides" },
+      { href: "/tools/seasonal-color-analysis", label: "Find Your Season" },
       { href: "/tools/color-picker", label: "Color Picker" },
     ],
   },
