@@ -110,10 +110,14 @@ Before this change the app had no `robots.txt`, and Cloudflare's edge
 answered `/robots.txt` on both lookpalette.com and the staging workers.dev
 host with its content-signals policy text (comments only, no rules and no
 `Sitemap:` line). That text is not in this repository; the cutover runbook
-recorded the zone's managed `robots.txt` as off, so it comes from Cloudflare's
-default for sites without their own file. See "robots.txt verification" in the
-T12 pull request for what staging serves with this file in place, and check
-production the same way after the release:
+recorded the zone's managed `robots.txt` as off, so it is Cloudflare's
+fallback for a site without its own file.
+
+Verified on staging (2026-12-08, version `f939a09d`): with this file deployed,
+`/robots.txt` returns exactly the text above, with no Cloudflare text added.
+Production runs on the lookpalette.com zone, whose bot settings could not be
+read with the deploy token, so confirm it after the release (the smoke test
+also fails if the `Sitemap:` line is missing):
 
 ```sh
 curl -s https://lookpalette.com/robots.txt | grep -i '^sitemap:'
