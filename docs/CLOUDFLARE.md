@@ -76,6 +76,16 @@ Rules (`src/lib/app-environment.ts`, `src/lib/convex-server.ts`,
   production Worker only `CONVEX_PROD_URL` (`cloudflare.config.ts`), so staging
   has no production URL to fall back to.
 - Vercel and Cloudflare variables together are treated as preview.
+- The consent banner is intentionally visible on staging and hidden in
+  production. Staging is `inert`: the banner, preferences and the footer's
+  "Privacy choices" control render so they can be reviewed, but no vendor
+  script ever loads. Production is `off` while `analyticsSuspended` is true:
+  no banner, no control, no analytics. The mode is fixed at build time by
+  `getConsentMode`. The smoke test requires the consent UI to be absent unless
+  `SMOKE_EXPECT_CONSENT_UI=true` (staging and the browser-test build only), so
+  the production-target CI build and every production smoke run catch a
+  banner that appears in production. Cloudflare RUM and Zaraz are disabled by
+  the zone Configuration Rule, not by the app.
 - Rate limiting reads the platform's own client-IP header: `cf-connecting-ip`
   on Cloudflare, `x-forwarded-for` on Vercel (`src/lib/client-ip.ts`).
 

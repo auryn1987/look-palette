@@ -58,4 +58,6 @@ jobs:
       - name: Smoke test staging
         env:
           SMOKE_EXPECT_NOINDEX: "true"
+          # Staging is inert: the banner is shown but no vendor ever loads.
+          SMOKE_EXPECT_CONSENT_UI: "true"
         run: npm run smoke -- "${{ vars.CLOUDFLARE_STAGING_URL }}"

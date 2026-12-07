@@ -77,6 +77,10 @@ quota on detail calls, which is why we need short-lived caching (§6).
 
 ## 6. Questions for Channel3, needing written answers
 
+**Status: Sent — awaiting written response.** The owner sent these questions
+(`docs/CHANNEL3-ENQUIRY-DRAFT.md`, revision 2) on 2026-12-05. No written
+answers yet. Section 7 applies until they arrive.
+
 1. **Derived data.** May we store, indefinitely, our own colour records per
    variant (`product_id` + colour option label → hex values and coverage),
    created by a person viewing the product? Is that "Customer Output"?

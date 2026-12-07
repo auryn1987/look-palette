@@ -1,6 +1,8 @@
-# Channel3 enquiry — FINAL DRAFT for owner review (not sent)
+# Channel3 enquiry (revision 2)
 
-Revision 2, 2026-12-05. **Do not send without the owner's authorisation.**
+**Status: Sent — awaiting written response.** The owner sent this enquiry on
+2026-12-05. Do not send it again; follow up only on the owner's instruction.
+Record the written replies in `docs/CHANNEL3-READINESS.md` §6.
 
 - **To:** support@channel3.ai. Verified 2026-12-05: Publisher Terms §19
   "Notices" and §24 "Contact us" (https://channel3.ai/terms), and the support
@@ -99,8 +101,6 @@ hey@lookpalette.com
 
 ## Notes for the owner (not part of the email)
 
-- Fill in the sender name. Check that hey@lookpalette.com receives mail
-  before sending.
 - Nothing in the email commits us to anything, and it shares no data.
 - Keep Channel3's written replies with the repo's records (for example
   `docs/CHANNEL3-READINESS.md` §6), with the date and the person who answered.

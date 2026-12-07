@@ -16,6 +16,12 @@
 //                                    noindex (Cloudflare staging on workers.dev).
 //                                    On https://lookpalette.com the homepage
 //                                    must never send it.
+//   SMOKE_EXPECT_CONSENT_UI=true     Expect the consent banner and the footer's
+//                                    "Privacy choices" control (staging, which
+//                                    is inert, and the browser-test build). By
+//                                    default they must be absent, as they are
+//                                    in production while analytics are
+//                                    suspended (getConsentMode: "off").
 //
 // GA4, Clarity and the Meta Pixel load only in the browser, after consent, so
 // their markers must never be in any page's server HTML, whether analytics
@@ -29,6 +35,7 @@ const expectNoBackend = process.env.SMOKE_EXPECT_NO_BACKEND === "true";
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const expectShopPreview = process.env.SMOKE_EXPECT_SHOP_PREVIEW === "true";
 const expectNoindex = process.env.SMOKE_EXPECT_NOINDEX === "true";
+const expectConsentUi = process.env.SMOKE_EXPECT_CONSENT_UI === "true";
 const isLiveSite = new URL(baseUrl).host === "lookpalette.com";
 const shopRoutes = ["/shop", "/shop/warm-autumn", "/shop/warm-autumn/product/fx-wool-coat"];
 
@@ -194,6 +201,26 @@ await check("analytics absent from the server HTML of /", async () => {
     }
   }
 });
+
+// The layout renders ConsentManager and the footer's "Privacy choices" button
+// only when the consent mode is not "off". Production stays "off" while
+// analytics are suspended (src/lib/app-environment.ts).
+const consentUiMarkers = [">Privacy choices</button>", "ConsentManager"];
+
+await check(
+  expectConsentUi ? "consent UI present on / (inert or mock)" : "consent UI absent on / (analytics suspended)",
+  async () => {
+    const html = await (await request("/")).text();
+    const found = consentUiMarkers.filter((marker) => html.includes(marker));
+
+    if (expectConsentUi && found.length !== consentUiMarkers.length) {
+      throw new Error("the consent UI is missing");
+    }
+    if (!expectConsentUi && found.length > 0) {
+      throw new Error(`consent UI found: ${found.join(", ")}`);
+    }
+  },
+);
 
 // The self-assessment must never load analytics, even in production.
 await check("analytics scripts absent on the self-assessment", async () => {

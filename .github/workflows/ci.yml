@@ -50,6 +50,8 @@ jobs:
           # same opt-in at runtime for its dynamic routes.
           LOOK_PALETTE_SHOP_PREVIEW: "1"
           SMOKE_EXPECT_SHOP_PREVIEW: "true"
+          # build:e2e uses mock consent, so the banner is rendered.
+          SMOKE_EXPECT_CONSENT_UI: "true"
         run: |
           npm run start -- --port 3000 > next-start.log 2>&1 &
           npm run smoke -- http://localhost:3000 || (cat next-start.log; exit 1)
@@ -93,7 +95,8 @@ jobs:
           LOOK_PALETTE_ENV: production
         run: npm run build:cloudflare
 
-      # The production Worker, locally: shop 404s, no analytics, no backend.
+      # The production Worker, locally: shop 404s, no analytics or consent UI
+      # (suspended), no backend.
       - name: Smoke test (production target)
         env:
           SMOKE_EXPECT_NO_BACKEND: "true"
@@ -118,6 +121,8 @@ jobs:
           SMOKE_EXPECT_NO_BACKEND: "true"
           SMOKE_EXPECT_NOINDEX: "true"
           SMOKE_EXPECT_SHOP_PREVIEW: "true"
+          # Staging is inert: the banner is shown but no vendor ever loads.
+          SMOKE_EXPECT_CONSENT_UI: "true"
         run: |
           node_modules/.bin/vite preview --port 3201 --strictPort > worker-staging.log 2>&1 &
           npm run smoke -- http://localhost:3201 || (cat worker-staging.log; exit 1)
