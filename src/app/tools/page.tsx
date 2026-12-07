@@ -4,7 +4,8 @@ import { PageHero } from "@/components/page-hero";
 
 export const metadata: Metadata = {
   title: "Tools",
-  description: "Explore Look Palette's early access page and live image color picker.",
+  description:
+    "Free Look Palette tools: a seasonal color self-assessment that suggests your season, and an image color picker for sampling colors from your photos.",
 };
 
 export default function ToolsPage() {
@@ -12,15 +13,15 @@ export default function ToolsPage() {
     <div>
       <PageHero
         title="Tools"
-        description="Join early access for seasonal color analysis or use the live image color picker today."
+        description="Two free tools, available now: find your season with the self-assessment, or pick exact colors from your own images."
         image="/hero/hero-image-tools.avif"
       />
       <div className="shell section-space space-y-16">
         <section className="mx-auto max-w-3xl text-center">
           <p className="text-lg leading-8 text-stone-600">
-            The launch site now focuses on one future product and one live utility:
-            early access for personalized seasonal color analysis, plus a public image
-            color picker people can use right away.
+            The self-assessment suggests your seasonal palette. The color picker
+            samples colors from a photo you choose; it doesn&apos;t work out your
+            season. Neither needs an account or email.
           </p>
         </section>
 
@@ -29,13 +30,13 @@ export default function ToolsPage() {
             {
               href: "/tools/seasonal-color-analysis",
               image: "/images/seasonal-color-analysis-card.avif",
-              title: "Seasonal Color Analysis Early Access",
+              title: "Seasonal Color Self-Assessment",
               bullets: [
-                "Join the waitlist",
-                "See what the product is becoming",
-                "Get notified when access opens",
+                "Answer 7 or 14 questions about your coloring",
+                "No photo needed: it runs in your browser",
+                "Get a suggested season and its palette guide",
               ],
-              buttonLabel: "Join Early Access",
+              buttonLabel: "Find Your Season",
             },
             {
               href: "/tools/color-picker",

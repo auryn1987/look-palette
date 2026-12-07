@@ -5,7 +5,7 @@ test.describe("homepage and navigation", () => {
     const response = await page.goto("/");
 
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle("Look Palette");
+    await expect(page).toHaveTitle("Look Palette: Seasonal Color Palettes and Free Color Analysis");
     await expect(
       page.getByRole("heading", { level: 1, name: "Discover the colors that look best on you" }),
     ).toBeVisible();
@@ -15,10 +15,58 @@ test.describe("homepage and navigation", () => {
     }
   });
 
+  test("homepage offers both ways to start, with no email or account", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator("main > div > section").first();
+
+    const known = hero.getByRole("region", { name: "I know my season" });
+    await expect(known).toBeVisible();
+    await known.getByRole("link", { name: "Choose my season" }).click();
+    await expect(page).toHaveURL("/#choose-your-season");
+    await expect(page.getByRole("heading", { level: 2, name: "Choose your season" })).toBeInViewport();
+
+    const find = hero.getByRole("region", { name: "Find my season" });
+    await expect(find).toContainText("free self-assessment, available now");
+    await expect(find).toContainText("No photo needed");
+    await expect(find.getByRole("link", { name: "Take the free assessment" })).toHaveAttribute(
+      "href",
+      "/tools/seasonal-color-analysis/quiz",
+    );
+
+    // Neither path asks for an email address before it starts.
+    await expect(hero.locator("input")).toHaveCount(0);
+  });
+
+  test("a known season opens its palette guide from the homepage in one step", async ({ page }) => {
+    await page.goto("/#choose-your-season");
+    await page
+      .getByRole("region", { name: "Choose your season" })
+      .getByRole("link", { name: /Deep Winter/ })
+      .click();
+
+    await expect(page).toHaveURL("/palettes/deep-winter");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Deep Winter");
+  });
+
+  test("the homepage separates what is available now from upcoming shopping", async ({ page }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+
+    await expect(main.getByRole("region", { name: "Available now" })).toContainText(
+      "doesn't work out your season",
+    );
+    const upcoming = main.getByRole("region", { name: "Shopping for your palette is coming" });
+    await expect(upcoming).toContainText("It isn't available yet.");
+    await expect(upcoming).toContainText("Optional");
+    await expect(main).not.toContainText(/early access/i);
+    await expect(page.locator('a[href^="/shop"]')).toHaveCount(0);
+  });
+
   const headerLinks = [
-    ["Color Analysis", "/tools/seasonal-color-analysis"],
-    ["Palettes", "/palettes"],
+    ["Find Your Season", "/tools/seasonal-color-analysis"],
+    ["Palette Guides", "/palettes"],
     ["Color Picker", "/tools/color-picker"],
+    ["FAQ", "/faq"],
   ] as const;
 
   for (const [label, path] of headerLinks) {

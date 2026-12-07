@@ -10,7 +10,7 @@ export default function SignInPage() {
   return (
     <ComingSoonPanel
       title="Accounts aren't available yet"
-      description="You don't need an account to use Look Palette. Explore all 12 seasonal palettes and the image color picker for free."
+      description="You don't need an account to use Look Palette. Take the free self-assessment, explore all 12 seasonal palettes and use the image color picker without signing in."
     />
   );
 }

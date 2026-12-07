@@ -137,7 +137,7 @@ test.describe("first visit", () => {
     await expect(banner(page), buildHint).toBeVisible();
     await page.waitForLoadState("networkidle");
 
-    await page.getByRole("banner").getByRole("link", { name: "Palettes" }).first().click();
+    await page.getByRole("banner").getByRole("link", { name: "Palette Guides" }).first().click();
     await expect(page).toHaveURL("/palettes");
     await page.goto("/palettes/deep-winter");
     await page.goto("/tools/color-picker");
@@ -319,7 +319,7 @@ test.describe("stored choices", () => {
     await page.goto("/");
     await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
     await markDocument(page);
-    for (const name of ["Palettes", "Color Picker", "Color Analysis"]) {
+    for (const name of ["Palette Guides", "Color Picker", "Find Your Season"]) {
       await page.getByRole("banner").getByRole("link", { name }).first().click();
       await page.waitForLoadState("networkidle");
     }
@@ -380,7 +380,7 @@ test.describe("the self-assessment stays tracker-free", () => {
       await expect(page.getByRole("heading", { name: "Suggested by your self-assessment" })).toBeVisible();
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: "Dismiss the self-assessment note" }).click();
-      await page.getByRole("banner").getByRole("link", { name: "Palettes" }).first().click();
+      await page.getByRole("banner").getByRole("link", { name: "Palette Guides" }).first().click();
       await expect(page).toHaveURL("/palettes");
       await page.waitForLoadState("networkidle");
       expect(vendors.requests).toEqual([]);

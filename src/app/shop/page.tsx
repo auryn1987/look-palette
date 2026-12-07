@@ -28,7 +28,7 @@ export default function ShopIndexPage() {
       </p>
       <p className="mt-4 text-stone-700">
         Not sure of your season?{" "}
-        <span className="text-brand">
+        <span className="text-ink">
           <Link className="font-semibold underline underline-offset-4" href="/tools/seasonal-color-analysis">
             Find it with the free colour assessment
           </Link>
@@ -49,7 +49,7 @@ export default function ShopIndexPage() {
                   <li key={slug}>
                     <Link
                       href={shopSeasonPath(slug)}
-                      className="surface block overflow-hidden rounded-3xl transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                      className="surface block overflow-hidden rounded-3xl transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
                     >
                       <span className="grid grid-cols-5" aria-hidden="true">
                         {getSeasonPalette(slug).bestColors.slice(0, 5).map((hex) => (

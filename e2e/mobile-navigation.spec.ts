@@ -10,7 +10,7 @@ test.describe("mobile navigation", () => {
   test("hides the desktop links and shows a closed menu button", async ({ page }) => {
     const banner = page.getByRole("banner");
 
-    await expect(banner.getByRole("link", { name: "Palettes", exact: true })).toBeHidden();
+    await expect(banner.getByRole("link", { name: "Palette Guides", exact: true })).toBeHidden();
     await expect(banner.getByRole("button", { name: "Open menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -28,7 +28,7 @@ test.describe("mobile navigation", () => {
       .toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
 
-    for (const name of ["Color Analysis", "Palettes", "Color Picker", "Get Early Access"]) {
+    for (const name of ["Palette Guides", "Color Picker", "FAQ", "Find Your Season"]) {
       await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
     }
 
@@ -50,7 +50,7 @@ test.describe("mobile navigation", () => {
     await page.getByRole("button", { name: "Open menu" }).click();
     await page
       .getByRole("navigation", { name: "Mobile" })
-      .getByRole("link", { name: "Palettes", exact: true })
+      .getByRole("link", { name: "Palette Guides", exact: true })
       .click();
 
     await expect(page).toHaveURL("/palettes");

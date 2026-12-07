@@ -71,14 +71,14 @@ production is covered by the smoke test.
 ```bash
 LOOK_PALETTE_ENV=preview LOOK_PALETTE_SHOP_PREVIEW=1 npm run build:cloudflare
 npm run preview:cloudflare -- --port 3200
-SMOKE_EXPECT_NO_BACKEND=true SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_SHOP_PREVIEW=true \
+SMOKE_EXPECT_NO_BACKEND=true SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_SHOP_PREVIEW=true SMOKE_EXPECT_CONSENT_UI=true \
   npm run smoke -- http://localhost:3200
 E2E_BASE_URL=http://localhost:3200 E2E_SHOP_PREVIEW=1 npm run test:e2e
 ```
 
 Build from a checkout without `.env.local` (the build guard refuses
 otherwise). The `cloudflare` CI job runs these steps. Against the deployed
-staging Worker: `SMOKE_EXPECT_NOINDEX=true npm run smoke -- <staging URL>` and
+staging Worker: `SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_CONSENT_UI=true npm run smoke -- <staging URL>` and
 `E2E_BASE_URL=<staging URL> npm run test:e2e`.
 
 - `E2E_SHOP_PREVIEW=1` runs `shop.spec.ts` against an external target that

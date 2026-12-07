@@ -13,7 +13,7 @@ const familyNames = { spring: "Spring", summer: "Summer", autumn: "Autumn", wint
  */
 export function SeasonNav({ season, category }: { season: SeasonSlug; category?: ShopCategorySlug }) {
   const chip =
-    "inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-stone-800 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+    "inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-stone-800 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
   return (
     <nav id="other-seasons" aria-label="Other seasons" className="space-y-3 border-t border-line pt-8">
@@ -28,7 +28,7 @@ export function SeasonNav({ season, category }: { season: SeasonSlug; category?:
         ))}
       </ul>
       <details className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-brand underline underline-offset-4">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4">
           All 12 seasons
           <span aria-hidden="true" className="transition group-open:rotate-180">▾</span>
         </summary>

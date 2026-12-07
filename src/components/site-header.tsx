@@ -4,11 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
+// Shop Your Palette joins these links when shopping launches. Until then no
+// header or footer link may point at /shop (tests/public-content.test.ts).
 const headerLinks = [
-  { href: "/tools/seasonal-color-analysis", label: "Color Analysis" },
-  { href: "/palettes", label: "Palettes" },
+  { href: "/palettes", label: "Palette Guides" },
   { href: "/tools/color-picker", label: "Color Picker" },
+  { href: "/faq", label: "FAQ" },
 ] as const;
+
+// The free assessment's landing page, which also offers the 12 seasons to
+// visitors who already know theirs.
+const primaryLink = { href: "/tools/seasonal-color-analysis", label: "Find Your Season" };
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -76,11 +82,8 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden items-center lg:flex">
-            <Link
-              className="button-primary bg-accent!"
-              href="/tools/seasonal-color-analysis#early-access"
-            >
-              Get Early Access
+            <Link className="button-primary bg-accent!" href={primaryLink.href}>
+              {primaryLink.label}
             </Link>
           </div>
 
@@ -115,10 +118,10 @@ export function SiteHeader() {
               ))}
               <Link
                 className="mt-2 rounded-full bg-accent px-3 py-3 text-center font-semibold text-white"
-                href="/tools/seasonal-color-analysis#early-access"
+                href={primaryLink.href}
                 onClick={closeMenu}
               >
-                Get Early Access
+                {primaryLink.label}
               </Link>
             </div>
           </nav>

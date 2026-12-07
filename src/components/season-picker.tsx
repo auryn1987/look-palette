@@ -19,7 +19,7 @@ export function SeasonPicker() {
               <li key={palette.slug}>
                 <Link
                   href={`/palettes/${palette.slug}`}
-                  className="surface group block h-full overflow-hidden rounded-[1.75rem] transition hover:-translate-y-0.5 hover:shadow-[0_24px_60px_rgba(51,38,22,0.12)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                  className="surface group block h-full overflow-hidden rounded-[1.75rem] transition hover:-translate-y-0.5 hover:shadow-[0_24px_60px_rgba(51,38,22,0.12)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <Image
@@ -38,7 +38,7 @@ export function SeasonPicker() {
                   <div className="p-5">
                     <p className="text-xl font-semibold text-stone-950">{palette.name}</p>
                     <p className="mt-3 text-sm leading-7 text-stone-600">{palette.shortDescription}</p>
-                    <span className="mt-4 inline-flex text-sm font-semibold text-brand">
+                    <span className="mt-4 inline-flex text-sm font-semibold text-ink">
                       View the {palette.name} palette -&gt;
                     </span>
                   </div>

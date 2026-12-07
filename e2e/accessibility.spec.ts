@@ -130,7 +130,7 @@ test.describe("email fields", () => {
     await expect(email).toHaveAttribute("type", "email");
 
     await email.fill("someone@example.com");
-    await footer.getByRole("button", { name: "Get Early Access" }).click();
+    await footer.getByRole("button", { name: "Notify me" }).click();
     const status = footer.getByRole("status");
     await expect(status).toHaveText("Enter a valid email address.");
     await expect(email).toHaveAttribute("aria-invalid", "true");

@@ -66,7 +66,7 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
           <p className="mt-3 text-stone-700">
             {paletteAxes.map((axis) => axisLevelNames[axis][characteristics[axis]]).join(" · ")}
           </p>
-          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-brand">
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink">
             <Link className="underline underline-offset-4" href={paletteGuidePath(season)}>
               Read the {name} palette guide
             </Link>

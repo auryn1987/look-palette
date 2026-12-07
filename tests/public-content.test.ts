@@ -34,12 +34,36 @@ const forbidden: Array<[string, RegExp]> = [
   ["internal implementation detail", /\bsupabase\b/i],
   ["email address with the brand name as its domain", /\w@look ?palette(?!\w|\.\w)/i],
   ["public contact address other than hey@lookpalette.com", /\b(?!hey@)[\w.+-]+@lookpalette\.com/i],
+  // The assessment, palette guides and color picker are live; only shopping
+  // is upcoming.
+  ["assessment described as early access", /still in early access|analysis early access|early access for (personalized )?seasonal/i],
+  ["generic early-access call to action", /"(Get|Join) Early Access"/],
+  // No newsletter provider is connected.
+  // The old green (#1f4a46) was replaced by the header ink site-wide.
+  ["retired green colour", /-brand(-soft)?\b|#1f4a46|#d8ebe6/i],
+  ["newsletter offer", /(subscribe to|sign up for|join) (our|the) newsletter|our newsletter/i],
 ];
+
+// The shop prototype (preview builds only) may link within itself; nothing
+// else may link to it until shopping launches.
+const shopFiles = /^src\/(app|components)\/shop\//;
 
 describe("public content", () => {
   it.each(forbidden)("contains no %s", (_label, pattern) => {
     const matches = publicFiles.filter((file) =>
       pattern.test(readFileSync(path.join(root, file), "utf8")),
+    );
+
+    expect(matches).toEqual([]);
+  });
+});
+
+describe("hidden shop prototype", () => {
+  it("is not linked from any public page outside the prototype", () => {
+    const matches = publicFiles.filter(
+      (file) =>
+        !shopFiles.test(file) &&
+        /href=\{?["'`]\/shop\b/.test(readFileSync(path.join(root, file), "utf8")),
     );
 
     expect(matches).toEqual([]);

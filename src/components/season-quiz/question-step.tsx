@@ -102,8 +102,8 @@ function OptionCard({
       <span
         className={cn(
           "flex h-full flex-col gap-3 rounded-3xl border-2 bg-white p-4 transition",
-          "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand",
-          checked ? "border-brand bg-brand-soft" : "border-stone-200 hover:border-stone-400",
+          "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+          checked ? "border-ink bg-ink-soft" : "border-stone-200 hover:border-stone-400",
         )}
       >
         {swatches ? <SwatchRow swatches={swatches} size={large ? "lg" : "md"} /> : null}
@@ -116,7 +116,7 @@ function OptionCard({
             aria-hidden="true"
             className={cn(
               "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-              checked ? "border-brand bg-brand" : "border-stone-400 bg-white",
+              checked ? "border-ink bg-ink" : "border-stone-400 bg-white",
             )}
           >
             {checked ? <span className="h-2 w-2 rounded-full bg-white" /> : null}
@@ -192,7 +192,7 @@ export function QuestionStep({
             className="h-2 rounded-full bg-stone-200"
           >
             <div
-              className="h-2 rounded-full bg-brand transition-all"
+              className="h-2 rounded-full bg-ink transition-all"
               style={{ width: `${(progress.value / progress.max) * 100}%` }}
             />
           </div>

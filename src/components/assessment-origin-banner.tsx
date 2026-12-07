@@ -31,7 +31,7 @@ export function AssessmentOriginBanner({ focusAfterDismissId }: { focusAfterDism
       aria-labelledby="assessment-origin-heading"
       className="shell pt-6"
     >
-      <div className="flex items-start gap-4 rounded-3xl border border-brand/30 bg-brand-soft p-5">
+      <div className="flex items-start gap-4 rounded-3xl border border-ink/30 bg-ink-soft p-5">
         <div className="flex-1">
           <h2 id="assessment-origin-heading" className="font-semibold text-stone-950">
             Suggested by your self-assessment
@@ -39,7 +39,7 @@ export function AssessmentOriginBanner({ focusAfterDismissId }: { focusAfterDism
           <p className="mt-1 text-sm leading-7 text-stone-700">{ASSESSMENT_DISCLAIMER}</p>
           <Link
             href="/tools/seasonal-color-analysis/quiz"
-            className="mt-1 inline-flex text-sm font-semibold text-brand underline-offset-4 hover:underline"
+            className="mt-1 inline-flex text-sm font-semibold text-ink underline-offset-4 hover:underline"
           >
             Retake the self-assessment
           </Link>
