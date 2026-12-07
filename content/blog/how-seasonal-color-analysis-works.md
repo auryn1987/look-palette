@@ -2,7 +2,6 @@
 title: "How Seasonal Color Analysis Works: A Beginner's Guide"
 description: "Learn how seasonal color analysis sorts colors by warmth, lightness and chroma, how the four seasons become 12, and how to explore your own palette."
 status: published
-# Provisional: set to the production release date before merging.
 publishedAt: 2026-12-08
 author: look-palette-team
 category: Color basics
