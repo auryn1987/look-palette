@@ -161,7 +161,7 @@ export default async function ArticlePage({ params }: Params) {
           self-assessment suggests one, with no photo, account or email needed.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link className="button-secondary" href="/palettes">
+          <Link className="button-secondary border-white! bg-white! text-ink!" href="/palettes">
             Browse palette guides
           </Link>
           <Link className="button-secondary" href="/tools/seasonal-color-analysis">

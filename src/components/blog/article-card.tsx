@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatArticleDate, type Article } from "@/lib/blog/articles";
+import { getPaletteSummary } from "@/lib/site-data";
 
 export function ArticleMeta({ article }: { article: Article }) {
   return (
@@ -37,6 +38,8 @@ export function ArticleCard({
             className="object-cover"
           />
         </div>
+      ) : article.palettes.length > 0 ? (
+        <PaletteCover article={article} />
       ) : null}
       <div className="flex flex-1 flex-col p-6">
         <p className="flex flex-wrap items-center gap-2">
@@ -66,5 +69,28 @@ export function DraftBadge() {
     <span className="rounded-full border border-ink px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
       Draft
     </span>
+  );
+}
+
+/**
+ * Stands in for a cover image: a column of colors from each palette guide the
+ * article discusses, so the card shows the seasons it is about.
+ */
+function PaletteCover({ article }: { article: Article }) {
+  const columns = article.palettes.flatMap((slug) => {
+    const summary = getPaletteSummary(slug);
+    return summary ? [{ slug, colors: summary.bestColors.slice(0, 4) }] : [];
+  });
+
+  return (
+    <div aria-hidden="true" className="flex aspect-[16/9] bg-ink-soft">
+      {columns.map((column) => (
+        <div key={column.slug} className="flex flex-1 flex-col">
+          {column.colors.map((color) => (
+            <span key={color} className="flex-1" style={{ backgroundColor: color }} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }

@@ -59,7 +59,7 @@ test.describe("mobile navigation", () => {
   });
 
   test("the page does not scroll horizontally", async ({ page }) => {
-    for (const path of ["/", "/palettes", "/palettes/soft-autumn", "/tools/color-picker"]) {
+    for (const path of ["/", "/palettes", "/palettes/soft-autumn", "/tools/color-picker", "/blog", "/blog/how-seasonal-color-analysis-works"]) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

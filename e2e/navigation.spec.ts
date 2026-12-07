@@ -87,6 +87,11 @@ test.describe("homepage and navigation", () => {
   });
 
   test("footer links reach every footer page", async ({ page }) => {
+    // The blog is linked only where it has articles to show: drafts on local
+    // builds and staging, published articles in production.
+    await page.goto("/blog");
+    const blogHasArticles = (await page.getByRole("main").getByRole("article").count()) > 0;
+
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
     const hrefs = await footer
@@ -104,6 +109,7 @@ test.describe("homepage and navigation", () => {
         "/contact",
         "/privacy-policy",
         "/terms-and-conditions",
+        ...(blogHasArticles ? ["/blog"] : []),
       ]),
     );
 
