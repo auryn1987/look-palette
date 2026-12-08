@@ -86,6 +86,13 @@ Rules (`src/lib/app-environment.ts`, `src/lib/convex-server.ts`,
   the production-target CI build and every production smoke run catch a
   banner that appears in production. Cloudflare RUM and Zaraz are disabled by
   the zone Configuration Rule, not by the app.
+- `robots.txt` comes from the app (`src/app/robots.ts`, since T12). Before
+  that the Worker returned 404 for it, and Cloudflare's edge answered instead
+  with its content-signals policy text (comments only, no rules, no
+  `Sitemap:` line) on both lookpalette.com and workers.dev. With the app's
+  file deployed to staging (2026-12-08), the edge passed it through
+  unchanged. Smoke checks that `robots.txt` names the sitemap, so a Cloudflare
+  setting that replaced it would fail the production smoke. See docs/BLOG.md.
 - Rate limiting reads the platform's own client-IP header: `cf-connecting-ip`
   on Cloudflare, `x-forwarded-for` on Vercel (`src/lib/client-ip.ts`).
 

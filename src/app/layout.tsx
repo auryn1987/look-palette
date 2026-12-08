@@ -7,6 +7,7 @@ import { DocumentRouteLog } from "@/components/document-route-log";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getConsentMode } from "@/lib/app-environment";
+import { siteUrl } from "@/lib/site-url";
 
 const inter = localFont({
   // A copy without the comma: Cloudflare static assets redirect a raw comma
@@ -25,9 +26,7 @@ const oswald = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://lookpalette.com",
-  ),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Look Palette",
     template: "%s | Look Palette",

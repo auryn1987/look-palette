@@ -231,6 +231,92 @@ summary::-webkit-details-marker {
   color: var(--color-ink);
 }
 
+/* Blog articles (src/components/blog/article-body.tsx). Measure, rhythm and
+   link styles for long reading; near-black text on the cream page. */
+.article-prose {
+  color: #36302b;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  max-width: 68ch;
+}
+
+.article-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.article-prose h2,
+.article-prose h3 {
+  color: var(--color-ink);
+  font-weight: 650;
+  line-height: 1.25;
+  scroll-margin-top: 6rem;
+}
+
+.article-prose h2 {
+  margin-top: 3rem;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+}
+
+.article-prose h3 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.article-prose h2 + *,
+.article-prose h3 + * {
+  margin-top: 0.75rem;
+}
+
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.4rem;
+}
+
+.article-prose ul {
+  list-style: disc;
+}
+
+.article-prose ol {
+  list-style: decimal;
+}
+
+.article-prose li + li {
+  margin-top: 0.5rem;
+}
+
+.article-prose li::marker {
+  color: var(--color-muted);
+}
+
+.article-prose strong {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.article-prose a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.article-prose a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.article-prose a:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.article-prose blockquote {
+  border-left: 3px solid var(--color-line);
+  padding-left: 1.25rem;
+  color: var(--color-ink);
+}
+
 @media (min-width: 768px) {
   .shell {
     padding-left: 2rem;

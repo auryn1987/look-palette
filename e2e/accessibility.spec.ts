@@ -29,6 +29,8 @@ test.describe("automated WCAG 2.2 AA checks (axe, every impact level)", () => {
     "/palettes",
     ...paletteSlugs.map(([slug]) => `/palettes/${slug}`),
     "/palettes/soft-summer?from=assessment",
+    "/blog",
+    "/blog/how-seasonal-color-analysis-works",
     "/no-such-page",
   ];
 

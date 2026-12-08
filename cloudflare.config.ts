@@ -8,7 +8,6 @@ const target = process.env.LOOK_PALETTE_ENV;
 
 /** Everything in public/. tests/cloudflare-environment.test.ts keeps it in sync. */
 export const PUBLIC_ASSET_PATHS = [
-  "/blog/*",
   "/eyes/*",
   "/fonts/*",
   "/gemstones/*",

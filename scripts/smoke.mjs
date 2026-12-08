@@ -72,6 +72,8 @@ const okRoutes = [
   "/signup",
   "/auth/callback",
   "/sitemap.xml",
+  "/robots.txt",
+  "/blog",
 ];
 
 // Any of these in a page's HTML means analytics are wired into it.
@@ -189,6 +191,31 @@ for (const route of shopRoutes) {
 await check("sitemap does not list the shop", async () => {
   if ((await (await request("/sitemap.xml")).text()).includes("/shop")) {
     throw new Error("/shop found in sitemap.xml");
+  }
+});
+
+// The app's own robots.txt must reach visitors, not a Cloudflare fallback.
+await check("robots.txt names the sitemap and disallows the shop", async () => {
+  const text = await (await request("/robots.txt")).text();
+  if (!text.includes("Sitemap: https://lookpalette.com/sitemap.xml")) {
+    throw new Error("no Sitemap line in robots.txt");
+  }
+  if (!/^Disallow: \/shop$/m.test(text)) {
+    throw new Error("robots.txt does not disallow /shop");
+  }
+});
+
+// Drafts carry a noindex meta tag. Every article the sitemap lists must be
+// live and indexable, so a draft can never be in it.
+await check("sitemap articles are live and indexable", async () => {
+  const sitemap = await (await request("/sitemap.xml")).text();
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/[^<]+?(\/blog\/[a-z0-9-]+)<\/loc>/g)].map((match) => match[1]);
+  for (const path of paths) {
+    const response = await request(path);
+    const html = await response.text();
+    if (response.status !== 200 || /<meta name="robots" content="[^"]*noindex/.test(html)) {
+      throw new Error(`${path} is in sitemap.xml but is ${response.status === 200 ? "noindex" : response.status}`);
+    }
   }
 });
 
