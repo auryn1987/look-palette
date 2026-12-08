@@ -1,7 +1,12 @@
 # Convex mutation security: review and proposal
 
-Status: **proposal, not implemented.** Implementing it requires a production
-Convex release and production environment changes, which need approval.
+Status: **proposal, not implemented for the waitlist and contact form.**
+Implementing it requires a production Convex release and production
+environment changes, which need approval.
+
+The newsletter functions (`convex/newsletter.ts`, T13, not deployed) already
+follow this design: every one requires `CONVEX_SERVER_SECRET` and fails
+closed, and rate limits live in Convex (`rateLimits`). See docs/NEWSLETTER.md.
 
 ## Current exposure
 
