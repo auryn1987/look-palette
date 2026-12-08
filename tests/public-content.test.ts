@@ -74,9 +74,13 @@ describe("unlaunched newsletter", () => {
     ]) {
       expect(readFileSync(path.join(root, file), "utf8")).toMatch(/isNewsletterEnabled\(\)/);
     }
-    expect(readFileSync(path.join(root, "src/app/newsletter/layout.tsx"), "utf8")).toMatch(
-      /if \(!isNewsletterEnabled\(\)\) notFound\(\);/,
-    );
+    // The layout and each page: vinext renders a page alongside its layout,
+    // so a layout-only gate would still put the page into the RSC payload.
+    for (const file of listFiles("src/app/newsletter", /^(layout|page)\.tsx$/)) {
+      expect(readFileSync(path.join(root, file), "utf8"), file).toMatch(
+        /if \(!isNewsletterEnabled\(\)\) notFound\(\);/,
+      );
+    }
   });
 
   it("keeps the shopping-updates waitlist separate from the newsletter", () => {

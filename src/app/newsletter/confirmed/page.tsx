@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
+import { isNewsletterEnabled } from "@/lib/newsletter/access";
 
-export const metadata: Metadata = {
-  title: "Subscription confirmed",
-};
+export function generateMetadata(): Metadata {
+  return isNewsletterEnabled() ? { title: "Subscription confirmed" } : {};
+}
 
 /**
  * Where the email provider sends people after they click the confirmation
@@ -11,6 +13,10 @@ export const metadata: Metadata = {
  * subscription is confirmed from the provider's own state).
  */
 export default function NewsletterConfirmedPage() {
+  // Gated here as well as in the layout, so a production build renders
+  // nothing from this page, not even in its RSC payload.
+  if (!isNewsletterEnabled()) notFound();
+
   return (
     <div className="shell section-space">
       <div className="surface mx-auto max-w-2xl rounded-4xl p-6 sm:p-10">

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { PageHero } from "@/components/page-hero";
+import { isNewsletterEnabled } from "@/lib/newsletter/access";
 
-export const metadata: Metadata = {
-  title: "Newsletter",
-  description: "Colour and style notes for your season, by email from Look Palette.",
-};
+export function generateMetadata(): Metadata {
+  return isNewsletterEnabled()
+    ? { title: "Newsletter", description: "Colour and style notes for your season, by email from Look Palette." }
+    : {};
+}
 
 const issueContents = [
   "Colours to try this season, chosen for your palette",
@@ -15,6 +18,10 @@ const issueContents = [
 ];
 
 export default function NewsletterPage() {
+  // Gated here as well as in the layout, so a production build renders
+  // nothing from this page, not even in its RSC payload.
+  if (!isNewsletterEnabled()) notFound();
+
   return (
     <div>
       <PageHero
