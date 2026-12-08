@@ -3,8 +3,10 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
+import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { PaletteActions } from "@/components/palette-actions";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
+import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { isSeasonSlug } from "@/lib/seasons";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
@@ -249,6 +251,27 @@ export default async function PaletteDetailPage({
         <SwatchSection title="Best Colors" colors={detail.bestColors} />
         <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} />
         <SwatchSection title="Worst Colors" colors={detail.worstColors} />
+
+        {/* Not launched: absent from production (src/lib/newsletter/access.ts). */}
+        {isNewsletterEnabled() ? (
+          <section
+            aria-labelledby="newsletter-heading"
+            className="surface grid gap-8 rounded-4xl p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr]"
+            data-testid="palette-newsletter"
+          >
+            <div>
+              <p className="eyebrow text-stone-600">Newsletter</p>
+              <h2 id="newsletter-heading" className="mt-2 text-2xl font-semibold">
+                {detail.name} colour notes by email
+              </h2>
+              <p className="mt-3 leading-7 text-stone-600">
+                Ideas for wearing this palette, sent occasionally. We&apos;ve selected {detail.name}; change
+                it if you&apos;re a different season or still finding out.
+              </p>
+            </div>
+            <NewsletterSignupForm source="palette-guide" defaultSeason={palette} />
+          </section>
+        ) : null}
       </div>
     </div>
   );

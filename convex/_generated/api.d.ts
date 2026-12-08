@@ -9,6 +9,8 @@
  */
 
 import type * as contact from "../contact.js";
+import type * as newsletter from "../newsletter.js";
+import type * as newsletterModel from "../newsletterModel.js";
 import type * as validation from "../validation.js";
 import type * as waitlist from "../waitlist.js";
 
@@ -20,6 +22,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   contact: typeof contact;
+  newsletter: typeof newsletter;
+  newsletterModel: typeof newsletterModel;
   validation: typeof validation;
   waitlist: typeof waitlist;
 }>;

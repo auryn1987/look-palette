@@ -53,7 +53,13 @@ function start(mode: Mode, answers: Record<string, string> = {}, path: string[] 
 
 const exitHref = "/tools/seasonal-color-analysis#choose-your-season";
 
-export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, SeasonSummary> }) {
+export function SeasonQuiz({
+  summaries,
+  newsletterLink = false,
+}: {
+  summaries: Record<SeasonSlug, SeasonSummary>;
+  newsletterLink?: boolean;
+}) {
   const searchParams = useSearchParams();
   const requestedMode = searchParams.get("mode");
   const [state, setState] = useState<QuizState>(() =>
@@ -261,6 +267,7 @@ export function SeasonQuiz({ summaries }: { summaries: Record<SeasonSlug, Season
           onContinueToFull={continueToFull}
           onBack={back}
           onStartOver={startOver}
+          newsletterLink={newsletterLink}
         />
       ) : null}
     </div>

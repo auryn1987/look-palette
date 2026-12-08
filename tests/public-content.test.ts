@@ -39,11 +39,59 @@ const forbidden: Array<[string, RegExp]> = [
   // is upcoming.
   ["assessment described as early access", /still in early access|analysis early access|early access for (personalized )?seasonal/i],
   ["generic early-access call to action", /"(Get|Join) Early Access"/],
-  // No newsletter provider is connected.
   // The old green (#1f4a46) was replaced by the header ink site-wide.
   ["retired green colour", /-brand(-soft)?\b|#1f4a46|#d8ebe6/i],
-  ["newsletter offer", /(subscribe to|sign up for|join) (our|the) newsletter|our newsletter/i],
 ];
+
+// The newsletter is not launched: its pages and forms are absent from
+// production (src/lib/newsletter/access.ts). Only these files may offer it,
+// and each of them must check the launch gate or live behind the gated
+// /newsletter layout.
+const newsletterFiles = [
+  /^src\/app\/newsletter\//,
+  /^src\/components\/newsletter\//,
+  /^src\/app\/palettes\/\[palette\]\/page\.tsx$/,
+  /^src\/components\/season-quiz\/(result-step|season-quiz)\.tsx$/,
+  /^src\/app\/tools\/seasonal-color-analysis\/quiz\/page\.tsx$/,
+];
+const newsletterOffer = /(subscribe to|sign up for|join|get) (our|the) newsletter|our newsletter|newsletter-signup-form|href="\/newsletter/i;
+
+describe("unlaunched newsletter", () => {
+  it("is offered only from gated files", () => {
+    const matches = publicFiles.filter(
+      (file) =>
+        !newsletterFiles.some((pattern) => pattern.test(file)) &&
+        newsletterOffer.test(readFileSync(path.join(root, file), "utf8")),
+    );
+
+    expect(matches).toEqual([]);
+  });
+
+  it("is rendered by pages outside /newsletter only behind the launch gate", () => {
+    for (const file of [
+      "src/app/palettes/[palette]/page.tsx",
+      "src/app/tools/seasonal-color-analysis/quiz/page.tsx",
+    ]) {
+      expect(readFileSync(path.join(root, file), "utf8")).toMatch(/isNewsletterEnabled\(\)/);
+    }
+    expect(readFileSync(path.join(root, "src/app/newsletter/layout.tsx"), "utf8")).toMatch(
+      /if \(!isNewsletterEnabled\(\)\) notFound\(\);/,
+    );
+  });
+
+  it("keeps the shopping-updates waitlist separate from the newsletter", () => {
+    const waitlistForm = readFileSync(path.join(root, "src/components/early-access-form.tsx"), "utf8");
+    const newsletterForm = readFileSync(
+      path.join(root, "src/components/newsletter/newsletter-signup-form.tsx"),
+      "utf8",
+    );
+    expect(waitlistForm).not.toMatch(/newsletter/i);
+    expect(newsletterForm).not.toContain("/api/subscribe\"");
+    expect(newsletterForm).toContain("/api/newsletter/subscribe");
+    // No analytics events from the newsletter form.
+    expect(newsletterForm).not.toMatch(/gtag|fbq|clarity/);
+  });
+});
 
 // The shop prototype (preview builds only) may link within itself; nothing
 // else may link to it until shopping launches.

@@ -30,6 +30,8 @@ interface ResultStepProps {
   onContinueToFull: () => void;
   onBack: () => void;
   onStartOver: () => void;
+  /** Show a plain link to the newsletter page (preview builds only until launch). */
+  newsletterLink?: boolean;
 }
 
 const fullExtraQuestions = 7;
@@ -241,6 +243,7 @@ export function ResultStep({
   onContinueToFull,
   onBack,
   onStartOver,
+  newsletterLink = false,
 }: ResultStepProps) {
   const quick = mode === "quick";
   const names = (slugs: SeasonSlug[]) => slugs.map((slug) => seasons[slug].name);
@@ -339,6 +342,21 @@ export function ResultStep({
           <button type="button" className="button-primary mt-4" onClick={onContinueToFull}>
             Continue to the full assessment
           </button>
+        </div>
+      ) : null}
+
+      {newsletterLink ? (
+        // A plain link: no season, answers or result travel with it, and the
+        // quiz's exit handling makes it a full page load. People choose their
+        // season themselves on the newsletter page.
+        <div className="mt-10 rounded-3xl border border-stone-200 bg-white p-5" data-testid="result-newsletter">
+          <p className="font-semibold text-stone-950">Colour notes for your season, by email</p>
+          <p className="mt-1 leading-7 text-stone-600">
+            Free and occasional. You choose your season on the next page; your answers here are not shared.
+          </p>
+          <a href="/newsletter" className="button-outline mt-4">
+            Get the newsletter
+          </a>
         </div>
       ) : null}
 

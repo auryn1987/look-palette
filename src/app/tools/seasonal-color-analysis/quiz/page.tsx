@@ -6,6 +6,7 @@ import type { SeasonSummary } from "@/components/season-quiz/result-step";
 import { SeasonQuiz } from "@/components/season-quiz/season-quiz";
 import { TrackerFreeGuard } from "@/components/tracker-free-guard";
 import { paletteDetails } from "@/lib/data/paletteDetails";
+import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { type SeasonSlug, seasonSlugs } from "@/lib/seasons";
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function SeasonQuizPage() {
       <div className="shell section-space">
         <Suspense fallback={loading}>
           <TrackerFreeGuard fallback={loading}>
-            <SeasonQuiz summaries={summaries} />
+            <SeasonQuiz summaries={summaries} newsletterLink={isNewsletterEnabled()} />
           </TrackerFreeGuard>
         </Suspense>
       </div>
