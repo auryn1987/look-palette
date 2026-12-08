@@ -2,7 +2,7 @@
 title: "How Seasonal Color Analysis Works: A Beginner's Guide"
 description: "Learn how seasonal color analysis sorts colors by warmth, lightness and chroma, how the four seasons become 12, and how to explore your own palette."
 status: published
-publishedAt: 2026-12-08
+publishedAt: 2026-12-09
 author: look-palette-team
 category: Color basics
 palettes: [light-spring, warm-spring, clear-spring, light-summer, cool-summer, soft-summer, soft-autumn, warm-autumn, deep-autumn, deep-winter, cool-winter, clear-winter]
