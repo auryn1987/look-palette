@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { type NextRequest, after } from "next/server";
 import { ConvexError } from "convex/values";
 import { getClientIp } from "@/lib/client-ip";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
@@ -10,8 +10,9 @@ import { parseSignup, signUp } from "@/lib/newsletter/service";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Slower than any real branch, so timing doesn't reveal whether an email was sent.
-const MINIMUM_RESPONSE_MS = 900;
+// The provider is called after the response, so every accepted signup does
+// the same work before answering; the floor also hides Convex timing noise.
+const MINIMUM_RESPONSE_MS = 600;
 
 export async function POST(request: NextRequest) {
   if (!isNewsletterEnabled()) return notFound();
@@ -26,9 +27,10 @@ export async function POST(request: NextRequest) {
   return withMinimumDuration(MINIMUM_RESPONSE_MS, async () => {
     try {
       const result = await signUp(deps, parsed.value, getClientIp(request.headers));
-      return result.kind === "rate-limited"
-        ? json({ error: TOO_MANY }, 429)
-        : json({ message: SIGNUP_ACCEPTED }, 202);
+      if (result.kind === "rate-limited") return json({ error: TOO_MANY }, 429);
+      // The provider call runs after the response is sent (Workers waitUntil).
+      if (result.followUp) after(result.followUp);
+      return json({ message: SIGNUP_ACCEPTED }, 202);
     } catch (error) {
       if (error instanceof ConvexError) return json({ error: "Invalid request." }, 400);
       console.error("Newsletter signup failed:", error instanceof Error ? error.message : String(error));

@@ -12,17 +12,24 @@ type Env = Record<string, string | undefined>;
  */
 export interface NewsletterProvider {
   readonly name: "brevo" | "mock";
-  /** Asks the provider to email a double opt-in confirmation link. */
+  /**
+   * Asks the provider to email a double opt-in confirmation link. The nonce
+   * is stored on the contact only when the person confirms.
+   */
   requestConfirmation(input: {
     email: string;
     season: NewsletterSeason;
     subscriberId: string;
-    preferenceToken: string;
+    confirmationNonce: string;
   }): Promise<void>;
   /** The provider's current state of one contact. */
   getContact(email: string): Promise<ProviderObservation>;
-  /** Updates the season attribute of a confirmed subscriber. */
-  updateSeason(input: { email: string; season: NewsletterSeason }): Promise<void>;
+  /**
+   * Updates attributes of a confirmed subscriber: the season, and after a
+   * confirmation the preferences token and the consent marker that campaign
+   * segments require.
+   */
+  updateAttributes(email: string, attributes: SubscriberAttributes): Promise<void>;
   /** Stops all newsletter email to this address. */
   unsubscribe(email: string): Promise<void>;
 }
@@ -42,7 +49,26 @@ export const providerAttributes = {
   season: "SEASON",
   subscriberId: "LP_ID",
   preferenceToken: "LP_PREF_TOKEN",
+  confirmationNonce: "LP_DOI_NONCE",
+  /** "confirmed" once Look Palette has verified the double opt-in. */
+  consent: "LP_CONSENT",
 } as const;
+
+export interface SubscriberAttributes {
+  season?: NewsletterSeason;
+  subscriberId?: string;
+  preferenceToken?: string;
+  consent?: "confirmed";
+}
+
+function toProviderAttributes(attributes: SubscriberAttributes) {
+  const out: Record<string, string> = {};
+  if (attributes.season) out[providerAttributes.season] = attributes.season;
+  if (attributes.subscriberId) out[providerAttributes.subscriberId] = attributes.subscriberId;
+  if (attributes.preferenceToken) out[providerAttributes.preferenceToken] = attributes.preferenceToken;
+  if (attributes.consent) out[providerAttributes.consent] = attributes.consent;
+  return out;
+}
 
 export interface BrevoConfig {
   apiKey: string;
@@ -77,9 +103,7 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
 
   const contactPath = (email: string) => `/contacts/${encodeURIComponent(email)}?identifierType=email_id`;
 
-  type ContactUpdate =
-    | { attributes: { [providerAttributes.season]: NewsletterSeason } }
-    | { emailBlacklisted: true };
+  type ContactUpdate = { attributes: Record<string, string> } | { emailBlacklisted: true };
 
   async function updateContact(email: string, body: ContactUpdate) {
     const response = await call("PUT", contactPath(email), body);
@@ -88,7 +112,7 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
 
   return {
     name: "brevo",
-    async requestConfirmation({ email, season, subscriberId, preferenceToken }) {
+    async requestConfirmation({ email, season, subscriberId, confirmationNonce }) {
       const response = await call("POST", "/contacts/doubleOptinConfirmation", {
         email,
         includeListIds: [config.listId],
@@ -97,7 +121,7 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
         attributes: {
           [providerAttributes.season]: season,
           [providerAttributes.subscriberId]: subscriberId,
-          [providerAttributes.preferenceToken]: preferenceToken,
+          [providerAttributes.confirmationNonce]: confirmationNonce,
         },
       });
       if (!response.ok) throw new ProviderError("Brevo double opt-in request failed.", response.status);
@@ -110,18 +134,27 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
         id?: number | string;
         emailBlacklisted?: boolean;
         listIds?: number[];
+        listUnsubscribed?: number[];
+        attributes?: Record<string, unknown>;
       };
       if (contact.id === undefined) throw new ProviderError("Brevo contact lookup returned no id.");
       const blocked = contact.emailBlacklisted === true;
+      // Unsubscribed from our list only (not blocklisted) is still an opt-out.
+      const unsubscribedFromList = (contact.listUnsubscribed ?? []).includes(config.listId);
+      const nonce = contact.attributes?.[providerAttributes.confirmationNonce];
       return {
         kind: "contact",
         providerSubscriberId: String(contact.id),
-        blocked,
-        active: !blocked && (contact.listIds ?? []).includes(config.listId),
+        blocked: blocked || unsubscribedFromList,
+        ...(unsubscribedFromList && !blocked ? { blockReason: "unsubscribed" as const } : {}),
+        active: !blocked && !unsubscribedFromList && (contact.listIds ?? []).includes(config.listId),
+        ...(typeof nonce === "string" && nonce ? { confirmationNonce: nonce } : {}),
       };
     },
-    async updateSeason({ email, season }) {
-      await updateContact(email, { attributes: { [providerAttributes.season]: season } });
+    async updateAttributes(email, attributes) {
+      const body = toProviderAttributes(attributes);
+      if (Object.keys(body).length === 0) return;
+      await updateContact(email, { attributes: body });
     },
     async unsubscribe(email) {
       await updateContact(email, { emailBlacklisted: true });
@@ -132,9 +165,13 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
 interface MockContact {
   id: string;
   season: NewsletterSeason;
-  confirmed: boolean;
+  /** On the list (true after confirming, or after a manual addition). */
+  listed: boolean;
   blocked: boolean;
-  preferenceToken: string;
+  /** Nonce of the latest confirmation email sent; stored on confirm. */
+  sentNonce?: string;
+  confirmationNonce?: string;
+  attributes: SubscriberAttributes;
 }
 
 /**
@@ -146,55 +183,81 @@ export function createMockProvider() {
   const contacts = new Map<string, MockContact>();
   let nextId = 1;
   let failing = false;
+  const fail = () => {
+    if (failing) throw new ProviderError("Mock provider failure.", 503);
+  };
 
   const provider: NewsletterProvider & {
     contacts: Map<string, MockContact>;
     confirm(email: string): void;
     block(email: string): void;
+    addManually(email: string): void;
     setFailing(value: boolean): void;
   } = {
     name: "mock",
     contacts,
-    async requestConfirmation({ email, season, preferenceToken }) {
-      if (failing) throw new ProviderError("Mock provider failure.", 503);
+    async requestConfirmation({ email, season, confirmationNonce }) {
+      fail();
       const existing = contacts.get(email);
       contacts.set(email, {
         id: existing?.id ?? String(nextId++),
-        season,
-        confirmed: existing?.confirmed ?? false,
+        season: existing?.listed ? existing.season : season,
+        listed: existing?.listed ?? false,
         blocked: existing?.blocked ?? false,
-        preferenceToken,
+        sentNonce: confirmationNonce,
+        confirmationNonce: existing?.confirmationNonce,
+        attributes: existing?.attributes ?? {},
       });
       console.info("[newsletter:mock] confirmation email not sent (mock provider):", maskEmail(email));
     },
     async getContact(email) {
-      if (failing) throw new ProviderError("Mock provider failure.", 503);
+      fail();
       const contact = contacts.get(email);
-      if (!contact) return { kind: "not-found" };
+      if (!contact || (!contact.listed && !contact.blocked && !contact.confirmationNonce)) return { kind: "not-found" };
       return {
         kind: "contact",
         providerSubscriberId: contact.id,
         blocked: contact.blocked,
-        active: contact.confirmed && !contact.blocked,
+        active: contact.listed && !contact.blocked,
+        ...(contact.confirmationNonce ? { confirmationNonce: contact.confirmationNonce } : {}),
       };
     },
-    async updateSeason({ email, season }) {
-      if (failing) throw new ProviderError("Mock provider failure.", 503);
+    async updateAttributes(email, attributes) {
+      fail();
       const contact = contacts.get(email);
-      if (contact) contact.season = season;
+      if (!contact) return;
+      contact.attributes = { ...contact.attributes, ...attributes };
+      if (attributes.season) contact.season = attributes.season;
     },
     async unsubscribe(email) {
-      if (failing) throw new ProviderError("Mock provider failure.", 503);
+      fail();
       const contact = contacts.get(email);
       if (contact) contact.blocked = true;
     },
     confirm(email) {
+      // Clicking the link: like Brevo's double opt-in, this lifts an earlier
+      // opt-out (to be verified against Brevo on staging).
       const contact = contacts.get(email);
-      if (contact) contact.confirmed = true;
+      if (!contact?.sentNonce) return;
+      contact.listed = true;
+      contact.blocked = false;
+      contact.confirmationNonce = contact.sentNonce;
     },
     block(email) {
       const contact = contacts.get(email);
       if (contact) contact.blocked = true;
+    },
+    addManually(email) {
+      const existing = contacts.get(email);
+      contacts.set(email, {
+        id: existing?.id ?? String(nextId++),
+        season: existing?.season ?? "unknown",
+        listed: true,
+        blocked: false,
+        sentNonce: existing?.sentNonce,
+        confirmationNonce: existing?.confirmationNonce,
+        attributes: existing?.attributes ?? {},
+      });
     },
     setFailing(value) {
       failing = value;

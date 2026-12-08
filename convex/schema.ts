@@ -51,6 +51,11 @@ export default defineSchema({
     season: seasonValidator,
     status: subscriberStatusValidator,
     statusChangedAt: v.number(),
+    /**
+     * Incremented on every status change. A provider read carries the version
+     * it started from and is discarded if the status changed meanwhile.
+     */
+    statusVersion: v.optional(v.number()),
     suppressionReason: v.optional(suppressionReasonValidator),
 
     // The most recent consent request (checkbox ticked on our form) and its
@@ -62,6 +67,13 @@ export default defineSchema({
     consentConfirmedAt: v.optional(v.number()),
     /** When confirmation emails were requested, for the per-address limit. */
     confirmationRequests: v.array(v.number()),
+    /**
+     * Random value sent with the double opt-in request (provider attribute
+     * LP_DOI_NONCE). The provider stores it only when the person clicks the
+     * confirmation link, so seeing it on the contact is the confirmation
+     * evidence. New for each consent episode; reused for re-sends.
+     */
+    confirmationNonce: v.optional(v.string()),
 
     provider: v.optional(v.string()),
     providerSubscriberId: v.optional(v.string()),
@@ -69,8 +81,15 @@ export default defineSchema({
     providerUnsubscribePending: v.optional(v.boolean()),
     /** A confirmation email that failed to send and should be retried. */
     providerConfirmationPending: v.optional(v.boolean()),
+    /** Confirmed, but the token/consent attributes haven't reached the provider. */
+    providerAttributesPending: v.optional(v.boolean()),
+    /** When the provider's state was last read (sweeps check the oldest first). */
+    providerCheckedAt: v.optional(v.number()),
 
-    /** SHA-256 of the token in "manage preferences" links. */
+    /**
+     * SHA-256 of the token in "manage preferences" links. Issued only after
+     * confirmation, replaced at every new confirmation.
+     */
     preferenceTokenHash: v.optional(v.string()),
 
     /** A future Look Palette app account, linked only after verifying the email. */
@@ -84,7 +103,9 @@ export default defineSchema({
     .index("by_preference_token", ["preferenceTokenHash"])
     .index("by_app_account", ["appAccountId"])
     .index("by_unsubscribe_pending", ["providerUnsubscribePending"])
-    .index("by_confirmation_pending", ["providerConfirmationPending"]),
+    .index("by_confirmation_pending", ["providerConfirmationPending"])
+    .index("by_attributes_pending", ["providerAttributesPending"])
+    .index("by_provider_checked", ["providerCheckedAt"]),
 
   // Append-only history: consent, confirmation, opt-out, suppression and
   // preference changes. Never updated or deleted by the application.
@@ -105,13 +126,18 @@ export default defineSchema({
     consentTextVersion: v.optional(v.string()),
     season: v.optional(seasonValidator),
     reason: v.optional(suppressionReasonValidator),
+    /** For consent_confirmed: what proved it ("doi-nonce"). */
+    evidence: v.optional(v.string()),
   }).index("by_subscriber", ["subscriberId", "occurredAt"]),
 
   // Fixed-window counters for rate limiting, shared by every server instance.
-  // Keys hold salted hashes, never raw IP addresses.
+  // Keys hold keyed hashes, never raw IP addresses. Rows are deleted by an
+  // hourly cron once their window has ended (convex/crons.ts).
   rateLimits: defineTable({
     key: v.string(),
     windowStart: v.number(),
     count: v.number(),
-  }).index("by_key", ["key"]),
+  })
+    .index("by_key", ["key"])
+    .index("by_window_start", ["windowStart"]),
 });

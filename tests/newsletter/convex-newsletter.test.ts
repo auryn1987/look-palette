@@ -1,8 +1,8 @@
 // @vitest-environment edge-runtime
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "../../convex/_generated/api";
+import { api, internal } from "../../convex/_generated/api";
 import { CONFIRMATION_RESEND_LIMIT, type ProviderObservation, newsletterSeasons } from "../../convex/newsletterModel";
-import { RATE_LIMITS } from "../../convex/newsletter";
+import { RATE_LIMITS, RATE_LIMIT_RETENTION_MS } from "../../convex/newsletter";
 import {
   CLIENT_KEY,
   SECRET,
@@ -18,26 +18,58 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const contact = (active: boolean, blocked = false, blockReason?: "unsubscribed" | "hard_bounce" | "spam_complaint") => ({
-  kind: "contact" as const,
+type Reason = "unsubscribed" | "hard_bounce" | "spam_complaint";
+
+const contact = (
+  active: boolean,
+  { blocked = false, blockReason, nonce }: { blocked?: boolean; blockReason?: Reason; nonce?: string } = {},
+): ProviderObservation => ({
+  kind: "contact",
   providerSubscriberId: "42",
   active,
   blocked,
   ...(blockReason ? { blockReason } : {}),
+  ...(nonce ? { confirmationNonce: nonce } : {}),
 });
 
-async function observe(t: TestBackend, observation: ProviderObservation, email = "person@example.com") {
+async function ticket(t: TestBackend, email = "person@example.com") {
+  const found = await t.query(api.newsletter.providerReadTicket, { serverSecret: SECRET, email });
+  return found?.statusVersion ?? 0;
+}
+
+/** Takes a read ticket (unless given an older one) and applies the observation. */
+async function observe(
+  t: TestBackend,
+  observation: ProviderObservation,
+  email = "person@example.com",
+  statusVersion?: number,
+) {
   return t.mutation(api.newsletter.applyProviderObservation, {
     serverSecret: SECRET,
     email,
     provider: "mock",
+    statusVersion: statusVersion ?? (await ticket(t, email)),
     observation,
   });
 }
 
+async function nonceOf(t: TestBackend, email = "person@example.com") {
+  return (await subscriberByEmail(t, email))!.confirmationNonce!;
+}
+
+/** Signs up and confirms through the double opt-in (the provider shows our nonce). */
 async function subscribed(t: TestBackend, email = "person@example.com") {
   await t.mutation(api.newsletter.requestSignup, signupArgs({ email }));
-  await observe(t, contact(true), email);
+  await observe(t, contact(true, { nonce: await nonceOf(t, email) }), email);
+}
+
+async function withToken(t: TestBackend, email = "person@example.com") {
+  const subscriber = await subscriberByEmail(t, email);
+  return t.mutation(api.newsletter.issuePreferenceToken, {
+    serverSecret: SECRET,
+    subscriberId: subscriber!.subscriberId,
+    preferenceTokenHash: TOKEN_HASH,
+  });
 }
 
 describe("server secret", () => {
@@ -56,16 +88,25 @@ describe("server secret", () => {
     );
   });
 
-  it("protects every newsletter function", async () => {
+  it("protects every public newsletter function", async () => {
     const t = newBackend();
     const bad = { serverSecret: "x".repeat(40) };
     const calls = [
       () => t.query(api.newsletter.preferencesByToken, { ...bad, tokenHash: TOKEN_HASH }),
       () => t.query(api.newsletter.pendingProviderWork, bad),
-      () => t.mutation(api.newsletter.applyProviderObservation, { ...bad, email: "a@b.co", provider: "mock", observation: { kind: "not-found" } }),
+      () => t.query(api.newsletter.providerReadTicket, { ...bad, email: "a@b.co" }),
+      () =>
+        t.mutation(api.newsletter.applyProviderObservation, {
+          ...bad,
+          email: "a@b.co",
+          provider: "mock",
+          statusVersion: 0,
+          observation: { kind: "not-found" },
+        }),
       () => t.mutation(api.newsletter.recordConfirmationRequest, { ...bad, subscriberId: "sub_x", provider: "mock", delivered: true }),
       () => t.mutation(api.newsletter.recordProviderUnsubscribed, { ...bad, subscriberId: "sub_x" }),
-      () => t.mutation(api.newsletter.rotatePreferenceToken, { ...bad, subscriberId: "sub_x", preferenceTokenHash: TOKEN_HASH }),
+      () => t.mutation(api.newsletter.issuePreferenceToken, { ...bad, subscriberId: "sub_x", preferenceTokenHash: TOKEN_HASH }),
+      () => t.mutation(api.newsletter.recordAttributesSynced, { ...bad, subscriberId: "sub_x", preferenceTokenHash: TOKEN_HASH }),
       () => t.mutation(api.newsletter.updateSeasonByToken, { ...bad, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH, season: "unknown" }),
       () => t.mutation(api.newsletter.unsubscribeByToken, { ...bad, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH }),
       () => t.mutation(api.newsletter.linkAppAccount, { ...bad, email: "a@b.co", appAccountId: "acct", emailVerified: true }),
@@ -89,7 +130,11 @@ describe("signup", () => {
       providerConfirmationPending: true,
     });
     expect(subscriber!.subscriberId).toMatch(/^sub_[0-9a-f-]{36}$/);
-    expect(subscriber!.consentConfirmedAt).toBeUndefined();
+    expect(subscriber!.confirmationNonce).toMatch(/^[0-9a-f-]{36}$/);
+    expect(result.outcome === "accepted" && result.send?.confirmationNonce).toBe(subscriber!.confirmationNonce);
+    // No preferences token before confirmation.
+    expect(subscriber).not.toHaveProperty("preferenceTokenHash");
+    expect(subscriber).not.toHaveProperty("consentConfirmedAt");
 
     const events = await eventsFor(t, subscriber!.subscriberId);
     expect(events).toEqual([
@@ -118,14 +163,21 @@ describe("signup", () => {
     expect(await t.run((ctx) => ctx.db.query("subscribers").collect())).toHaveLength(1);
   });
 
-  it("re-sends confirmation for a pending signup, up to the per-address limit", async () => {
+  it("re-sends with the same nonce, at most 3 confirmation emails per address per day", async () => {
+    vi.useFakeTimers();
     const t = newBackend();
     const results = [];
     for (let index = 0; index < CONFIRMATION_RESEND_LIMIT.max + 1; index += 1) {
       results.push(await t.mutation(api.newsletter.requestSignup, signupArgs({ clientKey: String(index).padStart(64, "c") })));
+      vi.advanceTimersByTime(60 * 60 * 1000);
     }
-    expect(results.slice(0, CONFIRMATION_RESEND_LIMIT.max).every((result) => result.outcome === "accepted" && result.send)).toBe(true);
+    const sends = results.slice(0, CONFIRMATION_RESEND_LIMIT.max).map((result) => result.outcome === "accepted" && result.send);
+    expect(new Set(sends.map((send) => send && send.confirmationNonce)).size).toBe(1);
     expect(results.at(-1)).toEqual({ outcome: "accepted", send: null });
+
+    vi.advanceTimersByTime(CONFIRMATION_RESEND_LIMIT.windowMs);
+    const later = await t.mutation(api.newsletter.requestSignup, signupArgs({ clientKey: "f".repeat(64) }));
+    expect(later.outcome === "accepted" && later.send).toBeTruthy();
   });
 
   it("never changes a confirmed subscriber's season or status, and gives the same answer", async () => {
@@ -139,22 +191,31 @@ describe("signup", () => {
   it("ignores signups for suppressed addresses", async () => {
     const t = newBackend();
     await subscribed(t);
-    await observe(t, contact(false, true, "spam_complaint"));
+    await observe(t, contact(false, { blocked: true, blockReason: "spam_complaint" }));
     const result = await t.mutation(api.newsletter.requestSignup, signupArgs());
     expect(result).toEqual({ outcome: "accepted", send: null });
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "suppressed", suppressionReason: "spam_complaint" });
   });
 
-  it("lets an unsubscribed person sign up again, but only as pending until they confirm", async () => {
+  it("lets an unsubscribed person sign up again with a new nonce and no old preferences token", async () => {
     const t = newBackend();
     await subscribed(t);
-    await observe(t, contact(false, true, "unsubscribed"));
+    await withToken(t);
+    const firstNonce = await nonceOf(t);
+    await observe(t, contact(false, { blocked: true, blockReason: "unsubscribed" }));
+
     const result = await t.mutation(api.newsletter.requestSignup, signupArgs({ season: "deep-winter" }));
     expect(result.outcome === "accepted" && result.send).toBeTruthy();
     const subscriber = await subscriberByEmail(t, "person@example.com");
     expect(subscriber).toMatchObject({ status: "pending", season: "deep-winter" });
+    expect(subscriber!.confirmationNonce).not.toBe(firstNonce);
     expect(subscriber).not.toHaveProperty("consentConfirmedAt");
     expect(subscriber).not.toHaveProperty("suppressionReason");
+    expect(subscriber).not.toHaveProperty("preferenceTokenHash");
+
+    // The earlier confirmation (old nonce still on the contact) doesn't count.
+    expect((await observe(t, contact(true, { nonce: firstNonce }))).change).toBe("none");
+    expect((await observe(t, contact(true, { nonce: subscriber!.confirmationNonce }))).change).toBe("confirm");
   });
 
   it("limits signups per client and globally, in Convex (shared by all servers)", async () => {
@@ -164,7 +225,6 @@ describe("signup", () => {
     }
     expect((await t.mutation(api.newsletter.requestSignup, signupArgs({ email: "next@example.com" }))).outcome).toBe("rate-limited");
     expect(await subscriberByEmail(t, "next@example.com")).toBeNull();
-    // Another client is unaffected.
     expect((await t.mutation(api.newsletter.requestSignup, signupArgs({ email: "next@example.com", clientKey: "d".repeat(64) }))).outcome).toBe("accepted");
 
     await t.run(async (ctx) => {
@@ -185,6 +245,18 @@ describe("signup", () => {
     expect((await t.mutation(api.newsletter.requestSignup, signupArgs({ email: "late@example.com" }))).outcome).toBe("accepted");
   });
 
+  it("deletes rate-limit rows (hashed client keys) once their window is over", async () => {
+    vi.useFakeTimers();
+    const t = newBackend();
+    await t.mutation(api.newsletter.requestSignup, signupArgs());
+    expect(await t.run((ctx) => ctx.db.query("rateLimits").collect())).toHaveLength(2);
+
+    expect(await t.mutation(internal.newsletter.purgeExpiredRateLimits, {})).toBe(0);
+    vi.advanceTimersByTime(RATE_LIMIT_RETENTION_MS + 1);
+    expect(await t.mutation(internal.newsletter.purgeExpiredRateLimits, {})).toBe(2);
+    expect(await t.run((ctx) => ctx.db.query("rateLimits").collect())).toEqual([]);
+  });
+
   it("never touches the shopping-update waitlist", async () => {
     const t = newBackend();
     await t.run((ctx) => ctx.db.insert("waitlist", { email: "person@example.com", source: "footer" }));
@@ -194,32 +266,52 @@ describe("signup", () => {
   });
 });
 
-describe("provider state (opt-outs always win)", () => {
-  it("confirms a pending signup only when the provider shows the contact active", async () => {
+describe("double opt-in evidence", () => {
+  it("confirms only when the provider shows the nonce from our confirmation email", async () => {
     const t = newBackend();
     await t.mutation(api.newsletter.requestSignup, signupArgs());
     expect((await observe(t, { kind: "not-found" })).change).toBe("none");
-    expect((await observe(t, contact(false))).change).toBe("none");
-    expect((await observe(t, contact(true))).change).toBe("confirm");
+    // On the list without our nonce: imported or added by hand. Not consent.
+    expect((await observe(t, contact(true))).change).toBe("none");
+    expect((await observe(t, contact(true, { nonce: "someone-elses-nonce" }))).change).toBe("none");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "pending" });
 
+    expect((await observe(t, contact(true, { nonce: await nonceOf(t) }))).change).toBe("confirm");
     const subscriber = await subscriberByEmail(t, "person@example.com");
-    expect(subscriber).toMatchObject({ status: "subscribed", providerSubscriberId: "42" });
+    expect(subscriber).toMatchObject({ status: "subscribed", providerSubscriberId: "42", providerAttributesPending: true });
     expect(subscriber).not.toHaveProperty("providerConfirmationPending");
     expect(subscriber!.consentConfirmedAt).toBeTypeOf("number");
-    expect((await eventsFor(t, subscriber!.subscriberId)).map((event) => event.type)).toEqual([
-      "consent_requested",
-      "consent_confirmed",
-    ]);
+    const events = await eventsFor(t, subscriber!.subscriberId);
+    expect(events.map((event) => event.type)).toEqual(["consent_requested", "consent_confirmed"]);
+    expect(events[1]).toMatchObject({ evidence: "doi-nonce", source: "provider" });
   });
 
+  it("issues preferences tokens only to confirmed subscribers", async () => {
+    const t = newBackend();
+    await t.mutation(api.newsletter.requestSignup, signupArgs());
+    expect(await withToken(t)).toBeNull();
+    await observe(t, contact(true, { nonce: await nonceOf(t) }));
+    expect(await withToken(t)).toMatchObject({ email: "person@example.com", season: "soft-autumn" });
+
+    // A sync acknowledgement for an older token doesn't clear the flag.
+    const { subscriberId } = (await subscriberByEmail(t, "person@example.com"))!;
+    await t.mutation(api.newsletter.recordAttributesSynced, { serverSecret: SECRET, subscriberId, preferenceTokenHash: "c".repeat(64) });
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ providerAttributesPending: true });
+    await t.mutation(api.newsletter.recordAttributesSynced, { serverSecret: SECRET, subscriberId, preferenceTokenHash: TOKEN_HASH });
+    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerAttributesPending");
+  });
+});
+
+describe("provider state (opt-outs always win)", () => {
   it("records a provider unsubscribe, and a later 'active' state never resubscribes", async () => {
     const t = newBackend();
     await subscribed(t);
-    expect((await observe(t, contact(false, true, "unsubscribed"))).change).toBe("unsubscribe");
+    const nonce = await nonceOf(t);
+    expect((await observe(t, contact(false, { blocked: true, blockReason: "unsubscribed" }))).change).toBe("unsubscribe");
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed", suppressionReason: "unsubscribed" });
 
-    // Stale or manual re-activation in the provider: push the opt-out back.
-    expect((await observe(t, contact(true))).change).toBe("push-unsubscribe");
+    // Re-activated in the provider (even with the old nonce): push the opt-out back.
+    expect((await observe(t, contact(true, { nonce }))).change).toBe("push-unsubscribe");
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({
       status: "unsubscribed",
       providerUnsubscribePending: true,
@@ -229,8 +321,8 @@ describe("provider state (opt-outs always win)", () => {
   it("suppresses on hard bounce or spam complaint, permanently", async () => {
     const t = newBackend();
     await subscribed(t);
-    expect((await observe(t, contact(false, true, "hard_bounce"))).change).toBe("suppress");
-    expect((await observe(t, contact(true))).change).toBe("none");
+    expect((await observe(t, contact(false, { blocked: true, blockReason: "hard_bounce" }))).change).toBe("suppress");
+    expect((await observe(t, contact(true, { nonce: await nonceOf(t) }))).change).toBe("none");
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "suppressed", suppressionReason: "hard_bounce" });
   });
 
@@ -244,54 +336,87 @@ describe("provider state (opt-outs always win)", () => {
   it("keeps a pending re-signup pending while the provider still shows the old opt-out", async () => {
     const t = newBackend();
     await subscribed(t);
-    await observe(t, contact(false, true, "unsubscribed"));
+    await observe(t, contact(false, { blocked: true, blockReason: "unsubscribed" }));
     await t.mutation(api.newsletter.requestSignup, signupArgs());
-    expect((await observe(t, contact(false, true))).change).toBe("none");
+    expect((await observe(t, contact(false, { blocked: true }))).change).toBe("none");
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "pending" });
-    expect((await observe(t, contact(true))).change).toBe("confirm");
+    expect((await observe(t, contact(true, { nonce: await nonceOf(t) }))).change).toBe("confirm");
+  });
+
+  it("skips a read that started before a status change (concurrent or out-of-order processing)", async () => {
+    const t = newBackend();
+    await t.mutation(api.newsletter.requestSignup, signupArgs());
+    // Read A starts, and sees the provider's old opt-out...
+    const readA = await ticket(t);
+    // ...meanwhile read B sees the confirmation and is applied first.
+    await observe(t, contact(true, { nonce: await nonceOf(t) }));
+    // Read A must not unsubscribe the person who just confirmed.
+    expect((await observe(t, contact(false, { blocked: true, blockReason: "unsubscribed" }), undefined, readA)).change).toBe("stale");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "subscribed" });
+
+    // Same in the other direction: a stale "active" can't undo an opt-out.
+    const readC = await ticket(t);
+    await observe(t, contact(false, { blocked: true, blockReason: "unsubscribed" }));
+    expect((await observe(t, contact(true, { nonce: await nonceOf(t) }), undefined, readC)).change).toBe("stale");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed" });
+    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerUnsubscribePending");
   });
 
   it("ignores addresses Look Palette doesn't know (the provider never creates subscribers)", async () => {
     const t = newBackend();
     expect((await observe(t, contact(true), "stranger@example.com")).change).toBe("unknown");
+    expect(await t.query(api.newsletter.providerReadTicket, { serverSecret: SECRET, email: "stranger@example.com" })).toBeNull();
     expect(await t.run((ctx) => ctx.db.query("subscribers").collect())).toEqual([]);
+  });
+
+  it("lists work for the scheduled job, oldest-checked first, without suppressed records", async () => {
+    vi.useFakeTimers();
+    const t = newBackend();
+    await subscribed(t, "a@example.com");
+    vi.advanceTimersByTime(1000);
+    await subscribed(t, "b@example.com");
+    vi.advanceTimersByTime(1000);
+    await t.mutation(api.newsletter.requestSignup, signupArgs({ email: "c@example.com", clientKey: "9".repeat(64) }));
+    await subscribed(t, "d@example.com");
+    await observe(t, contact(false, { blocked: true, blockReason: "hard_bounce" }), "d@example.com");
+
+    const work = await t.query(api.newsletter.pendingProviderWork, { serverSecret: SECRET, sweep: 10 });
+    expect(work.sweep.map(({ email }) => email)).toEqual(["c@example.com", "a@example.com", "b@example.com"]);
+    expect(work.confirmations.map(({ email }) => email)).toEqual(["c@example.com"]);
+    expect(work.attributes).toHaveLength(2);
   });
 });
 
 describe("preferences by token", () => {
-  it("shows a masked address, updates the season and syncs only confirmed subscribers", async () => {
+  it("shows a masked address, updates the season and returns what to sync", async () => {
     const t = newBackend();
-    await t.mutation(api.newsletter.requestSignup, signupArgs());
+    await subscribed(t);
+    await withToken(t);
     expect(await t.query(api.newsletter.preferencesByToken, { serverSecret: SECRET, tokenHash: TOKEN_HASH })).toEqual({
       maskedEmail: "p•••••@example.com",
       season: "soft-autumn",
-      status: "pending",
+      status: "subscribed",
     });
 
-    const pending = await t.mutation(api.newsletter.updateSeasonByToken, {
-      serverSecret: SECRET, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH, season: "unknown",
-    });
-    expect(pending).toMatchObject({ outcome: "updated", sync: null });
-
-    await observe(t, contact(true));
-    const confirmed = await t.mutation(api.newsletter.updateSeasonByToken, {
+    const updated = await t.mutation(api.newsletter.updateSeasonByToken, {
       serverSecret: SECRET, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH, season: "clear-winter",
     });
-    expect(confirmed).toMatchObject({ outcome: "updated", status: "subscribed", sync: { email: "person@example.com", season: "clear-winter" } });
+    expect(updated).toMatchObject({ outcome: "updated", status: "subscribed", sync: { email: "person@example.com", season: "clear-winter" } });
 
     const subscriber = await subscriberByEmail(t, "person@example.com");
     const seasonEvents = (await eventsFor(t, subscriber!.subscriberId)).filter((event) => event.type === "season_updated");
-    expect(seasonEvents.map((event) => event.season)).toEqual(["unknown", "clear-winter"]);
+    expect(seasonEvents.map((event) => event.season)).toEqual(["clear-winter"]);
   });
 
   it("unsubscribes locally first and flags the provider push", async () => {
     const t = newBackend();
     await subscribed(t);
+    await withToken(t);
     const result = await t.mutation(api.newsletter.unsubscribeByToken, { serverSecret: SECRET, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH });
     expect(result).toMatchObject({ outcome: "unsubscribed", push: { email: "person@example.com" } });
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed", providerUnsubscribePending: true });
 
-    // An unsubscribed person cannot change preferences back into the list.
+    // An unsubscribed person cannot use the link to change preferences.
     expect(
       (await t.mutation(api.newsletter.updateSeasonByToken, { serverSecret: SECRET, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH, season: "deep-winter" })).outcome,
     ).toBe("not-found");

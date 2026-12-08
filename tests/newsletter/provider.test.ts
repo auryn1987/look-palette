@@ -26,13 +26,13 @@ function fakeFetch(responses: Array<{ status: number; body?: unknown }>) {
 const brevoConfig = { apiKey: "xkeysib-test", listId: 7, doiTemplateId: 12, redirectionUrl: "https://lookpalette.com/newsletter/confirmed" };
 
 describe("Brevo adapter", () => {
-  it("requests double opt-in with the season and Look Palette ids as attributes", async () => {
+  it("requests double opt-in with the season, Look Palette id and confirmation nonce (no token)", async () => {
     const { fetch, calls } = fakeFetch([{ status: 201 }]);
     await createBrevoProvider({ ...brevoConfig, fetch }).requestConfirmation({
       email: "person@example.com",
       season: "warm-autumn",
       subscriberId: "sub_1",
-      preferenceToken: "tok",
+      confirmationNonce: "nonce-1",
     });
     expect(calls).toEqual([
       {
@@ -44,23 +44,38 @@ describe("Brevo adapter", () => {
           includeListIds: [7],
           templateId: 12,
           redirectionUrl: brevoConfig.redirectionUrl,
-          attributes: { SEASON: "warm-autumn", LP_ID: "sub_1", LP_PREF_TOKEN: "tok" },
+          attributes: { SEASON: "warm-autumn", LP_ID: "sub_1", LP_DOI_NONCE: "nonce-1" },
         },
       },
     ]);
+    expect(JSON.stringify(calls)).not.toContain("LP_PREF_TOKEN");
   });
 
-  it("reads contact state: list membership and blocklist", async () => {
+  it("reads list membership, blocklist, list-level unsubscribe and the confirmation nonce", async () => {
     const { fetch, calls } = fakeFetch([
-      { status: 200, body: { id: 5, emailBlacklisted: false, listIds: [7] } },
+      { status: 200, body: { id: 5, emailBlacklisted: false, listIds: [7], attributes: { LP_DOI_NONCE: "n1" } } },
       { status: 200, body: { id: 5, emailBlacklisted: true, listIds: [7] } },
       { status: 200, body: { id: 5, emailBlacklisted: false, listIds: [3] } },
+      { status: 200, body: { id: 5, emailBlacklisted: false, listIds: [], listUnsubscribed: [7] } },
       { status: 404, body: { code: "document_not_found" } },
     ]);
     const brevo = createBrevoProvider({ ...brevoConfig, fetch });
-    expect(await brevo.getContact("a+b@example.com")).toEqual({ kind: "contact", providerSubscriberId: "5", active: true, blocked: false });
+    expect(await brevo.getContact("a+b@example.com")).toEqual({
+      kind: "contact",
+      providerSubscriberId: "5",
+      active: true,
+      blocked: false,
+      confirmationNonce: "n1",
+    });
     expect(await brevo.getContact("a@example.com")).toEqual({ kind: "contact", providerSubscriberId: "5", active: false, blocked: true });
     expect(await brevo.getContact("a@example.com")).toEqual({ kind: "contact", providerSubscriberId: "5", active: false, blocked: false });
+    expect(await brevo.getContact("a@example.com")).toEqual({
+      kind: "contact",
+      providerSubscriberId: "5",
+      active: false,
+      blocked: true,
+      blockReason: "unsubscribed",
+    });
     expect(await brevo.getContact("a@example.com")).toEqual({ kind: "not-found" });
     expect(calls[0].url).toBe("https://api.brevo.com/v3/contacts/a%2Bb%40example.com?identifierType=email_id");
   });
@@ -69,21 +84,34 @@ describe("Brevo adapter", () => {
     const { fetch } = fakeFetch([{ status: 500 }, { status: 401 }, { status: 400 }]);
     const brevo = createBrevoProvider({ ...brevoConfig, fetch });
     await expect(brevo.getContact("a@example.com")).rejects.toThrow(/lookup failed/);
-    await expect(brevo.requestConfirmation({ email: "a@example.com", season: "unknown", subscriberId: "s", preferenceToken: "t" })).rejects.toThrow();
+    await expect(
+      brevo.requestConfirmation({ email: "a@example.com", season: "unknown", subscriberId: "s", confirmationNonce: "n" }),
+    ).rejects.toThrow();
     await expect(brevo.unsubscribe("a@example.com")).rejects.toThrow();
   });
 
   it("never un-blocks or adds list memberships outside double opt-in", async () => {
     const { fetch, calls } = fakeFetch([]);
     const brevo = createBrevoProvider({ ...brevoConfig, fetch });
-    await brevo.updateSeason({ email: "a@example.com", season: "deep-winter" });
+    await brevo.updateAttributes("a@example.com", { season: "deep-winter" });
+    await brevo.updateAttributes("a@example.com", {
+      season: "deep-winter",
+      subscriberId: "sub_1",
+      preferenceToken: "tok",
+      consent: "confirmed",
+    });
+    await brevo.updateAttributes("a@example.com", {});
     await brevo.unsubscribe("a@example.com");
     expect(calls.map(({ method, body }) => ({ method, body }))).toEqual([
       { method: "PUT", body: { attributes: { SEASON: "deep-winter" } } },
+      {
+        method: "PUT",
+        body: { attributes: { SEASON: "deep-winter", LP_ID: "sub_1", LP_PREF_TOKEN: "tok", LP_CONSENT: "confirmed" } },
+      },
       { method: "PUT", body: { emailBlacklisted: true } },
     ]);
     for (const { body } of calls) {
-      expect(JSON.stringify(body)).not.toMatch(/"emailBlacklisted":false|listIds|unlinkListIds/);
+      expect(JSON.stringify(body)).not.toMatch(/"emailBlacklisted":false|listIds|unlinkListIds|LP_DOI_NONCE/);
     }
   });
 });
@@ -225,7 +253,9 @@ describe("subscriber rules", () => {
     const active = { kind: "contact" as const, providerSubscriberId: "1", active: true, blocked: false };
     expect(reconcile({ status: "unsubscribed" }, active)).toEqual({ change: "push-unsubscribe" });
     expect(reconcile({ status: "suppressed" }, active)).toEqual({ change: "none" });
-    expect(reconcile({ status: "pending" }, active)).toEqual({ change: "confirm" });
+    expect(reconcile({ status: "pending", confirmationNonce: "n" }, { ...active, confirmationNonce: "n" })).toEqual({ change: "confirm" });
+    expect(reconcile({ status: "pending", confirmationNonce: "n" }, active)).toEqual({ change: "none" });
+    expect(reconcile({ status: "pending" }, { ...active, confirmationNonce: "n" })).toEqual({ change: "none" });
     expect(reconcile({ status: "subscribed" }, { ...active, active: false, blocked: true, blockReason: "spam_complaint" })).toEqual({
       change: "suppress",
       reason: "spam_complaint",

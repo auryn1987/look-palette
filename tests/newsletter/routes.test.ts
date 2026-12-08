@@ -6,6 +6,20 @@ import { resetSharedMockProvider, resolveNewsletterProvider } from "@/lib/newsle
 import { type AnyCall, SECRET, type TestBackend, newBackend, subscriberByEmail } from "./helpers";
 
 const backend = vi.hoisted(() => ({ current: null as unknown as TestBackend }));
+const deferred = vi.hoisted(() => ({ tasks: [] as Array<() => Promise<void>> }));
+
+// after() runs work once the response is sent; here the tests run it explicitly.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => Promise<void>) => {
+    deferred.tasks.push(task);
+  },
+}));
+
+async function runDeferred() {
+  const tasks = deferred.tasks.splice(0);
+  for (const task of tasks) await task();
+}
 
 vi.mock("convex/browser", () => ({
   ConvexHttpClient: class {
@@ -40,6 +54,7 @@ const signup = (overrides: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
+  deferred.tasks.length = 0;
   backend.current = newBackend();
   vi.stubEnv("CONVEX_URL", "https://dev-example.convex.cloud");
   vi.stubEnv("CONVEX_SERVER_SECRET", SECRET);
@@ -63,8 +78,25 @@ describe("POST /api/newsletter/subscribe", () => {
     }
     expect(new Set(answers.map(({ status, body }) => `${status} ${body}`)).size).toBe(1);
     expect(answers[0].status).toBe(202);
-    expect(answers.every(({ elapsed }) => elapsed >= 850)).toBe(true);
+    expect(answers.every(({ elapsed }) => elapsed >= 550)).toBe(true);
     expect(await subscriberByEmail(backend.current, "person@example.com")).toMatchObject({ status: "pending", season: "clear-spring" });
+
+    // The provider is only called after the responses were sent.
+    const mock = resolveNewsletterProvider().provider as ReturnType<typeof import("@/lib/newsletter/provider").createMockProvider>;
+    expect(mock.contacts.size).toBe(0);
+    expect(deferred.tasks).toHaveLength(3);
+    await runDeferred();
+    expect(mock.contacts.has("person@example.com")).toBe(true);
+  });
+
+  it("answers the same when the provider is down (the failure happens after the response)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const mock = resolveNewsletterProvider().provider as ReturnType<typeof import("@/lib/newsletter/provider").createMockProvider>;
+    mock.setFailing(true);
+    const response = await subscribe(post("/api/newsletter/subscribe", signup()));
+    expect(response.status).toBe(202);
+    await runDeferred();
+    expect(await subscriberByEmail(backend.current, "person@example.com")).toMatchObject({ providerConfirmationPending: true });
   });
 
   it("stores only hashed client keys, never IP addresses", async () => {
@@ -142,6 +174,7 @@ describe("POST /api/newsletter/webhook", () => {
   it("confirms and unsubscribes from the provider's state, not the payload", async () => {
     const auth = { authorization: `Bearer ${WEBHOOK_TOKEN}` };
     await subscribe(post("/api/newsletter/subscribe", signup()));
+    await runDeferred();
     const mock = resolveNewsletterProvider().provider as ReturnType<typeof import("@/lib/newsletter/provider").createMockProvider>;
 
     await webhook(post("/api/newsletter/webhook", { event: "list_addition", email: "person@example.com" }, auth));
@@ -159,13 +192,26 @@ describe("POST /api/newsletter/webhook", () => {
 
   it("asks the provider to retry (503) when processing fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+    await subscribe(post("/api/newsletter/subscribe", signup()));
+    await runDeferred();
     const mock = resolveNewsletterProvider().provider as ReturnType<typeof import("@/lib/newsletter/provider").createMockProvider>;
     mock.setFailing(true);
     const response = await webhook(
-      post("/api/newsletter/webhook", { event: "unsubscribe", email: "a@example.com" }, { authorization: `Bearer ${WEBHOOK_TOKEN}` }),
+      post("/api/newsletter/webhook", { event: "unsubscribe", email: "person@example.com" }, { authorization: `Bearer ${WEBHOOK_TOKEN}` }),
     );
     expect(response.status).toBe(503);
   });
+
+  it("acknowledges events for unknown addresses without calling the provider", async () => {
+    const mock = resolveNewsletterProvider().provider as ReturnType<typeof import("@/lib/newsletter/provider").createMockProvider>;
+    const lookups = vi.spyOn(mock, "getContact");
+    const response = await webhook(
+      post("/api/newsletter/webhook", { event: "unsubscribe", email: "stranger@example.com" }, { authorization: `Bearer ${WEBHOOK_TOKEN}` }),
+    );
+    expect(response.status).toBe(200);
+    expect(lookups).not.toHaveBeenCalled();
+  });
+
 });
 
 describe("POST /api/newsletter/preferences", () => {
@@ -177,13 +223,18 @@ describe("POST /api/newsletter/preferences", () => {
     expect(await malformed.text()).toBe(await unknown.text());
   });
 
-  it("views and changes preferences with a valid token", async () => {
+  it("views and changes preferences with the token issued after confirmation", async () => {
     await subscribe(post("/api/newsletter/subscribe", signup()));
+    await runDeferred();
     const mock = resolveNewsletterProvider().provider as ReturnType<typeof import("@/lib/newsletter/provider").createMockProvider>;
-    const token = mock.contacts.get("person@example.com")!.preferenceToken;
+    mock.confirm("person@example.com");
+    await webhook(
+      post("/api/newsletter/webhook", { event: "list_addition", email: "person@example.com" }, { authorization: `Bearer ${WEBHOOK_TOKEN}` }),
+    );
+    const token = mock.contacts.get("person@example.com")!.attributes.preferenceToken!;
 
     const view = await preferences(post("/api/newsletter/preferences", { token, action: "view" }));
-    expect(await view.json()).toEqual({ maskedEmail: "p•••••@example.com", season: "clear-spring", status: "pending" });
+    expect(await view.json()).toEqual({ maskedEmail: "p•••••@example.com", season: "clear-spring", status: "subscribed" });
 
     const update = await preferences(post("/api/newsletter/preferences", { token, action: "update-season", season: "unknown" }));
     expect(update.status).toBe(200);
@@ -198,6 +249,6 @@ describe("POST /api/newsletter/reconcile", () => {
       (await reconcileRoute(post("/api/newsletter/reconcile", {}, { authorization: `Bearer ${WEBHOOK_TOKEN}` }))).status,
     ).toBe(401);
     const response = await reconcileRoute(post("/api/newsletter/reconcile", {}, { authorization: `Bearer ${RECONCILE_TOKEN}` }));
-    expect(await response.json()).toEqual({ unsubscribes: 0, confirmations: 0, failures: 0 });
+    expect(await response.json()).toEqual({ unsubscribes: 0, confirmations: 0, attributes: 0, swept: 0, failures: 0 });
   });
 });

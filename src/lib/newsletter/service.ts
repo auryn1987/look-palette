@@ -55,20 +55,43 @@ export function parseSignup(body: unknown): { ok: true; value: SignupInput } | {
   return { ok: true, value: { email: normalized, season, source, consentTextVersion } };
 }
 
+/**
+ * The rate-limit key for a client: an HMAC of its IP, never the IP itself.
+ * IPv6 addresses are keyed by their /64 prefix, since one connection usually
+ * controls a whole /64 and could otherwise rotate past any per-address limit.
+ */
 export function clientKey(serverSecret: string, clientIp: string) {
-  return hmacHex(serverSecret, `client:${clientIp}`);
+  return hmacHex(serverSecret, `client:${rateLimitSubject(clientIp)}`);
 }
 
-export type SignupResult = { kind: "accepted" } | { kind: "rate-limited" };
+export function rateLimitSubject(ip: string) {
+  const address = ip.trim().toLowerCase();
+  if (!address.includes(":")) return address;
+  const [head, tail = ""] = address.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = address.includes("::")
+    ? [...left, ...Array(Math.max(8 - left.length - right.length, 0)).fill("0"), ...right]
+    : left;
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.replace(/^0+(?=.)/, "") || "0")
+    .join(":")}::/64`;
+}
+
+export type SignupResult =
+  | { kind: "accepted"; followUp?: () => Promise<void> }
+  | { kind: "rate-limited" };
 
 /**
- * Records the signup and, when appropriate, asks the provider for a
- * confirmation email. "accepted" is returned whether the address was new,
- * pending, already subscribed, unsubscribed or suppressed, and whether or not
- * the provider call worked (a failed request is retried by reconciliation).
+ * Records the signup. "accepted" is returned whether the address was new,
+ * pending, already subscribed, unsubscribed or suppressed. When a
+ * confirmation email is due, `followUp` asks the provider for it: the route
+ * runs it after responding (`after()`), so neither its latency nor its
+ * failure shows in the response. A failed request is retried by the
+ * reconciliation job.
  */
 export async function signUp(deps: NewsletterDeps, input: SignupInput, clientIp: string): Promise<SignupResult> {
-  const preferenceToken = randomToken();
   const result = await deps.backend.mutation(api.newsletter.requestSignup, {
     serverSecret: deps.serverSecret,
     clientKey: await clientKey(deps.serverSecret, clientIp),
@@ -77,26 +100,37 @@ export async function signUp(deps: NewsletterDeps, input: SignupInput, clientIp:
     source: input.source,
     consent: true,
     consentTextVersion: input.consentTextVersion,
-    preferenceTokenHash: await sha256Hex(preferenceToken),
   });
 
   if (result.outcome === "rate-limited") return { kind: "rate-limited" };
-  if (!result.send) return { kind: "accepted" };
+  const send = result.send;
+  if (!send) return { kind: "accepted" };
+  return {
+    kind: "accepted",
+    followUp: async () => {
+      await requestConfirmation(deps, send);
+    },
+  };
+}
 
+async function requestConfirmation(
+  deps: NewsletterDeps,
+  send: { subscriberId: string; email: string; season: NewsletterSeason; confirmationNonce: string },
+) {
   let delivered = true;
   try {
-    await deps.provider.requestConfirmation({ ...result.send, preferenceToken });
+    await deps.provider.requestConfirmation(send);
   } catch (error) {
     delivered = false;
     logProviderError("Newsletter confirmation request failed:", error);
   }
   await deps.backend.mutation(api.newsletter.recordConfirmationRequest, {
     serverSecret: deps.serverSecret,
-    subscriberId: result.send.subscriberId,
+    subscriberId: send.subscriberId,
     provider: deps.provider.name,
     delivered,
   });
-  return { kind: "accepted" };
+  return delivered;
 }
 
 type BlockHint = Extract<ProviderObservation, { kind: "contact" }>["blockReason"];
@@ -104,11 +138,21 @@ type BlockHint = Extract<ProviderObservation, { kind: "contact" }>["blockReason"
 /**
  * Brings one address in line with the provider. The provider's state is read
  * from its API; a webhook only says which address to look at (and, for a
- * blocked contact, why). Opt-outs the provider hasn't received yet are pushed.
+ * blocked contact, why). Opt-outs the provider hasn't received yet are pushed,
+ * and a new confirmation gets its preferences token and consent marker.
  */
 export async function reconcileAddress(deps: NewsletterDeps, email: string, hint?: BlockHint) {
+  // Unknown addresses cost no provider call (webhooks with a leaked token
+  // can't spend the provider's API quota). The ticket's version detects a
+  // status change during the read.
+  const ticket = await deps.backend.query(api.newsletter.providerReadTicket, {
+    serverSecret: deps.serverSecret,
+    email,
+  });
+  if (!ticket) return "unknown" as const;
+
   let observation = await deps.provider.getContact(email);
-  if (observation.kind === "contact" && observation.blocked && hint) {
+  if (observation.kind === "contact" && observation.blocked && hint && !observation.blockReason) {
     observation = { ...observation, blockReason: hint };
   }
 
@@ -116,13 +160,50 @@ export async function reconcileAddress(deps: NewsletterDeps, email: string, hint
     serverSecret: deps.serverSecret,
     email,
     provider: deps.provider.name,
+    statusVersion: ticket.statusVersion,
     observation,
   });
 
   if (outcome.change === "push-unsubscribe" && outcome.subscriberId) {
     await pushUnsubscribe(deps, { email, subscriberId: outcome.subscriberId });
   }
+  if (outcome.change === "confirm" && outcome.subscriberId) {
+    await issueTokenAndSync(deps, outcome.subscriberId);
+  }
   return outcome.change;
+}
+
+/**
+ * New preferences token (hash stored, plaintext only sent to the provider)
+ * plus the attributes campaigns rely on. If the provider call fails, the
+ * record stays flagged and the reconciliation job issues a fresh token.
+ */
+async function issueTokenAndSync(deps: NewsletterDeps, subscriberId: string) {
+  const preferenceToken = randomToken();
+  const preferenceTokenHash = await sha256Hex(preferenceToken);
+  const target = await deps.backend.mutation(api.newsletter.issuePreferenceToken, {
+    serverSecret: deps.serverSecret,
+    subscriberId,
+    preferenceTokenHash,
+  });
+  if (!target) return false;
+  try {
+    await deps.provider.updateAttributes(target.email, {
+      season: target.season,
+      subscriberId: target.subscriberId,
+      preferenceToken,
+      consent: "confirmed",
+    });
+  } catch (error) {
+    logProviderError("Newsletter attribute sync failed:", error);
+    return false;
+  }
+  await deps.backend.mutation(api.newsletter.recordAttributesSynced, {
+    serverSecret: deps.serverSecret,
+    subscriberId,
+    preferenceTokenHash,
+  });
+  return true;
 }
 
 async function pushUnsubscribe(deps: NewsletterDeps, target: { email: string; subscriberId: string }) {
@@ -175,52 +256,61 @@ export function parseBrevoWebhook(body: unknown, maxEvents = 50): WebhookEvent[]
   return [...events.values()];
 }
 
+/** Reconciles each address; unknown ones are skipped without a provider call. */
 export async function handleWebhookEvents(deps: NewsletterDeps, events: WebhookEvent[]) {
+  let reconciled = 0;
   for (const event of events) {
-    await reconcileAddress(deps, event.email, event.hint);
+    if ((await reconcileAddress(deps, event.email, event.hint)) !== "unknown") reconciled += 1;
   }
+  return reconciled;
 }
 
+/** How many records the scheduled job re-reads from the provider per run. */
+export const SWEEP_SIZE = 25;
+
 /**
- * Retries provider work that failed earlier: opt-outs not yet pushed and
- * confirmation emails not yet requested. Intended for a scheduled job.
+ * The scheduled reconciliation job: pushes opt-outs the provider hasn't
+ * received, re-sends confirmation emails that failed, issues tokens that
+ * didn't reach the provider, and re-reads the least recently checked records
+ * so a missed webhook is caught within a few runs.
  */
-export async function retryPendingProviderWork(deps: NewsletterDeps) {
-  const work = await deps.backend.query(api.newsletter.pendingProviderWork, { serverSecret: deps.serverSecret });
+export async function retryPendingProviderWork(deps: NewsletterDeps, sweep = SWEEP_SIZE) {
+  const work = await deps.backend.query(api.newsletter.pendingProviderWork, {
+    serverSecret: deps.serverSecret,
+    sweep,
+  });
   let failures = 0;
+  const attempt = async (label: string, task: () => Promise<boolean | void>) => {
+    try {
+      if ((await task()) === false) failures += 1;
+    } catch (error) {
+      failures += 1;
+      logProviderError(label, error);
+    }
+  };
 
   for (const target of work.unsubscribes) {
-    try {
-      await pushUnsubscribe(deps, target);
-    } catch (error) {
-      failures += 1;
-      logProviderError("Newsletter unsubscribe retry failed:", error);
-    }
+    await attempt("Newsletter unsubscribe retry failed:", () => pushUnsubscribe(deps, target));
   }
-
   for (const target of work.confirmations) {
-    // A fresh token: the earlier one was never delivered.
-    const preferenceToken = randomToken();
-    try {
-      await deps.backend.mutation(api.newsletter.rotatePreferenceToken, {
-        serverSecret: deps.serverSecret,
-        subscriberId: target.subscriberId,
-        preferenceTokenHash: await sha256Hex(preferenceToken),
-      });
-      await deps.provider.requestConfirmation({ ...target, preferenceToken });
-      await deps.backend.mutation(api.newsletter.recordConfirmationRequest, {
-        serverSecret: deps.serverSecret,
-        subscriberId: target.subscriberId,
-        provider: deps.provider.name,
-        delivered: true,
-      });
-    } catch (error) {
-      failures += 1;
-      logProviderError("Newsletter confirmation retry failed:", error);
-    }
+    await attempt("Newsletter confirmation retry failed:", () => requestConfirmation(deps, target));
+  }
+  for (const target of work.attributes) {
+    await attempt("Newsletter attribute retry failed:", () => issueTokenAndSync(deps, target.subscriberId));
+  }
+  for (const target of work.sweep) {
+    await attempt("Newsletter sweep failed:", async () => {
+      await reconcileAddress(deps, target.email);
+    });
   }
 
-  return { unsubscribes: work.unsubscribes.length, confirmations: work.confirmations.length, failures };
+  return {
+    unsubscribes: work.unsubscribes.length,
+    confirmations: work.confirmations.length,
+    attributes: work.attributes.length,
+    swept: work.sweep.length,
+    failures,
+  };
 }
 
 export type PreferencesAction =
@@ -270,7 +360,7 @@ export async function managePreferences(
     if (result.outcome !== "updated") return { kind: result.outcome };
     if (result.sync) {
       try {
-        await deps.provider.updateSeason({ email: result.sync.email, season: result.sync.season });
+        await deps.provider.updateAttributes(result.sync.email, { season: result.sync.season });
       } catch (error) {
         // Look Palette's record is the source of truth for the season; the
         // next update or a manual resync corrects the provider copy.

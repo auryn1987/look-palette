@@ -22,7 +22,6 @@ export function signupArgs(overrides: Partial<{
   season: NewsletterSeason;
   source: string;
   clientKey: string;
-  preferenceTokenHash: string;
   serverSecret: string;
   consentTextVersion: string;
 }> = {}) {
@@ -34,7 +33,6 @@ export function signupArgs(overrides: Partial<{
     source: "newsletter-page",
     consent: true as const,
     consentTextVersion: NEWSLETTER_CONSENT.version,
-    preferenceTokenHash: TOKEN_HASH,
     ...overrides,
   };
 }

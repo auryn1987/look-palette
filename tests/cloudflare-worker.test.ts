@@ -47,3 +47,22 @@ describe("Cloudflare response policy", () => {
     expect(res.headers.get("location")).toBe("/about");
   });
 });
+
+describe("scheduled newsletter reconciliation", () => {
+  it("calls the reconcile route with the bearer token, and does nothing without one", async () => {
+    const { reconcileRequest } = await import("../worker/scheduled");
+    const token = "r".repeat(48);
+    const request = reconcileRequest({ NEWSLETTER_RECONCILE_TOKEN: token })!;
+    expect(request.method).toBe("POST");
+    expect(new URL(request.url).pathname).toBe("/api/newsletter/reconcile");
+    expect(request.headers.get("authorization")).toBe(`Bearer ${token}`);
+    expect(request.headers.get("content-type")).toBe("application/json");
+    expect(reconcileRequest({})).toBeNull();
+    expect(reconcileRequest({ NEWSLETTER_RECONCILE_TOKEN: "short" })).toBeNull();
+  });
+
+  it("has no Cron Trigger configured before the newsletter launches", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync(new URL("../cloudflare.config.ts", import.meta.url), "utf8")).not.toMatch(/crons|scheduled/i);
+  });
+});

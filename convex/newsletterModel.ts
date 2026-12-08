@@ -72,8 +72,11 @@ export const NEWSLETTER_CONSENT = {
     "I can unsubscribe at any time.",
 } as const;
 
-/** Re-sending the confirmation email is limited per address. */
-export const CONFIRMATION_RESEND_LIMIT = { max: 3, windowMs: 60 * 60 * 1000 };
+/**
+ * Confirmation emails per address. Anyone can type any address into the form,
+ * so this bounds how many emails a stranger can trigger to one inbox.
+ */
+export const CONFIRMATION_RESEND_LIMIT = { max: 3, windowMs: 24 * 60 * 60 * 1000 };
 
 export type SignupDecision =
   /** Create the record and send a confirmation email. */
@@ -126,6 +129,11 @@ export type ProviderObservation =
       providerSubscriberId: string;
       /** On the newsletter list and not blocked: the provider will email them. */
       active: boolean;
+      /**
+       * The nonce from the confirmation email the person clicked (stored by the
+       * provider's double opt-in). Proof that this person confirmed this request.
+       */
+      confirmationNonce?: string;
       /** Blocked for marketing email by the provider (unsubscribe, complaint, bounce). */
       blocked: boolean;
       blockReason?: Exclude<SuppressionReason, "provider_removed">;
@@ -154,7 +162,7 @@ const hardSuppressions: ReadonlySet<SuppressionReason> = new Set([
  * both directions; opt-ins flow only from a confirmation of a pending signup.
  */
 export function reconcile(
-  local: { status: SubscriberStatus },
+  local: { status: SubscriberStatus; confirmationNonce?: string },
   observed: ProviderObservation,
 ): ReconcileOutcome {
   if (local.status === "suppressed") return { change: "none" };
@@ -177,7 +185,14 @@ export function reconcile(
   }
 
   if (observed.active) {
-    if (local.status === "pending") return { change: "confirm" };
+    if (local.status === "pending") {
+      // Only our own double opt-in counts: the contact must carry the nonce
+      // of the latest confirmation request. A contact made active any other
+      // way (imported or added by hand in the provider) is not a confirmation.
+      const confirmed =
+        Boolean(local.confirmationNonce) && observed.confirmationNonce === local.confirmationNonce;
+      return confirmed ? { change: "confirm" } : { change: "none" };
+    }
     if (local.status === "unsubscribed") return { change: "push-unsubscribe" };
     return { change: "none" };
   }

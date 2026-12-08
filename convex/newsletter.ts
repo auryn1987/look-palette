@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
-import { type MutationCtx, mutation, query } from "./_generated/server";
+import { type MutationCtx, type QueryCtx, internalMutation, mutation, query } from "./_generated/server";
 import {
   NEWSLETTER_CONSENT,
   type ProviderObservation,
@@ -45,6 +45,9 @@ export const RATE_LIMITS = {
   preferencesPerClient: { max: 20, windowMs: 15 * 60 * 1000 },
 } as const;
 
+/** Rate-limit rows older than this are deleted (longest window above, plus margin). */
+export const RATE_LIMIT_RETENTION_MS = 2 * 60 * 60 * 1000;
+
 /** Fixed-window counter. Returns false when the limit is already reached. */
 async function consume(
   ctx: MutationCtx,
@@ -80,18 +83,29 @@ function requireTokenHash(tokenHash: string) {
   if (!/^[a-f0-9]{64}$/.test(tokenHash)) throw new ConvexError("Invalid request.");
 }
 
-async function bySubscriberEmail(ctx: MutationCtx, email: string) {
+async function byEmail(ctx: QueryCtx, email: string) {
   return ctx.db
     .query("subscribers")
     .withIndex("by_email", (q) => q.eq("email", email))
     .unique();
 }
 
-async function byTokenHash(ctx: MutationCtx, tokenHash: string) {
+async function bySubscriberId(ctx: QueryCtx, subscriberId: string) {
+  return ctx.db
+    .query("subscribers")
+    .withIndex("by_subscriber_id", (q) => q.eq("subscriberId", subscriberId))
+    .unique();
+}
+
+async function byTokenHash(ctx: QueryCtx, tokenHash: string) {
   return ctx.db
     .query("subscribers")
     .withIndex("by_preference_token", (q) => q.eq("preferenceTokenHash", tokenHash))
     .unique();
+}
+
+function nextVersion(subscriber: Doc<"subscribers">) {
+  return (subscriber.statusVersion ?? 0) + 1;
 }
 
 async function setOptOut(
@@ -106,8 +120,10 @@ async function setOptOut(
   await ctx.db.patch(subscriber._id, {
     status,
     statusChangedAt: now,
+    statusVersion: nextVersion(subscriber),
     suppressionReason: reason,
     providerConfirmationPending: undefined,
+    providerAttributesPending: undefined,
     updatedAt: now,
     ...extra,
   });
@@ -135,12 +151,10 @@ export const requestSignup = mutation({
     source: v.string(),
     consent: v.literal(true),
     consentTextVersion: v.string(),
-    preferenceTokenHash: v.string(),
   },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
     requireClientKey(args.clientKey);
-    requireTokenHash(args.preferenceTokenHash);
     const email = normalizeEmail(args.email);
     if (email.length > 254) throw new ConvexError("Invalid email format.");
     if (!isSignupSource(args.source)) throw new ConvexError("Invalid signup source.");
@@ -156,7 +170,7 @@ export const requestSignup = mutation({
       return { outcome: "rate-limited" as const };
     }
 
-    const existing = await bySubscriberEmail(ctx, email);
+    const existing = await byEmail(ctx, email);
     const decision = decideSignup(existing, now);
     if (decision.action === "ignore") return { outcome: "accepted" as const, send: null };
 
@@ -169,33 +183,45 @@ export const requestSignup = mutation({
     };
 
     let subscriberId: string;
+    let confirmationNonce: string;
     if (!existing) {
       subscriberId = `sub_${crypto.randomUUID()}`;
+      confirmationNonce = crypto.randomUUID();
       await ctx.db.insert("subscribers", {
         subscriberId,
         email,
         season: args.season,
         status: "pending",
         statusChangedAt: now,
+        statusVersion: 1,
         ...consent,
         confirmationRequests: [now],
-        preferenceTokenHash: args.preferenceTokenHash,
+        confirmationNonce,
         providerConfirmationPending: true,
         updatedAt: now,
       });
     } else {
-      // Pending or unsubscribed: a new consent request. Until it is confirmed
-      // the person is not emailable, whatever their earlier state.
+      // Pending: a re-send, with the same nonce, so whichever confirmation
+      // email the person clicks counts. Unsubscribed: a new consent episode,
+      // with a new nonce, and the old preferences link stops working. Either
+      // way the person is not emailable until they confirm.
       subscriberId = existing.subscriberId;
+      confirmationNonce =
+        existing.status === "pending" && existing.confirmationNonce
+          ? existing.confirmationNonce
+          : crypto.randomUUID();
       await ctx.db.patch(existing._id, {
         season: args.season,
         status: "pending",
         statusChangedAt: now,
+        statusVersion: nextVersion(existing),
         suppressionReason: undefined,
         ...consent,
         confirmationRequests: [...recentRequests(existing.confirmationRequests, now), now],
-        preferenceTokenHash: args.preferenceTokenHash,
+        confirmationNonce,
+        preferenceTokenHash: existing.status === "pending" ? existing.preferenceTokenHash : undefined,
         providerConfirmationPending: true,
+        providerUnsubscribePending: undefined,
         updatedAt: now,
       });
     }
@@ -212,7 +238,7 @@ export const requestSignup = mutation({
 
     return {
       outcome: "accepted" as const,
-      send: { subscriberId, email, season: args.season },
+      send: { subscriberId, email, season: args.season, confirmationNonce },
     };
   },
 });
@@ -227,10 +253,7 @@ export const recordConfirmationRequest = mutation({
   },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
-    const subscriber = await ctx.db
-      .query("subscribers")
-      .withIndex("by_subscriber_id", (q) => q.eq("subscriberId", args.subscriberId))
-      .unique();
+    const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || subscriber.status !== "pending") return;
     await ctx.db.patch(subscriber._id, {
       provider: args.provider,
@@ -247,6 +270,7 @@ const observationValidator = v.union(
     providerSubscriberId: v.string(),
     active: v.boolean(),
     blocked: v.boolean(),
+    confirmationNonce: v.optional(v.string()),
     blockReason: v.optional(
       v.union(
         v.literal("unsubscribed"),
@@ -259,44 +283,71 @@ const observationValidator = v.union(
 );
 
 /**
- * Applies the provider's current state of one contact, as read from the
- * provider API. Addresses we don't know are ignored: the provider never
- * creates Look Palette subscribers.
+ * Taken before reading the provider: null for addresses Look Palette doesn't
+ * know (nothing to reconcile, so no provider call), otherwise the status
+ * version the read will be checked against.
+ */
+export const providerReadTicket = query({
+  args: { serverSecret, email: v.string() },
+  handler: async (ctx, args) => {
+    requireServer(args.serverSecret);
+    const subscriber = await byEmail(ctx, normalizeEmail(args.email));
+    return subscriber ? { statusVersion: subscriber.statusVersion ?? 0 } : null;
+  },
+});
+
+/**
+ * Applies the provider's state of one contact, as read from the provider API
+ * after taking a `providerReadTicket`. Addresses we don't know are ignored:
+ * the provider never creates Look Palette subscribers.
  */
 export const applyProviderObservation = mutation({
   args: {
     serverSecret,
     email: v.string(),
     provider: v.string(),
+    statusVersion: v.number(),
     observation: observationValidator,
   },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
     const email = normalizeEmail(args.email);
-    const subscriber = await bySubscriberEmail(ctx, email);
+    const subscriber = await byEmail(ctx, email);
     if (!subscriber) return { change: "unknown" as const };
+
+    const now = Date.now();
+    // The status changed while the provider was being read (for example two
+    // webhooks processed concurrently, or a signup or opt-out in between).
+    // The read may describe an older state; applying it could undo a newer
+    // confirmation or opt-out, so it is skipped. The next webhook or sweep
+    // reads again.
+    if ((subscriber.statusVersion ?? 0) !== args.statusVersion) {
+      return { change: "stale" as const, subscriberId: subscriber.subscriberId };
+    }
 
     const observation = args.observation as ProviderObservation;
     const outcome = reconcile(subscriber, observation);
-    const now = Date.now();
-    const providerFields =
-      observation.kind === "contact"
+    const providerFields = {
+      providerCheckedAt: now,
+      ...(observation.kind === "contact"
         ? { provider: args.provider, providerSubscriberId: observation.providerSubscriberId }
-        : {};
+        : {}),
+    };
 
     switch (outcome.change) {
       case "none":
-        if (observation.kind === "contact" && subscriber.providerSubscriberId !== observation.providerSubscriberId) {
-          await ctx.db.patch(subscriber._id, { ...providerFields, updatedAt: now });
-        }
+        await ctx.db.patch(subscriber._id, providerFields);
         break;
       case "confirm":
         await ctx.db.patch(subscriber._id, {
           ...providerFields,
           status: "subscribed",
           statusChangedAt: now,
+          statusVersion: nextVersion(subscriber),
           consentConfirmedAt: now,
           providerConfirmationPending: undefined,
+          // The preferences token and consent attributes are issued next.
+          providerAttributesPending: true,
           updatedAt: now,
         });
         await ctx.db.insert("subscriberEvents", {
@@ -306,6 +357,7 @@ export const applyProviderObservation = mutation({
           source: "provider",
           purpose: "newsletter",
           consentTextVersion: subscriber.consentTextVersion,
+          evidence: "doi-nonce",
         });
         break;
       case "unsubscribe":
@@ -323,18 +375,35 @@ export const applyProviderObservation = mutation({
   },
 });
 
-/** New "manage preferences" token for a pending signup whose email is being re-sent. */
-export const rotatePreferenceToken = mutation({
+/**
+ * Sets a new "manage preferences" token (only its hash is stored) for a
+ * confirmed subscriber, and returns what the provider needs to receive.
+ */
+export const issuePreferenceToken = mutation({
   args: { serverSecret, subscriberId: v.string(), preferenceTokenHash: v.string() },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
     requireTokenHash(args.preferenceTokenHash);
-    const subscriber = await ctx.db
-      .query("subscribers")
-      .withIndex("by_subscriber_id", (q) => q.eq("subscriberId", args.subscriberId))
-      .unique();
-    if (!subscriber || subscriber.status !== "pending") throw new ConvexError("Not pending.");
-    await ctx.db.patch(subscriber._id, { preferenceTokenHash: args.preferenceTokenHash, updatedAt: Date.now() });
+    const subscriber = await bySubscriberId(ctx, args.subscriberId);
+    if (!subscriber || subscriber.status !== "subscribed") return null;
+    await ctx.db.patch(subscriber._id, {
+      preferenceTokenHash: args.preferenceTokenHash,
+      providerAttributesPending: true,
+      updatedAt: Date.now(),
+    });
+    return { email: subscriber.email, season: subscriber.season, subscriberId: subscriber.subscriberId };
+  },
+});
+
+/** The provider has the token and consent attributes. */
+export const recordAttributesSynced = mutation({
+  args: { serverSecret, subscriberId: v.string(), preferenceTokenHash: v.string() },
+  handler: async (ctx, args) => {
+    requireServer(args.serverSecret);
+    const subscriber = await bySubscriberId(ctx, args.subscriberId);
+    // Only if no newer token was issued meanwhile.
+    if (!subscriber || subscriber.preferenceTokenHash !== args.preferenceTokenHash) return;
+    await ctx.db.patch(subscriber._id, { providerAttributesPending: undefined, updatedAt: Date.now() });
   },
 });
 
@@ -343,34 +412,69 @@ export const recordProviderUnsubscribed = mutation({
   args: { serverSecret, subscriberId: v.string() },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
-    const subscriber = await ctx.db
-      .query("subscribers")
-      .withIndex("by_subscriber_id", (q) => q.eq("subscriberId", args.subscriberId))
-      .unique();
+    const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || !subscriber.providerUnsubscribePending) return;
     await ctx.db.patch(subscriber._id, { providerUnsubscribePending: undefined, updatedAt: Date.now() });
   },
 });
 
-/** Work the provider still has to be told about, for the reconciliation job. */
+/** Work for the scheduled reconciliation job (docs/NEWSLETTER.md, "Reconciliation"). */
 export const pendingProviderWork = query({
-  args: { serverSecret, limit: v.optional(v.number()) },
+  args: { serverSecret, limit: v.optional(v.number()), sweep: v.optional(v.number()) },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
     const limit = Math.min(Math.max(args.limit ?? 50, 1), 100);
-    const unsubscribes = await ctx.db
-      .query("subscribers")
-      .withIndex("by_unsubscribe_pending", (q) => q.eq("providerUnsubscribePending", true))
-      .take(limit);
-    const confirmations = await ctx.db
-      .query("subscribers")
-      .withIndex("by_confirmation_pending", (q) => q.eq("providerConfirmationPending", true))
-      .take(limit);
+    const sweepSize = Math.min(Math.max(args.sweep ?? 0, 0), 100);
+    const flagged = (index: "by_unsubscribe_pending" | "by_confirmation_pending" | "by_attributes_pending") =>
+      ctx.db
+        .query("subscribers")
+        .withIndex(index, (q) =>
+          q.eq(
+            index === "by_unsubscribe_pending"
+              ? "providerUnsubscribePending"
+              : index === "by_confirmation_pending"
+                ? "providerConfirmationPending"
+                : "providerAttributesPending",
+            true,
+          ),
+        )
+        .take(limit);
+
+    const [unsubscribes, confirmations, attributes] = await Promise.all([
+      flagged("by_unsubscribe_pending"),
+      flagged("by_confirmation_pending"),
+      flagged("by_attributes_pending"),
+    ]);
+
+    // The records the provider was checked for longest ago (never-checked
+    // first), excluding suppressed ones, which never change again.
+    const sweep =
+      sweepSize === 0
+        ? []
+        : (
+            await ctx.db
+              .query("subscribers")
+              .withIndex("by_provider_checked")
+              .order("asc")
+              .take(sweepSize * 2)
+          )
+            .filter((subscriber) => subscriber.status !== "suppressed")
+            .slice(0, sweepSize);
+
     return {
       unsubscribes: unsubscribes.map(({ subscriberId, email }) => ({ subscriberId, email })),
       confirmations: confirmations
-        .filter((subscriber) => subscriber.status === "pending")
-        .map(({ subscriberId, email, season }) => ({ subscriberId, email, season })),
+        .filter((subscriber) => subscriber.status === "pending" && subscriber.confirmationNonce)
+        .map(({ subscriberId, email, season, confirmationNonce }) => ({
+          subscriberId,
+          email,
+          season,
+          confirmationNonce: confirmationNonce!,
+        })),
+      attributes: attributes
+        .filter((subscriber) => subscriber.status === "subscribed")
+        .map(({ subscriberId }) => ({ subscriberId })),
+      sweep: sweep.map(({ email }) => ({ email })),
     };
   },
 });
@@ -381,10 +485,7 @@ export const preferencesByToken = query({
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
     requireTokenHash(args.tokenHash);
-    const subscriber = await ctx.db
-      .query("subscribers")
-      .withIndex("by_preference_token", (q) => q.eq("preferenceTokenHash", args.tokenHash))
-      .unique();
+    const subscriber = await byTokenHash(ctx, args.tokenHash);
     if (!subscriber) return null;
     return {
       maskedEmail: maskEmail(subscriber.email),
@@ -396,8 +497,8 @@ export const preferencesByToken = query({
 
 /**
  * Season change from a "manage preferences" link. The token proves the person
- * received our email, so this is the only unauthenticated way to change a
- * confirmed subscriber's season.
+ * received a newsletter email, so this is the only unauthenticated way to
+ * change a confirmed subscriber's season.
  */
 export const updateSeasonByToken = mutation({
   args: { serverSecret, clientKey: v.string(), tokenHash: v.string(), season: seasonValidator },
@@ -410,9 +511,7 @@ export const updateSeasonByToken = mutation({
       return { outcome: "rate-limited" as const };
     }
     const subscriber = await byTokenHash(ctx, args.tokenHash);
-    if (!subscriber || (subscriber.status !== "subscribed" && subscriber.status !== "pending")) {
-      return { outcome: "not-found" as const };
-    }
+    if (!subscriber || subscriber.status !== "subscribed") return { outcome: "not-found" as const };
     if (subscriber.season !== args.season) {
       await ctx.db.patch(subscriber._id, { season: args.season, updatedAt: now });
       await ctx.db.insert("subscriberEvents", {
@@ -426,11 +525,7 @@ export const updateSeasonByToken = mutation({
     return {
       outcome: "updated" as const,
       status: subscriber.status,
-      // Only a confirmed subscriber's attributes are synced to the provider.
-      sync:
-        subscriber.status === "subscribed"
-          ? { email: subscriber.email, subscriberId: subscriber.subscriberId, season: args.season }
-          : null,
+      sync: { email: subscriber.email, subscriberId: subscriber.subscriberId, season: args.season },
     };
   },
 });
@@ -451,13 +546,12 @@ export const unsubscribeByToken = mutation({
     if (subscriber.status === "unsubscribed" || subscriber.status === "suppressed") {
       return { outcome: "unsubscribed" as const, push: null };
     }
-    const wasKnownToProvider = subscriber.status === "subscribed";
     await setOptOut(ctx, subscriber, "unsubscribed", "unsubscribed", "preferences-page", now, {
-      providerUnsubscribePending: wasKnownToProvider ? true : undefined,
+      providerUnsubscribePending: true,
     });
     return {
       outcome: "unsubscribed" as const,
-      push: wasKnownToProvider ? { email: subscriber.email, subscriberId: subscriber.subscriberId } : null,
+      push: { email: subscriber.email, subscriberId: subscriber.subscriberId },
     };
   },
 });
@@ -481,7 +575,7 @@ export const linkAppAccount = mutation({
     const appAccountId = args.appAccountId.trim();
     if (!appAccountId || appAccountId.length > 128) throw new ConvexError("Invalid account id.");
 
-    const subscriber = await bySubscriberEmail(ctx, email);
+    const subscriber = await byEmail(ctx, email);
     if (!subscriber) return { outcome: "no-subscriber" as const };
     if (subscriber.appAccountId === appAccountId) return { outcome: "already-linked" as const };
     if (subscriber.appAccountId) return { outcome: "conflict" as const };
@@ -501,5 +595,19 @@ export const linkAppAccount = mutation({
       source: "app",
     });
     return { outcome: "linked" as const, subscriberId: subscriber.subscriberId };
+  },
+});
+
+/** Deletes rate-limit rows whose window ended long ago (hourly, convex/crons.ts). */
+export const purgeExpiredRateLimits = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const cutoff = Date.now() - RATE_LIMIT_RETENTION_MS;
+    const expired = await ctx.db
+      .query("rateLimits")
+      .withIndex("by_window_start", (q) => q.lt("windowStart", cutoff))
+      .take(500);
+    for (const row of expired) await ctx.db.delete(row._id);
+    return expired.length;
   },
 });
