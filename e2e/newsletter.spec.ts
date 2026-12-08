@@ -150,6 +150,19 @@ test.describe("newsletter page", () => {
     });
   }
 
+  test("a field focused after a failed submit is not hidden by the sticky header (phone)", async ({ page }) => {
+    await page.setViewportSize(phone);
+    await page.goto("/newsletter");
+    await form(page).getByRole("button", { name: "Subscribe" }).click();
+    const email = form(page).getByLabel("Email address");
+    await expect(email).toBeFocused();
+    const headerBottom = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().bottom);
+    // The site scrolls smoothly, so wait for the field to settle.
+    await expect
+      .poll(() => email.evaluate((el) => el.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(headerBottom);
+  });
+
   test("can be completed with the keyboard alone", async ({ page }) => {
     const bodies = await mockSubscribe(page, accept);
     await page.goto("/newsletter");

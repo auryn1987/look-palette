@@ -10,7 +10,7 @@ type Status = "idle" | "saving" | "sent" | "error";
 type Field = "email" | "season" | "consent";
 
 const fieldClass =
-  "w-full rounded-2xl border border-stone-500 bg-white px-4 py-3 text-stone-950 outline-none transition focus:border-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 aria-invalid:border-red-700";
+  "w-full scroll-mt-32 rounded-2xl border border-stone-500 bg-white px-4 py-3 text-stone-950 outline-none transition focus:border-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 aria-invalid:border-red-700";
 
 /**
  * Newsletter signup: email, season (or "I don't know my season yet") and an
@@ -66,7 +66,13 @@ export function NewsletterSignupForm({
     if (first) {
       setStatus("idle");
       setMessage("");
-      ({ email: emailRef, season: seasonRef, consent: consentRef })[first].current?.focus();
+      // After the error messages render: focusing first lets scroll anchoring
+      // push the field off-screen when they appear.
+      const target = { email: emailRef, season: seasonRef, consent: consentRef }[first];
+      requestAnimationFrame(() => {
+        target.current?.scrollIntoView({ block: "center" });
+        target.current?.focus({ preventScroll: true });
+      });
       return;
     }
 
@@ -188,7 +194,7 @@ export function NewsletterSignupForm({
             onChange={(event) => setConsent(event.target.checked)}
             aria-invalid={errors.consent ? true : undefined}
             aria-describedby={describe("consent")}
-            className="mt-1 size-5 shrink-0 accent-ink"
+            className="mt-1 size-5 shrink-0 scroll-mt-32 accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
           <label htmlFor={ids.consent} className="leading-7 text-stone-800">
             {NEWSLETTER_CONSENT.text}
