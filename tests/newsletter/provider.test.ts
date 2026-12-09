@@ -1,16 +1,28 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NEWSLETTER_CONSENT, decideSignup, reconcile } from "../../convex/newsletterModel";
 import { isNewsletterEnabled, newsletterLaunched } from "@/lib/newsletter/access";
-import { createBrevoProvider, resetSharedMockProvider, resolveNewsletterProvider } from "@/lib/newsletter/provider";
+import {
+  createBrevoProvider,
+  parseTestRecipients,
+  resetSharedMockProvider,
+  resolveNewsletterProvider,
+  restrictRecipients,
+} from "@/lib/newsletter/provider";
 import { parsePreferences, parseSignup } from "@/lib/newsletter/service";
 import { hasBearer, isAcceptableBrowserRequest } from "@/lib/newsletter/http";
 import { randomToken, timingSafeEqual } from "@/lib/newsletter/security";
 
 afterEach(() => resetSharedMockProvider());
 
-function fakeFetch(responses: Array<{ status: number; body?: unknown }>) {
+function fakeFetch(responses: Array<{ status: number; body?: unknown }>, listName = "LP TEST newsletter") {
   const calls: Array<{ url: string; method: string; headers: Record<string, string>; body?: unknown }> = [];
+  const listLookups: string[] = [];
   const fetch = vi.fn(async (url: string, init: RequestInit) => {
+    // The adapter's list check, answered separately from the queued responses.
+    if (/\/contacts\/lists\/\d+$/.test(url)) {
+      listLookups.push(url);
+      return new Response(JSON.stringify({ id: 7, name: listName }), { status: 200 });
+    }
     calls.push({
       url,
       method: init.method!,
@@ -20,10 +32,16 @@ function fakeFetch(responses: Array<{ status: number; body?: unknown }>) {
     const next = responses.shift() ?? { status: 200 };
     return new Response(next.body === undefined ? null : JSON.stringify(next.body), { status: next.status });
   });
-  return { fetch: fetch as unknown as typeof globalThis.fetch, calls };
+  return { fetch: fetch as unknown as typeof globalThis.fetch, calls, listLookups };
 }
 
-const brevoConfig = { apiKey: "xkeysib-test", listId: 7, doiTemplateId: 12, redirectionUrl: "https://lookpalette.com/newsletter/confirmed" };
+const brevoConfig = {
+  apiKey: "xkeysib-test",
+  listId: 7,
+  doiTemplateId: 12,
+  redirectionUrl: "https://lookpalette.com/newsletter/confirmed",
+  listKind: "test" as const,
+};
 
 describe("Brevo adapter", () => {
   it("requests double opt-in with the season, Look Palette id and confirmation nonce (no token)", async () => {
@@ -116,6 +134,87 @@ describe("Brevo adapter", () => {
   });
 });
 
+describe("shared Brevo account: list guard", () => {
+  it("checks the list name once, then proceeds", async () => {
+    const { fetch, listLookups } = fakeFetch([{ status: 404 }, { status: 404 }]);
+    const brevo = createBrevoProvider({ ...brevoConfig, fetch });
+    await brevo.getContact("a@example.com");
+    await brevo.getContact("b@example.com");
+    expect(listLookups).toEqual(["https://api.brevo.com/v3/contacts/lists/7"]);
+  });
+
+  it("refuses a non-test list outside production, before any contact call", async () => {
+    const { fetch, calls } = fakeFetch([], "Newsletter");
+    const brevo = createBrevoProvider({ ...brevoConfig, fetch });
+    await expect(brevo.getContact("a@example.com")).rejects.toThrow(/LP TEST/);
+    await expect(
+      brevo.requestConfirmation({ email: "a@example.com", season: "unknown", subscriberId: "s", confirmationNonce: "n" }),
+    ).rejects.toThrow(/LP TEST/);
+    await expect(brevo.unsubscribe("a@example.com")).rejects.toThrow(/LP TEST/);
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses a test list in production", async () => {
+    const { fetch, calls } = fakeFetch([], "LP TEST newsletter");
+    const brevo = createBrevoProvider({ ...brevoConfig, listKind: "production", fetch });
+    await expect(brevo.updateAttributes("a@example.com", { season: "unknown" })).rejects.toThrow(/production may not/);
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("shared Brevo account: authorised test recipients", () => {
+  const staging = {
+    LOOK_PALETTE_ENV: "preview",
+    NEWSLETTER_PROVIDER: "brevo",
+    BREVO_STAGING_API_KEY: "staging",
+    BREVO_NEWSLETTER_LIST_ID: "7",
+    BREVO_DOI_TEMPLATE_ID: "12",
+    NEWSLETTER_CONFIRMED_URL: "https://staging.example/newsletter/confirmed",
+  };
+
+  it("requires an explicit list of test addresses outside production", () => {
+    expect(resolveNewsletterProvider(staging)).toMatchObject({ provider: null, reason: expect.stringMatching(/NEWSLETTER_TEST_RECIPIENTS/) });
+    expect(resolveNewsletterProvider({ ...staging, NEWSLETTER_TEST_RECIPIENTS: "not-an-address" }).provider).toBeNull();
+    const resolved = resolveNewsletterProvider({ ...staging, NEWSLETTER_TEST_RECIPIENTS: " Owner+LP1@Example.com, owner+lp2@example.com " });
+    expect(resolved.provider?.name).toBe("brevo");
+    expect([...resolved.testRecipients!]).toEqual(["owner+lp1@example.com", "owner+lp2@example.com"]);
+  });
+
+  it("has no recipient restriction in production (and production never uses the mock)", () => {
+    const resolved = resolveNewsletterProvider({
+      LOOK_PALETTE_ENV: "production",
+      BREVO_API_KEY: "prod",
+      BREVO_NEWSLETTER_LIST_ID: "8",
+      BREVO_DOI_TEMPLATE_ID: "12",
+      NEWSLETTER_CONFIRMED_URL: "https://lookpalette.com/newsletter/confirmed",
+      NEWSLETTER_TEST_RECIPIENTS: "owner@example.com",
+    });
+    expect(resolved.provider?.name).toBe("brevo");
+    expect(resolved.testRecipients).toBeUndefined();
+  });
+
+  it("the provider itself refuses any other address", async () => {
+    const calls: string[] = [];
+    const inner = {
+      name: "brevo" as const,
+      requestConfirmation: async () => void calls.push("confirm"),
+      getContact: async () => (calls.push("get"), { kind: "not-found" as const }),
+      updateAttributes: async () => void calls.push("update"),
+      unsubscribe: async () => void calls.push("unsubscribe"),
+    };
+    const guarded = restrictRecipients(inner, parseTestRecipients("owner+lp1@example.com"));
+    await expect(guarded.getContact("someone@example.com")).rejects.toThrow(/authorised test recipient/);
+    await expect(guarded.unsubscribe("someone@example.com")).rejects.toThrow();
+    await expect(guarded.updateAttributes("someone@example.com", { season: "unknown" })).rejects.toThrow();
+    await expect(
+      guarded.requestConfirmation({ email: "someone@example.com", season: "unknown", subscriberId: "s", confirmationNonce: "n" }),
+    ).rejects.toThrow();
+    expect(calls).toEqual([]);
+    await guarded.getContact("Owner+LP1@example.com");
+    expect(calls).toEqual(["get"]);
+  });
+});
+
 describe("provider environment isolation", () => {
   const brevoEnv = {
     BREVO_NEWSLETTER_LIST_ID: "7",
@@ -139,7 +238,13 @@ describe("provider environment isolation", () => {
       resolveNewsletterProvider({ LOOK_PALETTE_ENV: "preview", NEWSLETTER_PROVIDER: "brevo", ...brevoEnv, BREVO_API_KEY: "prod-key" }).provider,
     ).toBeNull();
     expect(
-      resolveNewsletterProvider({ LOOK_PALETTE_ENV: "preview", NEWSLETTER_PROVIDER: "brevo", ...brevoEnv, BREVO_STAGING_API_KEY: "staging" }).provider?.name,
+      resolveNewsletterProvider({
+        LOOK_PALETTE_ENV: "preview",
+        NEWSLETTER_PROVIDER: "brevo",
+        ...brevoEnv,
+        BREVO_STAGING_API_KEY: "staging",
+        NEWSLETTER_TEST_RECIPIENTS: "owner@example.com",
+      }).provider?.name,
     ).toBe("brevo");
   });
 

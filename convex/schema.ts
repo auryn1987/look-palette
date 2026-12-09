@@ -81,6 +81,10 @@ export default defineSchema({
     providerUnsubscribePending: v.optional(v.boolean()),
     /** A confirmation email that failed to send and should be retried. */
     providerConfirmationPending: v.optional(v.boolean()),
+    /** Consecutive failed confirmation requests; retries stop at the cap. */
+    providerConfirmationFailures: v.optional(v.number()),
+    /** Retries gave up (kept for review; a new signup starts again). */
+    providerConfirmationFailed: v.optional(v.boolean()),
     /** Confirmed, but the token/consent attributes haven't reached the provider. */
     providerAttributesPending: v.optional(v.boolean()),
     /** When the provider's state was last read (sweeps check the oldest first). */

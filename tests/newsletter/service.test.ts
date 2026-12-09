@@ -265,6 +265,66 @@ describe("newsletter service, end to end with the mock provider", () => {
   });
 });
 
+describe("staging on the shared Brevo account (authorised test recipients)", () => {
+  function restricted(t: ReturnType<typeof newBackend>) {
+    const { deps, provider } = serviceDeps(t);
+    return { deps: { ...deps, testRecipients: new Set(["owner+lp1@example.com"]) }, provider };
+  }
+
+  it("refuses other addresses before writing anything", async () => {
+    const t = newBackend();
+    const { deps } = restricted(t);
+    expect(await signUp(deps, { ...input, email: "real.person@example.com" }, "203.0.113.1")).toEqual({
+      kind: "not-a-test-recipient",
+    });
+    expect(await t.run((ctx) => ctx.db.query("subscribers").collect())).toEqual([]);
+    expect(await t.run((ctx) => ctx.db.query("rateLimits").collect())).toEqual([]);
+  });
+
+  it("never looks up production contacts reported by the shared webhook", async () => {
+    const t = newBackend();
+    const { deps, provider } = restricted(t);
+    const lookups = vi.spyOn(provider, "getContact");
+    expect(await handleWebhookEvents(deps, parseBrevoWebhook({ event: "unsubscribe", email: "real.person@example.com" }))).toBe(0);
+    expect(lookups).not.toHaveBeenCalled();
+  });
+
+  it("runs the whole flow for an authorised address", async () => {
+    const t = newBackend();
+    const { deps, provider } = restricted(t);
+    const result = await signUp(deps, { ...input, email: "Owner+LP1@example.com" }, "203.0.113.1");
+    if (result.kind === "accepted") await result.followUp?.();
+    provider.confirm("owner+lp1@example.com");
+    expect(await reconcileAddress(deps, "owner+lp1@example.com")).toBe("confirm");
+  });
+});
+
+describe("durable retries of the deferred provider call", () => {
+  it("retries a confirmation whose deferred call never ran (the Worker stopped)", async () => {
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    const result = await signUp(deps, input, "203.0.113.1");
+    expect(result.kind === "accepted" && result.followUp).toBeTruthy();
+    // followUp deliberately not run.
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ providerConfirmationPending: true });
+    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ confirmations: 1, failures: 0 });
+    expect(provider.contacts.has("person@example.com")).toBe(true);
+  });
+
+  it("stops retrying after 5 failures, and records that it gave up", async () => {
+    quietErrors();
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    provider.setFailing(true);
+    await signUpNow(deps);
+    for (let run = 0; run < 6; run += 1) await retryPendingProviderWork(deps, 0);
+    const subscriber = await subscriberByEmail(t, "person@example.com");
+    expect(subscriber).toMatchObject({ status: "pending", providerConfirmationFailures: 5, providerConfirmationFailed: true });
+    expect(subscriber).not.toHaveProperty("providerConfirmationPending");
+    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ confirmations: 0 });
+  });
+});
+
 describe("rateLimitSubject", () => {
   it("keeps IPv4 addresses and reduces IPv6 to its /64", () => {
     expect(rateLimitSubject("203.0.113.9")).toBe("203.0.113.9");

@@ -70,9 +70,20 @@ function toProviderAttributes(attributes: SubscriberAttributes) {
   return out;
 }
 
+/**
+ * One Brevo account serves staging tests and production (Brevo's Free,
+ * Starter and Standard plans allow one account per company). Contacts,
+ * attributes, the blocklist, API keys and webhooks are account-wide; lists are
+ * the only separation. The test list's name must start with this prefix, and
+ * the adapter checks the configured list's name before its first call.
+ */
+export const TEST_LIST_PREFIX = "LP TEST";
+
 export interface BrevoConfig {
   apiKey: string;
   listId: number;
+  /** "test": the list must be named `LP TEST…`; "production": it must not be. */
+  listKind: "test" | "production";
   doiTemplateId: number;
   redirectionUrl: string;
   fetch?: typeof fetch;
@@ -101,6 +112,28 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
     return response;
   }
 
+  // Checked once per instance, before the first call that uses the list.
+  let listChecked: Promise<void> | null = null;
+  function checkList() {
+    listChecked ??= (async () => {
+      const response = await call("GET", `/contacts/lists/${config.listId}`);
+      if (!response.ok) throw new ProviderError("Brevo list lookup failed.", response.status);
+      const { name } = (await response.json()) as { name?: string };
+      const isTest = typeof name === "string" && name.startsWith(TEST_LIST_PREFIX);
+      if (config.listKind === "test" ? !isTest : isTest) {
+        throw new ProviderError(
+          config.listKind === "test"
+            ? `Refusing list ${config.listId}: outside production only a list named "${TEST_LIST_PREFIX}…" may be used.`
+            : `Refusing list ${config.listId}: production may not use a "${TEST_LIST_PREFIX}" list.`,
+        );
+      }
+    })().catch((error) => {
+      listChecked = null;
+      throw error;
+    });
+    return listChecked;
+  }
+
   const contactPath = (email: string) => `/contacts/${encodeURIComponent(email)}?identifierType=email_id`;
 
   type ContactUpdate = { attributes: Record<string, string> } | { emailBlacklisted: true };
@@ -113,6 +146,7 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
   return {
     name: "brevo",
     async requestConfirmation({ email, season, subscriberId, confirmationNonce }) {
+      await checkList();
       const response = await call("POST", "/contacts/doubleOptinConfirmation", {
         email,
         includeListIds: [config.listId],
@@ -127,6 +161,7 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
       if (!response.ok) throw new ProviderError("Brevo double opt-in request failed.", response.status);
     },
     async getContact(email) {
+      await checkList();
       const response = await call("GET", contactPath(email));
       if (response.status === 404) return { kind: "not-found" };
       if (!response.ok) throw new ProviderError("Brevo contact lookup failed.", response.status);
@@ -152,11 +187,13 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
       };
     },
     async updateAttributes(email, attributes) {
+      await checkList();
       const body = toProviderAttributes(attributes);
       if (Object.keys(body).length === 0) return;
       await updateContact(email, { attributes: body });
     },
     async unsubscribe(email) {
+      await checkList();
       await updateContact(email, { emailBlacklisted: true });
     },
   };
@@ -271,6 +308,11 @@ let sharedMock: ReturnType<typeof createMockProvider> | undefined;
 export interface ProviderResolution {
   provider: NewsletterProvider | null;
   environment: AppEnvironment;
+  /**
+   * Outside production with the real provider: only these addresses may be
+   * used. Every other address is refused before any write or provider call.
+   */
+  testRecipients?: ReadonlySet<string>;
   /** Why no provider was resolved. Never contains a credential. */
   reason?: string;
 }
@@ -287,8 +329,9 @@ function positiveInteger(value: string | undefined) {
  * - production: Brevo only, from `BREVO_API_KEY`. The mock is refused.
  * - preview and development: the mock by default. Brevo only when
  *   `NEWSLETTER_PROVIDER=brevo`, and then only from `BREVO_STAGING_API_KEY`
- *   (a separate Brevo account or key). `BREVO_API_KEY` is never read outside
- *   production, and a staging key equal to it is refused.
+ *   (a separate key on the shared account), only with a `LP TEST…` list and
+ *   only for the addresses in `NEWSLETTER_TEST_RECIPIENTS`. `BREVO_API_KEY` is
+ *   never read outside production, and a staging key equal to it is refused.
  */
 export function resolveNewsletterProvider(env: Env = process.env): ProviderResolution {
   const environment = getAppEnvironment(env);
@@ -318,6 +361,20 @@ export function resolveNewsletterProvider(env: Env = process.env): ProviderResol
     return { provider: null, environment, reason: `Refusing the production Brevo key in ${environment}.` };
   }
 
+  // Outside production, Brevo is for controlled tests with addresses the
+  // owner has authorised; real subscribers can never be reached from here.
+  let testRecipients: Set<string> | undefined;
+  if (environment !== "production") {
+    testRecipients = parseTestRecipients(env.NEWSLETTER_TEST_RECIPIENTS);
+    if (testRecipients.size === 0) {
+      return {
+        provider: null,
+        environment,
+        reason: "NEWSLETTER_TEST_RECIPIENTS (authorised test addresses) is required outside production.",
+      };
+    }
+  }
+
   const listId = positiveInteger(env.BREVO_NEWSLETTER_LIST_ID);
   const doiTemplateId = positiveInteger(env.BREVO_DOI_TEMPLATE_ID);
   const redirectionUrl = env.NEWSLETTER_CONFIRMED_URL?.trim();
@@ -329,7 +386,58 @@ export function resolveNewsletterProvider(env: Env = process.env): ProviderResol
     };
   }
 
-  return { provider: createBrevoProvider({ apiKey, listId, doiTemplateId, redirectionUrl }), environment };
+  const brevo = createBrevoProvider({
+    apiKey,
+    listId,
+    doiTemplateId,
+    redirectionUrl,
+    listKind: environment === "production" ? "production" : "test",
+  });
+  return {
+    provider: testRecipients ? restrictRecipients(brevo, testRecipients) : brevo,
+    environment,
+    ...(testRecipients ? { testRecipients } : {}),
+  };
+}
+
+const ADDRESS = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+
+/** Comma- or space-separated exact addresses, lower-cased. Invalid entries are dropped. */
+export function parseTestRecipients(value: string | undefined) {
+  return new Set(
+    (value ?? "")
+      .split(/[\s,]+/)
+      .map((address) => address.trim().toLowerCase())
+      .filter((address) => ADDRESS.test(address)),
+  );
+}
+
+/** Defence in depth: the provider itself refuses any other address. */
+export function restrictRecipients(provider: NewsletterProvider, allowed: ReadonlySet<string>): NewsletterProvider {
+  const check = (email: string) => {
+    if (!allowed.has(email.trim().toLowerCase())) {
+      throw new ProviderError("Refusing an address that is not an authorised test recipient.");
+    }
+  };
+  return {
+    name: provider.name,
+    async requestConfirmation(input) {
+      check(input.email);
+      return provider.requestConfirmation(input);
+    },
+    async getContact(email) {
+      check(email);
+      return provider.getContact(email);
+    },
+    async updateAttributes(email, attributes) {
+      check(email);
+      return provider.updateAttributes(email, attributes);
+    },
+    async unsubscribe(email) {
+      check(email);
+      return provider.unsubscribe(email);
+    },
+  };
 }
 
 /** For tests: forget the shared mock. */

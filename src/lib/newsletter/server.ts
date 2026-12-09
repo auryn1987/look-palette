@@ -8,7 +8,7 @@ import type { NewsletterDeps } from "./service";
  */
 export function getNewsletterDeps(): NewsletterDeps | null {
   const serverSecret = getConvexServerSecret();
-  const { provider, environment, reason } = resolveNewsletterProvider();
+  const { provider, environment, reason, testRecipients } = resolveNewsletterProvider();
 
   if (!isConvexConfigured() || !serverSecret || !provider) {
     console.warn("Newsletter is not configured:", {
@@ -24,5 +24,6 @@ export function getNewsletterDeps(): NewsletterDeps | null {
     serverSecret,
     provider,
     backend: { mutation: runMutation, query: runQuery },
+    ...(testRecipients ? { testRecipients } : {}),
   };
 }

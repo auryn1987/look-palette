@@ -19,7 +19,7 @@ Checked 2026-12-09 from the vendors' own pages where they could be read.
 
 | | Brevo | MailerLite |
 |---|---|---|
-| Free plan | 300 emails/day; contacts up to 100,000 (help centre); "Sent with Brevo" branding | 250 subscribers, 2,500 emails/month; MailerLite logo |
+| Free plan | 300 emails/day; contacts up to 100,000 (help centre); "Sent with Brevo" branding; one account per company (Free, Starter, Standard) | 250 subscribers, 2,500 emails/month; MailerLite logo |
 | Cheapest paid | Starter from about US$9/month (volume-based; third-party sources disagree on tiers, **unverified on brevo.com**, which renders prices client-side). Branding removal is a paid add-on | Comfort "starting $12/month" (mailerlite.com/pricing) |
 | API | v3 REST, available on Free | Free is "Limited"; full API on Comfort |
 | Double opt-in by API | Yes: `POST /v3/contacts/doubleOptinConfirmation` (email, list, template, redirect URL, attributes) | Account-level setting; new API subscribers become `unconfirmed` |
@@ -264,193 +264,267 @@ resolved. There is no delivery engine: campaigns are sent from Brevo.
 - **Accepted:** a production build contains an unlinked, hashed client chunk
   with the newsletter form text. It holds no secrets.
 
-## 5. Brevo dashboard setup (owner; nothing done yet)
+## 5. One shared Brevo account: isolation and setup
 
-Use **two Brevo accounts**: one for staging, one for production. They have
-separate contacts, lists, keys and webhooks, so a staging test can never
-email or change a production contact. Both can be on the free plan.
+### 5.1 Why one account, and what it shares
 
-### 5.1 Account
+Brevo's Free, Starter and Standard plans allow **one account per company**,
+and sub-accounts are an Enterprise feature. Staging tests and future
+production therefore share one Brevo account. These things are account-wide
+and cannot be separated:
 
-1. Sign up at brevo.com with a Look Palette-owned address (for example
-   hey@lookpalette.com). Choose the **Free** plan. Do not enter payment
-   details.
-2. Company details: Look Palette's legal name and postal address. Every
-   marketing email must show it, and Brevo puts it in the footer.
-3. Settings → Security: turn on two-factor authentication. Invite no other
-   users.
-4. Review Brevo's DPA and data-hosting statement (Legal pages), and note the
-   processing location for the privacy policy.
-5. Don't connect any integrations (Shopify, WordPress and so on), and don't
-   import contacts. In particular, **never import the 188 waitlist addresses**.
-
-### 5.2 Contact attributes (Contacts → Settings → Contact attributes)
-
-Create these as **Text** attributes, named exactly as below:
-
-| Attribute | Written by | Purpose |
+| Shared | Consequence | Mitigation |
 |---|---|---|
-| `SEASON` | Look Palette | One of the 12 slugs (for example `soft-autumn`) or `unknown`; drives segments and conditional content |
-| `LP_ID` | Look Palette | Stable internal subscriber id (`sub_…`) |
-| `LP_DOI_NONCE` | Look Palette, via double opt-in only | Confirmation evidence. Never edit it by hand |
-| `LP_PREF_TOKEN` | Look Palette, after confirmation | Used only in the preferences link |
-| `LP_CONSENT` | Look Palette, after confirmation | `confirmed` once Look Palette verified the double opt-in |
+| Contacts and their attributes | A test address and a production subscriber with the same email are **one contact**; staging would overwrite its `SEASON`, `LP_PREF_TOKEN`, `LP_CONSENT`, `LP_DOI_NONCE` | Test addresses are dedicated plus-addresses (e.g. `owner+lp-test-1@…`) that are never used to subscribe in production |
+| Blocklist (`emailBlacklisted`) | Unsubscribing or a complaint in a test blocks that address for every list | Same: dedicated test addresses only |
+| API keys | No per-list scoping found: a staging key can read and change production contacts | Separate key per environment; the staging key exists only during a test window and is deleted afterwards; the app enforces the boundary (below) |
+| Marketing webhooks | Fire for events on all lists; I found no per-list filter | Before production launch the staging webhook is deleted; meanwhile each environment ignores addresses it doesn't own |
+| Sender, domain authentication, templates | Shared (harmless) | Test templates are named `LP TEST …` |
+| Sending quota (300/day on Free) | Tests consume the production quota | Tests send a handful of emails |
+| API IP security | After ~30 days Brevo starts blocking unrecognised IPs; Workers have no fixed IPs | Deactivate IP blocking (§5.3 step 4), or calls fail silently later |
 
-Never edit these by hand. The website will not trust manual changes, and a
-manual edit can break the confirmation evidence.
+**Application-side isolation (implemented in PR #24):**
 
-### 5.3 List and segments
+1. **Authorised test recipients.** Outside production with the real provider,
+   `NEWSLETTER_TEST_RECIPIENTS` must list the exact addresses you approve.
+   Any other address is refused: by the signup route (403, nothing written),
+   by reconciliation and webhooks (no lookup), and again by a guard wrapped
+   around the provider itself. Without the variable the provider is not
+   configured at all (fails closed).
+2. **Test list only.** Outside production, the Brevo adapter reads the
+   configured list's name before its first call and refuses any list whose
+   name doesn't start with `LP TEST`. Production refuses an `LP TEST` list.
+3. **Separate keys.** Production reads only `BREVO_API_KEY`, staging only
+   `BREVO_STAGING_API_KEY`, and a staging key equal to the production key is
+   refused.
+4. **Separate Convex data.** Staging uses the dev Convex deployment with its
+   own `CONVEX_SERVER_SECRET`; production subscribers never exist there.
+5. **Campaign audience.** Production campaigns must target the segment
+   "production list **and** `LP_CONSENT` = confirmed". The test list is
+   never part of it.
+6. Real subscribers are never used in tests, and the 188 waitlist records
+   are never imported.
 
-1. Contacts → Lists: create the folder "Look Palette" and the list
-   "Newsletter". Note its numeric id (`BREVO_NEWSLETTER_LIST_ID`).
-2. Contacts → Segments: create "Confirmed subscribers": list = Newsletter
-   **and** `LP_CONSENT` equals `confirmed`. **Send every campaign to this
-   segment, never to the whole list.** Contacts that reached the list any
-   other way then receive nothing.
-3. Optional, for reporting only: one segment per season (`SEASON` equals
-   each slug, plus `unknown`). Campaigns don't need them; one campaign uses
-   conditional content.
+**Limitations that remain:**
+- A staging key that leaks while production subscribers exist exposes them.
+  Keep the test key's lifetime short, and run no staging tests against the
+  shared account after launch unless you accept that risk.
+- The `LP_CONSENT` segment relies on our attributes. A person editing
+  attributes in the dashboard can defeat it, so never edit `LP_*` attributes
+  by hand.
 
-### 5.4 Double opt-in template (Campaigns → Templates → New template)
+### 5.2 What I can automate, and what needs you
 
-- Name: "Newsletter: confirm your subscription".
-- Sender: the authenticated sender from §5.7 (for example "Look Palette"
-  `<hey@lookpalette.com>`). Reply-to: hey@lookpalette.com.
-- Subject: "Confirm your Look Palette newsletter subscription".
-- Body: a short explanation and one button, "Confirm my subscription",
-  whose link is exactly `{{ params.DOIurl }}`. Add the line "If you didn't
-  ask for this, ignore this email and you won't hear from us." Don't add
-  marketing content, images from other domains or tracking pixels.
-- Activate the template and note its numeric id (`BREVO_DOI_TEMPLATE_ID`).
-- **Don't** use a Brevo form's "double confirmation" option or Brevo's
-  default DOI email (Brevo says the default works only for Brevo forms).
-  The website calls the API with this template.
+| Step | Who | How |
+|---|---|---|
+| Account security (2FA, users, IP blocking) | **You, dashboard** | §5.3 |
+| Sender `hey@lookpalette.com` + verification code | **You, dashboard** (the code goes to the mailbox) | §5.4 |
+| Domain authentication: add the domain in Brevo | **You, dashboard** | §5.5 |
+| DNS records in Cloudflare | **You, Cloudflare dashboard**, after approval | §5.5 |
+| API key creation and storage | **You, dashboard** (Brevo shows it once) | §5.6 |
+| Contact attributes (5 × text) | Script (API) or dashboard | `scripts/brevo-setup.mjs --apply` |
+| Folder + `LP TEST newsletter` list | Script or dashboard | same |
+| DOI template (`tag: optin`, `{{ params.DOIurl }}`) | Script or dashboard | same (after the sender is verified) |
+| Marketing webhook with bearer auth | **Script only.** Brevo sets webhook auth through its API | same, with `NEWSLETTER_WEBHOOK_URL`/`_TOKEN` |
+| Reading the exact DNS records Brevo wants | Script (read-only) | the plan output |
+| Worker secrets, dev Convex deploy and secret | Me, after approval of the test | §6 |
 
-### 5.5 Confirmation URL and unsubscribe handling
+`scripts/brevo-setup.mjs` is idempotent and defaults to a **read-only
+plan**. It never touches contacts, sends email or deletes anything, and never
+prints the key. Run it with a key, either yourself or by giving me one
+through a secret request, never in chat.
 
-- `NEWSLETTER_CONFIRMED_URL`: `https://lookpalette.com/newsletter/confirmed`
-  (staging: `https://look-palette-staging.benjamin-curtain.workers.dev/newsletter/confirmed`).
-  It must be https; the code refuses anything else.
-- Every campaign footer needs:
-  1. Brevo's unsubscribe link (`{{ unsubscribe }}`). Keep Brevo's default
-     unsubscribe page or a simple confirmation page, and **don't** add a
-     "resubscribe" option.
-  2. "Change your season or preferences":
-     `https://lookpalette.com/newsletter/preferences#t={{ contact.LP_PREF_TOKEN }}`
-     with **link tracking turned off** for this link.
-  3. The postal address.
-- Leave Brevo's List-Unsubscribe (one-click) header on; Brevo adds it by
-  default. Check a test email's headers on staging.
+### 5.3 Secure the account (dashboard)
+
+1. **Two-factor authentication:** profile menu → *Security* → enable 2FA with
+   an authenticator app. Store the recovery codes in your password manager.
+2. **Users:** *Settings → Users*. Only the owner (Free allows one user).
+3. **Login alerts:** in *Security*, keep new-login notifications on.
+4. **API IP security:** *Settings → Security → Authorised IPs* (or *SMTP &
+   API → Authorised IPs*). Choose **Deactivate blocking**. Cloudflare Workers
+   call from changing IPs, and Brevo would otherwise start blocking unknown
+   IPs automatically after a 30-day learning period. The key's secrecy is the
+   control instead (stored only as Worker secrets).
+5. **Company and address:** *Settings → Your company*. Enter the legal name
+   and postal address that appear in every marketing footer.
+6. **Integrations:** don't connect any (WordPress, Shopify, Zapier and so on)
+   and don't import contacts.
+
+### 5.4 Contact attributes, test list and sender
+
+**Attributes** (*Contacts → Settings → Contact attributes → Add a new
+attribute*). Category **Normal**, type **Text** for all five. Keep the names
+exactly as below, uppercase:
+
+| Name | Type | Written by |
+|---|---|---|
+| `SEASON` | Text | Look Palette: a slug such as `soft-autumn`, or `unknown`. Text rather than a category, so API values are plain strings |
+| `LP_ID` | Text | Look Palette: the stable subscriber id |
+| `LP_DOI_NONCE` | Text | Look Palette via double opt-in only: the confirmation evidence |
+| `LP_PREF_TOKEN` | Text | Look Palette after confirmation: the preferences link |
+| `LP_CONSENT` | Text | Look Palette after confirmation: `confirmed` |
+
+**Test list** (*Contacts → Lists → Add a folder* "Look Palette", then *Add a
+list* "LP TEST newsletter" inside it). The name **must** start with
+`LP TEST`, because the app checks it. Note the list id; it is shown in the
+list URL or the list table. Create **no** production list yet.
+
+**Sender** (*Senders, Domains & Dedicated IPs → Senders → Add a sender*):
+name "Look Palette", email `hey@lookpalette.com`. Brevo emails a code to that
+mailbox; enter it to verify. Use no other sender.
+
+### 5.5 Double opt-in template
+
+The script creates this template with an accessible HTML body once the sender
+is verified. In the dashboard: *Campaigns → Templates → New template*.
+
+- Template name: `LP TEST newsletter: confirm your subscription`.
+- Subject: "Confirm your Look Palette newsletter subscription". Sender:
+  Look Palette `<hey@lookpalette.com>`. Reply-to: `hey@lookpalette.com`.
+- Body: one button "Confirm my subscription" whose link is exactly
+  `{{ params.DOIurl }}`, plus "If you didn't ask for this, ignore this email
+  and you won't hear from us." No marketing content and no third-party
+  images.
+- *Template settings*: tag **`optin`** (this marks it as a double opt-in
+  template), then **Activate** it. Note the template id.
+- The script's plan reports the tag and active state. Brevo's API refuses a
+  template that isn't DOI-compliant.
+- Don't use a Brevo form's "double confirmation" option or the default DOI
+  email (Brevo says those work only for Brevo forms).
 
 ### 5.6 API key and webhook
 
-1. Settings → SMTP & API → API keys: create a key named
-   "look-palette-<staging|production>". If Brevo offers IP restriction,
-   allow only Cloudflare Workers egress (or leave it off; Workers have no
-   fixed IPs). The key goes into the Worker secret `BREVO_API_KEY`
-   (production) or `BREVO_STAGING_API_KEY` (staging), and nowhere else: not
-   the repo, not chat.
-2. Webhook. Brevo configures webhook authentication only through its API, so
-   create it with one call. I'll prepare it for you to run, or run it with
-   your approval:
-   ```
-   POST https://api.brevo.com/v3/webhooks
-   { "type": "marketing",
-     "url": "https://lookpalette.com/api/newsletter/webhook",
-     "events": ["unsubscribed","hardBounce","spam","listAddition","contactUpdated","contactDeleted"],
-     "auth": { "type": "bearer", "token": "<NEWSLETTER_WEBHOOK_TOKEN>" },
-     "description": "Look Palette newsletter" }
-   ```
-   Generate the token with `openssl rand -base64 48` and give each
-   environment its own.
-3. Don't enable transactional webhooks, inbound parsing or CRM features.
+1. *Settings → SMTP & API → API keys → Generate a new API key*. Name it
+   `look-palette-staging-test` and copy it once.
+   - **Don't** paste it into chat, the repository or a ticket.
+   - Store it in your password manager.
+   - I'll set it as the staging Worker secret `BREVO_STAGING_API_KEY`
+     through a secret request when we run the test.
+   - Delete this key when the test window ends. Production gets its own key
+     (`look-palette-production`) at launch, stored only as the production
+     Worker secret `BREVO_API_KEY`.
+2. Webhook (staging, for the test window): created by the script with
+   `NEWSLETTER_WEBHOOK_URL=https://look-palette-staging.benjamin-curtain.workers.dev/api/newsletter/webhook`
+   and a fresh `NEWSLETTER_WEBHOOK_TOKEN` (`openssl rand -base64 48`).
+   - Events: unsubscribed, hardBounce, spam, listAddition, contactUpdated,
+     contactDeleted.
+   - Auth: `{"type":"bearer","token":"…"}`. The token is also the staging
+     Worker secret `NEWSLETTER_WEBHOOK_TOKEN`.
+   - **Delete this webhook after the test.** The production webhook is
+     created at launch with its own token.
 
-### 5.7 Sender domain and DNS
+### 5.7 Domain authentication and DNS
 
-Current public DNS for `lookpalette.com` (read-only, 2026-12-09): MX
-`smtp.google.com`; SPF `v=spf1 include:_spf.google.com ~all`; Google DKIM at
-`google._domainkey`; **no DMARC**; no Brevo records. DNS is at Cloudflare.
+**Current records**, checked read-only 2026-12-09 from two public resolvers.
+The Cloudflare API token I have can read the zone but not its DNS records,
+so proxy status was not readable.
 
-Senders & IP → Domains → Add `lookpalette.com`, choose **Authenticate
-manually**, and add the records Brevo shows. The values are
-account-specific; copy them exactly.
-
-| Type | Name | Value | Effect on Google Workspace |
-|---|---|---|---|
-| TXT | `@` | `brevo-code:<value>` | None (a separate TXT; leave the SPF and Google site-verification records untouched) |
-| CNAME | `brevo1._domainkey` | as shown | None (different DKIM selector from `google._domainkey`) |
-| CNAME | `brevo2._domainkey` | as shown | None |
-| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:<reports address>` | Applies to Workspace mail too, but `p=none` only reports |
-
-- In Cloudflare set the CNAMEs to **DNS only** (grey cloud). Proxying breaks
-  DKIM.
-- Don't change the SPF record. Brevo signs with DKIM and uses its own return
-  path, so it needs no SPF include.
-- If Brevo's automatic flow offers to **replace** a DMARC record, decline.
-  Add the `p=none` record above by hand.
-- After two to four weeks of clean DMARC reports (Google and Brevo both
-  aligned), consider `p=quarantine`. That's a separate decision.
-- Alternative: send from a subdomain (`news.lookpalette.com`) to keep
-  marketing reputation apart from Workspace mail. It needs the same records
-  under the subdomain, plus MX or a reply-to for replies. The website code
-  doesn't change either way.
-- Staging can use the same domain authentication, as a second Brevo account
-  authenticating the same domain with its own `brevo-code` and DKIM
-  selectors (check for name clashes), or it can send from Brevo's default
-  shared domain for test messages to owner addresses only.
-
-### 5.8 Secrets per environment (Worker secrets via `npx wrangler secret put`)
-
-| Secret | Staging Worker | Production Worker | Also on |
-|---|---|---|---|
-| `CONVEX_SERVER_SECRET` | dev value | prod value | the matching Convex deployment (`npx convex env set`) |
-| `BREVO_STAGING_API_KEY` / `BREVO_API_KEY` | staging key | production key | none |
-| `BREVO_NEWSLETTER_LIST_ID`, `BREVO_DOI_TEMPLATE_ID` | staging ids | production ids | none |
-| `NEWSLETTER_CONFIRMED_URL` | staging URL | production URL | none |
-| `NEWSLETTER_WEBHOOK_TOKEN` | own value | own value | the Brevo webhook |
-| `NEWSLETTER_RECONCILE_TOKEN` | own value | own value | none (the cron uses it internally) |
-| `NEWSLETTER_PROVIDER` | `brevo` only during the real-provider test | unset (defaults to `brevo`) | none |
-
-## 6. Controlled staging test with real Brevo (needs approval)
-
-Preconditions: the staging Brevo account (§5), the PR #24 build deployed to
-the staging Worker, the dev Convex deployment holding the newsletter
-functions and `CONVEX_SERVER_SECRET`, and a list of **test addresses you
-authorise** (your own inboxes or plus-addresses). No other address is used,
-and the only emails sent are confirmation emails and one test campaign to
-the "Confirmed subscribers" segment.
-
-| # | Step | Expected |
+| Name | Type | Value |
 |---|---|---|
-| 1 | Sign up address A (season Soft Autumn) | 202; one confirmation email; Convex `pending` with a nonce; Brevo contact absent or not on the list |
-| 2 | Before clicking, add A to the list by hand in Brevo, then call reconcile | A stays `pending` (no nonce). Afterwards, remove A from the list |
-| 3 | Click the confirmation link | Redirect to `/newsletter/confirmed`; webhook → `subscribed`; Brevo shows `LP_DOI_NONCE`, `LP_PREF_TOKEN`, `LP_CONSENT=confirmed` |
-| 4 | **Verify:** does Brevo store DOI attributes only on click? Repeat step 1 for an address B that already exists in Brevo, and inspect before clicking | `LP_DOI_NONCE` is not set before the click. If it is, stop: the evidence model needs changing |
-| 5 | Sign up A again | Same 202; no email (already subscribed) |
-| 6 | Request 4 sign-ups for address C | At most 3 emails |
-| 7 | Send one test campaign to the segment with the `SEASON` conditional section | Correct seasonal section; `{% elif %}` renders (else switch to separate `if` blocks); List-Unsubscribe header present |
-| 8 | Open the preferences link; change the season | Convex and Brevo `SEASON` updated; the token isn't visible in requests or logs |
-| 9 | Unsubscribe A with Brevo's link | Webhook → `unsubscribed`; Brevo blocklisted |
-| 10 | Re-activate A in the Brevo dashboard, run reconcile | Look Palette pushes the opt-out back (blocked again) |
-| 11 | Sign up A again and confirm | **Verify** whether Brevo's DOI lifts the blocklist; if it doesn't, document the manual path |
-| 12 | Webhook with a wrong token / unknown address | 401 / 200 with no Brevo API call |
-| 13 | Run the Worker `scheduled()` locally (`wrangler dev --test-scheduled`) | The reconcile route runs |
-| 14 | Clean up | Delete the test contacts in staging Brevo and the dev Convex test records |
+| `lookpalette.com` | NS | `emily.ns.cloudflare.com`, `rajeev.ns.cloudflare.com` |
+| `lookpalette.com` | MX | `1 smtp.google.com` |
+| `lookpalette.com` | TXT | `v=spf1 include:_spf.google.com ~all` |
+| `lookpalette.com` | TXT | `google-site-verification=BHnU…` |
+| `google._domainkey` | TXT | Google Workspace DKIM (`v=DKIM1;k=rsa;p=MIIB…`) |
+| `_dmarc` | TXT | **none** |
+| `brevo1/brevo2._domainkey` | CNAME | **none** |
+| `lookpalette.com` | CAA | Cloudflare's CA set (Let's Encrypt, Google, DigiCert, Sectigo, SSL.com) |
+| DS (DNSSEC) | | none |
+
+**Records Brevo will require** (*Senders, Domains & Dedicated IPs → Domains →
+Add a domain* `lookpalette.com` → **Authenticate manually**). The values
+are generated for this account. I can't see them until the domain is added;
+then `scripts/brevo-setup.mjs` prints them, or you copy them from the
+dashboard:
+
+| Type | Name | Value | Cloudflare | Affects Google? |
+|---|---|---|---|---|
+| TXT | `lookpalette.com` (`@`) | `brevo-code:<from Brevo>` | n/a | No: a separate TXT; SPF and site verification untouched |
+| CNAME | `brevo1._domainkey` | `<from Brevo>` | **DNS only** (grey cloud) | No: different selector from `google._domainkey` |
+| CNAME | `brevo2._domainkey` | `<from Brevo>` | **DNS only** | No |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:hey@lookpalette.com` | n/a | Yes, but `p=none` only reports; it is the **single** DMARC record |
+
+Rules:
+- Don't change the MX, the SPF record or `google._domainkey`. Brevo needs no
+  SPF include: it signs with DKIM and uses its own return path.
+- Keep exactly **one** DMARC record. If Brevo offers to replace or add one,
+  decline and use the record above.
+- Before adding DMARC, confirm Google Workspace DKIM signing is turned on
+  (Admin console → Apps → Gmail → Authenticate email: "Authenticating
+  email"). Otherwise Workspace mail would fail DMARC alignment once the
+  policy tightens. With `p=none` nothing is rejected.
+- `rua` reports go to `hey@lookpalette.com`. Use a dedicated mailbox if you
+  prefer.
+- Tighten to `p=quarantine` only after two to four weeks of clean reports,
+  as a separate decision.
+- Nothing is applied without your approval.
+
+### 5.8 Secrets for the staging test (Worker secrets, set by me after approval)
+
+| Secret | Value |
+|---|---|
+| `NEWSLETTER_PROVIDER` | `brevo` |
+| `BREVO_STAGING_API_KEY` | the test key (§5.6) |
+| `BREVO_NEWSLETTER_LIST_ID` | the `LP TEST newsletter` list id |
+| `BREVO_DOI_TEMPLATE_ID` | the template id |
+| `NEWSLETTER_CONFIRMED_URL` | `https://look-palette-staging.benjamin-curtain.workers.dev/newsletter/confirmed` |
+| `NEWSLETTER_TEST_RECIPIENTS` | the addresses you approve |
+| `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN` | fresh random values |
+| `CONVEX_SERVER_SECRET` | dev value, also set on the dev Convex deployment |
+
+## 6. Controlled real-provider staging test (needs approval)
+
+**Preconditions (approval needed for each):**
+1. Dashboard setup §5.3–§5.6 done.
+2. You approve the **test addresses**, e.g. three plus-addresses of your own
+   (`…+lp-test-1@…`, `…+lp-test-2@…`, `…+lp-test-3@…`) that will never
+   subscribe in production.
+3. I deploy:
+   - the PR #24 build to the **staging** Worker (from a clean worktree);
+   - the newsletter Convex functions to the **dev** deployment, with its
+     `CONVEX_SERVER_SECRET`;
+   - the Worker secrets in §5.8.
+4. Emails sent: confirmation emails to the approved addresses only, plus a
+   campaign **preview** or **test send** to one approved address for the
+   `{% elif %}` check. No campaign is sent to a list.
+
+Throughout: signups use the staging site or a scripted `fetch` to its API;
+state is read from dev Convex (counts and statuses only) and Brevo (the test
+contacts only).
+
+| # | What it verifies | Procedure | Pass criteria |
+|---|---|---|---|
+| 1 | Pending before confirmation | Sign up T1 (Soft Autumn) | 202; Convex `pending` with a nonce; Brevo contact absent or not on the list; no `LP_PREF_TOKEN` |
+| 2 | Evidence of the actual click | Before clicking, add T1 to the test list by hand, then run reconcile | Still `pending` (no nonce). Afterwards remove T1 from the list |
+| 3 | `LP_DOI_NONCE` can't confirm an unconfirmed signup | Before clicking, inspect T1 in Brevo (attributes); set `LP_DOI_NONCE` by hand to a **wrong** value and run reconcile | No `LP_DOI_NONCE` stored before the click; a wrong value never confirms. **If Brevo stores DOI attributes before the click, stop**: the evidence model must change |
+| 4 | Confirmation | Click the link in T1's email | Redirect to `/newsletter/confirmed`; the webhook (or reconcile) makes it `subscribed`, evidence `doi-nonce`; Brevo shows `LP_CONSENT=confirmed`, `LP_PREF_TOKEN`, `SEASON=soft-autumn` |
+| 5 | Duplicates don't subscribe | Sign up T1 again (different season); sign up T2 four times | T1: same 202, no email, season unchanged. T2: at most 3 emails, still `pending` |
+| 6 | Season sync | Open T1's preferences link; change to Deep Winter | Convex and Brevo `SEASON=deep-winter`; a `season_updated` event |
+| 7 | Token leakage | Check the request log in the browser devtools; the Worker logs (`wrangler tail`) for that period; Brevo link tracking setting | Token only in the fragment and the POST body; not in any URL, Referer or log line; preference link excluded from click tracking |
+| 8 | `{% elif %}` content | Render `renderSeasonalSection` for a sample issue into a test campaign for the test list; use **Preview** per contact (T1 = Deep Winter, T2 = unknown), or one test send to T1 | Correct section per contact; `else` for unknown. If `elif` fails, switch to independent `if` blocks |
+| 9 | Unsubscribes aren't reversed | Unsubscribe T1 with Brevo's link | Webhook → `unsubscribed`; then re-activate T1 by hand in Brevo and run reconcile: pushed back to blocked. Signing T1 up again → `pending` only, never `subscribed` without a new click |
+| 10 | Re-subscription after an opt-out | T1 clicks the new confirmation | Record whether Brevo's DOI lifts the blocklist (**verify**); either way Look Palette subscribes only with the new nonce |
+| 11 | Hard bounce / complaint suppressed | **Simulated**: real bounces or complaints can't be produced safely. Blocklist T3 by hand, send the webhook `hard_bounce` then `spam` for T3 with the token | `suppressed` with the reason; a later signup or re-activation never resubscribes |
+| 12 | Webhook authentication | POST the webhook with no, wrong and right token; an event for a non-test address | 401, 401, 200; non-test address: 200 with no Brevo API call (Worker log) |
+| 13 | Reconciliation and durable retries | Temporarily set a wrong `BREVO_DOI_TEMPLATE_ID`, sign up T2, restore it, run reconcile; run the Worker `scheduled()` locally (`wrangler dev --test-scheduled`) | T2 `providerConfirmationPending` after the failed call, then the email arrives on retry; the scheduled handler reaches the route |
+| 14 | Isolation | Sign up a non-approved address on staging; inspect other Brevo lists | 403 and nothing written; no change to any non-`LP TEST` list |
+| 15 | Clean-up | Delete the T1–T3 contacts in Brevo, the staging webhook and the test API key; delete the dev Convex test records | The account is back to no contacts; no staging credentials left |
 
 ## 7. Release checklist (production, needs approval at each step)
 
-1. Owner: production Brevo account and configuration (§5), and DNS records
-   added and verified in Brevo.
-2. Staging test (§6) passed, including the two **Verify** steps.
+1. Staging test (§6) passed, including the **verify** steps (3, 8, 10).
+2. Owner: DNS records added and Brevo domain authenticated (§5.7); staging
+   webhook and test key deleted.
 3. Privacy policy: add the newsletter (purpose; data held: email, season,
-   consent records; processor and location; withdrawal; retention), with
-   legal review. Draft wording is in PR #24.
-4. Convex production: set `CONVEX_SERVER_SECRET`, then deploy the schema and
-   functions. This is additive: existing tables are untouched, and the hourly
-   rate-limit cron starts.
-5. Worker secrets (§5.8) and the Cron Trigger `*/15 * * * *` on the
-   production Worker.
-6. Flip `newsletterLaunched`, update smoke expectations, and release with the
+   consent records; processor Brevo and its location; withdrawal;
+   retention), with legal review. Draft wording is in PR #24.
+4. Production list ("Look Palette newsletter", **not** `LP TEST`), the
+   segment "production list and `LP_CONSENT` = confirmed", the production
+   API key, and the production webhook with its own token.
+5. Convex production: set `CONVEX_SERVER_SECRET`, then deploy the schema and
+   functions (additive; the hourly rate-limit cron starts).
+6. Production Worker secrets, and the Cron Trigger `*/15 * * * *`.
+7. Flip `newsletterLaunched`, update smoke expectations, and release with the
    usual production verification.
-7. Before the first campaign: send to the "Confirmed subscribers" segment
-   only, with link tracking off for the preferences link.
+8. First campaign: send to the production segment only, with link tracking
+   off for the preferences link. Never send to the test list.

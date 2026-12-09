@@ -21,6 +21,15 @@ export interface NewsletterDeps {
   provider: NewsletterProvider;
   /** Per-deployment `CONVEX_SERVER_SECRET`, also the key for hashing client IPs. */
   serverSecret: string;
+  /**
+   * Set outside production when the real provider is used: the only
+   * addresses this environment may touch (see `resolveNewsletterProvider`).
+   */
+  testRecipients?: ReadonlySet<string>;
+}
+
+function isAllowedRecipient(deps: NewsletterDeps, email: string) {
+  return !deps.testRecipients || deps.testRecipients.has(email.trim().toLowerCase());
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -81,7 +90,9 @@ export function rateLimitSubject(ip: string) {
 
 export type SignupResult =
   | { kind: "accepted"; followUp?: () => Promise<void> }
-  | { kind: "rate-limited" };
+  | { kind: "rate-limited" }
+  /** Staging with the real provider: not an authorised test address. Nothing is written. */
+  | { kind: "not-a-test-recipient" };
 
 /**
  * Records the signup. "accepted" is returned whether the address was new,
@@ -92,6 +103,7 @@ export type SignupResult =
  * reconciliation job.
  */
 export async function signUp(deps: NewsletterDeps, input: SignupInput, clientIp: string): Promise<SignupResult> {
+  if (!isAllowedRecipient(deps, input.email)) return { kind: "not-a-test-recipient" };
   const result = await deps.backend.mutation(api.newsletter.requestSignup, {
     serverSecret: deps.serverSecret,
     clientKey: await clientKey(deps.serverSecret, clientIp),
@@ -142,6 +154,9 @@ type BlockHint = Extract<ProviderObservation, { kind: "contact" }>["blockReason"
  * and a new confirmation gets its preferences token and consent marker.
  */
 export async function reconcileAddress(deps: NewsletterDeps, email: string, hint?: BlockHint) {
+  // On a shared provider account, webhooks also report production contacts;
+  // a test environment never looks them up.
+  if (!isAllowedRecipient(deps, email)) return "unknown" as const;
   // Unknown addresses cost no provider call (webhooks with a leaked token
   // can't spend the provider's API quota). The ticket's version detects a
   // status change during the read.

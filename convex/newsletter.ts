@@ -243,7 +243,15 @@ export const requestSignup = mutation({
   },
 });
 
-/** Records whether the provider accepted the confirmation-email request. */
+/** Confirmation requests are retried this many times before giving up. */
+export const MAX_CONFIRMATION_FAILURES = 5;
+
+/**
+ * Records whether the provider accepted the confirmation-email request. The
+ * pending flag is set when the signup is recorded, before the provider is
+ * called, so a request lost entirely (the Worker stopped before `after()`
+ * ran) is retried too.
+ */
 export const recordConfirmationRequest = mutation({
   args: {
     serverSecret,
@@ -255,9 +263,23 @@ export const recordConfirmationRequest = mutation({
     requireServer(args.serverSecret);
     const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || subscriber.status !== "pending") return;
+    if (args.delivered) {
+      await ctx.db.patch(subscriber._id, {
+        provider: args.provider,
+        providerConfirmationPending: undefined,
+        providerConfirmationFailures: undefined,
+        providerConfirmationFailed: undefined,
+        updatedAt: Date.now(),
+      });
+      return;
+    }
+    const failures = (subscriber.providerConfirmationFailures ?? 0) + 1;
+    const giveUp = failures >= MAX_CONFIRMATION_FAILURES;
     await ctx.db.patch(subscriber._id, {
       provider: args.provider,
-      providerConfirmationPending: args.delivered ? undefined : true,
+      providerConfirmationPending: giveUp ? undefined : true,
+      providerConfirmationFailures: failures,
+      providerConfirmationFailed: giveUp ? true : undefined,
       updatedAt: Date.now(),
     });
   },

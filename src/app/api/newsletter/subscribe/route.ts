@@ -28,6 +28,10 @@ export async function POST(request: NextRequest) {
     try {
       const result = await signUp(deps, parsed.value, getClientIp(request.headers));
       if (result.kind === "rate-limited") return json({ error: TOO_MANY }, 429);
+      // Only possible on staging with the real provider (never in production).
+      if (result.kind === "not-a-test-recipient") {
+        return json({ error: "This test site only accepts authorised test addresses." }, 403);
+      }
       // The provider call runs after the response is sent (Workers waitUntil).
       if (result.followUp) after(result.followUp);
       return json({ message: SIGNUP_ACCEPTED }, 202);
