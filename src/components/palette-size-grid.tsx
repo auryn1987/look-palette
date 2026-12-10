@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { SwatchGrid } from "@/components/swatch-grid";
 import {
   getPaletteColors,
   paletteSizes,
@@ -10,14 +11,14 @@ import {
 export function PaletteSizeGrid({ paletteName }: { paletteName: string }) {
   const [selectedSize, setSelectedSize] = useState<PaletteSize>(64);
   const colors = getPaletteColors(paletteName, selectedSize);
+  const headingId = useId();
 
   return (
-    <section className="surface rounded-4xl p-6 sm:p-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section aria-labelledby={headingId} data-audit="palette">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <p className="eyebrow text-accent">Core Palette</p>
-          <h2 className="mt-2 text-2xl font-semibold">Color Palette</h2>
-          <p className="mt-2 text-stone-600">
+          <h2 id={headingId} className="text-2xl font-semibold">Color Palette</h2>
+          <p className="mt-1 text-stone-600">
             Switch palette size to view a tighter or broader range of recommended
             shades.
           </p>
@@ -25,7 +26,7 @@ export function PaletteSizeGrid({ paletteName }: { paletteName: string }) {
         <label className="flex items-center gap-3 text-sm font-medium text-stone-700">
           Palette size
           <select
-            className="rounded-full border border-stone-300 bg-white px-4 py-2"
+            className="min-h-11 rounded-full border border-stone-300 bg-white px-4"
             value={selectedSize}
             onChange={(event) =>
               setSelectedSize(Number(event.target.value) as PaletteSize)
@@ -39,18 +40,8 @@ export function PaletteSizeGrid({ paletteName }: { paletteName: string }) {
           </select>
         </label>
       </div>
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        {colors.map((color) => (
-          <div key={color} className="space-y-2">
-            <div
-              className="h-20 rounded-2xl border border-black/10"
-              style={{ backgroundColor: color }}
-            />
-            <p className="text-center text-xs font-medium uppercase tracking-[0.12em] text-stone-500">
-              {color}
-            </p>
-          </div>
-        ))}
+      <div className="mt-5">
+        <SwatchGrid colors={colors} label={`${paletteName} palette, ${colors.length} colors`} />
       </div>
     </section>
   );

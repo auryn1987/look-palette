@@ -75,22 +75,30 @@ summary::-webkit-details-marker {
   padding-bottom: 2.5rem;
 }
 
-/* Running text and single-task flows. */
-.measure {
-  max-width: 42.5rem;
-}
+/* In a layer so Tailwind utilities can override them (unlayered rules such
+   as .surface win over every utility). */
+@layer components {
+  /* Running text and single-task flows. */
+  .measure {
+    max-width: 42.5rem;
+  }
 
-.measure-task {
-  max-width: 35rem;
-}
+  .measure-task {
+    max-width: 35rem;
+  }
 
-/* The one card level allowed on mobile: 16px padding, 24px from desktop. */
-.card {
-  border-radius: 1.25rem;
-  padding: 1rem;
-  background: rgba(255, 253, 249, 0.9);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-card);
+  /* The one card level allowed on mobile: 16px padding, 24px from desktop. */
+  .card {
+    border-radius: 1.25rem;
+    padding: 1rem;
+    background: rgba(255, 253, 249, 0.9);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+
+    @media (min-width: 1024px) {
+      padding: 1.5rem;
+    }
+  }
 }
 
 .surface {
@@ -358,9 +366,5 @@ summary::-webkit-details-marker {
   .section-space {
     padding-top: 4rem;
     padding-bottom: 4rem;
-  }
-
-  .card {
-    padding: 1.5rem;
   }
 }

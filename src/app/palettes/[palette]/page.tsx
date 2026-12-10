@@ -6,6 +6,7 @@ import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { PaletteActions } from "@/components/palette-actions";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
+import { SwatchGrid } from "@/components/swatch-grid";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { isSeasonSlug } from "@/lib/seasons";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
@@ -87,25 +88,42 @@ function ResourceGrid({
 function SwatchSection({
   title,
   colors,
+  label,
 }: {
   title: string;
-  colors: string[];
+  colors: readonly string[];
+  label: string;
 }) {
+  const headingId = `${title.toLowerCase().replace(/\s+/g, "-")}-heading`;
+
   return (
-    <section className="surface rounded-4xl p-6 sm:p-8">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {colors.map((color) => (
-          <div key={color} className="space-y-2">
-            <div
-              className="h-24 rounded-[1.25rem] border border-black/10"
-              style={{ backgroundColor: color }}
-            />
-            <p className="text-center text-xs font-medium uppercase tracking-[0.12em] text-stone-500">
-              {color}
-            </p>
-          </div>
-        ))}
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="text-2xl font-semibold">{title}</h2>
+      <div className="mt-4">
+        <SwatchGrid colors={colors} label={label} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Colors to avoid are set apart by their surroundings, never by changing the
+ * swatches (DESIGN.md, "Swatch grids"): a label, a heading, an explanation
+ * and a bordered neutral panel.
+ */
+function AvoidSection({ name, colors }: { name: string; colors: readonly string[] }) {
+  return (
+    <section aria-labelledby="avoid-heading" className="card bg-white">
+      <p className="inline-flex items-center rounded-full border border-stone-400 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-800">
+        Avoid
+      </p>
+      <h2 id="avoid-heading" className="mt-3 text-2xl font-semibold">Colors to Avoid</h2>
+      <p className="measure mt-1 text-stone-600">
+        Not recommended for {name}: these shades tend to clash with {name}{" "}
+        coloring. They&apos;re shown for reference only.
+      </p>
+      <div className="mt-4">
+        <SwatchGrid colors={colors} label={`Colors to avoid for ${name}, ${colors.length} colors`} />
       </div>
     </section>
   );
@@ -248,9 +266,9 @@ export default async function PaletteDetailPage({
         />
 
         <PaletteSizeGrid paletteName={detail.name} />
-        <SwatchSection title="Best Colors" colors={detail.bestColors} />
-        <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} />
-        <SwatchSection title="Worst Colors" colors={detail.worstColors} />
+        <SwatchSection title="Best Colors" colors={detail.bestColors} label={`Best colors for ${detail.name}`} />
+        <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} label={`Best neutrals for ${detail.name}`} />
+        <AvoidSection name={detail.name} colors={detail.worstColors} />
 
         {/* Not launched: absent from production (src/lib/newsletter/access.ts). */}
         {isNewsletterEnabled() ? (
