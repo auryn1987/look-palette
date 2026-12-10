@@ -75,3 +75,16 @@ export async function readJsonBody(request: Request, maxBytes = 4096): Promise<u
     return undefined;
   }
 }
+
+/**
+ * For log lines built from error messages: removes email addresses (also
+ * URL-encoded, as in provider contact paths) and anything long enough to be
+ * a token or key. Our own messages contain neither; this covers messages
+ * from libraries and the runtime.
+ */
+export function redactForLog(message: string) {
+  return message
+    .replace(/[^\s/?#="'<>@]+(?:@|%40)[^\s/?#&="'<>]+/gi, "[email]")
+    .replace(/[A-Za-z0-9_\-+/=.]{32,}/g, "[redacted]")
+    .slice(0, 300);
+}

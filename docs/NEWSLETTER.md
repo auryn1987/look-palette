@@ -129,8 +129,10 @@ So synchronisation can never override a provider unsubscribe or suppression.
 4. **Preferences**: newsletter emails link to
    `/newsletter/preferences#t={{ contact.LP_PREF_TOKEN }}`. The token is in the
    fragment (never sent to servers or in Referer) and posted in a JSON body.
-   Season changes sync to the provider; unsubscribing is recorded locally
-   first, then pushed (retried if the provider is down).
+   A season change and an unsubscribe are each recorded locally first, with
+   a pending flag (`providerSeasonPending`, `providerUnsubscribePending`),
+   then pushed to the provider; the flag clears only when the provider
+   accepts, and reconciliation retries it otherwise.
 5. **Unsubscribe in email**: Brevo's own unsubscribe link (required in every
    campaign) blocks the contact; the `unsubscribed` webhook updates Look
    Palette.
@@ -142,9 +144,13 @@ Webhooks are fast but not guaranteed, so a scheduled job closes the gaps:
 `retryPendingProviderWork`:
 
 1. pushes local opt-outs the provider hasn't acknowledged;
-2. re-sends confirmation emails whose request failed (same nonce);
+2. re-sends confirmation emails whose request failed or never ran (same
+   nonce). A request made in the last 2 minutes is skipped, because its
+   deferred call may still be running and a retry would send a second email;
+   after 5 failures it gives up and records `providerConfirmationFailed`;
 3. re-issues tokens/consent attributes that didn't reach the provider;
-4. re-reads the 25 least-recently-checked records (never-checked first;
+4. re-sends season changes the provider hasn't accepted;
+5. re-reads the 25 least-recently-checked records (never-checked first;
    suppressed records are skipped) and applies the status rules.
 
 Recommended schedule: every 15 minutes, which re-reads up to 2,400 records a
@@ -154,10 +160,23 @@ since" listing. Every step is idempotent, and concurrent runs are safe
 because of the status-version check.
 
 How it is wired: `worker/scheduled.ts` builds the request and the Worker's
-`scheduled()` handler sends it through the app itself. Enabling it needs a
-Cron Trigger on the Worker (`*/15 * * * *`) and the
-`NEWSLETTER_RECONCILE_TOKEN` secret. **Neither is configured yet** (a test
-checks there is no trigger). Convex runs its own hourly cron to delete
+`scheduled()` handler sends it through the app itself. The **staging** Worker
+has a Cron Trigger (`*/15 * * * *`, `cloudflare.config.ts`); it does nothing
+until `NEWSLETTER_RECONCILE_TOKEN` is set. The **production** Worker has no
+trigger until the launch (a test checks both).
+
+**Durability rule:** every provider write is recorded in Convex *before* the
+provider is called, as a pending flag that only the provider's acceptance
+clears. So a request that returns, a Worker that stops mid-`after()`, or a
+provider outage never loses work: the next scheduled run picks it up.
+
+| Provider operation | Recorded before the call | Cleared by |
+|---|---|---|
+| Double opt-in request | `providerConfirmationPending` (in `requestSignup`) | `recordConfirmationRequest(delivered)` |
+| Token + consent attributes | `providerAttributesPending` (in `issuePreferenceToken`) | `recordAttributesSynced` (same token only) |
+| Season change | `providerSeasonPending` (in `updateSeasonByToken`) | `recordSeasonSynced` (same season only) |
+| Unsubscribe push | `providerUnsubscribePending` (in the opt-out mutation) | `recordProviderUnsubscribed` |
+| Webhook-triggered read | nothing to lose: a 5xx makes Brevo retry, and the sweep re-reads every record | n/a | Convex runs its own hourly cron to delete
 expired rate-limit rows; it starts when the functions are deployed.
 
 ### Future app accounts
@@ -225,9 +244,21 @@ resolved. There is no delivery engine: campaigns are sent from Brevo.
   address. Lookups are rate-limited (20 per client per 15 minutes), and the
   page answers one 404 for malformed and unknown tokens. Leak paths:
   - Brevo users and API keys can read the attribute, so keep keys minimal.
-  - Brevo click tracking rewrites links and records the destination,
-    including the fragment. **Turn link tracking off** for the preferences
-    link (or the campaign).
+  - Brevo click tracking rewrites links through its redirect domain and
+    records the destination, including the fragment. I found **no
+    documented way to exclude one link** in a Brevo campaign, and
+    transactional tracking can only be turned off on request (Enterprise).
+    The exposure is to Brevo only, which already stores `LP_PREF_TOKEN`, but
+    it adds the token to click reports. Staging step 7 checks what Brevo
+    actually does; before launch the owner chooses (§7, gate 3).
+  - The double opt-in link (`{{ params.DOIurl }}`) is Brevo's own URL. It
+    carries Brevo's confirmation token, not ours; the redirect target
+    `/newsletter/confirmed` carries nothing and records nothing.
+- **Logs:** no route logs a request body, URL, token or address. Errors are
+  logged as a fixed label plus the error's name, status and a message passed
+  through `redactForLog` (addresses, URL-encoded addresses and any run of 32+
+  token-like characters are removed). Worker request logs are off
+  (`invocationLogs: false`), so URLs aren't logged by Cloudflare either.
 - **Provider keys** are server-only: `BREVO_API_KEY` in production,
   `BREVO_STAGING_API_KEY` elsewhere, and a staging key equal to the
   production key is refused. The build scan finds no keys or Convex URLs in
@@ -281,7 +312,7 @@ and cannot be separated:
 | Marketing webhooks | Fire for events on all lists; I found no per-list filter | Before production launch the staging webhook is deleted; meanwhile each environment ignores addresses it doesn't own |
 | Sender, domain authentication, templates | Shared (harmless) | Test templates are named `LP TEST …` |
 | Sending quota (300/day on Free) | Tests consume the production quota | Tests send a handful of emails |
-| API IP security | After ~30 days Brevo starts blocking unrecognised IPs; Workers have no fixed IPs | Deactivate IP blocking (§5.3 step 4), or calls fail silently later |
+| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§7, gate 4) |
 
 **Application-side isolation (implemented in PR #24):**
 
@@ -306,6 +337,11 @@ and cannot be separated:
    are never imported.
 
 **Limitations that remain:**
+- The staging webhook receives events for **every** contact in the account,
+  including real subscribers once there are any. Staging ignores addresses
+  that aren't approved test recipients (no lookup, no write, no log line),
+  but the payloads still reach the staging Worker. Today the account has no
+  real subscribers; the staging webhook is deleted after the test.
 - A staging key that leaks while production subscribers exist exposes them.
   Keep the test key's lifetime short, and run no staging tests against the
   shared account after launch unless you accept that risk.
@@ -317,7 +353,7 @@ and cannot be separated:
 
 | Step | Who | How |
 |---|---|---|
-| Account security (2FA, users, IP blocking) | **You, dashboard** | §5.3 |
+| Account security (2FA, users) | **You, dashboard** | §5.3 |
 | Sender `hey@lookpalette.com` + verification code | **You, dashboard** (the code goes to the mailbox) | §5.4 |
 | Domain authentication: add the domain in Brevo | **You, dashboard** | §5.5 |
 | DNS records in Cloudflare | **You, Cloudflare dashboard**, after approval | §5.5 |
@@ -340,11 +376,20 @@ through a secret request, never in chat.
    an authenticator app. Store the recovery codes in your password manager.
 2. **Users:** *Settings → Users*. Only the owner (Free allows one user).
 3. **Login alerts:** in *Security*, keep new-login notifications on.
-4. **API IP security:** *Settings → Security → Authorised IPs* (or *SMTP &
-   API → Authorised IPs*). Choose **Deactivate blocking**. Cloudflare Workers
-   call from changing IPs, and Brevo would otherwise start blocking unknown
-   IPs automatically after a 30-day learning period. The key's secrecy is the
-   control instead (stored only as Worker secrets).
+4. **API IP security: leave it at the default.** Don't deactivate it (owner's
+   decision, 2026-12-10: no security control is switched off without a
+   separate review). What to expect:
+   - While a new key is in its learning phase, Brevo authorises the /24 of
+     each IP that uses it, so the staging test runs normally.
+   - Later, a call from a Cloudflare egress IP Brevo hasn't seen can fail
+     with `401 unrecognised IP address`, and Brevo emails you about it
+     (*Authorised IPs → Unknown IP addresses to review*). Don't approve an
+     IP you don't recognise; tell me, and I'll check it against the Worker's
+     failure log.
+   - The app records each failed call and retries it (§2), so nothing is
+     lost, but emails are delayed until the IP is authorised.
+   - The production approach is decided in the pre-launch review (§7,
+     gate 4).
 5. **Company and address:** *Settings → Your company*. Enter the legal name
    and postal address that appear in every marketing footer.
 6. **Integrations:** don't connect any (WordPress, Shopify, Zapier and so on)
@@ -469,7 +514,7 @@ Rules:
 | `BREVO_DOI_TEMPLATE_ID` | the template id |
 | `NEWSLETTER_CONFIRMED_URL` | `https://look-palette-staging.benjamin-curtain.workers.dev/newsletter/confirmed` |
 | `NEWSLETTER_TEST_RECIPIENTS` | the addresses you approve |
-| `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN` | fresh random values |
+| `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN` | fresh random values (the reconcile token also switches on the staging Cron Trigger's run) |
 | `CONVEX_SERVER_SECRET` | dev value, also set on the dev Convex deployment |
 
 ## 6. Controlled real-provider staging test (needs approval)
@@ -499,20 +544,50 @@ contacts only).
 | 3 | `LP_DOI_NONCE` can't confirm an unconfirmed signup | Before clicking, inspect T1 in Brevo (attributes); set `LP_DOI_NONCE` by hand to a **wrong** value and run reconcile | No `LP_DOI_NONCE` stored before the click; a wrong value never confirms. **If Brevo stores DOI attributes before the click, stop**: the evidence model must change |
 | 4 | Confirmation | Click the link in T1's email | Redirect to `/newsletter/confirmed`; the webhook (or reconcile) makes it `subscribed`, evidence `doi-nonce`; Brevo shows `LP_CONSENT=confirmed`, `LP_PREF_TOKEN`, `SEASON=soft-autumn` |
 | 5 | Duplicates don't subscribe | Sign up T1 again (different season); sign up T2 four times | T1: same 202, no email, season unchanged. T2: at most 3 emails, still `pending` |
-| 6 | Season sync | Open T1's preferences link; change to Deep Winter | Convex and Brevo `SEASON=deep-winter`; a `season_updated` event |
-| 7 | Token leakage | Check the request log in the browser devtools; the Worker logs (`wrangler tail`) for that period; Brevo link tracking setting | Token only in the fragment and the POST body; not in any URL, Referer or log line; preference link excluded from click tracking |
+| 6 | Season sync | Open T1's preferences link; change to Deep Winter. Then, with a wrong `BREVO_STAGING_API_KEY` for a moment, change to Cool Winter, restore the key and let the scheduled run (or a manual reconcile) retry | Convex and Brevo `SEASON=deep-winter`; a `season_updated` event. Failed change: Convex `cool-winter` with `providerSeasonPending`, then Brevo `cool-winter` and the flag cleared |
+| 7 | Token leakage | Check the request log in the browser devtools; the Worker logs (`wrangler tail`) for the whole test; the confirmation email's and a test campaign's raw link `href`s; Brevo's click report after clicking | Token only in the fragment and the POST body; not in any URL, Referer or log line, and no address in any log line. **Record** whether Brevo rewrites the DOI link and the preferences link, and whether the click report shows the fragment (input to §7 gate 3) |
 | 8 | `{% elif %}` content | Render `renderSeasonalSection` for a sample issue into a test campaign for the test list; use **Preview** per contact (T1 = Deep Winter, T2 = unknown), or one test send to T1 | Correct section per contact; `else` for unknown. If `elif` fails, switch to independent `if` blocks |
 | 9 | Unsubscribes aren't reversed | Unsubscribe T1 with Brevo's link | Webhook → `unsubscribed`; then re-activate T1 by hand in Brevo and run reconcile: pushed back to blocked. Signing T1 up again → `pending` only, never `subscribed` without a new click |
 | 10 | Re-subscription after an opt-out | T1 clicks the new confirmation | Record whether Brevo's DOI lifts the blocklist (**verify**); either way Look Palette subscribes only with the new nonce |
 | 11 | Hard bounce / complaint suppressed | **Simulated**: real bounces or complaints can't be produced safely. Blocklist T3 by hand, send the webhook `hard_bounce` then `spam` for T3 with the token | `suppressed` with the reason; a later signup or re-activation never resubscribes |
 | 12 | Webhook authentication | POST the webhook with no, wrong and right token; an event for a non-test address | 401, 401, 200; non-test address: 200 with no Brevo API call (Worker log) |
-| 13 | Reconciliation and durable retries | Temporarily set a wrong `BREVO_DOI_TEMPLATE_ID`, sign up T2, restore it, run reconcile; run the Worker `scheduled()` locally (`wrangler dev --test-scheduled`) | T2 `providerConfirmationPending` after the failed call, then the email arrives on retry; the scheduled handler reaches the route |
+| 13 | Reconciliation and durable retries | Temporarily set a wrong `BREVO_DOI_TEMPLATE_ID`, sign up T2, restore it, wait for the next `*/15` scheduled run; also call reconcile by hand straight after a fresh signup | T2 `providerConfirmationPending` after the failed call, then the email arrives on the scheduled retry (one email, not two); a reconcile within 2 minutes of a signup sends nothing extra; the Worker log shows the scheduled run |
 | 14 | Isolation | Sign up a non-approved address on staging; inspect other Brevo lists | 403 and nothing written; no change to any non-`LP TEST` list |
 | 15 | Clean-up | Delete the T1–T3 contacts in Brevo, the staging webhook and the test API key; delete the dev Convex test records | The account is back to no contacts; no staging credentials left |
 
+### Pre-test confirmations (owner's conditions, 2026-12-10)
+
+| Condition | How it holds | Evidence |
+|---|---|---|
+| 1. IP blocking left at the default | §5.3 step 4 no longer deactivates it; failures are recorded and retried | this document |
+| 2. Only authorised test addresses can be contacted | The only email Look Palette causes is Brevo's DOI email, requested only by `requestConfirmation`. Outside production: the signup route refuses other addresses before any write (403); reconcile, webhooks and retries skip them; and `restrictRecipients` wraps the Brevo adapter so every provider method throws for them. No campaign is created | `tests/newsletter/service.test.ts` ("staging on the shared Brevo account"), `tests/newsletter/provider.test.ts`; staging step 14 |
+| 3. The staging key and webhook can't touch real subscriber records through the app | The adapter only calls `GET/PUT /contacts/{email}` and `POST /contacts/doubleOptinConfirmation` for one address at a time, and every one passes the allow-list; it has no list-wide, import, delete or campaign call. Webhook events for other addresses get no lookup and no write. The list guard refuses any non-`LP TEST` list. (The key itself is account-wide: a leaked key could; hence its short life.) | as above; staging steps 12, 14 |
+| 4. Confirmation, unsubscribe and preference links not tracked or logged | Logging: §4 "Logs". Tracking: the DOI link is Brevo's own; the unsubscribe link is Brevo's `{{ unsubscribe }}`; the preferences link can't be excluded per link as far as documented, so staging step 7 measures it and §7 gate 3 decides | staging step 7 |
+| 5. Asynchronous provider work durably recorded before the request completes, with retries | §2 durability rule (all four writes); staging Cron Trigger every 15 minutes; 2-minute grace against duplicate emails | `tests/newsletter/service.test.ts` ("durable retries"); staging steps 6, 13 |
+| 6. DOI evidence is a hard launch gate | §7 gate 1 | staging steps 2–4 |
+
 ## 7. Release checklist (production, needs approval at each step)
 
-1. Staging test (§6) passed, including the **verify** steps (3, 8, 10).
+**Hard launch gates.** The newsletter does not launch while any of these is
+open:
+
+1. **Double opt-in evidence.** Staging steps 2–4 show that Brevo stores
+   `LP_DOI_NONCE` only on the actual click, that a manual list addition or a
+   wrong nonce never confirms, and that a real click does. If Brevo stores
+   DOI attributes before the click, the evidence model is redesigned and
+   re-tested first.
+2. **Opt-outs and suppression** (steps 9–11) hold.
+3. **Preferences link and click tracking:** an owner decision based on
+   step 7: accept Brevo-only exposure, have Brevo disable tracking, or
+   leave the token link out of campaigns.
+4. **API IP security** for production: a separate review of keeping
+   blocking on (with Brevo's per-IP approvals), a fixed egress IP, or
+   another approach.
+
+**Steps:**
+
+1. Staging test (§6) passed, including the **verify** steps (3, 8, 10), and
+   gates 1–4 closed.
 2. Owner: DNS records added and Brevo domain authenticated (§5.7); staging
    webhook and test key deleted.
 3. Privacy policy: add the newsletter (purpose; data held: email, season,
@@ -526,5 +601,6 @@ contacts only).
 6. Production Worker secrets, and the Cron Trigger `*/15 * * * *`.
 7. Flip `newsletterLaunched`, update smoke expectations, and release with the
    usual production verification.
-8. First campaign: send to the production segment only, with link tracking
-   off for the preferences link. Never send to the test list.
+8. First campaign: send to the production segment only, with the
+   preferences link handled as decided at gate 3. Never send to the test
+   list.

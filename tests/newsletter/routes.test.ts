@@ -249,6 +249,6 @@ describe("POST /api/newsletter/reconcile", () => {
       (await reconcileRoute(post("/api/newsletter/reconcile", {}, { authorization: `Bearer ${WEBHOOK_TOKEN}` }))).status,
     ).toBe(401);
     const response = await reconcileRoute(post("/api/newsletter/reconcile", {}, { authorization: `Bearer ${RECONCILE_TOKEN}` }));
-    expect(await response.json()).toEqual({ unsubscribes: 0, confirmations: 0, attributes: 0, swept: 0, failures: 0 });
+    expect(await response.json()).toEqual({ unsubscribes: 0, confirmations: 0, attributes: 0, seasons: 0, swept: 0, failures: 0 });
   });
 });

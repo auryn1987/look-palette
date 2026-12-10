@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { hasBearer, json, notFound } from "@/lib/newsletter/http";
+import { redactForLog } from "@/lib/newsletter/security";
 import { getNewsletterDeps } from "@/lib/newsletter/server";
 import { retryPendingProviderWork } from "@/lib/newsletter/service";
 
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
   try {
     return json(await retryPendingProviderWork(deps));
   } catch (error) {
-    console.error("Newsletter reconcile failed:", error instanceof Error ? error.message : String(error));
+    console.error("Newsletter reconcile failed:", redactForLog(error instanceof Error ? error.message : String(error)));
     return json({ error: "Retry later." }, 503);
   }
 }

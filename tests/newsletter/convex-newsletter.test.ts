@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "../../convex/_generated/api";
 import { CONFIRMATION_RESEND_LIMIT, type ProviderObservation, newsletterSeasons } from "../../convex/newsletterModel";
-import { RATE_LIMITS, RATE_LIMIT_RETENTION_MS } from "../../convex/newsletter";
+import { CONFIRMATION_RETRY_GRACE_MS, RATE_LIMITS, RATE_LIMIT_RETENTION_MS } from "../../convex/newsletter";
 import {
   CLIENT_KEY,
   SECRET,
@@ -382,8 +382,13 @@ describe("provider state (opt-outs always win)", () => {
 
     const work = await t.query(api.newsletter.pendingProviderWork, { serverSecret: SECRET, sweep: 10 });
     expect(work.sweep.map(({ email }) => email)).toEqual(["c@example.com", "a@example.com", "b@example.com"]);
-    expect(work.confirmations.map(({ email }) => email)).toEqual(["c@example.com"]);
+    // c's confirmation was just requested; its deferred call may still be running.
+    expect(work.confirmations).toEqual([]);
     expect(work.attributes).toHaveLength(2);
+
+    vi.advanceTimersByTime(CONFIRMATION_RETRY_GRACE_MS + 1);
+    const later = await t.query(api.newsletter.pendingProviderWork, { serverSecret: SECRET });
+    expect(later.confirmations.map(({ email }) => email)).toEqual(["c@example.com"]);
   });
 });
 

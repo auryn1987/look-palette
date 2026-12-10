@@ -8,7 +8,7 @@ import {
   isSignupSource,
 } from "../../../convex/newsletterModel";
 import type { NewsletterProvider } from "./provider";
-import { hmacHex, isWellFormedToken, randomToken, sha256Hex } from "./security";
+import { hmacHex, isWellFormedToken, randomToken, redactForLog, sha256Hex } from "./security";
 
 /** How the website server reaches Convex. Tests pass convex-test here. */
 export interface NewsletterBackend {
@@ -229,6 +229,15 @@ async function pushUnsubscribe(deps: NewsletterDeps, target: { email: string; su
   });
 }
 
+async function syncSeason(deps: NewsletterDeps, target: { email: string; subscriberId: string; season: NewsletterSeason }) {
+  await deps.provider.updateAttributes(target.email, { season: target.season });
+  await deps.backend.mutation(api.newsletter.recordSeasonSynced, {
+    serverSecret: deps.serverSecret,
+    subscriberId: target.subscriberId,
+    season: target.season,
+  });
+}
+
 export interface WebhookEvent {
   email: string;
   hint?: BlockHint;
@@ -289,10 +298,15 @@ export const SWEEP_SIZE = 25;
  * didn't reach the provider, and re-reads the least recently checked records
  * so a missed webhook is caught within a few runs.
  */
-export async function retryPendingProviderWork(deps: NewsletterDeps, sweep = SWEEP_SIZE) {
+export async function retryPendingProviderWork(
+  deps: NewsletterDeps,
+  sweep = SWEEP_SIZE,
+  options: { confirmationGraceMs?: number } = {},
+) {
   const work = await deps.backend.query(api.newsletter.pendingProviderWork, {
     serverSecret: deps.serverSecret,
     sweep,
+    ...(options.confirmationGraceMs === undefined ? {} : { confirmationGraceMs: options.confirmationGraceMs }),
   });
   let failures = 0;
   const attempt = async (label: string, task: () => Promise<boolean | void>) => {
@@ -313,6 +327,9 @@ export async function retryPendingProviderWork(deps: NewsletterDeps, sweep = SWE
   for (const target of work.attributes) {
     await attempt("Newsletter attribute retry failed:", () => issueTokenAndSync(deps, target.subscriberId));
   }
+  for (const target of work.seasons) {
+    await attempt("Newsletter season retry failed:", () => syncSeason(deps, target));
+  }
   for (const target of work.sweep) {
     await attempt("Newsletter sweep failed:", async () => {
       await reconcileAddress(deps, target.email);
@@ -323,6 +340,7 @@ export async function retryPendingProviderWork(deps: NewsletterDeps, sweep = SWE
     unsubscribes: work.unsubscribes.length,
     confirmations: work.confirmations.length,
     attributes: work.attributes.length,
+    seasons: work.seasons.length,
     swept: work.sweep.length,
     failures,
   };
@@ -375,10 +393,9 @@ export async function managePreferences(
     if (result.outcome !== "updated") return { kind: result.outcome };
     if (result.sync) {
       try {
-        await deps.provider.updateAttributes(result.sync.email, { season: result.sync.season });
+        await syncSeason(deps, result.sync);
       } catch (error) {
-        // Look Palette's record is the source of truth for the season; the
-        // next update or a manual resync corrects the provider copy.
+        // Recorded with providerSeasonPending before this call; retried later.
         logProviderError("Newsletter season sync failed:", error);
       }
     }
@@ -406,6 +423,6 @@ function logProviderError(label: string, error: unknown) {
   console.error(label, {
     name: error instanceof Error ? error.name : typeof error,
     status: (error as { status?: number })?.status,
-    message: error instanceof Error ? error.message : String(error),
+    message: redactForLog(error instanceof Error ? error.message : String(error)),
   });
 }

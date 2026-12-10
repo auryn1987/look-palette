@@ -3,7 +3,7 @@ import { ConvexError } from "convex/values";
 import { getClientIp } from "@/lib/client-ip";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { SIGNUP_ACCEPTED, TOO_MANY, UNAVAILABLE, isAcceptableBrowserRequest, json, notFound } from "@/lib/newsletter/http";
-import { readJsonBody, withMinimumDuration } from "@/lib/newsletter/security";
+import { readJsonBody, withMinimumDuration, redactForLog } from "@/lib/newsletter/security";
 import { getNewsletterDeps } from "@/lib/newsletter/server";
 import { parseSignup, signUp } from "@/lib/newsletter/service";
 
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       return json({ message: SIGNUP_ACCEPTED }, 202);
     } catch (error) {
       if (error instanceof ConvexError) return json({ error: "Invalid request." }, 400);
-      console.error("Newsletter signup failed:", error instanceof Error ? error.message : String(error));
+      console.error("Newsletter signup failed:", redactForLog(error instanceof Error ? error.message : String(error)));
       return json({ error: UNAVAILABLE }, 503);
     }
   });

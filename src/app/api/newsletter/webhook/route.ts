@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { hasBearer, json, notFound } from "@/lib/newsletter/http";
-import { readJsonBody } from "@/lib/newsletter/security";
+import { readJsonBody, redactForLog } from "@/lib/newsletter/security";
 import { getNewsletterDeps } from "@/lib/newsletter/server";
 import { handleWebhookEvents, parseBrevoWebhook } from "@/lib/newsletter/service";
 
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     return json({ received: events.length });
   } catch (error) {
     // 5xx makes Brevo retry; processing is idempotent.
-    console.error("Newsletter webhook failed:", error instanceof Error ? error.message : String(error));
+    console.error("Newsletter webhook failed:", redactForLog(error instanceof Error ? error.message : String(error)));
     return json({ error: "Retry later." }, 503);
   }
 }

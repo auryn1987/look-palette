@@ -124,6 +124,7 @@ async function setOptOut(
     suppressionReason: reason,
     providerConfirmationPending: undefined,
     providerAttributesPending: undefined,
+    providerSeasonPending: undefined,
     updatedAt: now,
     ...extra,
   });
@@ -440,32 +441,55 @@ export const recordProviderUnsubscribed = mutation({
   },
 });
 
+/** The provider has this season; cleared only if it is still the current one. */
+export const recordSeasonSynced = mutation({
+  args: { serverSecret, subscriberId: v.string(), season: seasonValidator },
+  handler: async (ctx, args) => {
+    requireServer(args.serverSecret);
+    const subscriber = await bySubscriberId(ctx, args.subscriberId);
+    if (!subscriber || !subscriber.providerSeasonPending || subscriber.season !== args.season) return;
+    await ctx.db.patch(subscriber._id, { providerSeasonPending: undefined, updatedAt: Date.now() });
+  },
+});
+
+/**
+ * A confirmation requested this recently is not retried yet: its deferred
+ * provider call may still be running, and a retry would send a second email.
+ */
+export const CONFIRMATION_RETRY_GRACE_MS = 2 * 60 * 1000;
+
 /** Work for the scheduled reconciliation job (docs/NEWSLETTER.md, "Reconciliation"). */
 export const pendingProviderWork = query({
-  args: { serverSecret, limit: v.optional(v.number()), sweep: v.optional(v.number()) },
+  args: {
+    serverSecret,
+    limit: v.optional(v.number()),
+    sweep: v.optional(v.number()),
+    /** Defaults to CONFIRMATION_RETRY_GRACE_MS. */
+    confirmationGraceMs: v.optional(v.number()),
+  },
   handler: async (ctx, args) => {
     requireServer(args.serverSecret);
     const limit = Math.min(Math.max(args.limit ?? 50, 1), 100);
     const sweepSize = Math.min(Math.max(args.sweep ?? 0, 0), 100);
-    const flagged = (index: "by_unsubscribe_pending" | "by_confirmation_pending" | "by_attributes_pending") =>
+    const graceMs = Math.max(args.confirmationGraceMs ?? CONFIRMATION_RETRY_GRACE_MS, 0);
+    const requestedBefore = Date.now() - graceMs;
+    const flags = {
+      by_unsubscribe_pending: "providerUnsubscribePending",
+      by_confirmation_pending: "providerConfirmationPending",
+      by_attributes_pending: "providerAttributesPending",
+      by_season_pending: "providerSeasonPending",
+    } as const;
+    const flagged = (index: keyof typeof flags) =>
       ctx.db
         .query("subscribers")
-        .withIndex(index, (q) =>
-          q.eq(
-            index === "by_unsubscribe_pending"
-              ? "providerUnsubscribePending"
-              : index === "by_confirmation_pending"
-                ? "providerConfirmationPending"
-                : "providerAttributesPending",
-            true,
-          ),
-        )
+        .withIndex(index, (q) => q.eq(flags[index], true))
         .take(limit);
 
-    const [unsubscribes, confirmations, attributes] = await Promise.all([
+    const [unsubscribes, confirmations, attributes, seasons] = await Promise.all([
       flagged("by_unsubscribe_pending"),
       flagged("by_confirmation_pending"),
       flagged("by_attributes_pending"),
+      flagged("by_season_pending"),
     ]);
 
     // The records the provider was checked for longest ago (never-checked
@@ -486,7 +510,12 @@ export const pendingProviderWork = query({
     return {
       unsubscribes: unsubscribes.map(({ subscriberId, email }) => ({ subscriberId, email })),
       confirmations: confirmations
-        .filter((subscriber) => subscriber.status === "pending" && subscriber.confirmationNonce)
+        .filter(
+          (subscriber) =>
+            subscriber.status === "pending" &&
+            subscriber.confirmationNonce &&
+            Math.max(0, ...subscriber.confirmationRequests) <= requestedBefore,
+        )
         .map(({ subscriberId, email, season, confirmationNonce }) => ({
           subscriberId,
           email,
@@ -496,6 +525,9 @@ export const pendingProviderWork = query({
       attributes: attributes
         .filter((subscriber) => subscriber.status === "subscribed")
         .map(({ subscriberId }) => ({ subscriberId })),
+      seasons: seasons
+        .filter((subscriber) => subscriber.status === "subscribed")
+        .map(({ subscriberId, email, season }) => ({ subscriberId, email, season })),
       sweep: sweep.map(({ email }) => ({ email })),
     };
   },
@@ -535,7 +567,7 @@ export const updateSeasonByToken = mutation({
     const subscriber = await byTokenHash(ctx, args.tokenHash);
     if (!subscriber || subscriber.status !== "subscribed") return { outcome: "not-found" as const };
     if (subscriber.season !== args.season) {
-      await ctx.db.patch(subscriber._id, { season: args.season, updatedAt: now });
+      await ctx.db.patch(subscriber._id, { season: args.season, providerSeasonPending: true, updatedAt: now });
       await ctx.db.insert("subscriberEvents", {
         subscriberId: subscriber.subscriberId,
         type: "season_updated",

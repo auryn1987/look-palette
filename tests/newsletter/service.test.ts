@@ -22,6 +22,9 @@ const input = {
 
 type Deps = ReturnType<typeof serviceDeps>["deps"];
 
+/** Retries confirmations requested a moment ago (in production they wait 2 minutes). */
+const noGrace = { confirmationGraceMs: 0 };
+
 /** Signs up and runs the deferred provider call, as `after()` would. */
 async function signUpNow(deps: Deps, ip = "203.0.113.1") {
   const result = await signUp(deps, input, ip);
@@ -131,7 +134,7 @@ describe("newsletter service, end to end with the mock provider", () => {
     expect(provider.contacts.size).toBe(0);
 
     provider.setFailing(false);
-    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ confirmations: 1, failures: 0 });
+    expect(await retryPendingProviderWork(deps, 0, noGrace)).toMatchObject({ confirmations: 1, failures: 0 });
     expect(provider.contacts.get("person@example.com")!.sentNonce).toBe(
       (await subscriberByEmail(t, "person@example.com"))!.confirmationNonce,
     );
@@ -307,7 +310,9 @@ describe("durable retries of the deferred provider call", () => {
     expect(result.kind === "accepted" && result.followUp).toBeTruthy();
     // followUp deliberately not run.
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ providerConfirmationPending: true });
-    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ confirmations: 1, failures: 0 });
+    // Not yet: the deferred call may still be running, and a retry would send a second email.
+    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ confirmations: 0 });
+    expect(await retryPendingProviderWork(deps, 0, noGrace)).toMatchObject({ confirmations: 1, failures: 0 });
     expect(provider.contacts.has("person@example.com")).toBe(true);
   });
 
@@ -317,11 +322,62 @@ describe("durable retries of the deferred provider call", () => {
     const { deps, provider } = serviceDeps(t);
     provider.setFailing(true);
     await signUpNow(deps);
-    for (let run = 0; run < 6; run += 1) await retryPendingProviderWork(deps, 0);
+    for (let run = 0; run < 6; run += 1) await retryPendingProviderWork(deps, 0, noGrace);
     const subscriber = await subscriberByEmail(t, "person@example.com");
     expect(subscriber).toMatchObject({ status: "pending", providerConfirmationFailures: 5, providerConfirmationFailed: true });
     expect(subscriber).not.toHaveProperty("providerConfirmationPending");
-    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ confirmations: 0 });
+    expect(await retryPendingProviderWork(deps, 0, noGrace)).toMatchObject({ confirmations: 0 });
+  });
+
+  it("records a season change before calling the provider, and retries it", async () => {
+    const errors = quietErrors();
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    await signUpNow(deps);
+    provider.confirm("person@example.com");
+    await reconcileAddress(deps, "person@example.com");
+    const token = provider.contacts.get("person@example.com")!.attributes.preferenceToken!;
+
+    provider.setFailing(true);
+    expect(await managePreferences(deps, token, { action: "update-season", season: "deep-winter" }, "203.0.113.1")).toMatchObject({
+      kind: "ok",
+      season: "deep-winter",
+    });
+    expect(errors).toHaveBeenCalled();
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ season: "deep-winter", providerSeasonPending: true });
+    expect(provider.contacts.get("person@example.com")!.season).toBe("light-summer");
+
+    provider.setFailing(false);
+    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ seasons: 1, failures: 0 });
+    expect(provider.contacts.get("person@example.com")!.season).toBe("deep-winter");
+    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerSeasonPending");
+  });
+
+  it("clears the season flag right away when the provider accepts the change", async () => {
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    await signUpNow(deps);
+    provider.confirm("person@example.com");
+    await reconcileAddress(deps, "person@example.com");
+    const token = provider.contacts.get("person@example.com")!.attributes.preferenceToken!;
+    await managePreferences(deps, token, { action: "update-season", season: "clear-spring" }, "203.0.113.1");
+    expect(provider.contacts.get("person@example.com")!.season).toBe("clear-spring");
+    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerSeasonPending");
+  });
+
+  it("never logs an address or a token from a provider error", async () => {
+    const errors = quietErrors();
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    provider.requestConfirmation = async () => {
+      throw new Error(
+        "fetch failed: https://api.brevo.com/v3/contacts/person%40example.com?x=1 person@example.com AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcd",
+      );
+    };
+    await signUpNow(deps);
+    const logged = JSON.stringify(errors.mock.calls);
+    expect(logged).not.toMatch(/person/);
+    expect(logged).not.toMatch(/AbCdEf/);
   });
 });
 

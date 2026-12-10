@@ -87,6 +87,8 @@ export default defineSchema({
     providerConfirmationFailed: v.optional(v.boolean()),
     /** Confirmed, but the token/consent attributes haven't reached the provider. */
     providerAttributesPending: v.optional(v.boolean()),
+    /** A season change from the preferences page the provider hasn't received yet. */
+    providerSeasonPending: v.optional(v.boolean()),
     /** When the provider's state was last read (sweeps check the oldest first). */
     providerCheckedAt: v.optional(v.number()),
 
@@ -109,6 +111,7 @@ export default defineSchema({
     .index("by_unsubscribe_pending", ["providerUnsubscribePending"])
     .index("by_confirmation_pending", ["providerConfirmationPending"])
     .index("by_attributes_pending", ["providerAttributesPending"])
+    .index("by_season_pending", ["providerSeasonPending"])
     .index("by_provider_checked", ["providerCheckedAt"]),
 
   // Append-only history: consent, confirmation, opt-out, suppression and

@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { getClientIp } from "@/lib/client-ip";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { TOO_MANY, UNAVAILABLE, isAcceptableBrowserRequest, json, notFound } from "@/lib/newsletter/http";
-import { readJsonBody } from "@/lib/newsletter/security";
+import { readJsonBody, redactForLog } from "@/lib/newsletter/security";
 import { getNewsletterDeps } from "@/lib/newsletter/server";
 import { managePreferences, parsePreferences } from "@/lib/newsletter/service";
 
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
         return json({ maskedEmail: result.maskedEmail, season: result.season, status: result.status });
     }
   } catch (error) {
-    console.error("Newsletter preferences failed:", error instanceof Error ? error.message : String(error));
+    console.error("Newsletter preferences failed:", redactForLog(error instanceof Error ? error.message : String(error)));
     return json({ error: UNAVAILABLE }, 503);
   }
 }

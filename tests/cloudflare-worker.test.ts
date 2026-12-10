@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { applyResponsePolicy, HSTS, PAGE_CACHE_CONTROL } from "../worker/response-policy";
 
 function respond(
@@ -61,8 +61,15 @@ describe("scheduled newsletter reconciliation", () => {
     expect(reconcileRequest({ NEWSLETTER_RECONCILE_TOKEN: "short" })).toBeNull();
   });
 
-  it("has no Cron Trigger configured before the newsletter launches", async () => {
-    const { readFileSync } = await import("node:fs");
-    expect(readFileSync(new URL("../cloudflare.config.ts", import.meta.url), "utf8")).not.toMatch(/crons|scheduled/i);
+  it("runs every 15 minutes on staging only; production has no Cron Trigger before the launch", async () => {
+    const load = async (target: string) => {
+      vi.resetModules();
+      vi.stubEnv("LOOK_PALETTE_ENV", target);
+      const { default: config } = await import("../cloudflare.config");
+      return (config as unknown as { worker: { triggers?: unknown } }).worker;
+    };
+    expect((await load("preview")).triggers).toEqual([{ type: "scheduled", schedule: "*/15 * * * *" }]);
+    expect(await load("production")).not.toHaveProperty("triggers");
+    vi.unstubAllEnvs();
   });
 });
