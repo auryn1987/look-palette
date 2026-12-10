@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import { addHydrationBarrier, installHydrationProbe } from "./hydration";
 
 export const paletteSlugs = [
   ["clear-spring", "Clear Spring"],
@@ -43,7 +44,15 @@ type Guard = { externalRequests: string[] };
  *   database records;
  * - fails the test on uncaught page errors.
  */
-export const test = base.extend<{ guard: Guard }>({
+export const test = base.extend<{ guard: Guard; hydrationBarrier: boolean }>({
+  // Navigations wait for React to hydrate (e2e/hydration.ts). Specs that
+  // check what a visitor gets when acting immediately turn this off.
+  hydrationBarrier: [true, { option: true }],
+  page: async ({ page, hydrationBarrier }, provide) => {
+    await installHydrationProbe(page);
+    if (hydrationBarrier) addHydrationBarrier(page);
+    await provide(page);
+  },
   guard: [
     async ({ page, baseURL }, use) => {
       const origin = new URL(baseURL!).origin;

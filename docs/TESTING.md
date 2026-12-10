@@ -37,12 +37,15 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
   third-party dependencies, no flakiness from external services);
 - aborts any browser `POST` to `/api/subscribe` or `/api/contact` and fails the
   test, so no test can create records;
-- fails the test on uncaught page errors.
+- fails the test on uncaught page errors;
+- makes `page.goto`, `reload`, `goBack` and `goForward` wait until React has
+  hydrated the new document (see "Hydration readiness" below).
 
 | Spec | Covers |
 |---|---|
 | `navigation.spec.ts` | Homepage hero and palette links; desktop header links; logo; footer links |
 | `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches) |
+| `hydration.spec.ts` | The hydration barrier after direct navigation, reload, client-side navigation and full-page link navigation; non-HTML responses pass straight through. Early interaction without the barrier: mobile menu, colour-picker upload, palette "Copy link" |
 | `mobile-navigation.spec.ts` | 390×844 viewport: menu button state, open/close, Escape, backdrop, scroll lock, navigation, no horizontal overflow |
 | `color-picker.spec.ts` | Upload, pointer and keyboard sampling (crosshair, arrow keys, Enter/Space), non-pointer "Add color at crosshair" and "Add main colors", plain-language descriptions, 320 px layout, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical) |
 | `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
@@ -108,10 +111,67 @@ staging Worker: `SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_CONSENT_UI=true npm run 
   analytics test can fail, build and start with `VERCEL=1 VERCEL_ENV=production`
   and run `analytics.spec.ts` against it with `E2E_BASE_URL`. It fails as
   expected (verified 2026-12-02).
+- WebKit: leaving a page while Next.js link prefetches (`?_rsc=`) are in
+  flight raises "Fetch API cannot load … due to access control checks" as an
+  uncaught page error. It happens without Playwright's request interception
+  too (reproduced on `next start`, 2026-12-10), so the guard reports it
+  rather than filtering it out. Tests that navigate soon after hydration
+  (footer links, reload) fail on WebKit for this reason. It is harmless to
+  visitors as far as we know, but is tracked as a WebKit finding, not a test
+  problem.
 - `/palettes/Clear-Spring` returns 404 in production but 200 under
   `next start` on macOS, because the case-insensitive filesystem serves the
   prerendered `clear-spring.html`. The tests avoid case-variant URLs for this
   reason.
+
+### Hydration readiness
+
+`page.goto()` resolves on the `load` event, but React hydrates 5–21 ms
+later on every build, production included (measured 2026-12-10). The
+Cloudflare build loads client components as module scripts, and on the live
+site the colour picker's upload input was usually not yet hydrated when
+`goto` returned. An action that lands in that window hits HTML with no event
+handlers. In the T13 production run, 13 tests failed for this reason without
+retries and passed on retry.
+
+`e2e/hydration.ts` closes the window without fixed delays:
+
+- An init script installs a stub of `window.__REACT_DEVTOOLS_GLOBAL_HOOK__`,
+  the integration point React's production builds call after every commit
+  (the stub only counts commits; a real DevTools hook is wrapped, not
+  replaced).
+- After each navigation, the fixture waits (bounded, 10 s) for the first
+  commit in the new document, and fails with the URL, ready state, whether
+  React connected, the commit count and the script count.
+- Responses that aren't `text/html` (API routes, `robots.txt`, the sitemap)
+  and HTML without scripts are not waited on.
+- Client-side navigations keep an already hydrated document; after a click
+  that loads a new document (the quiz links are plain `<a>`), call
+  `waitForHydration(page)`.
+
+The barrier can be switched off per spec with
+`test.use({ hydrationBarrier: false })`. `hydration.spec.ts` does this for a
+few controls a visitor may use the instant a page appears. A failure there is
+a product issue (an early tap is lost), not test timing: report it
+separately instead of retrying it away.
+
+### Layout audit
+
+`scripts/layout-audit.mjs` measures page height, where each page's key
+content starts, horizontal overflow and text-column widths at 320×568,
+375×812, 390×844, 768×1024, 1024×768, 1440×900 and 1920×1080, for every
+public template and all 12 palette guides:
+
+```bash
+npm run build && npx next start --port 3300   # or any running build
+node scripts/layout-audit.mjs http://localhost:3300 <outDir> [--screenshots] [--browser=webkit]
+```
+
+It waits for `networkidle` and web fonts instead of fixed delays, and
+pages that need it (the quiz) wait for their controls. `--screenshots`
+adds first-viewport and full-page PNGs at 375×812 and 1440×900. Keep those
+outside the repository; commit only `measurements.json` (T14 baseline:
+`docs/evidence/t14/`). See DESIGN.md, "Checking work".
 
 ## Not covered by automated tests
 

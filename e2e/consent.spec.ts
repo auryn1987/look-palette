@@ -3,6 +3,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { isTrackerUrl, trackerGlobals } from "@/lib/analytics-routes";
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from "@/lib/consent";
 import { canonical, quick } from "../tests/assessment/fixtures";
+import { addHydrationBarrier, installHydrationProbe } from "./hydration";
 import { answerUntilResult, resultHeading } from "./quiz";
 import { expect, test } from "./test";
 
@@ -279,6 +280,8 @@ test.describe("choices", () => {
     await markDocument(page);
 
     const other = await context.newPage();
+    await installHydrationProbe(other);
+    addHydrationBarrier(other);
     await mockVendors(other);
     await other.goto("/faq");
     await footerChoices(other).click();
