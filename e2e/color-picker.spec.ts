@@ -163,7 +163,7 @@ test.describe("image color picker", () => {
     await sample(0.25);
 
     const results = await new AxeBuilder({ page })
-      .include("main .space-y-8")
+      .include("main")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     const serious = results.violations
@@ -171,5 +171,32 @@ test.describe("image color picker", () => {
       .map((violation) => `${violation.id}: ${violation.help}`);
 
     expect(serious).toEqual([]);
+  });
+});
+
+// T14 Phase 3: the tool directly under the header; a file that isn't an
+// image says so.
+test.describe("color picker layout and errors", () => {
+  test("upload is the first thing under the header on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/tools/color-picker");
+    const upload = page.locator("label", { hasText: "Upload image" });
+    await expect(upload).toBeInViewport({ ratio: 1 });
+    expect(await upload.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(400);
+    await expect(page.getByText("Upload an image to start sampling colors.")).toBeInViewport();
+  });
+
+  test("a file that isn't an image shows a message instead of an empty frame", async ({ page }) => {
+    await page.goto("/tools/color-picker");
+    await page.getByLabel("Upload image").setInputFiles({
+      name: "not-really.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("this is not an image"),
+    });
+    await expect(page.locator("p[aria-live='polite']").first()).toHaveText(
+      "That file couldn't be opened as an image. Try a JPEG, PNG or WebP file.",
+    );
+    await expect(page.getByText("Upload an image to start sampling colors.")).toBeVisible();
+    await expect(page.getByRole("application", { name: "Image color sampler" })).toHaveCount(0);
   });
 });
