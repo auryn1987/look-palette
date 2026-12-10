@@ -11,18 +11,17 @@ export default function AboutPage() {
   return (
     <StaticLegacyPage
       routeSegments={["about"]}
+      layout="wide"
       hero={{
         title: "About",
         description:
           "We're passionate about helping you discover the colors that suit you through seasonal color analysis.",
-        image: "/hero/hero-image-about.avif",
-        tone: "light",
       }}
       transformHtml={(html) =>
         html
           .replace(
             'class="text-center bg-gray-900 text-white rounded-2xl p-12"',
-            'class="text-center rounded-4xl border border-black/10 bg-stone-100 p-12 text-stone-950"',
+            'class="text-center rounded-[1.25rem] border border-black/10 bg-stone-100 p-6 sm:p-12 text-stone-950"',
           )
           .replace(
             'class="text-xl text-gray-300 mb-8"',

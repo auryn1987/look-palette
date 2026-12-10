@@ -15,8 +15,6 @@ export default function PrivacyPolicyPage() {
         title: "Privacy Policy",
         description:
           "Learn how Look Palette collects, uses, and protects your personal information.",
-        image: "/hero/hero-image-privacy-policy.avif",
-        tone: "light",
       }}
     />
   );

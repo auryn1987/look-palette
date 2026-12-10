@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 import { SeasonCard } from "@/components/season-card";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
 
@@ -12,11 +12,15 @@ export const metadata: Metadata = {
 export default function PalettesPage() {
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="Seasonal Color Palettes"
-        description="The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity into more useful palette families."
-        image="/hero/hero-image-palettes.avif"
-        tone="light"
+        description={
+          <p>
+            The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity
+            into more useful palette families.
+          </p>
+        }
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Palette Guides" }]}
       />
       {/* Each family is one row on desktop: its introduction, then its three
           seasons. Two columns below that, so the four cells form a square

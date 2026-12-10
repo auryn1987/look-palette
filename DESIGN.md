@@ -81,6 +81,13 @@ Two patterns only:
     dark rule.
 - Tool pages (quiz, colour picker) use the plain header so the tool is
   visible without scrolling. No full-height decorative heroes on tool pages.
+- Pages on the plain header: palette index, tools, seasonal colour analysis,
+  FAQ, about, contact, privacy, terms, blog index. The blog article keeps its
+  own article header (breadcrumbs, H1, standfirst, date). The quiz and colour
+  picker move in T14 Phase 3; the unlaunched newsletter pages keep
+  `PageHero` until the newsletter launches.
+- Legacy pages (about, privacy, terms) sit on the page background, not in a
+  card (their markup has its own panels); running text is capped at 680px.
 
 ## Swatch grids
 One rule for every palette swatch grid (Color Palette, Best Colors, Best

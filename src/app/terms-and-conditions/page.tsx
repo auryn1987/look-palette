@@ -14,8 +14,6 @@ export default function TermsPage() {
       hero={{
         title: "Terms & Conditions",
         description: "Review the terms and conditions for using Look Palette.",
-        image: "/hero/hero-image-terms-and-conditions.avif",
-        tone: "light",
       }}
     />
   );
