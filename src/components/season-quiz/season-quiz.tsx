@@ -185,8 +185,9 @@ export function SeasonQuiz({
   const showInvalid = savedState.status === "invalid" && !saving;
 
   const started = state.mode !== null;
-  // Questions are a narrow, centred task; the result uses the page width.
-  const taskColumn = question ? "measure-task mx-auto" : undefined;
+  // Questions are a narrow, centred task; the result a centred 1024px
+  // composition; the intro follows the page header's reading width.
+  const taskColumn = question ? "measure-task mx-auto" : started ? "mx-auto max-w-5xl" : undefined;
   const exitLink = (
     <Link
       className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline-offset-4 hover:underline"
@@ -201,19 +202,21 @@ export function SeasonQuiz({
     <div data-clarity-mask="True">
       {/* Before the quiz starts: the standard page header. Once it starts: a
           compact one, so the question is what fills the screen. */}
-      {started ? (
+      {/* Intro: the page header. Questions: a compact header. Result: no
+          header; the result heading is the page's H1, and the way to all
+          seasons sits with the result's actions. */}
+      {!started ? (
+        header
+      ) : question ? (
         <header className="shell pt-3 sm:pt-4" data-variant="compact">
           <div className={cn("flex flex-wrap items-center justify-between gap-x-4", taskColumn)}>
             <h1 className="text-lg font-semibold text-stone-950 sm:text-xl">Find your season</h1>
-            {/* On the result, the way to all seasons sits with its actions. */}
-            {question ? exitLink : null}
+            {exitLink}
           </div>
         </header>
-      ) : (
-        header
-      )}
+      ) : null}
 
-      <div className={cn("shell space-y-5", started ? "pt-2 pb-10 sm:pb-12 lg:pb-16" : "section-space")}>
+      <div className={cn("shell space-y-5", started ? (question ? "pt-2" : "pt-6 lg:pt-10") + " pb-10 sm:pb-12 lg:pb-16" : "section-space")}>
         {showResume ? (
           <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "measure")}>
             <p className="font-semibold text-stone-950">You have saved answers on this device.</p>
@@ -275,6 +278,7 @@ export function SeasonQuiz({
             onBack={back}
             onStartOver={startOver}
             exitHref={exitHref}
+            answered={state.path.length}
             newsletterLink={newsletterLink}
           />
         ) : null}
