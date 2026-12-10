@@ -48,7 +48,7 @@ function SeasonCard({
   const name = seasons[slug].name;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-black/10 bg-white">
+    <div className="overflow-hidden rounded-[1.25rem] border border-line bg-white">
       <div className="grid grid-cols-10" aria-hidden="true">
         {summary.bestColors.slice(0, 10).map((color) => (
           <div key={color} className={emphasis ? "h-14" : "h-8"} style={{ backgroundColor: color }} />
@@ -63,13 +63,18 @@ function SeasonCard({
           <div key={color} className="h-4" style={{ backgroundColor: color }} />
         ))}
       </div>
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
         <p className={emphasis ? "text-3xl font-semibold text-stone-950" : "text-xl font-semibold text-stone-950"}>
           {name}
         </p>
         <p className="mt-2 leading-7 text-stone-600">{summary.subtitle}</p>
+        {/* The main next step: open the guide. */}
         <Link
-          className="mt-4 inline-flex font-semibold text-ink underline-offset-4 hover:underline"
+          className={
+            emphasis
+              ? "button-primary mt-4 w-full sm:w-auto"
+              : "mt-3 inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline"
+          }
           href={paletteGuidePath(slug, { fromAssessment: true })}
         >
           View the {name} palette guide -&gt;
@@ -107,7 +112,7 @@ function Characteristics({ result }: { result: AssessmentResult }) {
       {dimensions.map((dimension) => {
         const item = byDimension.get(dimension);
         return (
-          <div key={dimension} className="rounded-2xl border border-stone-200 bg-white p-4">
+          <div key={dimension} className="rounded-xl border border-stone-200 bg-white p-4">
             <dt className="text-sm font-semibold uppercase tracking-[0.14em] text-stone-500">
               {dimensionNames[dimension]}
             </dt>
@@ -159,7 +164,7 @@ function Notes({ result }: { result: AssessmentResult }) {
   return (
     <ul className="space-y-2 text-sm leading-7 text-stone-700">
       {notes.map((note) => (
-        <li key={note} className="rounded-2xl bg-stone-50 px-4 py-3">
+        <li key={note} className="rounded-xl bg-stone-50 px-4 py-3">
           {note}
         </li>
       ))}
@@ -280,17 +285,22 @@ export function ResultStep({
   }
 
   return (
-    <div className="surface rounded-4xl p-5 sm:p-8">
+    // On the page background: the season cards are the only card level.
+    <div>
       {quick ? (
         <p className="eyebrow mb-3 inline-flex rounded-full bg-ink-soft px-3 py-1 text-ink">Preliminary result</p>
       ) : null}
-      <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-3xl font-semibold text-stone-950 outline-none sm:text-4xl">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="measure scroll-mt-32 text-3xl font-semibold text-balance text-stone-950 outline-none sm:text-4xl"
+      >
         {heading}
       </h2>
-      <p className="mt-3 max-w-3xl text-lg leading-8 text-stone-600">{intro}</p>
+      <p className="measure mt-3 text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">{intro}</p>
 
       {quick && result.status !== "ok" ? (
-        <div className="mt-6 rounded-3xl border border-ink/30 bg-ink-soft p-5">
+        <div className="card measure mt-6 border-ink/30 bg-ink-soft">
           <p className="font-semibold text-stone-950">The full assessment can help.</p>
           <p className="mt-1 leading-7 text-stone-700">
             It keeps your answers and adds {fullExtraQuestions} more questions, mostly side-by-side color comparisons.
@@ -302,7 +312,7 @@ export function ResultStep({
       ) : null}
 
       {shown.length > 0 ? (
-        <div className={shown.length > 1 ? "mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3" : "mt-8 max-w-2xl"}>
+        <div className={shown.length > 1 ? "mt-6 grid gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3" : "measure mt-6"}>
           {shown.map((slug) => (
             <SeasonCard key={slug} slug={slug} summary={summaries[slug]} emphasis={shown.length === 1} />
           ))}
@@ -334,12 +344,13 @@ export function ResultStep({
       ) : null}
 
       {quick && result.status === "ok" ? (
-        <div className="mt-10 rounded-3xl border border-stone-200 bg-white p-5">
+        <div className="card measure mt-10 bg-white">
           <p className="font-semibold text-stone-950">Want a more considered suggestion?</p>
           <p className="mt-1 leading-7 text-stone-600">
             The full assessment keeps your answers and adds {fullExtraQuestions} more questions.
           </p>
-          <button type="button" className="button-primary mt-4" onClick={onContinueToFull}>
+          {/* Secondary here: the palette guide above is the main next step. */}
+          <button type="button" className="button-outline mt-4" onClick={onContinueToFull}>
             Continue to the full assessment
           </button>
         </div>
@@ -360,20 +371,21 @@ export function ResultStep({
         </div>
       ) : null}
 
-      <p className="mt-10 rounded-2xl bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
+      <p className="measure mt-10 rounded-xl bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      {/* Back is secondary; starting over (a reset) is a text button. */}
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
           type="button"
           onClick={onBack}
-          className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800 hover:border-stone-500"
+          className="min-h-12 rounded-full border border-stone-300 bg-white px-6 font-semibold text-stone-800 hover:border-stone-500"
         >
           Back to change answers
         </button>
         <button
           type="button"
           onClick={onStartOver}
-          className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800 hover:border-stone-500"
+          className="min-h-11 font-semibold text-stone-800 underline underline-offset-4 hover:text-ink"
         >
           Start over
         </button>
