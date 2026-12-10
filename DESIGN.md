@@ -155,19 +155,44 @@ Same order at every size:
 8. Share / save
 
 ## Quiz
-- Once the quiz starts, the page header gives way to a compact assessment
-  header and progress bar ("Question 3 of 7").
-- On mobile, answers are compact rows: small swatch (32px), label and radio,
-  at least 56px tall, full width. Not tall cards. Questions that compare
-  larger colour sets keep larger visual references.
-- Back / Continue sit in a sticky bottom bar on mobile; Continue is the
-  primary button.
+- **Seasonal colour analysis page:** the header, then the two pathway cards
+  (self-assessment first on this page, "I know my season" beside or below
+  it), then the full season list. Each start action appears once.
+- **Intro** (`/tools/seasonal-color-analysis/quiz`): the plain page header,
+  "Before you start" with its instructions, then Quick (primary) and Full
+  start buttons, on the first screen at 375×812.
+- **Once the quiz starts,** the page header gives way to a compact one
+  (title and "I already know my season") and the progress bar ("Question 3
+  of 7"). "Save progress on this device" sits below the step.
+- Questions are a centred 560px column (`.measure-task`). Answers are
+  full-width rows at least 56px tall: a small swatch (48×32), the label and
+  the radio mark; two columns of rows from tablet up. The radio input covers
+  its whole row, so keyboard focus scrolls the full row into view.
+- Questions that compare colour sets (Set A / Set B) keep large swatches
+  and stay side by side, even on a phone (see "Exceptions").
+- Back / Continue (`.quiz-actions`): a sticky bottom bar on phones held
+  upright (width < 640px, height ≥ 440px); Continue is the primary button.
+  Elsewhere it's a row under the answers.
+- **Result:** on the page background; the season card is the only card
+  level. One primary action, "View the <season> palette guide"; continuing
+  to the full assessment is secondary; "Start over" is a text button.
+
+## Colour picker
+- The tool starts directly under the plain page header.
+- Upload image is the primary button; Format is a compact labelled select;
+  Reset is a text button. Picked colours: 2 / 3 / 4 columns, each painted
+  with the exact sampled value.
+- A file the browser can't open as an image gets a message, never an empty
+  frame. Images never leave the browser.
 
 ## Sticky and fixed controls
 - Respect safe areas (`env(safe-area-inset-bottom)`) and mobile browser
-  chrome; never cover the last item of the content: add bottom padding equal
-  to the bar's height, and `scroll-padding` so keyboard focus is never hidden
-  behind it.
+  chrome; never cover the last item of the content: make the bar sticky
+  within the content it belongs to (it then rests below the last item), and
+  set `scroll-padding` so keyboard focus is never hidden behind it or the
+  site header (the quiz does both, `globals.css`).
+- Don't make a bar sticky on short landscape screens, where it would take
+  too much of the height.
 - Must not conflict with the sticky site header, the mobile menu or the
   consent banner.
 
@@ -206,8 +231,8 @@ A component may depart from these rules when its function or accessibility
 needs it. Record each exception here:
 - **Skin range:** a single row of the season's skin-tone swatches (5 per row
   on every breakpoint), read as one strip rather than a palette.
-- **Quiz comparison questions:** Set A / Set B keep large swatch cards; the
-  comparison needs the larger colour area.
+- **Quiz comparison questions:** Set A / Set B keep large swatch cards, side
+  by side on every screen; the comparison needs the larger colour area.
 - **Colour picker canvas:** the image keeps its own aspect ratio and may use
   the full content width.
 
