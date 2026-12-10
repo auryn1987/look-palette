@@ -168,7 +168,9 @@ Same order at every size:
 - No more than one email signup form visible per page. Pages with their own
   in-page shopping-updates form (home, `/tools/seasonal-color-analysis`)
   replace the footer form with a one-line link to it; every other page keeps
-  the footer form. Anchors account for the sticky header (`scroll-mt-*`).
+  the footer form (`FooterSignup`, `src/components/footer-signup.tsx`, lists
+  those pages and anchors). Anchors account for the sticky header
+  (`scroll-mt-*`).
 - The T13 newsletter stays unlaunched and is not part of this pattern
   (`docs/NEWSLETTER.md`).
 

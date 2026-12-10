@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PrivacyChoicesButton } from "@/components/consent/privacy-choices-button";
-import { EarlyAccessForm } from "@/components/early-access-form";
+import { FooterSignup } from "@/components/footer-signup";
 import { getArticles } from "@/lib/blog/articles";
 import { footerGroups, socialLinks } from "@/lib/site-data";
 
@@ -84,7 +84,7 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
               features are ready to try. Not needed for the free assessment.
             </p>
           </div>
-          <EarlyAccessForm source="footer" buttonLabel="Notify me" />
+          <FooterSignup />
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/55">

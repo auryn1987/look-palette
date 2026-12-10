@@ -87,58 +87,57 @@ export default function HomePage() {
         className="shell section-space scroll-mt-24"
         aria-labelledby="choose-your-season-heading"
       >
-        <div className="mb-10 max-w-3xl">
+        <div className="mb-6 sm:mb-8">
           <p className="eyebrow text-accent">I know my season</p>
-          <h2 id="choose-your-season-heading" className="mt-3 text-4xl font-semibold text-stone-950">
+          <h2 id="choose-your-season-heading" className="mt-2 text-3xl font-semibold text-stone-950 sm:mt-3 sm:text-4xl">
             Choose your season
           </h2>
-          <p className="mt-4 text-lg leading-8 text-stone-600">
+          <p className="measure mt-3 text-base leading-7 text-stone-600 sm:mt-4 sm:text-lg sm:leading-8">
             The 12-season system groups palettes by warmth, depth and clarity.
-            Pick yours to open its palette guide.
+            Pick yours to open its palette guide. Not sure?{" "}
+            <a className="font-semibold text-ink underline underline-offset-4" href={quizHref}>
+              Find it with the free assessment
+            </a>
+            .
           </p>
         </div>
         <SeasonPicker />
       </section>
 
-      <section className="shell section-space pt-0" aria-labelledby="available-now-heading">
-        <div className="surface rounded-4xl px-6 py-10 sm:px-10">
-          <div className="max-w-3xl">
-            <p className="eyebrow text-accent">Free to use today</p>
-            <h2 id="available-now-heading" className="mt-3 text-4xl font-semibold text-stone-950">
-              Available now
-            </h2>
-          </div>
-          <ul className="mt-10 grid gap-6 lg:grid-cols-3">
-            {availableNow.map((item) => (
-              <li
-                key={item.href}
-                className="flex flex-col rounded-[1.75rem] border border-black/10 bg-white p-6"
-              >
-                <h3 className="text-2xl font-semibold text-stone-950">{item.title}</h3>
-                <p className="mt-3 flex-1 leading-7 text-stone-600">{item.description}</p>
-                <p className="mt-5 text-sm font-semibold text-ink">
-                  <Link className="underline-offset-4 hover:underline" href={item.href}>
-                    {item.linkLabel} -&gt;
-                  </Link>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* One level of cards: the section is a heading and a list, not a
+          panel around more panels (DESIGN.md, "Cards and nesting"). */}
+      <section className="shell pb-10 sm:pb-12 lg:pb-16" aria-labelledby="available-now-heading">
+        <p className="eyebrow text-accent">Free to use today</p>
+        <h2 id="available-now-heading" className="mt-2 text-3xl font-semibold text-stone-950 sm:mt-3 sm:text-4xl">
+          Available now
+        </h2>
+        <ul className="mt-6 grid gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">
+          {availableNow.map((item) => (
+            <li key={item.href} className="card flex flex-col">
+              <h3 className="text-xl font-semibold text-stone-950 sm:text-2xl">{item.title}</h3>
+              <p className="mt-2 flex-1 leading-7 text-stone-600 sm:mt-3">{item.description}</p>
+              <p className="mt-2 text-sm font-semibold text-ink sm:mt-3">
+                <Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href={item.href}>
+                  {item.linkLabel} -&gt;
+                </Link>
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section
         id="shopping-updates"
-        className="shell section-space scroll-mt-24 pt-0"
+        className="shell scroll-mt-24 pb-10 sm:pb-12 lg:pb-16"
         aria-labelledby="shopping-updates-heading"
       >
-        <div className="overflow-hidden rounded-4xl bg-ink px-6 py-10 text-white sm:px-10">
-          <div className="max-w-3xl">
+        <div className="overflow-hidden rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10">
+          <div className="measure">
             <p className="eyebrow text-white/72">In development</p>
-            <h2 id="shopping-updates-heading" className="mt-3 text-4xl font-semibold">
+            <h2 id="shopping-updates-heading" className="mt-2 text-3xl font-semibold sm:mt-3 sm:text-4xl">
               Shopping for your palette is coming
             </h2>
-            <p className="mt-4 text-lg leading-8 text-white/78">
+            <p className="mt-4 text-base leading-7 text-white/78 sm:text-lg sm:leading-8">
               We&apos;re building a way to browse clothing in colors that suit
               your season, starting from any of the 12 seasons, with no
               assessment needed. It isn&apos;t available yet.
@@ -149,7 +148,7 @@ export default function HomePage() {
               use the assessment, palette guides or color picker.
             </p>
           </div>
-          <div className="mt-8 max-w-2xl">
+          <div className="mt-6 max-w-2xl sm:mt-8">
             <EarlyAccessForm source="home" buttonLabel="Notify me" />
           </div>
         </div>

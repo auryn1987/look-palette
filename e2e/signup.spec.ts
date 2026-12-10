@@ -1,0 +1,64 @@
+import { expect, test } from "./test";
+
+// DESIGN.md, "Email signup": one shopping-updates form per page. Pages with
+// their own form link to it from the footer instead of repeating it.
+const inPage = [
+  { path: "/", anchor: "#shopping-updates", source: "home" },
+  { path: "/tools/seasonal-color-analysis", anchor: "#early-access", source: "seasonal-analysis-footer" },
+] as const;
+
+test.describe("shopping-updates signup", () => {
+  for (const { path, anchor, source } of inPage) {
+    test(`${path} has one form; the footer links to it`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(path);
+      // The consent banner (on when consent mode is) covers the footer on a phone.
+      const reject = page.getByRole("button", { name: "Reject all" });
+      if (await reject.isVisible()) await reject.click();
+      await expect(page.locator("input[type=email]")).toHaveCount(1);
+      const footer = page.getByRole("contentinfo");
+      await expect(footer.locator("input")).toHaveCount(0);
+      await expect(footer).toContainText("Shopping updates");
+
+      const link = footer.getByRole("link", { name: "Sign up with the form on this page" });
+      await expect(link).toHaveAttribute("href", anchor);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`${anchor}$`));
+
+      // Once the (smooth) scroll settles, the section starts below the sticky
+      // site header rather than behind it.
+      const headerBottom = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().bottom);
+      await expect
+        .poll(() => page.locator(anchor).evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+        .toBeGreaterThanOrEqual(Math.round(headerBottom));
+      await expect(page.locator(anchor).getByRole("textbox", { name: "Email address" })).toBeInViewport();
+
+      // Tab from the target goes into the form.
+      await page.keyboard.press("Tab");
+      await expect(page.locator(anchor).getByRole("textbox", { name: "Email address" })).toBeFocused();
+    });
+
+    test(`${path}: the in-page form still submits with its source`, async ({ page }) => {
+      let body: unknown;
+      await page.route("**/api/subscribe", async (route) => {
+        body = route.request().postDataJSON();
+        await route.fulfill({ json: { message: "Thanks. We'll let you know." } });
+      });
+      await page.goto(path);
+      const form = page.locator(anchor);
+      await form.getByRole("textbox", { name: "Email address" }).fill("someone@example.com");
+      await form.getByRole("button", { name: "Notify me" }).click();
+      await expect(form.getByRole("status")).toHaveText("Thanks. We'll let you know.");
+      expect(body).toMatchObject({ email: "someone@example.com", source });
+    });
+  }
+
+  for (const path of ["/palettes", "/palettes/soft-autumn", "/faq", "/tools/color-picker"]) {
+    test(`${path} keeps the footer form`, async ({ page }) => {
+      await page.goto(path);
+      const footer = page.getByRole("contentinfo");
+      await expect(footer.getByRole("textbox", { name: "Email address" })).toBeVisible();
+      await expect(footer.getByRole("link", { name: "Sign up with the form on this page" })).toHaveCount(0);
+    });
+  }
+});
