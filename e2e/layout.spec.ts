@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, paletteSlugs, test } from "./test";
+import { expect, paletteSlugs, tabKey, test } from "./test";
 
 // DESIGN.md: swatch grids 4/6/8 columns, image grids 2/3/(3–4), no
 // horizontal page scroll. Palette guides go further than the general rule:
@@ -209,4 +209,50 @@ test.describe("touch targets", () => {
       expect(small).toEqual([]);
     });
   }
+});
+
+// T14.1 (staging QA): skip link, iOS zoom-safe selects, safe-area viewport.
+test.describe("page shell", () => {
+  test("Skip to content is an early Tab stop, visible when focused, and lands on main", async ({ page, browserName }) => {
+    await page.goto("/palettes/soft-autumn");
+    const reject = page.getByRole("button", { name: "Reject all" });
+    if (await reject.isVisible()) {
+      // Answer the banner, then start again with focus at the top of the page.
+      await reject.click();
+      await expect(page.locator("main")).toBeFocused();
+      await page.reload();
+    }
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await expect(skip).not.toBeInViewport();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+    await page.keyboard.press(tabKey(browserName));
+    // The next stop is inside main, not back in the header.
+    expect(await page.evaluate(() => document.querySelector("main")!.contains(document.activeElement))).toBe(true);
+  });
+
+  test("selects use 16px text on a phone, so iOS doesn't zoom", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const path of ["/palettes/soft-autumn", "/tools/color-picker"]) {
+      await page.goto(path);
+      const sizes = await page.locator("main select").evaluateAll((selects) =>
+        selects.map((select) => ({ font: parseFloat(getComputedStyle(select).fontSize), height: select.getBoundingClientRect().height })),
+      );
+      expect(sizes.length).toBeGreaterThan(0);
+      for (const { font, height } of sizes) {
+        expect(font).toBeGreaterThanOrEqual(16);
+        expect(height).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+
+  test("the viewport allows safe-area insets and keeps zoom", async ({ page }) => {
+    await page.goto("/");
+    const content = await page.locator('meta[name="viewport"]').getAttribute("content");
+    expect(content).toContain("viewport-fit=cover");
+    expect(content).not.toMatch(/user-scalable=no|maximum-scale=1/);
+  });
 });

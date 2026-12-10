@@ -73,8 +73,29 @@ summary::-webkit-details-marker {
   margin: 0 auto;
   width: 100%;
   max-width: calc(75rem + 2 * var(--page-padding));
-  padding-left: var(--page-padding);
-  padding-right: var(--page-padding);
+  /* Clear of a landscape iPhone's notch and rounded corners
+     (viewport-fit=cover, src/app/layout.tsx). */
+  padding-left: max(var(--page-padding), env(safe-area-inset-left));
+  padding-right: max(var(--page-padding), env(safe-area-inset-right));
+}
+
+/* "Skip to content": hidden until focused, then a pill over the header. */
+.skip-link {
+  position: absolute;
+  left: max(1rem, env(safe-area-inset-left));
+  top: 0.75rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  border-radius: 999px;
+  background: white;
+  color: var(--color-ink);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 .section-space {
@@ -114,22 +135,6 @@ summary::-webkit-details-marker {
     }
   }
 
-  /* Native selects: Safari ignores min-height on the default control (it
-     drew them 22px tall), so draw our own 44px box and chevron. */
-  .select {
-    appearance: none;
-    min-height: 2.75rem;
-    border-radius: 999px;
-    border: 1px solid #78716c;
-    background: white
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23191510' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      no-repeat right 0.9rem center;
-    padding: 0 2.25rem 0 1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-ink);
-  }
-
   /* Back / Continue in the quiz (DESIGN.md, "Sticky and fixed controls"). A
      row under the answers; on phones held upright it sticks to the bottom of
      the screen while the question scrolls. It is sticky within the form, so
@@ -152,6 +157,30 @@ summary::-webkit-details-marker {
       background: rgb(250 246 239 / 0.96);
       border-top: 1px solid var(--color-line);
     }
+  }
+}
+
+/* Native selects: Safari ignores min-height on the default control (it
+   drew them 22px tall), so draw our own 44px box and chevron. Unlayered so
+   it wins over the unlayered `select { font: inherit }` above. */
+.select {
+  appearance: none;
+  /* 16px on phones: iOS Safari zooms into form controls under 16px. */
+  font-size: 1rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid #78716c;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23191510' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 0.9rem center;
+  padding: 0 2.25rem 0 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+@media (min-width: 640px) {
+  .select {
+    font-size: 0.875rem;
   }
 }
 

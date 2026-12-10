@@ -82,6 +82,8 @@ function useReserveSpace(element: HTMLElement | null) {
 }
 
 const buttonClass = "button-primary min-h-11 w-full sm:w-auto";
+// The banner's Reject all / Accept all: the same style, half width each on a phone.
+const bannerButtonClass = "button-primary min-h-11 w-full px-3! sm:w-auto sm:px-[1.3rem]!";
 
 /**
  * The consent banner, the "Privacy choices" dialog and the loader for GA4,
@@ -138,14 +140,16 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
         <section
           ref={setBanner}
           aria-labelledby="consent-banner-heading"
-          className="fixed inset-x-0 bottom-0 z-50 max-h-[70vh] overflow-y-auto border-t border-black/10 bg-white shadow-[0_-12px_32px_rgba(0,0,0,0.12)]"
+          className="fixed inset-x-0 bottom-0 z-50 max-h-[70vh] overflow-y-auto border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_rgba(0,0,0,0.12)]"
         >
-          <div className="shell flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:gap-8">
+          {/* Compact on phones (T14.1): Reject all and Accept all side by side,
+              equal in size and style, with Choose as a text button after them. */}
+          <div className="shell flex flex-col gap-3 py-3 sm:gap-4 sm:py-4 lg:flex-row lg:items-center lg:gap-8">
             <div className="flex-1">
               <h2 id="consent-banner-heading" className="font-semibold text-stone-950">
                 Your privacy choices
               </h2>
-              <p className="mt-1 text-sm leading-6 text-stone-700">
+              <p className="mt-1 text-sm leading-5 text-stone-700 sm:leading-6">
                 With your permission, we use analytics (Google Analytics and Microsoft Clarity) to understand how
                 the site is used, and the Meta Pixel to measure our advertising. They stay off unless you turn them
                 on, and they never run on the self-assessment.{" "}
@@ -154,16 +158,16 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
                 </Link>
               </p>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-              <button type="button" className={buttonClass} onClick={() => save(rejectAll)}>
+            <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center">
+              <button type="button" className={bannerButtonClass} onClick={() => save(rejectAll)}>
                 Reject all
               </button>
-              <button type="button" className={buttonClass} onClick={() => save(acceptAll)}>
+              <button type="button" className={bannerButtonClass} onClick={() => save(acceptAll)}>
                 Accept all
               </button>
               <button
                 type="button"
-                className="min-h-11 rounded-full px-4 text-sm font-semibold text-stone-950 underline underline-offset-4"
+                className="min-h-11 rounded-full px-2 text-sm font-semibold text-stone-950 underline underline-offset-4 sm:px-4"
                 onClick={() => setPreferencesOpen(true)}
               >
                 Choose

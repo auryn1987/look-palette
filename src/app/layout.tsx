@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -35,6 +35,18 @@ export const metadata: Metadata = {
     "Discover your seasonal color palette, explore curated swatches, and use practical color tools built for personal style.",
 };
 
+/**
+ * viewport-fit=cover lets iOS report the safe-area insets (home indicator,
+ * landscape notch) that the sticky quiz bar, consent banner and page
+ * padding use; without it env(safe-area-inset-*) is 0. Zoom is untouched:
+ * no maximumScale or userScalable.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
@@ -59,8 +71,14 @@ export default function RootLayout({
         {/* First in the document, so keyboard users reach the consent banner first. */}
         {consentMode === "off" ? null : <ConsentManager mode={consentMode} />}
         <div className="flex min-h-full flex-col">
+          {/* The first stop after the consent banner; visible when focused. */}
+          <a href="#main" className="skip-link">
+            Skip to content
+          </a>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1 scroll-mt-24 outline-none">
+            {children}
+          </main>
           <SiteFooter privacyChoices={consentMode !== "off"} />
         </div>
       </body>

@@ -146,7 +146,7 @@ export function PaletteActions({
             readOnly
             value={manualUrl}
             onFocus={(event) => event.currentTarget.select()}
-            className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+            className="mt-1 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 sm:text-sm"
           />
         </div>
       ) : null}

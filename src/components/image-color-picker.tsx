@@ -582,7 +582,7 @@ export function ImageColorPicker() {
               readOnly
               aria-label="Picked colors as text"
               value={colors.join(",\n")}
-              className="mt-4 min-h-32 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-700"
+              className="mt-4 min-h-32 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-700 sm:text-sm"
             />
           </>
         ) : (

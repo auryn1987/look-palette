@@ -508,3 +508,23 @@ test.describe("accessibility", () => {
     expect(await page.evaluate(() => document.documentElement.style.scrollPaddingBottom)).toBe("");
   });
 });
+
+// T14.1 (staging QA): the banner took 47% of a 375×812 screen.
+test.describe("banner size", () => {
+  test("is compact on a phone, with Reject all and Accept all equal and side by side", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/palettes/soft-autumn");
+    const region = banner(page);
+    await expect(region).toBeVisible();
+    const height = (await region.boundingBox())!.height;
+    expect(height, `banner height ${height}px`).toBeLessThanOrEqual(812 * 0.35);
+
+    const reject = (await region.getByRole("button", { name: "Reject all" }).boundingBox())!;
+    const accept = (await region.getByRole("button", { name: "Accept all" }).boundingBox())!;
+    expect(Math.round(reject.y)).toBe(Math.round(accept.y));
+    expect(Math.abs(reject.width - accept.width)).toBeLessThanOrEqual(1);
+    expect(reject.height).toBeGreaterThanOrEqual(44);
+    await expect(region.getByRole("button", { name: "Choose" })).toBeVisible();
+    await expect(region.getByRole("link", { name: "Privacy policy" })).toBeVisible();
+  });
+});
