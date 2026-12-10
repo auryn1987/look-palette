@@ -97,3 +97,28 @@ test.describe("season cards", () => {
     });
   }
 });
+
+test.describe("FAQ", () => {
+  test("questions are flat, full width on a phone, and use the current season names", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/faq");
+    const main = page.getByRole("main");
+
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText("Frequently Asked Questions");
+    // The intro appears once (in the header), not again as a section heading.
+    await expect(main.getByRole("heading", { level: 2, name: "Frequently Asked Questions" })).toHaveCount(0);
+    const questions = main.locator("section[aria-labelledby^='faq-']");
+    expect(await questions.count()).toBeGreaterThanOrEqual(15);
+
+    // No boxed questions: the answers span the content width (375 − 2×16).
+    const widths = await questions.evaluateAll((sections) => sections.map((section) => section.getBoundingClientRect().width));
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(340);
+    const boxed = await questions.evaluateAll((sections) =>
+      sections.filter((section) => parseFloat(getComputedStyle(section).borderTopLeftRadius) > 0).length,
+    );
+    expect(boxed).toBe(0);
+
+    await expect(main).toContainText("Clear Spring (also called Bright Spring)");
+    await expect(main).toContainText("Clear Winter (also called Bright Winter)");
+  });
+});

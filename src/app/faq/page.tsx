@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 
 const faqs = [
   {
@@ -125,7 +125,7 @@ const faqs = [
         </p>
         <div className="mt-4 space-y-3">
           <p>
-            <strong>Spring:</strong> Light Spring, Warm Spring, Bright Spring
+            <strong>Spring:</strong> Light Spring, Warm Spring, Clear Spring (also called Bright Spring)
           </p>
           <p>
             <strong>Summer:</strong> Light Summer, Cool Summer, Soft Summer
@@ -134,7 +134,7 @@ const faqs = [
             <strong>Autumn:</strong> Soft Autumn, Warm Autumn, Deep Autumn
           </p>
           <p>
-            <strong>Winter:</strong> Deep Winter, Cool Winter, Bright Winter
+            <strong>Winter:</strong> Deep Winter, Cool Winter, Clear Winter (also called Bright Winter)
           </p>
         </div>
         <p className="mt-4">
@@ -302,36 +302,25 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="Frequently Asked Questions"
-        description="Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment."
-        image="/hero/hero-image-faq.avif"
-        tone="light"
+        description={
+          <p>Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment.</p>
+        }
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "FAQ" }]}
       />
+      {/* Questions are separated by rules, not boxed: no cards inside a card,
+          and the full width for the text on a phone. */}
       <div className="shell section-space">
-        <div className="surface rounded-4xl p-6 sm:p-10">
-          <div className="max-w-3xl">
-            <h2 className="text-3xl font-semibold text-stone-950 sm:text-4xl">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-stone-600">
-              Everything you need to know about Look Palette, seasonal color
-              analysis and the free self-assessment.
-            </p>
-          </div>
-          <div className="mt-10 space-y-6">
-            {faqs.map((item) => (
-              <section
-                key={item.question}
-                className="rounded-[1.75rem] border border-black/10 bg-white p-6 sm:p-8"
-              >
-                <h3 className="text-2xl font-semibold text-stone-950">
-                  {item.question}
-                </h3>
-                <div className="mt-4 leading-8 text-stone-600">{item.answer}</div>
-              </section>
-            ))}
-          </div>
+        <div className="measure divide-y divide-line border-y border-line">
+          {faqs.map((item, index) => (
+            <section key={item.question} aria-labelledby={`faq-${index}`} className="py-6 sm:py-8">
+              <h2 id={`faq-${index}`} className="text-xl font-semibold text-stone-950 sm:text-2xl">
+                {item.question}
+              </h2>
+              <div className="mt-3 leading-7 text-stone-600 sm:mt-4 sm:leading-8">{item.answer}</div>
+            </section>
+          ))}
         </div>
       </div>
     </div>
