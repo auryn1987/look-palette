@@ -66,14 +66,24 @@ export function createClient({ apiKey, fetchImpl = fetch, baseUrl = "https://api
 }
 
 /** Reads the account and returns what exists and what would be created. */
+/** Brevo answers an empty collection with 400/404 "document_not_found". */
+async function listOrEmpty(client, path) {
+  try {
+    return await client.call("GET", path);
+  } catch (error) {
+    if ((error.status === 400 || error.status === 404) && /document_not_found/.test(error.message)) return {};
+    throw error;
+  }
+}
+
 export async function plan(client) {
   const [attributes, folders, lists, templates, webhooks, senders] = await Promise.all([
     client.call("GET", "/contacts/attributes"),
-    client.call("GET", "/contacts/folders?limit=50&offset=0"),
-    client.call("GET", "/contacts/lists?limit=50&offset=0"),
-    client.call("GET", "/smtp/templates?limit=50&offset=0"),
-    client.call("GET", "/webhooks?type=marketing"),
-    client.call("GET", "/senders"),
+    listOrEmpty(client, "/contacts/folders?limit=50&offset=0"),
+    listOrEmpty(client, "/contacts/lists?limit=50&offset=0"),
+    listOrEmpty(client, "/smtp/templates?limit=50&offset=0"),
+    listOrEmpty(client, "/webhooks?type=marketing"),
+    listOrEmpty(client, "/senders"),
   ]);
   let domain = null;
   try {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ATTRIBUTES, TEST_LIST_NAME, apply, createClient, plan } from "../../scripts/brevo-setup.mjs";
 
-function fakeBrevo(state: { attributes?: string[]; senderActive?: boolean; lists?: Array<{ id: number; name: string }> } = {}) {
+function fakeBrevo(
+  state: { attributes?: string[]; senderActive?: boolean; lists?: Array<{ id: number; name: string }>; noWebhooks?: boolean } = {},
+) {
   const requests: Array<{ method: string; path: string; body?: unknown }> = [];
   const fetchImpl = async (url: string, init: RequestInit) => {
     const path = url.replace("https://api.brevo.com/v3", "");
@@ -13,7 +15,13 @@ function fakeBrevo(state: { attributes?: string[]; senderActive?: boolean; lists
       if (path.startsWith("/contacts/folders")) return json({ folders: [] });
       if (path.startsWith("/contacts/lists")) return json({ lists: state.lists ?? [] });
       if (path.startsWith("/smtp/templates")) return json({ templates: [] });
-      if (path.startsWith("/webhooks")) return json({ webhooks: [] });
+      if (path.startsWith("/webhooks")) {
+        // What Brevo answers for an account with no webhooks.
+        if (state.noWebhooks) {
+          return new Response(JSON.stringify({ code: "document_not_found", message: "Webhook record does not exist" }), { status: 400 });
+        }
+        return json({ webhooks: [] });
+      }
       if (path === "/senders") return json({ senders: [{ email: "hey@lookpalette.com", active: state.senderActive ?? true }] });
       if (path.startsWith("/senders/domains/")) return json({ authenticated: false, dns_records: { brevo_code: { type: "TXT" } } });
     }
@@ -51,6 +59,11 @@ describe("scripts/brevo-setup.mjs", () => {
     expect(requests.find((r) => r.path === "/smtp/templates")!.body).toMatchObject({ tag: "optin", isActive: true });
     expect(JSON.stringify(requests.find((r) => r.path === "/smtp/templates")!.body)).toContain("{{ params.DOIurl }}");
     expect(requests.find((r) => r.path === "/webhooks")!.body).toMatchObject({ type: "marketing", auth: { type: "bearer" } });
+  });
+
+  it("treats Brevo's document_not_found for an empty collection as empty", async () => {
+    const { client } = fakeBrevo({ noWebhooks: true });
+    expect((await plan(client)).webhooks).toEqual([]);
   });
 
   it("skips the template until the sender is verified", async () => {
