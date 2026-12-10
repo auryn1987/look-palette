@@ -151,7 +151,8 @@ export default function SeasonalColorAnalysisPage() {
         className="shell scroll-mt-24 pb-10 outline-none sm:pb-12 lg:pb-16"
         aria-labelledby="early-access-heading"
       >
-        <div className="overflow-hidden rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10">
+        {/* Desktop: the explanation on the left, the form on the right. */}
+        <div className="overflow-hidden rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:gap-12">
           <div className="measure">
             <p className="eyebrow text-white/72">In development</p>
             <h2 id="early-access-heading" className="mt-2 text-3xl font-semibold sm:mt-3 sm:text-4xl">
@@ -168,7 +169,7 @@ export default function SeasonalColorAnalysisPage() {
               palette guides.
             </p>
           </div>
-          <div className="mt-6 max-w-2xl sm:mt-8">
+          <div className="mt-6 max-w-2xl sm:mt-8 lg:mt-0">
             <EarlyAccessForm
               source="seasonal-analysis-footer"
               buttonLabel="Notify me"
