@@ -69,8 +69,12 @@ test.describe("palette guide headings over photos", () => {
         await page.setViewportSize(viewport);
         await page.goto(`/palettes/${slug}`);
         await page.waitForLoadState("networkidle");
-        const texts = page.locator("header.relative").locator("h1, p");
-        await expect(texts).toHaveCount(3);
+        // The artwork header (DESIGN.md): breadcrumb links, the current
+        // page, the H1 and the subtitle, all on the readable panel.
+        const texts = page
+          .locator("header[data-variant=artwork]")
+          .locator("nav a, nav [aria-current=page], h1, p");
+        await expect(texts).toHaveCount(5);
 
         for (const text of await texts.all()) {
           const color = await text.evaluate((element) => {

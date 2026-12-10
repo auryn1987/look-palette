@@ -44,8 +44,9 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
 | Spec | Covers |
 |---|---|
 | `navigation.spec.ts` | Homepage hero and palette links; desktop header links; logo; footer links |
-| `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches) |
+| `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches). Colour accuracy: every swatch section (64- and 16-colour palette, best colors, neutrals, colors to avoid, skin) shows exactly the palette data in order, painted with its labelled value at full opacity with no filter |
 | `hydration.spec.ts` | The hydration barrier after direct navigation, reload, client-side navigation and full-page link navigation; non-HTML responses pass straight through. Early interaction without the barrier: mobile menu, colour-picker upload, palette "Copy link" |
+| `layout.spec.ts` | DESIGN.md rules on all 12 palette guides at 375, 768 and 1440 px: one `h1`, no horizontal overflow, the palette within two screens, swatch grids at 4/6/8 columns, image galleries at 2/3/(3–4) |
 | `mobile-navigation.spec.ts` | 390×844 viewport: menu button state, open/close, Escape, backdrop, scroll lock, navigation, no horizontal overflow |
 | `color-picker.spec.ts` | Upload, pointer and keyboard sampling (crosshair, arrow keys, Enter/Space), non-pointer "Add color at crosshair" and "Add main colors", plain-language descriptions, 320 px layout, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical) |
 | `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
