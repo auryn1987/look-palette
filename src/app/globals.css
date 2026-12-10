@@ -100,6 +100,22 @@ summary::-webkit-details-marker {
     }
   }
 
+  /* Native selects: Safari ignores min-height on the default control (it
+     drew them 22px tall), so draw our own 44px box and chevron. */
+  .select {
+    appearance: none;
+    min-height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid #78716c;
+    background: white
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23191510' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right 0.9rem center;
+    padding: 0 2.25rem 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
   /* Back / Continue in the quiz (DESIGN.md, "Sticky and fixed controls"). A
      row under the answers; on phones held upright it sticks to the bottom of
      the screen while the question scrolls. It is sticky within the form, so

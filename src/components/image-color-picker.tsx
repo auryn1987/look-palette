@@ -370,7 +370,7 @@ export function ImageColorPicker() {
             Format
             <select
               aria-label="Color format"
-              className="min-h-11 rounded-full border border-stone-400 bg-white px-3 text-sm font-semibold text-stone-950"
+              className="select"
               value={format}
               onChange={(event) => setFormat(event.target.value as ColorFormat)}
             >

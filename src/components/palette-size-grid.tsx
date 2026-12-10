@@ -26,7 +26,7 @@ export function PaletteSizeGrid({ paletteName }: { paletteName: string }) {
         <label className="flex items-center gap-3 text-sm font-medium text-stone-700">
           Palette size
           <select
-            className="min-h-11 rounded-full border border-stone-300 bg-white px-4"
+            className="select"
             value={selectedSize}
             onChange={(event) =>
               setSelectedSize(Number(event.target.value) as PaletteSize)
