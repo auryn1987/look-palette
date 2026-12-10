@@ -18,6 +18,11 @@ interface PageHeaderProps {
    * text, for artwork where that reads better; `light` = white panel.
    */
   artwork?: { src: string; tone: "light" | "dark" };
+  /**
+   * `editorial`: the header shares the centred 720px column of a
+   * text-focused page (DESIGN.md, "Page layouts"). Plain variant only.
+   */
+  layout?: "wide" | "editorial";
 }
 
 /**
@@ -25,7 +30,15 @@ interface PageHeaderProps {
  * and a short intro, ~200px tall on mobile and ~240px on desktop. Every page
  * except the home page uses it.
  */
-export function PageHeader({ title, description, breadcrumbs, actions, titleId, artwork }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  breadcrumbs,
+  actions,
+  titleId,
+  artwork,
+  layout = "wide",
+}: PageHeaderProps) {
   const onDark = artwork?.tone === "dark";
 
   const content = (
@@ -59,7 +72,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, titleId, 
   if (!artwork) {
     return (
       <header className="shell pt-6 pb-2 sm:pt-8 lg:pt-10" data-variant="plain">
-        {content}
+        {layout === "editorial" ? <div className="editorial">{content}</div> : content}
       </header>
     );
   }

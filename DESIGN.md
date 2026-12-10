@@ -39,6 +39,24 @@ dashboard or a SaaS template.
    hero intro repeated in the first section).
 5. **Never drop valuable content just to shorten a page.** Height
    measurements are diagnostics (see "Checking work"), not limits.
+6. **Desktop is its own composition.** Mobile-first doesn't mean desktop is
+   the mobile layout made wider: choose the layout type below that suits the
+   content and the space (T14.1).
+
+## Page layouts
+| Type | Used for | Desktop |
+|---|---|---|
+| Wide discovery | Season grids, palette guides, future product grids | Full 1200px; grids by family or content (3 seasons per row) |
+| Wide tool | Image colour picker | Full width for the canvas; controls grouped in one toolbar |
+| Centred editorial | FAQ, contact, privacy, terms, blog articles | One centred 720px column (`.editorial`); header (`PageHeader layout="editorial"`) and body share it; text left-aligned |
+| Centred task | Quiz questions, forms | Centred 560px (`.measure-task`) |
+| Balanced result | Assessment result | Centred 1024px: centred heading, then palette card beside the characteristics (single season) |
+| Two-column panel | Shopping waitlist panels | Explanation left, form right; stacked on mobile |
+
+- Text-focused pages never leave a narrow left-aligned column inside the
+  1200px container, and never stretch running text across it.
+- Between a page header and its content: 24px (mobile) to 32px (desktop) on
+  editorial and tool pages.
 
 ## Breakpoints and containers
 | Name | Width | Page padding | Content max-width |
@@ -135,10 +153,14 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
   link, stretched over the whole card (one tab stop, accessible name "View
   the <season> palette"); nothing else inside the card is interactive.
 - Season grids: the "Choose your season" picker is one list of all 12 in
-  family order (each card names its family), 2 / 3 / 4 columns. The palette
+  family order (each card names its family), 2 columns on mobile and 3 from
+  tablet up, so each row is one family (Spring, Summer, Autumn, Winter);
+  never split a family across rows. From desktop up its portraits use a 4:3
+  crop (faces kept) so the cards are no taller than square ones. The palette
   index keeps one section per family: its introduction plus its three cards,
   2 columns up to desktop (a 2×2 square, no lone card) and one row of 4 on
   desktop.
+- Images show a neutral tint (`bg-stone-100`) while loading.
 
 ## Palette page order
 Same order at every size:
@@ -173,10 +195,20 @@ Same order at every size:
   and stay side by side, even on a phone (see "Exceptions").
 - Back / Continue (`.quiz-actions`): a sticky bottom bar on phones held
   upright (width < 640px, height ≥ 440px); Continue is the primary button.
-  Elsewhere it's a row under the answers.
-- **Result:** on the page background. A single suggestion reads "Your
-  suggested season" as a small label above the season name (one heading),
-  with the preliminary label and intro for quick results. Its card: an even
+  Elsewhere it's a row under the answers. "Choose an answer to continue"
+  appears inside the bar, above Continue, so it is always on screen.
+- Moving between steps scrolls the new step into view below the site
+  header (only if needed; instant with reduced motion) and focuses its
+  heading. Set A / Set B questions show "Color comparison N"; questions that
+  build on the previous one get a display-only context line
+  (`questionContext`, `season-quiz/copy.ts`).
+- **Result:** on the page background, a centred 1024px composition on
+  desktop. The result heading is the page's H1 (the compact header goes).
+  A single suggestion reads "YOUR SUGGESTED SEASON / Light Summer / A
+  preliminary result based on your 7 answers." (quick), with its card beside
+  "Your characteristics" on desktop; other quick results carry a
+  "Preliminary result" label. Explanations say what they compare: people's
+  coloring (the assessment) or the palettes (the comparison). Its card: an even
   5-column preview of the 10 best colours and first 5 neutrals (exact
   values, 8px radius, no labels), the one-line summary, then "Explore your
   palette" (accessible name adds the season) as the one primary button, and
@@ -189,7 +221,10 @@ Same order at every size:
 ## Colour picker
 - The tool starts directly under the plain page header.
 - Upload image is the primary button; Format is a compact labelled select;
-  Reset is a text button. Picked colours: 2 / 3 / 4 columns, each painted
+  Reset is a text button, in the same toolbar group, `aria-disabled` while
+  there is nothing to clear. Copy shows "Copied …" or, if the browser blocks
+  the clipboard, the value (or palette) selected to copy by hand. Remove and
+  Reset announce what changed and keep focus on a useful control. Picked colours: 2 / 3 / 4 columns, each painted
   with the exact sampled value.
 - A file the browser can't open as an image gets a message, never an empty
   frame. Images never leave the browser.
@@ -204,6 +239,9 @@ Same order at every size:
   too much of the height.
 - Must not conflict with the sticky site header, the mobile menu or the
   consent banner.
+- The viewport is `viewport-fit=cover` (`src/app/layout.tsx`): `.shell` pads
+  by the left/right insets, and bottom-fixed UI (quiz bar, consent banner)
+  by `env(safe-area-inset-bottom)`. Real-iPhone checks: `docs/TESTING.md`.
 
 ## Email signup
 - No more than one email signup form visible per page. Pages with their own
@@ -214,6 +252,12 @@ Same order at every size:
   (`scroll-mt-*`).
 - The T13 newsletter stays unlaunched and is not part of this pattern
   (`docs/NEWSLETTER.md`).
+- **Open decision for the newsletter launch:** in preview builds a palette
+  guide shows the newsletter signup *and* the footer shopping waitlist (two
+  lists, two purposes). Production shows only the waitlist. Before the
+  newsletter launches, decide how the two are presented together (e.g. the
+  footer links to the guide's form, or one form offering both lists with
+  separate consent); merging consent or lists is a product decision.
 
 ## Interactive elements and accessibility
 - Tap targets at least 44×44px for standalone controls, navigation links,
@@ -221,8 +265,12 @@ Same order at every size:
   padding, not bigger text or icons.
 - One primary button per view. Secondary actions are outline buttons;
   destructive or reset actions are text buttons.
-- Native selects use `.select` (44px pill with its own chevron): Safari
-  ignores `min-height` on the default control.
+- Native selects use `.select` (44px pill with its own chevron, 16px text on
+  phones so iOS doesn't zoom): Safari ignores `min-height` on the default
+  control. Form controls are 16px on phones.
+- "Skip to content" is the first Tab stop after the consent banner.
+- The consent banner stays compact on phones: Reject all and Accept all side
+  by side, equal in size and style.
 - Footer links and social icons have 44px targets (`layout.spec.ts` checks
   controls on the main templates at 375 and 1440px).
 - No hover-only interactions; anything shown on hover must also work on tap
@@ -260,3 +308,12 @@ check:
 - Is any card nested inside another card on mobile?
 - Do all swatch and image grids follow the column tables above?
 - Any horizontal overflow, clipped text or hidden focus?
+
+## Deferred (possible future work, not in T14)
+- Responsive images (`srcset`) for gallery and card images.
+- Full-screen colour comparisons for the quiz's mirror test.
+- Remembering the palette-size choice.
+- Shareable personal results (links currently go to the palette guide).
+- HEIC uploads in the colour picker.
+- Undo for colour-picker Reset.
+- A slimmer site header on short landscape screens.

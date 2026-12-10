@@ -149,3 +149,109 @@ test.describe("assessment layout", () => {
     await expect(page.getByRole("button", { name: "Continue" })).toBeInViewport({ ratio: 1 });
   });
 });
+
+// T14.1 (staging QA): moving between questions and validation feedback.
+const stepInView = (page: Page) =>
+  page.evaluate(() => {
+    const heading = document.querySelector("form[novalidate] h2")!;
+    const header = document.querySelector("body header")!.getBoundingClientRect().bottom;
+    const rect = heading.getBoundingClientRect();
+    return rect.top >= header - 1 && rect.bottom <= window.innerHeight && document.activeElement === heading;
+  });
+
+const scrollToEndOfQuestion = (page: Page) =>
+  page.evaluate(() => {
+    const form = document.querySelector("form[novalidate]")!.getBoundingClientRect();
+    window.scrollTo({ top: form.bottom + window.scrollY - window.innerHeight, behavior: "instant" });
+  });
+
+test.describe("moving between questions", () => {
+  for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
+    test(`Continue from the end of a long question shows the next heading (${viewport.width}px)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(`${quiz}?mode=quick`);
+      await dismissConsent(page);
+      await expect(page.getByText("Question 1 of 7")).toBeVisible();
+      await scrollToEndOfQuestion(page);
+      await page.locator('label[for="hair_colour-not_sure"]').click();
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(page.getByText("Question 2 of 7")).toBeVisible();
+      await expect.poll(() => stepInView(page)).toBe(true);
+
+      // Back: the previous question's heading, with its answer kept.
+      await scrollToEndOfQuestion(page);
+      await page.getByRole("button", { name: "Back" }).click();
+      await expect(page.getByText("Question 1 of 7")).toBeVisible();
+      await expect.poll(() => stepInView(page)).toBe(true);
+      await expect(page.locator('input[name="hair_colour"][value="not_sure"]')).toBeChecked();
+    });
+  }
+
+  test("with the keyboard, and with reduced motion the move is immediate", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`${quiz}?mode=quick`);
+    await dismissConsent(page);
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
+    await scrollToEndOfQuestion(page);
+    await page.locator('label[for="hair_colour-not_sure"]').click();
+    await page.getByRole("button", { name: "Continue" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Question 2 of 7")).toBeVisible();
+    // No animation: in view on the next frame, not after a smooth scroll.
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(await stepInView(page)).toBe(true);
+  });
+
+  test("choosing an answer doesn't move the page", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`${quiz}?mode=quick`);
+    await dismissConsent(page);
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+    await page.locator('label[for="hair_colour-auburn"]').click();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(300);
+  });
+});
+
+test.describe("validation feedback", () => {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 812 }, { width: 1440, height: 900 }]) {
+    test(`Continue with no answer shows the message on screen (${viewport.width}×${viewport.height})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(`${quiz}?mode=quick`);
+      await dismissConsent(page);
+      await expect(page.getByText("Question 1 of 7")).toBeVisible();
+      await page.getByRole("button", { name: "Continue" }).click();
+      const alert = page.getByRole("alert").filter({ hasText: "Choose an answer to continue" });
+      await expect(alert).toBeInViewport({ ratio: 1 });
+      // Not behind anything: the topmost element at its centre is the message.
+      expect(
+        await alert.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return element.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+        }),
+      ).toBe(true);
+      await expect(page.locator("form[novalidate] fieldset")).toHaveAttribute("aria-describedby", /error/);
+
+      // Choosing an answer clears it.
+      await page.locator('label[for="hair_colour-not_sure"]').click();
+      await expect(alert).toHaveCount(0);
+    });
+  }
+});
+
+test.describe("question labels", () => {
+  test("consecutive Set A / Set B questions are numbered; the black-and-white question has its context", async ({ page }) => {
+    await page.goto(`${quiz}?mode=quick`);
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
+    await answerNotSure(page, 4);
+    await expect(page.getByText("Question 5 of 7")).toBeVisible();
+    await expect(page.locator("form[novalidate]")).toContainText("Use the same black-and-white photo as the previous question.");
+    await answerNotSure(page, 1);
+    await expect(page.getByText("Color comparison 1")).toBeVisible();
+    await answerNotSure(page, 1);
+    await expect(page.getByText("Color comparison 2")).toBeVisible();
+    await expect(page.getByText("Color comparison 1")).toHaveCount(0);
+  });
+});

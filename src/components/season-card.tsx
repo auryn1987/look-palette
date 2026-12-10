@@ -21,11 +21,18 @@ export function SeasonCard({
   season,
   family,
   headingLevel: Heading = "h3",
+  desktopImage = "square",
 }: {
   season: SeasonCardData;
   /** Shown above the name when the grid isn't grouped by family. */
   family?: string;
   headingLevel?: "h3" | "h4";
+  /**
+   * `landscape`: a 4:3 crop from desktop up, for the 3-column picker, so the
+   * wider cards are no taller than square 4-column ones. Faces sit in the
+   * upper middle of the portraits, so the crop keeps them.
+   */
+  desktopImage?: "square" | "landscape";
 }) {
   return (
     <article
@@ -35,13 +42,13 @@ export function SeasonCard({
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink",
       )}
     >
-      <div className="relative aspect-square overflow-hidden">
+      <div className={cn("relative aspect-square overflow-hidden bg-stone-100", desktopImage === "landscape" && "lg:aspect-[4/3]")}>
         <Image
           src={season.image}
           alt=""
           fill
-          sizes="(min-width: 1024px) 290px, (min-width: 640px) 31vw, 47vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          sizes="(min-width: 1024px) 390px, (min-width: 640px) 31vw, 47vw"
+          className="object-cover object-[center_35%] transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
       <div className="flex h-2.5 sm:h-3" aria-hidden="true">

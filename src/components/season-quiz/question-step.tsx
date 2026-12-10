@@ -12,6 +12,7 @@ import {
 } from "@/lib/assessment";
 import { describeColor } from "@/lib/color-description";
 import { cn } from "@/lib/utils";
+import { questionContext } from "./copy";
 
 interface QuestionStepProps {
   question: Question;
@@ -24,6 +25,8 @@ interface QuestionStepProps {
   onContinue: () => void;
   onBack: () => void;
   continueLabel: string;
+  /** For Set A / Set B questions: which comparison this is, so consecutive ones look distinct. */
+  comparisonNumber?: number | null;
   /** Whether swatch descriptions are shown on screen (kept across questions by the parent). */
   describeColors: boolean;
   onDescribeColorsChange: (value: boolean) => void;
@@ -185,6 +188,7 @@ export function QuestionStep({
   continueLabel,
   describeColors,
   onDescribeColorsChange,
+  comparisonNumber = null,
 }: QuestionStepProps) {
   const comparison = comparisons[question.id];
   const swatchesFor = optionSwatches[question.id] ?? {};
@@ -255,12 +259,18 @@ export function QuestionStep({
 
       <fieldset aria-describedby={cn(question.help && helpId, error && errorId) || undefined}>
         <legend className="w-full">
+          {comparisonNumber ? (
+            <span className="mb-1 block text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
+              Color comparison {comparisonNumber}
+            </span>
+          ) : null}
           <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-semibold text-stone-950 outline-none">
             {question.text}
           </h2>
         </legend>
-        {question.help ? (
+        {question.help || questionContext[question.id] ? (
           <p id={helpId} className="mt-2 leading-7 text-stone-600">
+            {questionContext[question.id] ? `${questionContext[question.id]} ` : null}
             {question.help}
           </p>
         ) : null}
@@ -321,14 +331,22 @@ export function QuestionStep({
         ) : null}
       </fieldset>
 
-      {error ? (
-        <p id={errorId} role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          Choose an answer to continue. If you&apos;re unsure, choose &ldquo;Not sure&rdquo;.
-        </p>
-      ) : null}
+
 
       {/* Sticky at the bottom of the screen on phones (globals.css). */}
       <div className="quiz-actions">
+        {/* Inside the bar, so it shows right above Continue even when the bar
+            is sticky on a phone (staging QA: it used to appear below the
+            answers, behind the bar). */}
+        {error ? (
+          <p
+            id={errorId}
+            role="alert"
+            className="w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+          >
+            Choose an answer to continue. If you&apos;re unsure, choose &ldquo;Not sure&rdquo;.
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={onBack}

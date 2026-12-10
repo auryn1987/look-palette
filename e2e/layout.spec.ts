@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, paletteSlugs, test } from "./test";
+import { expect, paletteSlugs, tabKey, test } from "./test";
 
 // DESIGN.md: swatch grids 4/6/8 columns, image grids 2/3/(3–4), no
 // horizontal page scroll. Palette guides go further than the general rule:
@@ -43,8 +43,15 @@ test.describe("palette guide layout", () => {
           expect(viewport.images as readonly number[]).toContain(count);
         }
 
-        // On desktop every gallery uses the same tile size, whatever its column count.
+        // On desktop every gallery uses the same tile size, whatever its column count,
+        // and running text keeps to the reading width (T14.1).
         if (viewport.name === "desktop") {
+          const wide = await page.locator("main p").evaluateAll((paragraphs) =>
+            paragraphs
+              .filter((p) => (p.textContent ?? "").trim().length > 40 && p.getBoundingClientRect().width > 690)
+              .map((p) => `${Math.round(p.getBoundingClientRect().width)}px: ${p.textContent!.trim().slice(0, 40)}`),
+          );
+          expect(wide).toEqual([]);
           const tileWidths = await page
             .locator("main section:has(img) > ul > li")
             .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
@@ -124,6 +131,34 @@ test.describe("FAQ", () => {
   });
 });
 
+// T14.1: on tablet and desktop the 12-season picker is three columns, so each
+// row is one family: Spring, Summer, Autumn, Winter.
+test.describe("season picker rows", () => {
+  const families = [
+    ["Clear Spring", "Warm Spring", "Light Spring"],
+    ["Light Summer", "Cool Summer", "Soft Summer"],
+    ["Soft Autumn", "Warm Autumn", "Deep Autumn"],
+    ["Deep Winter", "Cool Winter", "Clear Winter"],
+  ];
+  for (const path of ["/", "/tools/seasonal-color-analysis"]) {
+    for (const width of [768, 1024, 1280, 1440]) {
+      test(`${path} at ${width}px: one family per row`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const rows = await page.locator("#choose-your-season [data-audit=season-grid] article").evaluateAll((cards) => {
+          const byTop = new Map<number, string[]>();
+          for (const card of cards) {
+            const top = Math.round(card.getBoundingClientRect().top);
+            byTop.set(top, [...(byTop.get(top) ?? []), card.querySelector("h3")!.textContent!.trim().replace(/^View the |palette$/g, "").trim()]);
+          }
+          return [...byTop.entries()].sort((a, b) => a[0] - b[0]).map(([, names]) => names);
+        });
+        expect(rows).toEqual(families);
+      });
+    }
+  }
+});
+
 // DESIGN.md, "Interactive elements": standalone controls, navigation,
 // footer links and social icons are at least 44px tall (a pseudo-element
 // hit area counts). Links inside running text are exempt (WCAG 2.5.8), and
@@ -181,4 +216,52 @@ test.describe("touch targets", () => {
       expect(small).toEqual([]);
     });
   }
+});
+
+// T14.1 (staging QA): skip link, iOS zoom-safe selects, safe-area viewport.
+test.describe("page shell", () => {
+  test("Skip to content is an early Tab stop, visible when focused, and lands on main", async ({ page, browserName }) => {
+    await page.goto("/palettes/soft-autumn");
+    const reject = page.getByRole("button", { name: "Reject all" });
+    if (await reject.isVisible()) {
+      // Answer the banner, then start again with focus at the top of the page.
+      await reject.click();
+      await expect(page.locator("main")).toBeFocused();
+      await page.reload();
+    }
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await expect(skip).not.toBeInViewport();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+    await page.keyboard.press(tabKey(browserName));
+    // The next stop is inside main, not back in the header.
+    expect(await page.evaluate(() => document.querySelector("main")!.contains(document.activeElement))).toBe(true);
+  });
+
+  test("selects use 16px text on a phone, so iOS doesn't zoom", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const path of ["/palettes/soft-autumn", "/tools/color-picker"]) {
+      await page.goto(path);
+      // The unlaunched newsletter form (preview builds only) is out of scope:
+      // its season select is a newsletter-milestone follow-up (docs/TESTING.md).
+      const sizes = await page.locator("main select:not([data-testid=palette-newsletter] select)").evaluateAll((selects) =>
+        selects.map((select) => ({ font: parseFloat(getComputedStyle(select).fontSize), height: select.getBoundingClientRect().height })),
+      );
+      expect(sizes.length).toBeGreaterThan(0);
+      for (const { font, height } of sizes) {
+        expect(font).toBeGreaterThanOrEqual(16);
+        expect(height).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+
+  test("the viewport allows safe-area insets and keeps zoom", async ({ page }) => {
+    await page.goto("/");
+    const content = await page.locator('meta[name="viewport"]').getAttribute("content");
+    expect(content).toContain("viewport-fit=cover");
+    expect(content).not.toMatch(/user-scalable=no|maximum-scale=1/);
+  });
 });

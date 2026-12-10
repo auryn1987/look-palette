@@ -72,6 +72,17 @@ test.describe("shopping-updates signup", () => {
     });
   }
 
+  for (const { path, anchor } of inPage) {
+    test(`${path}: on desktop the waitlist text and form sit side by side`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      const section = page.locator(anchor);
+      const heading = await section.getByRole("heading", { level: 2 }).boundingBox();
+      const field = await section.getByRole("textbox", { name: "Email address" }).boundingBox();
+      expect(field!.x).toBeGreaterThan(heading!.x + heading!.width);
+    });
+  }
+
   for (const path of ["/palettes", "/palettes/soft-autumn", "/faq", "/tools/color-picker"]) {
     test(`${path} keeps the footer form`, async ({ page }) => {
       await page.goto(path);

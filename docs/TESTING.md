@@ -47,7 +47,7 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
 | `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches). Colour accuracy: every swatch section (64- and 16-colour palette, best colors, neutrals, colors to avoid, skin) shows exactly the palette data in order, painted with its labelled value at full opacity with no filter |
 | `hydration.spec.ts` | The hydration barrier after direct navigation, reload, client-side navigation and full-page link navigation; non-HTML responses pass straight through. Early interaction without the barrier: mobile menu, colour-picker upload, palette "Copy link" |
 | `layout.spec.ts` | DESIGN.md rules on all 12 palette guides at 320, 375, 768 and 1440 px: one `h1`, no horizontal overflow, the palette starting on the first screen, swatch grids at 4/6/8 columns, image galleries at 2/3/(3–4) with one tile size on desktop. Touch targets of at least 44 px on 10 pages at 375 and 1440 px (inline text links exempt). Season cards on the home, palette index and seasonal colour analysis pages: all 12 in order, one link each with no nested controls, "View the <season> palette" names, two columns on mobile, Tab order, whole-card click |
-| `quiz-layout.spec.ts` | Assessment layout: intro header and start buttons on the first screen; compact header once started; answer rows ≥ 56px and full width; the sticky Back / Continue bar on screen, resting below the last answer, and never hiding a keyboard-focused answer; Set A / Set B side by side on a phone; static bar on short landscape screens; no overflow at 320 px; first question and Continue on one desktop screen |
+| `quiz-layout.spec.ts` | Assessment layout (T14.1 additions: Continue / Back from the end of a long question shows the new heading at 375 and 1440 px, keyboard and reduced motion, no movement when choosing an answer, validation message on screen and unobscured at 320/375/1440 and cleared, "Color comparison N" and context lines): intro header and start buttons on the first screen; compact header once started; answer rows ≥ 56px and full width; the sticky Back / Continue bar on screen, resting below the last answer, and never hiding a keyboard-focused answer; Set A / Set B side by side on a phone; static bar on short landscape screens; no overflow at 320 px; first question and Continue on one desktop screen |
 | `guard.spec.ts` | The guard still fails tests on page errors, including WebKit's cancelled-prefetch message when no navigation is under way |
 | `signup.spec.ts` | One shopping-updates form per page: on the home page and the seasonal colour analysis page the footer links to the in-page form (anchor clears the sticky header, Tab enters the form) and that form still submits with its source; other pages keep the footer form |
 | `mobile-navigation.spec.ts` | 390×844 viewport: menu button state, open/close, Escape, backdrop, scroll lock, navigation, no horizontal overflow |
@@ -134,6 +134,7 @@ suite in WebKit too. Each difference falls into one of three kinds:
 | Tab skips buttons and links | Browser default | Safari's Tab reaches form fields only unless "Press Tab to highlight each item" is on; Option+Tab reaches everything. The keyboard-only assessment test failed the same way on the pre-T14 baseline (`4e723a7`). Keyboard tests use `tabKey()` (Option+Tab on WebKit); assertions are unchanged. The newsletter page's keyboard tests (unlaunched, T13) still use Tab and fail on `next start` WebKit. |
 | A radio focused with the arrow keys isn't scrolled into view or `:focus-visible` | Site defect, fixed | The quiz's answers now track keyboard use themselves (T14 Phase 4 / 3b fix), so the focused answer shows a ring and clears the sticky bar. |
 | `min-height` ignored on native `<select>` (22 px tall) | Site defect, fixed | The `.select` style draws a 44 px control. |
+| Newsletter season `<select>` is 25 px tall in WebKit (preview builds only) | Site defect, out of scope | The unlaunched newsletter form's select ignores `min-height` in Safari, like the guide and picker selects did before `.select`. Fix when the newsletter is worked on (use `.select`). |
 | `/shop/<season>/product/<id>` overflows by 48 px at 390 px | Site defect, out of scope | Preview-only shop (not in production): a grid column doesn't shrink around its illustration in WebKit. Untouched by T14; fix with `min-w-0` when the shop is worked on. |
 
 #### Manual Safari checks
@@ -155,7 +156,20 @@ deployment before production. They cover what automation can't:
 5. **On-screen keyboard:** the email fields (home, analysis page, footer)
    stay visible above the keyboard while typing.
 6. **Selects:** the palette-size and colour-format selects open the native
-   picker and are easy to tap.
+   picker, are easy to tap, and tapping them does not zoom the page (16px).
+7. **Safe areas (`viewport-fit=cover`, T14.1):** in portrait, nothing sits
+   under the home indicator (quiz bar, consent banner, footer); in landscape,
+   text and controls clear the notch and rounded corners on both sides,
+   while backgrounds (header, hero, palette artwork) may extend under them.
+8. **Quiz navigation:** from the end of the hair-colour question, Continue
+   shows the next question's heading below the site header; "Continue"
+   with no answer shows "Choose an answer to continue" above the button.
+9. **Download PNG:** saves or opens the share sheet from Safari.
+10. **HEIC:** a photo straight from the camera roll in the colour picker
+    (Safari usually converts it; record what happens, support is a deferred
+    item).
+
+None of these can be marked as passed from desktop emulation.
 
 ### Hydration readiness
 

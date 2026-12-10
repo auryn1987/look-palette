@@ -150,7 +150,7 @@ export function SeasonComparison({
       ) : null}
 
       <p className="mt-5 rounded-xl bg-stone-50 px-4 py-3 leading-7 text-stone-800" aria-live="polite">
-        <strong>Biggest difference: {axisNames[difference.axis].toLowerCase()}.</strong> {difference.summary}
+        <strong>Biggest difference between the palettes: {axisNames[difference.axis].toLowerCase()}.</strong> {difference.summary}
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-5">

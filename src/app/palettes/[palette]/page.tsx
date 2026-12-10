@@ -74,7 +74,8 @@ function ResourceGrid({
       <ul className={`mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4 ${desktopColumns}`}>
         {items.map((item) => (
           <li key={item}>
-            <div className="relative aspect-square overflow-hidden rounded-xl border border-black/8 bg-white">
+            {/* A neutral tint shows while the image loads (lazy-loaded). */}
+            <div className="relative aspect-square overflow-hidden rounded-xl border border-black/8 bg-stone-100">
               <Image
                 src={`/${folder}/${item}.avif`}
                 alt={startCase(item)}
@@ -225,7 +226,7 @@ export default async function PaletteDetailPage({
 
         <section aria-labelledby="share-heading" className="border-t border-line pt-8">
           <h2 id="share-heading" className="text-2xl font-semibold">Share or save this palette</h2>
-          <p className="mt-2 leading-7 text-stone-600">
+          <p className="measure mt-2 leading-7 text-stone-600">
             Links go straight to this guide. The image is created on your device.
           </p>
           <PaletteActions

@@ -65,7 +65,7 @@ test.describe("quick assessment", () => {
     await answerUntilResult(page, quick(canonical["soft-summer"]));
 
     await expect(await resultHeading(page)).toHaveText("Your suggested season: Soft Summer");
-    await expect(page.getByText("Preliminary result")).toBeVisible();
+    await expect(page.getByText("A preliminary result based on your 7 answers.")).toBeVisible();
     await expect(page.getByText(/This is an educational self-assessment/)).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/\d+\s?%|accura|probabilit|scientific/i);
 
@@ -102,7 +102,38 @@ test.describe("quick assessment", () => {
     await answerUntilResult(page, answers);
 
     await expect(await resultHeading(page)).toHaveText("Your answers point equally to Warm Autumn and Warm Spring");
+    await expect(page.getByText("Preliminary result", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue to the full assessment" })).toBeVisible();
+
+    // T14.1 (staging QA): the two explanations name what they compare, so they
+    // never read as contradicting each other: people's coloring (from the
+    // assessment) versus the palettes themselves.
+    const main = page.locator("main");
+    await expect(main).toContainText(/People with \w+ \w+ and \w+ \w+ coloring differ most in \w+/);
+    await expect(main).toContainText(/Biggest difference between the palettes: \w+\./);
+    await expect(main).not.toContainText(/ differ most on /);
+  });
+
+  test("a single result is a centred two-column composition on desktop and stacked on a phone", async ({ page }) => {
+    for (const [width, height] of [[1440, 900], [375, 812]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${quiz}?mode=quick`);
+      await answerUntilResult(page, quick(canonical["soft-summer"]));
+      await expect(await resultHeading(page)).toHaveText("Your suggested season: Soft Summer");
+      const layout = await page.evaluate(() => {
+        const card = document.querySelector("[aria-label^='Explore your palette']")!.closest("div.flex-col")!.getBoundingClientRect();
+        const traits = document.getElementById("characteristics-heading")!.getBoundingClientRect();
+        const heading = document.querySelector("h1")!;
+        return { cardTop: card.top, cardBottom: card.bottom, traitsTop: traits.top, traitsLeft: traits.left, cardRight: card.right, align: getComputedStyle(heading).textAlign };
+      });
+      if (width === 1440) {
+        expect(layout.align).toBe("center");
+        expect(layout.traitsLeft).toBeGreaterThan(layout.cardRight); // side by side
+        expect(Math.abs(layout.traitsTop - layout.cardTop)).toBeLessThan(40);
+      } else {
+        expect(layout.traitsTop).toBeGreaterThan(layout.cardBottom); // stacked
+      }
+    }
   });
 
   test("ambiguous answers show candidates, not a season", async ({ page }) => {
@@ -142,7 +173,7 @@ test.describe("full assessment", () => {
 
     await answerUntilResult(page, comprehensive(canonical["cool-winter"]));
     await expect(await resultHeading(page)).toHaveText("Your suggested season: Cool Winter");
-    await expect(page.getByText("Preliminary result")).toHaveCount(0);
+    await expect(page.getByText(/preliminary/i)).toHaveCount(0);
   });
 
   test("going back and changing an answer updates the result", async ({ page }) => {
@@ -215,7 +246,7 @@ test.describe("keyboard and screen readers", () => {
       await page.keyboard.press("Enter");
     }
 
-    await expect(page.getByRole("heading", { level: 2 }).first()).toBeFocused();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     await expect(page.getByText(/This is an educational self-assessment/)).toBeVisible();
   });
 

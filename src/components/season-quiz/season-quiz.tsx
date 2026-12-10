@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import {
   assess,
+  comparisons,
   comprehensiveQuestionIds,
   getQuestion,
   nextFollowUp,
@@ -92,7 +93,11 @@ export function SeasonQuiz({
     }
   }, [saving, state]);
 
-  // Move focus to the new heading whenever the step changes.
+  // When the step changes (Continue, Back, start, result): bring the new
+  // step into view below the sticky site header, then move focus to its
+  // heading. Scrolling is explicit rather than left to focus(), which scrolls
+  // differently in each browser; it only happens when the step's top isn't
+  // already in view, and is instant for people who prefer reduced motion.
   const stepKey = `${state.mode}:${state.index}:${onResult}`;
   const firstRender = useRef(true);
   useEffect(() => {
@@ -100,7 +105,16 @@ export function SeasonQuiz({
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    const heading = headingRef.current;
+    if (!heading) return;
+    const step = heading.closest("form") ?? heading;
+    const header = document.querySelector("body header")?.getBoundingClientRect().bottom ?? 0;
+    const top = step.getBoundingClientRect().top;
+    if (top < header || top > window.innerHeight * 0.5) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, top + window.scrollY - header - 12), behavior: reduceMotion ? "instant" : "smooth" });
+    }
+    heading.focus({ preventScroll: true });
   }, [stepKey]);
 
   function update(next: QuizState) {
@@ -185,8 +199,9 @@ export function SeasonQuiz({
   const showInvalid = savedState.status === "invalid" && !saving;
 
   const started = state.mode !== null;
-  // Questions are a narrow, centred task; the result uses the page width.
-  const taskColumn = question ? "measure-task mx-auto" : undefined;
+  // Questions are a narrow, centred task; the result a centred 1024px
+  // composition; the intro follows the page header's reading width.
+  const taskColumn = question ? "measure-task mx-auto" : started ? "mx-auto max-w-5xl" : undefined;
   const exitLink = (
     <Link
       className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline-offset-4 hover:underline"
@@ -201,19 +216,21 @@ export function SeasonQuiz({
     <div data-clarity-mask="True">
       {/* Before the quiz starts: the standard page header. Once it starts: a
           compact one, so the question is what fills the screen. */}
-      {started ? (
+      {/* Intro: the page header. Questions: a compact header. Result: no
+          header; the result heading is the page's H1, and the way to all
+          seasons sits with the result's actions. */}
+      {!started ? (
+        header
+      ) : question ? (
         <header className="shell pt-3 sm:pt-4" data-variant="compact">
           <div className={cn("flex flex-wrap items-center justify-between gap-x-4", taskColumn)}>
             <h1 className="text-lg font-semibold text-stone-950 sm:text-xl">Find your season</h1>
-            {/* On the result, the way to all seasons sits with its actions. */}
-            {question ? exitLink : null}
+            {exitLink}
           </div>
         </header>
-      ) : (
-        header
-      )}
+      ) : null}
 
-      <div className={cn("shell space-y-5", started ? "pt-2 pb-10 sm:pb-12 lg:pb-16" : "section-space")}>
+      <div className={cn("shell space-y-5", started ? (question ? "pt-2" : "pt-6 lg:pt-10") + " pb-10 sm:pb-12 lg:pb-16" : "section-space")}>
         {showResume ? (
           <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "measure")}>
             <p className="font-semibold text-stone-950">You have saved answers on this device.</p>
@@ -255,6 +272,11 @@ export function SeasonQuiz({
             question={question}
             answer={state.answers[question.id]}
             progressLabel={progressLabel}
+            comparisonNumber={
+              comparisons[question.id]
+                ? state.path.slice(0, state.index + 1).filter((id) => comparisons[id]).length
+                : null
+            }
             progress={coreIndex >= 0 ? { value: coreIndex + 1, max: core.length } : null}
             error={error}
             headingRef={headingRef}
@@ -275,6 +297,7 @@ export function SeasonQuiz({
             onBack={back}
             onStartOver={startOver}
             exitHref={exitHref}
+            answered={state.path.length}
             newsletterLink={newsletterLink}
           />
         ) : null}

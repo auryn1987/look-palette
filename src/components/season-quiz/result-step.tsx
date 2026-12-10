@@ -33,6 +33,8 @@ interface ResultStepProps {
   onStartOver: () => void;
   /** All 12 seasons, for visitors who'd rather choose for themselves. */
   exitHref: string;
+  /** How many questions were answered, for the preliminary-result line. */
+  answered: number;
   /** Show a plain link to the newsletter page (preview builds only until launch). */
   newsletterLink?: boolean;
 }
@@ -62,7 +64,7 @@ function SeasonCard({
 
   return (
     <div className="flex flex-col rounded-[1.25rem] border border-line bg-white p-4 sm:p-5">
-      {single ? null : <h3 className="mb-3 text-xl font-semibold text-stone-950">{name}</h3>}
+      {single ? null : <h2 className="mb-3 text-xl font-semibold text-stone-950">{name}</h2>}
       <ul className="grid grid-cols-5 gap-2" aria-hidden="true">
         {preview.map((color, index) => (
           <li
@@ -142,7 +144,7 @@ function Notes({ result }: { result: AssessmentResult }) {
     if (item.type === "versus" && result.status === "tie") {
       // A tie has no primary, so describe the difference without ranking.
       notes.push(
-        `${seasons[item.season].name} and ${seasons[item.other].name} differ most on ${dimensionNames[item.dimension].toLowerCase()}. Comparing them below may help you decide.`,
+        `People with ${seasons[item.season].name} and ${seasons[item.other].name} coloring differ most in ${dimensionNames[item.dimension].toLowerCase()}, so your answers about that matter most here. Comparing their palettes below may help you decide.`,
       );
     } else if (item.type === "versus" && item.lean !== "balanced") {
       notes.push(
@@ -253,6 +255,7 @@ export function ResultStep({
   onBack,
   onStartOver,
   exitHref,
+  answered,
   newsletterLink = false,
 }: ResultStepProps) {
   const quick = mode === "quick";
@@ -269,7 +272,7 @@ export function ResultStep({
       heading = `Your suggested season: ${seasons[result.primary!].name}`;
       suggested = seasons[result.primary!].name;
       intro = quick
-        ? "This is a preliminary suggestion from 7 quick questions."
+        ? `A preliminary result based on your ${answered} answers.`
         : "This is the season that best matches your answers.";
       shown = [result.primary!];
       break;
@@ -291,34 +294,58 @@ export function ResultStep({
       break;
   }
 
+  const single = shown.length === 1;
+  // The small label above the heading: the suggestion itself, or for other
+  // quick results the preliminary disclosure.
+  const preliminaryLabel = !suggested && quick;
+
+  const characteristics =
+    result.status !== "needs-more-answers" ? (
+      <section aria-labelledby="characteristics-heading">
+        <h2 id="characteristics-heading" className="text-2xl font-semibold text-stone-950">
+          Your characteristics
+        </h2>
+        <div className="mt-4">
+          <Characteristics result={result} />
+        </div>
+        <div className="mt-4">
+          <Notes result={result} />
+        </div>
+      </section>
+    ) : null;
+
   return (
-    // On the page background: the season cards are the only card level.
-    <div>
-      {quick ? (
-        <p className="eyebrow mb-3 inline-flex rounded-full bg-ink-soft px-3 py-1 text-ink">Preliminary result</p>
-      ) : null}
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="measure scroll-mt-32 text-3xl font-semibold text-balance text-stone-950 outline-none sm:text-4xl"
-      >
-        {suggested ? (
-          // A small label above the season, read as one heading:
-          // "Your suggested season: Warm Spring".
-          <>
-            <span className="block text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
-              Your suggested season<span className="sr-only">: </span>
-            </span>
-            <span className="mt-1 block text-4xl sm:text-5xl">{suggested}</span>
-          </>
-        ) : (
-          heading
-        )}
-      </h2>
-      <p className="measure mt-3 text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">{intro}</p>
+    // On the page background: the season cards are the only card level. A
+    // centred composition on desktop (DESIGN.md, "Page layouts": results);
+    // stacked, left-aligned, on mobile.
+    <div className="mx-auto max-w-5xl">
+      <div className="lg:mx-auto lg:max-w-3xl lg:text-center">
+        {preliminaryLabel ? (
+          <p className="mb-1 text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">Preliminary result</p>
+        ) : null}
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="scroll-mt-32 text-3xl font-semibold text-balance text-stone-950 outline-none sm:text-4xl"
+        >
+          {suggested ? (
+            // A small label above the season, read as one heading:
+            // "Your suggested season: Warm Spring".
+            <>
+              <span className="block text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
+                Your suggested season<span className="sr-only">: </span>
+              </span>
+              <span className="mt-1 block text-4xl sm:text-5xl">{suggested}</span>
+            </>
+          ) : (
+            heading
+          )}
+        </h1>
+        <p className="mt-3 text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">{intro}</p>
+      </div>
 
       {quick && result.status !== "ok" ? (
-        <div className="card measure mt-6 border-ink/30 bg-ink-soft">
+        <div className="card mt-6 border-ink/30 bg-ink-soft lg:mx-auto lg:max-w-3xl">
           <p className="font-semibold text-stone-950">The full assessment can help.</p>
           <p className="mt-1 leading-7 text-stone-700">
             It keeps your answers and adds {fullExtraQuestions} more questions, mostly side-by-side color comparisons.
@@ -329,27 +356,26 @@ export function ResultStep({
         </div>
       ) : null}
 
-      {shown.length > 0 ? (
-        <div className={shown.length > 1 ? "mt-6 grid gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3" : "mt-5 max-w-md"}>
-          {shown.map((slug) => (
-            <SeasonCard key={slug} slug={slug} summary={summaries[slug]} single={shown.length === 1} />
-          ))}
+      {single ? (
+        // One season: its palette card beside the characteristics on desktop.
+        <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-10">
+          <div className="max-w-md">
+            <SeasonCard slug={shown[0]} summary={summaries[shown[0]]} single />
+          </div>
+          {characteristics}
         </div>
-      ) : null}
-
-      {result.status !== "needs-more-answers" ? (
-        <section className="mt-10" aria-labelledby="characteristics-heading">
-          <h3 id="characteristics-heading" className="text-2xl font-semibold text-stone-950">
-            Your characteristics
-          </h3>
-          <div className="mt-4">
-            <Characteristics result={result} />
-          </div>
-          <div className="mt-4">
-            <Notes result={result} />
-          </div>
-        </section>
-      ) : null}
+      ) : (
+        <>
+          {shown.length > 0 ? (
+            <div className={cn("mt-6 grid gap-3 sm:gap-5 md:grid-cols-2", shown.length > 2 && "lg:grid-cols-3")}>
+              {shown.map((slug) => (
+                <SeasonCard key={slug} slug={slug} summary={summaries[slug]} />
+              ))}
+            </div>
+          ) : null}
+          {characteristics ? <div className="mt-10">{characteristics}</div> : null}
+        </>
+      )}
 
       {comparison ? (
         <SeasonComparison
@@ -362,7 +388,7 @@ export function ResultStep({
       ) : null}
 
       {quick && result.status === "ok" ? (
-        <div className="card measure mt-10 bg-white">
+        <div className="card mt-10 bg-white">
           <p className="font-semibold text-stone-950">Want a more considered suggestion?</p>
           <p className="mt-1 leading-7 text-stone-600">
             The full assessment keeps your answers and adds {fullExtraQuestions} more questions.
@@ -389,7 +415,7 @@ export function ResultStep({
         </div>
       ) : null}
 
-      <p className="measure mt-10 rounded-xl bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
+      <p className="mt-10 rounded-xl bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
 
       {/* Back is secondary; starting over (a reset) is a text button. */}
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
