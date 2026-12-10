@@ -124,6 +124,34 @@ test.describe("FAQ", () => {
   });
 });
 
+// T14.1: on tablet and desktop the 12-season picker is three columns, so each
+// row is one family: Spring, Summer, Autumn, Winter.
+test.describe("season picker rows", () => {
+  const families = [
+    ["Clear Spring", "Warm Spring", "Light Spring"],
+    ["Light Summer", "Cool Summer", "Soft Summer"],
+    ["Soft Autumn", "Warm Autumn", "Deep Autumn"],
+    ["Deep Winter", "Cool Winter", "Clear Winter"],
+  ];
+  for (const path of ["/", "/tools/seasonal-color-analysis"]) {
+    for (const width of [768, 1024, 1280, 1440]) {
+      test(`${path} at ${width}px: one family per row`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const rows = await page.locator("#choose-your-season [data-audit=season-grid] article").evaluateAll((cards) => {
+          const byTop = new Map<number, string[]>();
+          for (const card of cards) {
+            const top = Math.round(card.getBoundingClientRect().top);
+            byTop.set(top, [...(byTop.get(top) ?? []), card.querySelector("h3")!.textContent!.trim().replace(/^View the |palette$/g, "").trim()]);
+          }
+          return [...byTop.entries()].sort((a, b) => a[0] - b[0]).map(([, names]) => names);
+        });
+        expect(rows).toEqual(families);
+      });
+    }
+  }
+});
+
 // DESIGN.md, "Interactive elements": standalone controls, navigation,
 // footer links and social icons are at least 44px tall (a pseudo-element
 // hit area counts). Links inside running text are exempt (WCAG 2.5.8), and
