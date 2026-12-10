@@ -100,6 +100,9 @@ test.describe("assessment layout", () => {
           { message: `answer ${index + 1} hidden behind a sticky bar` },
         )
         .toBe(true);
+      // ...and shows a focus ring.
+      const ring = await page.evaluate(() => getComputedStyle(document.activeElement!.nextElementSibling!).outlineStyle);
+      expect(ring, `answer ${index + 1} focus ring`).not.toBe("none");
       await page.keyboard.press("ArrowDown");
     }
     // Arrow keys select as they move, as native radios do.
@@ -113,10 +116,16 @@ test.describe("assessment layout", () => {
     await answerNotSure(page, 5);
     await expect(page.getByText("Question 6 of 7")).toBeVisible();
 
-    const setA = await page.locator("label", { hasText: "Set A" }).boundingBox();
-    const setB = await page.locator("label", { hasText: "Set B" }).boundingBox();
-    expect(Math.round(setA!.y)).toBe(Math.round(setB!.y));
-    expect(setA!.width).toBeGreaterThanOrEqual(150);
+    // Both measured at once: the page may still be scrolling to the question.
+    const [setA, setB] = await page.evaluate(() =>
+      ["Set A", "Set B"].map((name) => {
+        const label = [...document.querySelectorAll("form[novalidate] label")].find((element) => element.textContent?.includes(name))!;
+        const rect = label.getBoundingClientRect();
+        return { top: Math.round(rect.top), width: rect.width };
+      }),
+    );
+    expect(setA.top).toBe(setB.top);
+    expect(setA.width).toBeGreaterThanOrEqual(150);
   });
 
   test("short landscape screens and 320px: no sticky bar where there's no room, no overflow", async ({ page }) => {

@@ -123,6 +123,15 @@ function OptionCard({
         value={option.id}
         checked={checked}
         onChange={() => onAnswer(option.id)}
+        // Safari neither scrolls a radio into view nor treats it as
+        // :focus-visible when the arrow keys move focus to it. The form
+        // records keyboard use (data-keyboard), which drives the focus ring
+        // and this scroll (scroll-padding keeps it clear of sticky bars).
+        onFocus={(event) => {
+          if (event.currentTarget.form?.dataset.keyboard !== undefined) {
+            event.currentTarget.scrollIntoView({ block: "nearest" });
+          }
+        }}
         // Invisible but covering the whole answer, so when keyboard focus
         // scrolls it into view the whole row is shown, clear of the sticky
         // Back / Continue bar.
@@ -132,6 +141,7 @@ function OptionCard({
         className={cn(
           "flex h-full rounded-xl border-2 transition",
           "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+          "group-data-keyboard/form:peer-focus:outline-3 group-data-keyboard/form:peer-focus:outline-offset-2 group-data-keyboard/form:peer-focus:outline-ink",
           checked ? "border-ink bg-ink-soft" : "border-stone-200 bg-white hover:border-stone-400",
           variant === "row" ? "min-h-14 items-center gap-3 px-3 py-2" : "flex-col gap-3 p-3 sm:p-4",
         )}
@@ -212,7 +222,18 @@ export function QuestionStep({
   );
 
   return (
-    <form onSubmit={submit} noValidate className="measure-task mx-auto">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="group/form measure-task mx-auto"
+      // Keyboard or pointer, for the answers' focus ring and scrolling.
+      onKeyDown={(event) => {
+        event.currentTarget.dataset.keyboard = "";
+      }}
+      onPointerDown={(event) => {
+        delete event.currentTarget.dataset.keyboard;
+      }}
+    >
       <div className="mb-4">
         <p className="mb-2 text-sm font-medium text-stone-600">{progressLabel}</p>
         {progress ? (
