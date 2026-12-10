@@ -23,15 +23,18 @@ test.describe("landing page", () => {
     await expect(page.locator("main")).toContainText("This is an educational self-assessment, not a definitive color analysis.");
   });
 
-  test("hero links reach both pathways, including on mobile", async ({ page }) => {
+  // T14: the start buttons appear once, in the pathway cards straight after
+  // the header (the header no longer repeats them).
+  test("both pathways start on the first screen, including on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(landing);
-    const hero = page.locator("header").filter({ has: page.getByRole("heading", { level: 1 }) });
+    const pathways = page.getByRole("region", { name: "Choose how to start" });
 
-    await expect(hero.getByRole("link", { name: "Choose my season" })).toBeInViewport();
-    await expect(hero.getByRole("link", { name: "Take the free assessment" })).toBeInViewport();
-    await hero.getByRole("link", { name: "Take the free assessment" }).click();
-    await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: "Choose my season" })).toHaveCount(1);
+    await expect(pathways.getByRole("link", { name: "Quick: 7 questions" })).toBeInViewport();
+    await expect(pathways.getByRole("heading", { name: "Go straight to your palette" })).toBeInViewport();
+    await pathways.getByRole("link", { name: "Quick: 7 questions" }).click();
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
   });
 
   test("early access is described as optional and for shopping, not the quiz", async ({ page }) => {

@@ -43,31 +43,42 @@ export default function SeasonalColorAnalysisPage() {
         title="Find your seasonal color palette"
         description={
           <p>
-            Already know your season? Go straight to your palette. Not sure? Take our free self-assessment. It
-            runs in your browser, with no photos, account or email needed.
+            Not sure of your season? Take our free self-assessment. It runs in your browser, with no photos,
+            account or email needed. Already know it? Go straight to your palette.
           </p>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Seasonal Color Analysis" }]}
-        actions={
-          <>
-            <Link className="button-primary" href="#choose-your-season">
-              Choose my season
-            </Link>
-            <a
-              className="button-secondary border-stone-300! bg-white! text-stone-900!"
-              href={quizHref}
-            >
-              Take the free assessment
-            </a>
-          </>
-        }
       />
 
-      <section className="shell section-space" aria-labelledby="pathways-heading">
+      {/* The two ways to start, straight after the header: the start buttons
+          appear once, here (DESIGN.md, "Layout principles"). */}
+      <section className="shell pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pb-16" aria-labelledby="pathways-heading">
         <h2 id="pathways-heading" className="sr-only">
           Choose how to start
         </h2>
         <div className="grid gap-3 sm:gap-5 lg:grid-cols-2">
+          {/* This page's own task, the self-assessment, comes first; visitors
+              who know their season have the card beside it (below on a
+              phone) and the full season list further down. */}
+          <div className="card flex flex-col">
+            <p className="eyebrow text-accent">Help me find my season</p>
+            <h3 className="mt-2 text-2xl font-semibold text-stone-950 sm:mt-3 sm:text-3xl">Take the free self-assessment</h3>
+            <p className="mt-3 flex-1 leading-7 text-stone-600 sm:mt-4">
+              Start with the quick version for a preliminary suggestion, or take the full
+              version for a more considered one. Your answers stay on your device.
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row">
+              <a className="button-primary" href={`${quizHref}?mode=quick`} data-audit="assessment-start">
+                Quick: 7 questions
+              </a>
+              <a
+                className="button-secondary border-stone-300! bg-white! text-stone-900!"
+                href={`${quizHref}?mode=full`}
+              >
+                Full: 14 questions
+              </a>
+            </div>
+          </div>
           <div className="card flex flex-col">
             <p className="eyebrow text-accent">I know my season</p>
             <h3 className="mt-2 text-2xl font-semibold text-stone-950 sm:mt-3 sm:text-3xl">Go straight to your palette</h3>
@@ -82,25 +93,6 @@ export default function SeasonalColorAnalysisPage() {
             </div>
           </div>
 
-          <div className="card flex flex-col">
-            <p className="eyebrow text-accent">Help me find my season</p>
-            <h3 className="mt-2 text-2xl font-semibold text-stone-950 sm:mt-3 sm:text-3xl">Take the free self-assessment</h3>
-            <p className="mt-3 flex-1 leading-7 text-stone-600 sm:mt-4">
-              Start with the quick version for a preliminary suggestion, or take the full
-              version for a more considered one. Your answers stay on your device.
-            </p>
-            <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row">
-              <a className="button-primary" href={`${quizHref}?mode=quick`}>
-                Quick: 7 questions
-              </a>
-              <a
-                className="button-secondary border-stone-300! bg-white! text-stone-900!"
-                href={`${quizHref}?mode=full`}
-              >
-                Full: 14 questions
-              </a>
-            </div>
-          </div>
         </div>
       </section>
 
