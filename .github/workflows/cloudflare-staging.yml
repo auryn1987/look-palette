@@ -60,4 +60,7 @@ jobs:
           SMOKE_EXPECT_NOINDEX: "true"
           # Staging is inert: the banner is shown but no vendor ever loads.
           SMOKE_EXPECT_CONSENT_UI: "true"
+          # Previews serve the unlaunched newsletter (src/lib/newsletter/access.ts);
+          # without CONVEX_SERVER_SECRET its API answers 503 and writes nothing.
+          SMOKE_EXPECT_NEWSLETTER_PREVIEW: "true"
         run: npm run smoke -- "${{ vars.CLOUDFLARE_STAGING_URL }}"

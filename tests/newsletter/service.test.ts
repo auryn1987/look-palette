@@ -201,6 +201,67 @@ describe("newsletter service, end to end with the mock provider", () => {
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed" });
   });
 
+  it("withdraws the consent marker on every opt-out, so a re-activation alone never makes a contact eligible", async () => {
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    // Campaign eligibility at the provider: not blocked, on the list, LP_CONSENT=confirmed.
+    const eligible = () => {
+      const contact = provider.contacts.get("person@example.com")!;
+      return contact.listed && !contact.blocked && contact.attributes.consent === "confirmed" && !contact.consentWithdrawn;
+    };
+    await signUpNow(deps);
+    provider.confirm("person@example.com");
+    await reconcileAddress(deps, "person@example.com");
+    expect(eligible()).toBe(true);
+
+    // An opt-out that starts at the provider (its unsubscribe link): consent withdrawn too.
+    provider.block("person@example.com");
+    expect(await reconcileAddress(deps, "person@example.com", "unsubscribed")).toBe("unsubscribe");
+    expect(provider.contacts.get("person@example.com")!.consentWithdrawn).toBe(true);
+    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerUnsubscribePending");
+
+    // Unblocked by hand, or an old confirmation link clicked: before any
+    // reconciliation runs, the contact is still not eligible.
+    provider.contacts.get("person@example.com")!.blocked = false;
+    expect(eligible()).toBe(false);
+    provider.confirm("person@example.com");
+    expect(eligible()).toBe(false);
+    // Reconciliation then blocks it again; Look Palette stays unsubscribed.
+    expect(await reconcileAddress(deps, "person@example.com")).toBe("push-unsubscribe");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed" });
+
+    // Only a new, nonce-verified double opt-in makes it eligible again.
+    expect(await signUpNow(deps)).toBe("accepted");
+    expect(eligible()).toBe(false);
+    provider.confirm("person@example.com");
+    expect(await reconcileAddress(deps, "person@example.com")).toBe("confirm");
+    expect(eligible()).toBe(true);
+  });
+
+  it("keeps the consent withdrawal queued when the provider is down during an opt-out", async () => {
+    quietErrors();
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    await signUpNow(deps);
+    provider.confirm("person@example.com");
+    await reconcileAddress(deps, "person@example.com");
+    provider.block("person@example.com");
+    const unsubscribe = provider.unsubscribe;
+    provider.unsubscribe = async () => {
+      throw new Error("down");
+    };
+    // The opt-out itself is recorded even though the push failed.
+    expect(await reconcileAddress(deps, "person@example.com", "hard_bounce")).toBe("suppress");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({
+      status: "suppressed",
+      providerUnsubscribePending: true,
+    });
+    provider.unsubscribe = unsubscribe;
+    expect(await retryPendingProviderWork(deps, 0)).toMatchObject({ unsubscribes: 1, failures: 0 });
+    expect(provider.contacts.get("person@example.com")!.consentWithdrawn).toBe(true);
+    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerUnsubscribePending");
+  });
+
   it("blocks a suppressed contact again when it is re-activated in the provider (found on staging)", async () => {
     const t = newBackend();
     const { deps, provider } = serviceDeps(t);

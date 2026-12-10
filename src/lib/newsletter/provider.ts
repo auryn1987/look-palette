@@ -30,7 +30,12 @@ export interface NewsletterProvider {
    * segments require.
    */
   updateAttributes(email: string, attributes: SubscriberAttributes): Promise<void>;
-  /** Stops all newsletter email to this address. */
+  /**
+   * Stops all newsletter email to this address: blocks the contact and
+   * withdraws the consent marker campaigns require, so re-activating the
+   * contact in the provider alone never makes it eligible again. A contact
+   * the provider no longer has counts as done.
+   */
   unsubscribe(email: string): Promise<void>;
 }
 
@@ -50,7 +55,10 @@ export const providerAttributes = {
   subscriberId: "LP_ID",
   preferenceToken: "LP_PREF_TOKEN",
   confirmationNonce: "LP_DOI_NONCE",
-  /** "confirmed" once Look Palette has verified the double opt-in. */
+  /**
+   * "confirmed" once Look Palette has verified the double opt-in;
+   * "withdrawn" after any opt-out. Campaign segments require "confirmed".
+   */
   consent: "LP_CONSENT",
 } as const;
 
@@ -136,10 +144,13 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
 
   const contactPath = (email: string) => `/contacts/${encodeURIComponent(email)}?identifierType=email_id`;
 
-  type ContactUpdate = { attributes: Record<string, string> } | { emailBlacklisted: true };
+  type ContactUpdate =
+    | { attributes: Record<string, string> }
+    | { emailBlacklisted: true; attributes: { [providerAttributes.consent]: "withdrawn" } };
 
-  async function updateContact(email: string, body: ContactUpdate) {
+  async function updateContact(email: string, body: ContactUpdate, { missingIsDone = false } = {}) {
     const response = await call("PUT", contactPath(email), body);
+    if (missingIsDone && response.status === 404) return;
     if (!response.ok) throw new ProviderError("Brevo contact update failed.", response.status);
   }
 
@@ -194,7 +205,12 @@ export function createBrevoProvider(config: BrevoConfig): NewsletterProvider {
     },
     async unsubscribe(email) {
       await checkList();
-      await updateContact(email, { emailBlacklisted: true });
+      // A contact Brevo no longer has can't be emailed; nothing to block.
+      await updateContact(
+        email,
+        { emailBlacklisted: true, attributes: { [providerAttributes.consent]: "withdrawn" } },
+        { missingIsDone: true },
+      );
     },
   };
 }
@@ -209,6 +225,8 @@ interface MockContact {
   sentNonce?: string;
   confirmationNonce?: string;
   attributes: SubscriberAttributes;
+  /** LP_CONSENT=withdrawn, set by unsubscribe; a later attribute sync with consent clears it. */
+  consentWithdrawn?: boolean;
 }
 
 /**
@@ -265,11 +283,14 @@ export function createMockProvider() {
       if (!contact) return;
       contact.attributes = { ...contact.attributes, ...attributes };
       if (attributes.season) contact.season = attributes.season;
+      if (attributes.consent === "confirmed") contact.consentWithdrawn = false;
     },
     async unsubscribe(email) {
       fail();
       const contact = contacts.get(email);
-      if (contact) contact.blocked = true;
+      if (!contact) return;
+      contact.blocked = true;
+      contact.consentWithdrawn = true;
     },
     confirm(email) {
       // Clicking the link: like Brevo's double opt-in, this lifts an earlier

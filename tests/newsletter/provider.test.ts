@@ -108,6 +108,12 @@ describe("Brevo adapter", () => {
     await expect(brevo.unsubscribe("a@example.com")).rejects.toThrow();
   });
 
+  it("treats unsubscribing a contact Brevo no longer has as done", async () => {
+    const { fetch } = fakeFetch([{ status: 404, body: { code: "document_not_found" } }]);
+    const brevo = createBrevoProvider({ ...brevoConfig, fetch });
+    await expect(brevo.unsubscribe("gone@example.com")).resolves.toBeUndefined();
+  });
+
   it("never un-blocks or adds list memberships outside double opt-in", async () => {
     const { fetch, calls } = fakeFetch([]);
     const brevo = createBrevoProvider({ ...brevoConfig, fetch });
@@ -126,7 +132,8 @@ describe("Brevo adapter", () => {
         method: "PUT",
         body: { attributes: { SEASON: "deep-winter", LP_ID: "sub_1", LP_PREF_TOKEN: "tok", LP_CONSENT: "confirmed" } },
       },
-      { method: "PUT", body: { emailBlacklisted: true } },
+      // Blocked, and the consent marker campaigns require is withdrawn in the same call.
+      { method: "PUT", body: { emailBlacklisted: true, attributes: { LP_CONSENT: "withdrawn" } } },
     ]);
     for (const { body } of calls) {
       expect(JSON.stringify(body)).not.toMatch(/"emailBlacklisted":false|listIds|unlinkListIds|LP_DOI_NONCE/);

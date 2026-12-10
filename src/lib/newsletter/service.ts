@@ -179,8 +179,14 @@ export async function reconcileAddress(deps: NewsletterDeps, email: string, hint
     observation,
   });
 
-  if (outcome.change === "push-unsubscribe" && outcome.subscriberId) {
-    await pushUnsubscribe(deps, { email, subscriberId: outcome.subscriberId });
+  const optOut = outcome.change === "push-unsubscribe" || outcome.change === "unsubscribe" || outcome.change === "suppress";
+  if (optOut && outcome.subscriberId) {
+    try {
+      await pushUnsubscribe(deps, { email, subscriberId: outcome.subscriberId });
+    } catch (error) {
+      // Recorded with providerUnsubscribePending; the scheduled job retries.
+      logProviderError("Newsletter opt-out push failed:", error);
+    }
   }
   if (outcome.change === "confirm" && outcome.subscriberId) {
     await issueTokenAndSync(deps, outcome.subscriberId);

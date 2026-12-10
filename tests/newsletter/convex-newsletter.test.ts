@@ -363,8 +363,11 @@ describe("provider state (opt-outs always win)", () => {
     const readC = await ticket(t);
     await observe(t, contact(false, { blocked: true, blockReason: "unsubscribed" }));
     expect((await observe(t, contact(true, { nonce: await nonceOf(t) }), undefined, readC)).change).toBe("stale");
-    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed" });
-    expect(await subscriberByEmail(t, "person@example.com")).not.toHaveProperty("providerUnsubscribePending");
+    // The stale read changed nothing; the opt-out's consent withdrawal is still queued.
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({
+      status: "unsubscribed",
+      providerUnsubscribePending: true,
+    });
   });
 
   it("ignores addresses Look Palette doesn't know (the provider never creates subscribers)", async () => {

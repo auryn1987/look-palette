@@ -73,3 +73,12 @@ describe("scheduled newsletter reconciliation", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("deploy workflows and the unlaunched newsletter", () => {
+  it("smoke-tests staging as a preview (newsletter served) and production as not launched", async () => {
+    const { readFileSync } = await import("node:fs");
+    const read = (name: string) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8");
+    expect(read("cloudflare-staging.yml")).toMatch(/SMOKE_EXPECT_NEWSLETTER_PREVIEW: "true"/);
+    expect(read("cloudflare-production.yml")).not.toMatch(/SMOKE_EXPECT_NEWSLETTER_PREVIEW/);
+  });
+});

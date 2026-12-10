@@ -383,11 +383,20 @@ export const applyProviderObservation = mutation({
           evidence: "doi-nonce",
         });
         break;
+      // An opt-out seen at the provider is also pushed back, so the consent
+      // marker campaigns require is withdrawn there (durably: retried until
+      // the provider accepts).
       case "unsubscribe":
-        await setOptOut(ctx, subscriber, "unsubscribed", outcome.reason, "provider", now, providerFields);
+        await setOptOut(ctx, subscriber, "unsubscribed", outcome.reason, "provider", now, {
+          ...providerFields,
+          providerUnsubscribePending: true,
+        });
         break;
       case "suppress":
-        await setOptOut(ctx, subscriber, "suppressed", outcome.reason, "provider", now, providerFields);
+        await setOptOut(ctx, subscriber, "suppressed", outcome.reason, "provider", now, {
+          ...providerFields,
+          providerUnsubscribePending: true,
+        });
         break;
       case "push-unsubscribe":
         await ctx.db.patch(subscriber._id, { ...providerFields, providerUnsubscribePending: true, updatedAt: now });
