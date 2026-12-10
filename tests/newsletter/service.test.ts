@@ -201,6 +201,24 @@ describe("newsletter service, end to end with the mock provider", () => {
     expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "unsubscribed" });
   });
 
+  it("blocks a suppressed contact again when it is re-activated in the provider (found on staging)", async () => {
+    const t = newBackend();
+    const { deps, provider } = serviceDeps(t);
+    await signUpNow(deps);
+    provider.confirm("person@example.com");
+    await reconcileAddress(deps, "person@example.com");
+    provider.block("person@example.com");
+    await reconcileAddress(deps, "person@example.com", "hard_bounce");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "suppressed" });
+
+    provider.contacts.get("person@example.com")!.blocked = false; // unblocked by hand, no webhook
+    expect(await retryPendingProviderWork(deps)).toMatchObject({ swept: 1, failures: 0 });
+    expect(provider.contacts.get("person@example.com")!.blocked).toBe(true);
+    const stored = await subscriberByEmail(t, "person@example.com");
+    expect(stored).toMatchObject({ status: "suppressed", suppressionReason: "hard_bounce" });
+    expect(stored).not.toHaveProperty("providerUnsubscribePending");
+  });
+
   it("the sweep catches an opt-out whose webhook never arrived", async () => {
     const t = newBackend();
     const { deps, provider } = serviceDeps(t);

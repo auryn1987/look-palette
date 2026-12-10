@@ -357,7 +357,10 @@ describe("subscriber rules", () => {
   it("opt-outs win in both directions", () => {
     const active = { kind: "contact" as const, providerSubscriberId: "1", active: true, blocked: false };
     expect(reconcile({ status: "unsubscribed" }, active)).toEqual({ change: "push-unsubscribe" });
-    expect(reconcile({ status: "suppressed" }, active)).toEqual({ change: "none" });
+    // Suppression is final: a contact re-activated in the provider is blocked again.
+    expect(reconcile({ status: "suppressed" }, active)).toEqual({ change: "push-unsubscribe" });
+    expect(reconcile({ status: "suppressed" }, { ...active, active: false, blocked: true })).toEqual({ change: "none" });
+    expect(reconcile({ status: "suppressed" }, { kind: "not-found" })).toEqual({ change: "none" });
     expect(reconcile({ status: "pending", confirmationNonce: "n" }, { ...active, confirmationNonce: "n" })).toEqual({ change: "confirm" });
     expect(reconcile({ status: "pending", confirmationNonce: "n" }, active)).toEqual({ change: "none" });
     expect(reconcile({ status: "pending" }, { ...active, confirmationNonce: "n" })).toEqual({ change: "none" });

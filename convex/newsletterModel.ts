@@ -165,7 +165,12 @@ export function reconcile(
   local: { status: SubscriberStatus; confirmationNonce?: string },
   observed: ProviderObservation,
 ): ReconcileOutcome {
-  if (local.status === "suppressed") return { change: "none" };
+  if (local.status === "suppressed") {
+    // Suppression is final. If the provider shows the contact emailable
+    // again (unblocked or re-added by hand), block it again; nothing else
+    // about a suppressed record ever changes.
+    return observed.kind === "contact" && observed.active ? { change: "push-unsubscribe" } : { change: "none" };
+  }
 
   if (observed.kind === "not-found") {
     // A pending signup that hasn't confirmed has no contact yet.

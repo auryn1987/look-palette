@@ -322,8 +322,13 @@ describe("provider state (opt-outs always win)", () => {
     const t = newBackend();
     await subscribed(t);
     expect((await observe(t, contact(false, { blocked: true, blockReason: "hard_bounce" }))).change).toBe("suppress");
-    expect((await observe(t, contact(true, { nonce: await nonceOf(t) }))).change).toBe("none");
-    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({ status: "suppressed", suppressionReason: "hard_bounce" });
+    // Re-activated in the provider (by hand, or a re-import): blocked again, still suppressed.
+    expect((await observe(t, contact(true, { nonce: await nonceOf(t) }))).change).toBe("push-unsubscribe");
+    expect(await subscriberByEmail(t, "person@example.com")).toMatchObject({
+      status: "suppressed",
+      suppressionReason: "hard_bounce",
+      providerUnsubscribePending: true,
+    });
   });
 
   it("treats removal from the provider as an opt-out", async () => {
@@ -369,7 +374,7 @@ describe("provider state (opt-outs always win)", () => {
     expect(await t.run((ctx) => ctx.db.query("subscribers").collect())).toEqual([]);
   });
 
-  it("lists work for the scheduled job, oldest-checked first, without suppressed records", async () => {
+  it("lists work for the scheduled job, oldest-checked first, suppressed records included", async () => {
     vi.useFakeTimers();
     const t = newBackend();
     await subscribed(t, "a@example.com");
@@ -381,7 +386,8 @@ describe("provider state (opt-outs always win)", () => {
     await observe(t, contact(false, { blocked: true, blockReason: "hard_bounce" }), "d@example.com");
 
     const work = await t.query(api.newsletter.pendingProviderWork, { serverSecret: SECRET, sweep: 10 });
-    expect(work.sweep.map(({ email }) => email)).toEqual(["c@example.com", "a@example.com", "b@example.com"]);
+    // d is suppressed but still swept, so a re-activation in the provider is caught.
+    expect(work.sweep.map(({ email }) => email)).toEqual(["c@example.com", "a@example.com", "b@example.com", "d@example.com"]);
     // c's confirmation was just requested; its deferred call may still be running.
     expect(work.confirmations).toEqual([]);
     expect(work.attributes).toHaveLength(2);

@@ -96,7 +96,7 @@ Convex tables (additive; `waitlist` and `contactMessages` are unchanged):
 | Signup, `subscribed` or `suppressed` | Nothing (season and status unchanged) |
 | Provider shows contact active **with our current nonce**, local `pending` | `subscribed` (`consent_confirmed`, evidence `doi-nonce`); then a preferences token and `LP_CONSENT=confirmed` are issued |
 | Provider shows contact active without our nonce, local `pending` | Nothing: an import or manual addition is not consent |
-| Provider shows contact active, local `unsubscribed` | Stays unsubscribed; the opt-out is **pushed back** to the provider |
+| Provider shows contact active, local `unsubscribed` or `suppressed` | Status unchanged; the opt-out is **pushed back** to the provider (for `suppressed`, added after the staging test on 2026-12-10 found a re-activated suppressed contact left emailable) |
 | Provider blocked or list-unsubscribed | `unsubscribed` (a pending re-signup stays pending) |
 | Provider blocked: hard bounce or spam complaint | `suppressed`, permanently |
 | Contact missing from provider, local `subscribed` | `unsubscribed` (`provider_removed`) |
@@ -151,7 +151,8 @@ Webhooks are fast but not guaranteed, so a scheduled job closes the gaps:
 3. re-issues tokens/consent attributes that didn't reach the provider;
 4. re-sends season changes the provider hasn't accepted;
 5. re-reads the 25 least-recently-checked records (never-checked first;
-   suppressed records are skipped) and applies the status rules.
+   suppressed records included, so a re-activated one is blocked again) and
+   applies the status rules.
 
 Recommended schedule: every 15 minutes, which re-reads up to 2,400 records a
 day, i.e. every record about daily for a list under ~2,000. Beyond that,

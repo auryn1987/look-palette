@@ -493,19 +493,12 @@ export const pendingProviderWork = query({
     ]);
 
     // The records the provider was checked for longest ago (never-checked
-    // first), excluding suppressed ones, which never change again.
+    // first). Suppressed records are included: their status never changes,
+    // but a contact re-activated in the provider must be blocked again.
     const sweep =
       sweepSize === 0
         ? []
-        : (
-            await ctx.db
-              .query("subscribers")
-              .withIndex("by_provider_checked")
-              .order("asc")
-              .take(sweepSize * 2)
-          )
-            .filter((subscriber) => subscriber.status !== "suppressed")
-            .slice(0, sweepSize);
+        : await ctx.db.query("subscribers").withIndex("by_provider_checked").order("asc").take(sweepSize);
 
     return {
       unsubscribes: unsubscribes.map(({ subscriberId, email }) => ({ subscriberId, email })),
