@@ -65,7 +65,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, titleId, 
   }
 
   return (
-    <header className="relative overflow-hidden border-b border-black/10 bg-stone-950" data-variant="artwork">
+    <header className="relative overflow-hidden border-b border-line bg-stone-950" data-variant="artwork">
       <div className="absolute inset-0">
         <Image src={artwork.src} alt="" fill priority sizes="100vw" className="object-cover" />
         <div

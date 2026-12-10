@@ -77,7 +77,8 @@ Two patterns only:
   - `artwork` variant: palette guides only. The season's abstract artwork as
     a short band behind the existing readable panel (white or black panel,
     chosen per season for at least 4.5:1 contrast over every part of the
-    image).
+    image), finished with a hairline in the neutral `--color-line`, not a
+    dark rule.
 - Tool pages (quiz, colour picker) use the plain header so the tool is
   visible without scrolling. No full-height decorative heroes on tool pages.
 
@@ -111,6 +112,11 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
 | tablet | 3 |
 | desktop | 3–4 (3 when the item count divides by 3, otherwise 4) |
 
+- Desktop tiles are the same size in every gallery on a page: a 3-column
+  gallery takes the width of three 4-column tiles rather than stretching
+  (e.g. 3 metals or 6 gemstones next to 4 eyes and 8 hair colours). Item
+  count picks the column count only so rows come out even; if a count would
+  leave an awkward layout, choose for balance, not by formula.
 - Never 1 image per row on mobile for galleries with more than 3 items.
 - Keep each image's full content: the gallery images are square, so the tiles
   are square (`object-cover` crops nothing). Keep the alt text.
@@ -121,7 +127,11 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
 
 ## Palette page order
 Same order at every size:
-1. Page header (`artwork`): season name and one-line summary (the subtitle)
+1. Page header (`artwork`): season name and a 25–35 word introduction to the
+   season's defining colours and overall look (`src/lib/data/paletteIntros.ts`,
+   US English like the rest of the site's copy). It must not repeat the
+   Palette Description; the header grows to fit it, but the palette still
+   starts on the first screen at 320×568.
 2. **Color Palette**: swatch grid with the palette size selector
 3. Best Colors
 4. Best Neutrals

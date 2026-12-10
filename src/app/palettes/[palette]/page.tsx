@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { PaletteActions } from "@/components/palette-actions";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
 import { SwatchGrid } from "@/components/swatch-grid";
+import { paletteIntros } from "@/lib/data/paletteIntros";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { isSeasonSlug } from "@/lib/seasons";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
@@ -47,7 +48,8 @@ export async function generateMetadata({
 /**
  * Hair, eyes, metals and gemstones: 2 columns on mobile, 3 on tablet, 3 or 4
  * on desktop (DESIGN.md, "Image grids"). The images are square, so square
- * tiles show all of each image.
+ * tiles show all of each image. On desktop every gallery uses the 4-column
+ * tile size; a 3-column gallery is narrowed to match instead of stretching.
  */
 function ResourceGrid({
   title,
@@ -61,7 +63,9 @@ function ResourceGrid({
   items: string[];
 }) {
   const headingId = `${folder}-heading`;
-  const desktopColumns = items.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4";
+  // 75% of the width less a quarter gap: three tiles the size of four-column ones.
+  const desktopColumns =
+    items.length % 3 === 0 ? "lg:grid-cols-3 lg:max-w-[calc(75%-0.25rem)]" : "lg:grid-cols-4";
 
   return (
     <section aria-labelledby={headingId}>
@@ -75,7 +79,7 @@ function ResourceGrid({
                 src={`/${folder}/${item}.avif`}
                 alt={startCase(item)}
                 fill
-                sizes="(min-width: 1024px) 300px, (min-width: 640px) 31vw, 47vw"
+                sizes="(min-width: 1024px) 290px, (min-width: 640px) 31vw, 47vw"
                 className="object-cover"
               />
             </div>
@@ -121,8 +125,8 @@ function AvoidSection({ name, colors }: { name: string; colors: readonly string[
       </p>
       <h2 id="avoid-heading" className="mt-3 text-2xl font-semibold">Colors to Avoid</h2>
       <p className="measure mt-1 text-stone-600">
-        Not recommended for {name}: these shades tend to clash with {name}{" "}
-        coloring. They&apos;re shown for reference only.
+        These colors are generally less flattering for the {name} seasonal palette. They are included for
+        reference and comparison.
       </p>
       <div className="mt-4">
         <SwatchGrid colors={colors} label={`Colors to avoid for ${name}, ${colors.length} colors`} />
@@ -152,7 +156,7 @@ export default async function PaletteDetailPage({
       <PageHeader
         title={detail.name}
         titleId="palette-heading"
-        description={<p>{detail.subtitle}</p>}
+        description={<p>{paletteIntros[palette]}</p>}
         breadcrumbs={[
           { name: "Home", href: "/" },
           { name: "Palette Guides", href: "/palettes" },
