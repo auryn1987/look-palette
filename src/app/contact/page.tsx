@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -10,14 +10,18 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="Contact us"
-        description="Have a question about seasonal color, our palettes, or Look Palette? Send a note and we will get back to you."
-        image="/hero/hero-autumn-deep.avif"
-        tone="light"
+        description={
+          <p>
+            Have a question about seasonal color, our palettes, or Look Palette? Send a note and we will get back to
+            you.
+          </p>
+        }
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Contact" }]}
       />
       <div className="shell section-space">
-        <div className="surface mx-auto max-w-3xl rounded-4xl p-6 sm:p-10">
+        <div className="card measure">
           <ContactForm />
         </div>
       </div>

@@ -1,0 +1,262 @@
+# DESIGN.md: Look Palette
+
+The canonical layout and visual design guide for lookpalette.com. Read it
+before changing any page or component. It started as the owner's design
+brief of 9 December 2026 (with the layout review of the same day) and was
+adopted, with the amendments and decisions below, in T14.
+
+Look Palette helps people find and use their seasonal colour palette, and
+in time find clothing in those colours. The free assessment supports that;
+it isn't the site's only purpose, and visitors who already know their season
+must reach it directly. The UI is a quiet, neutral frame: the only saturated
+colours on a page should come from the palettes themselves. The site should
+read as an approachable editorial and fashion-discovery site, not a
+dashboard or a SaaS template.
+
+## Foundations (keep these)
+- Background: warm off-white `#FAF6EF` (`--color-cream`). Header, footer and
+  primary buttons: near-black (`--color-ink`).
+- Type: Inter for everything; Oswald only for the LOOK PALETTE wordmark.
+- Body text 16px minimum on mobile. Eyebrow labels 12–13px uppercase with
+  letter-spacing (`.eyebrow`). Supplementary metadata such as hex codes may be
+  12px if it stays readable.
+- No new brand colour, typeface, decorative language or animation. Primary
+  buttons are near-black; the orange "Find Your Season" header button
+  (`--color-accent`) is the only accent.
+- Keep the existing photography, the seasonal artwork and the palette colour
+  values.
+
+## Layout principles
+1. **Mobile-first.** Design the 375px layout first, then expand. Never just
+   stack the desktop layout into one column and call it done.
+2. **The key content goes on the first or second screen.** On a palette page
+   that's the palette; on a tool page it's the tool; on the quiz it's the
+   current question and its Continue button.
+3. **Same order on every screen size.** Sections are never rearranged between
+   breakpoints. Only density changes (columns, card size, what's shown inline
+   vs on tap).
+4. **No repeated content.** A heading or paragraph appears once per page (no
+   hero intro repeated in the first section).
+5. **Never drop valuable content just to shorten a page.** Height
+   measurements are diagnostics (see "Checking work"), not limits.
+
+## Breakpoints and containers
+| Name | Width | Page padding | Content max-width |
+|---|---|---|---|
+| mobile | < 640px | 16px | full width |
+| tablet | 640–1023px | 24px | full width |
+| desktop | ≥ 1024px | 32px | 1200px, centred |
+
+- `.shell` implements the padding and the 1200px content width.
+- Running text is capped at **680px** (`.measure`) on every breakpoint.
+- Quiz and other single-task flows: one column, max-width **560px**
+  (`.measure-task`), centred, on every breakpoint, unless the task needs more
+  room (see "Exceptions").
+- Vertical rhythm: `.section-space` is 40px top and bottom on mobile, 48px on
+  tablet and 64px on desktop. Within a section use 24px (mobile) to 32px
+  (desktop) between blocks.
+
+## Cards and nesting
+- **At most one level of card on mobile.** No card inside a card. If content
+  needs grouping inside a card, use a divider or a heading, not another
+  bordered/rounded box. Prefer no card at all where a heading and spacing
+  group the content well enough.
+- `.card`: padding 16px mobile, 24px desktop; radius 20px.
+- Radius system: 20px cards and panels, 12px images and image tiles, 8px
+  swatches, 999px pills and buttons only. Nothing else.
+
+## Page headers
+Two patterns only:
+- **Home hero:** the glass card over a photo. Home page only. On mobile the
+  card and the two pathway cards use 16px padding and tight gaps (T14); the
+  look, photography and known-season-first order stay.
+- **Page header** (`PageHeader`, `src/components/page-header.tsx`) for every
+  other page: breadcrumbs where useful, one H1, one short intro. Target height
+  ~200px on mobile and ~240px on desktop below the site header; these are
+  targets, never fixed heights that could clip text.
+  - `plain` variant: the cream page background. The default.
+  - `artwork` variant: palette guides only. The season's abstract artwork as
+    a short band behind the existing readable panel (white or black panel,
+    chosen per season for at least 4.5:1 contrast over every part of the
+    image), finished with a hairline in the neutral `--color-line`, not a
+    dark rule.
+- Tool pages (quiz, colour picker) use the plain header so the tool is
+  visible without scrolling. No full-height decorative heroes on tool pages.
+- Pages on the plain header: palette index, tools, seasonal colour analysis,
+  FAQ, about, contact, privacy, terms, blog index. The blog article keeps its
+  own article header (breadcrumbs, H1, standfirst, date). The quiz and colour
+  picker move in T14 Phase 3; the unlaunched newsletter pages keep
+  `PageHero` until the newsletter launches.
+- Legacy pages (about, privacy, terms) sit on the page background, not in a
+  card (their markup has its own panels); running text is capped at 680px.
+
+## Swatch grids
+One rule for every palette swatch grid (Color Palette, Best Colors, Best
+Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
+(`src/components/swatch-grid.tsx`).
+| Breakpoint | Columns |
+|---|---|
+| mobile | 4 |
+| tablet | 6 |
+| desktop | 8 |
+
+- Swatches are 4:3, lightly rounded (8px), with a hairline border, on the
+  neutral page background, never on a tinted card.
+- The hex code sits below each swatch in 12px text, always visible. If a
+  future grid has no room for it, reveal it on tap with an accessible
+  control; never remove it, and never rely on hover.
+- **Colour accuracy:** never change a swatch's colour, saturation or opacity,
+  and never overlay it. Not for "avoid" colours, not for hover, not for
+  selection.
+- **Avoid colours must look different from recommended ones** through their
+  surroundings, never the swatches: the section is titled "Colors to Avoid",
+  carries an "Avoid" label, a one-line explanation, and sits in a bordered
+  panel on a neutral (white) background, apart from the recommended sections.
+
+## Image grids (hair, eyes, metals, gemstones, season cards)
+| Breakpoint | Columns |
+|---|---|
+| mobile | 2 |
+| tablet | 3 |
+| desktop | 3–4 (3 when the item count divides by 3, otherwise 4) |
+
+- Desktop tiles are the same size in every gallery on a page: a 3-column
+  gallery takes the width of three 4-column tiles rather than stretching
+  (e.g. 3 metals or 6 gemstones next to 4 eyes and 8 hair colours). Item
+  count picks the column count only so rows come out even; if a count would
+  leave an awkward layout, choose for balance, not by formula.
+- Never 1 image per row on mobile for galleries with more than 3 items.
+- Keep each image's full content: the gallery images are square, so the tiles
+  are square (`object-cover` crops nothing). Keep the alt text.
+- Prefer a two-column grid on mobile over horizontal carousels.
+- Season cards (`SeasonCard`, `src/components/season-card.tsx`): square
+  portrait, a 5-colour strip and the season name on mobile; the short
+  description and "View palette" from tablet up. The name is the card's only
+  link, stretched over the whole card (one tab stop, accessible name "View
+  the <season> palette"); nothing else inside the card is interactive.
+- Season grids: the "Choose your season" picker is one list of all 12 in
+  family order (each card names its family), 2 / 3 / 4 columns. The palette
+  index keeps one section per family: its introduction plus its three cards,
+  2 columns up to desktop (a 2×2 square, no lone card) and one row of 4 on
+  desktop.
+
+## Palette page order
+Same order at every size:
+1. Page header (`artwork`): season name and a 25–35 word introduction to the
+   season's defining colours and overall look (`src/lib/data/paletteIntros.ts`,
+   US English like the rest of the site's copy). It must not repeat the
+   Palette Description; the header grows to fit it, but the palette still
+   starts on the first screen at 320×568.
+2. **Color Palette**: swatch grid with the palette size selector
+3. Best Colors
+4. Best Neutrals
+5. Colors to Avoid
+6. Palette Description (once, capped at 680px)
+7. Skin range, hair, eyes, metals, gemstones
+8. Share / save
+
+## Quiz
+- **Seasonal colour analysis page:** the header, then the two pathway cards
+  (self-assessment first on this page, "I know my season" beside or below
+  it), then the full season list. Each start action appears once.
+- **Intro** (`/tools/seasonal-color-analysis/quiz`): the plain page header,
+  "Before you start" with its instructions, then Quick (primary) and Full
+  start buttons, on the first screen at 375×812.
+- **Once the quiz starts,** the page header gives way to a compact one
+  (title and "I already know my season") and the progress bar ("Question 3
+  of 7"). "Save progress on this device" sits below the step.
+- Questions are a centred 560px column (`.measure-task`). Answers are
+  full-width rows at least 56px tall: a small swatch (48×32), the label and
+  the radio mark; two columns of rows from tablet up. The radio input covers
+  its whole row, so keyboard focus scrolls the full row into view.
+- Questions that compare colour sets (Set A / Set B) keep large swatches
+  and stay side by side, even on a phone (see "Exceptions").
+- Back / Continue (`.quiz-actions`): a sticky bottom bar on phones held
+  upright (width < 640px, height ≥ 440px); Continue is the primary button.
+  Elsewhere it's a row under the answers.
+- **Result:** on the page background. A single suggestion reads "Your
+  suggested season" as a small label above the season name (one heading),
+  with the preliminary label and intro for quick results. Its card: an even
+  5-column preview of the 10 best colours and first 5 neutrals (exact
+  values, 8px radius, no labels), the one-line summary, then "Explore your
+  palette" (accessible name adds the season) as the one primary button, and
+  Copy link / Download PNG as quiet text buttons. Several suggestions (tie,
+  no clear match) use the same card with the season as its heading and an
+  outline "Explore this palette", so "Continue to the full assessment" stays
+  the one primary action. "Browse all 12 seasons" sits with Back and Start
+  over; the compact header drops "I already know my season" on the result.
+
+## Colour picker
+- The tool starts directly under the plain page header.
+- Upload image is the primary button; Format is a compact labelled select;
+  Reset is a text button. Picked colours: 2 / 3 / 4 columns, each painted
+  with the exact sampled value.
+- A file the browser can't open as an image gets a message, never an empty
+  frame. Images never leave the browser.
+
+## Sticky and fixed controls
+- Respect safe areas (`env(safe-area-inset-bottom)`) and mobile browser
+  chrome; never cover the last item of the content: make the bar sticky
+  within the content it belongs to (it then rests below the last item), and
+  set `scroll-padding` so keyboard focus is never hidden behind it or the
+  site header (the quiz does both, `globals.css`).
+- Don't make a bar sticky on short landscape screens, where it would take
+  too much of the height.
+- Must not conflict with the sticky site header, the mobile menu or the
+  consent banner.
+
+## Email signup
+- No more than one email signup form visible per page. Pages with their own
+  in-page shopping-updates form (home, `/tools/seasonal-color-analysis`)
+  replace the footer form with a one-line link to it; every other page keeps
+  the footer form (`FooterSignup`, `src/components/footer-signup.tsx`, lists
+  those pages and anchors). Anchors account for the sticky header
+  (`scroll-mt-*`).
+- The T13 newsletter stays unlaunched and is not part of this pattern
+  (`docs/NEWSLETTER.md`).
+
+## Interactive elements and accessibility
+- Tap targets at least 44×44px for standalone controls, navigation links,
+  inline "View the … palette →" links, footer links and social icons. Add
+  padding, not bigger text or icons.
+- One primary button per view. Secondary actions are outline buttons;
+  destructive or reset actions are text buttons.
+- Native selects use `.select` (44px pill with its own chevron): Safari
+  ignores `min-height` on the default control.
+- Footer links and social icons have 44px targets (`layout.spec.ts` checks
+  controls on the main templates at 375 and 1440px).
+- No hover-only interactions; anything shown on hover must also work on tap
+  and keyboard.
+- Visible focus on every control. Accessible contrast (WCAG 2.2 AA) for text,
+  controls, indicators and focus rings.
+- One H1 per page, headings in order, landmarks and labels intact, meaningful
+  alt text. Layouts must work with text enlarged to 200%.
+- Avoid layout shift and unnecessary animation.
+
+## Don'ts
+- No horizontal page scroll (horizontal scroll rows inside a section are fine
+  and should snap).
+- No side-by-side text columns below 768px.
+- No full-height decorative heroes on tool pages.
+
+## Exceptions
+A component may depart from these rules when its function or accessibility
+needs it. Record each exception here:
+- **Skin range:** a single row of the season's skin-tone swatches (5 per row
+  on every breakpoint), read as one strip rather than a palette.
+- **Quiz comparison questions:** Set A / Set B keep large swatch cards, side
+  by side on every screen; the comparison needs the larger colour area.
+- **Colour picker canvas:** the image keeps its own aspect ratio and may use
+  the full content width.
+
+## Checking work
+After any UI change, screenshot the changed pages at **375×812** and
+**1440×900** (`node scripts/layout-audit.mjs`, see `docs/TESTING.md`) and
+check:
+- Is the key content (see Layout principles) visible on the first or second
+  screen at 375px?
+- Is the mobile page much more than ~2× the desktop height? If so, find out
+  why; it's a diagnostic, not a limit.
+- Is any card nested inside another card on mobile?
+- Do all swatch and image grids follow the column tables above?
+- Any horizontal overflow, clipped text or hidden focus?

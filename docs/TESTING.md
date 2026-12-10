@@ -37,14 +37,21 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
   third-party dependencies, no flakiness from external services);
 - aborts any browser `POST` to `/api/subscribe` or `/api/contact` and fails the
   test, so no test can create records;
-- fails the test on uncaught page errors.
+- fails the test on uncaught page errors;
+- makes `page.goto`, `reload`, `goBack` and `goForward` wait until React has
+  hydrated the new document (see "Hydration readiness" below).
 
 | Spec | Covers |
 |---|---|
 | `navigation.spec.ts` | Homepage hero and palette links; desktop header links; logo; footer links |
-| `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches) |
+| `palettes.spec.ts` | Palette index and all 12 `/palettes/<slug>` routes (status, `h1`, title, swatches). Colour accuracy: every swatch section (64- and 16-colour palette, best colors, neutrals, colors to avoid, skin) shows exactly the palette data in order, painted with its labelled value at full opacity with no filter |
+| `hydration.spec.ts` | The hydration barrier after direct navigation, reload, client-side navigation and full-page link navigation; non-HTML responses pass straight through. Early interaction without the barrier: mobile menu, colour-picker upload, palette "Copy link" |
+| `layout.spec.ts` | DESIGN.md rules on all 12 palette guides at 320, 375, 768 and 1440 px: one `h1`, no horizontal overflow, the palette starting on the first screen, swatch grids at 4/6/8 columns, image galleries at 2/3/(3–4) with one tile size on desktop. Touch targets of at least 44 px on 10 pages at 375 and 1440 px (inline text links exempt). Season cards on the home, palette index and seasonal colour analysis pages: all 12 in order, one link each with no nested controls, "View the <season> palette" names, two columns on mobile, Tab order, whole-card click |
+| `quiz-layout.spec.ts` | Assessment layout: intro header and start buttons on the first screen; compact header once started; answer rows ≥ 56px and full width; the sticky Back / Continue bar on screen, resting below the last answer, and never hiding a keyboard-focused answer; Set A / Set B side by side on a phone; static bar on short landscape screens; no overflow at 320 px; first question and Continue on one desktop screen |
+| `guard.spec.ts` | The guard still fails tests on page errors, including WebKit's cancelled-prefetch message when no navigation is under way |
+| `signup.spec.ts` | One shopping-updates form per page: on the home page and the seasonal colour analysis page the footer links to the in-page form (anchor clears the sticky header, Tab enters the form) and that form still submits with its source; other pages keep the footer form |
 | `mobile-navigation.spec.ts` | 390×844 viewport: menu button state, open/close, Escape, backdrop, scroll lock, navigation, no horizontal overflow |
-| `color-picker.spec.ts` | Upload, pointer and keyboard sampling (crosshair, arrow keys, Enter/Space), non-pointer "Add color at crosshair" and "Add main colors", plain-language descriptions, 320 px layout, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical) |
+| `color-picker.spec.ts` | Upload, pointer and keyboard sampling (crosshair, arrow keys, Enter/Space), non-pointer "Add color at crosshair" and "Add main colors", plain-language descriptions, 320 px layout, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical); upload on the first screen on a phone; a file that isn't an image gets a message |
 | `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
 | `accessibility.spec.ts` | axe WCAG 2.2 AA (every impact level) on 21 pages at 1280 px and 390 px; measured 4.5:1 contrast of each guide's heading, subtitle and description over every sampled pixel of its photo; early-access and contact email fields: labels, `autocomplete`, announced results, focus indicator |
 | `analytics.spec.ts` | Five pages: no GA/Clarity/Meta scripts, IDs or globals, and zero third-party requests before consent |
@@ -71,7 +78,8 @@ production is covered by the smoke test.
 ```bash
 LOOK_PALETTE_ENV=preview LOOK_PALETTE_SHOP_PREVIEW=1 npm run build:cloudflare
 npm run preview:cloudflare -- --port 3200
-SMOKE_EXPECT_NO_BACKEND=true SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_SHOP_PREVIEW=true SMOKE_EXPECT_CONSENT_UI=true \
+SMOKE_EXPECT_NO_BACKEND=true SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_SHOP_PREVIEW=true \
+  SMOKE_EXPECT_NEWSLETTER_PREVIEW=true SMOKE_EXPECT_CONSENT_UI=true \
   npm run smoke -- http://localhost:3200
 E2E_BASE_URL=http://localhost:3200 E2E_SHOP_PREVIEW=1 npm run test:e2e
 ```
@@ -108,10 +116,104 @@ staging Worker: `SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_CONSENT_UI=true npm run 
   analytics test can fail, build and start with `VERCEL=1 VERCEL_ENV=production`
   and run `analytics.spec.ts` against it with `E2E_BASE_URL`. It fails as
   expected (verified 2026-12-02).
+- WebKit and Safari: see "WebKit and Safari" below.
 - `/palettes/Clear-Spring` returns 404 in production but 200 under
   `next start` on macOS, because the case-insensitive filesystem serves the
   prerendered `clear-spring.html`. The tests avoid case-variant URLs for this
   reason.
+
+### WebKit and Safari
+
+Investigated in T14 Phase 4 (2026-12-10). `E2E_ALL_BROWSERS=1` runs the
+suite in WebKit too. Each difference falls into one of three kinds:
+
+| Finding | Kind | Handling |
+|---|---|---|
+| "Fetch API cannot load …?_rsc=… due to access control checks" when a test leaves a page | Browser behaviour | WebKit reports each Next.js link prefetch it cancels because the page is navigating away. It arrives within ~2 ms of the navigation request, with or without Playwright routing, and the page's own `error` / `unhandledrejection` handlers never see it: no site code throws and visitors see nothing. The guard (`e2e/test.ts`) sets aside only that exact message, on WebKit, for a same-origin `?_rsc=` URL, within 1 s of a main-frame navigation, and records it as a `webkit-cancelled-prefetch` annotation. `guard.spec.ts` checks that other errors, and the same message with no navigation, still fail. |
+| `grantPermissions(["clipboard-write"])` → "Unknown permission" | Automation limit | Playwright's WebKit can't grant clipboard access, and reading needs Safari's paste prompt. `allowClipboard()` (`e2e/clipboard.ts`) records what the site writes on WebKit, so the same assertions run; real copying is a manual check (below). |
+| Tab skips buttons and links | Browser default | Safari's Tab reaches form fields only unless "Press Tab to highlight each item" is on; Option+Tab reaches everything. The keyboard-only assessment test failed the same way on the pre-T14 baseline (`4e723a7`). Keyboard tests use `tabKey()` (Option+Tab on WebKit); assertions are unchanged. The newsletter page's keyboard tests (unlaunched, T13) still use Tab and fail on `next start` WebKit. |
+| A radio focused with the arrow keys isn't scrolled into view or `:focus-visible` | Site defect, fixed | The quiz's answers now track keyboard use themselves (T14 Phase 4 / 3b fix), so the focused answer shows a ring and clears the sticky bar. |
+| `min-height` ignored on native `<select>` (22 px tall) | Site defect, fixed | The `.select` style draws a 44 px control. |
+| `/shop/<season>/product/<id>` overflows by 48 px at 390 px | Site defect, out of scope | Preview-only shop (not in production): a grid column doesn't shrink around its illustration in WebKit. Untouched by T14; fix with `min-w-0` when the shop is worked on. |
+
+#### Manual Safari checks
+
+Run on a real iPhone (Safari) and a Mac (Safari) against a preview
+deployment before production. They cover what automation can't:
+
+1. **Copy:** on a palette guide, "Copy link", then paste into Notes: the plain
+   guide URL, no `?from=assessment`. Repeat from a quiz result, and with
+   "Copy" on a colour-picker swatch and "Copy full palette".
+2. **Quiz sticky bar (iPhone, upright):** the Back / Continue bar sits above
+   the home indicator and Safari's toolbar, in both the compact and expanded
+   toolbar states; scrolling to the end of a long question (hair colour)
+   shows "Not sure" fully above the bar.
+3. **Keyboard (iPhone with a Bluetooth keyboard, and Mac):** with full
+   keyboard access on, Tab into the answers, use the arrow keys: each answer
+   shows a focus ring and scrolls clear of the bar and the site header.
+4. **Landscape iPhone:** the bar isn't sticky; Continue is below the answers.
+5. **On-screen keyboard:** the email fields (home, analysis page, footer)
+   stay visible above the keyboard while typing.
+6. **Selects:** the palette-size and colour-format selects open the native
+   picker and are easy to tap.
+
+### Hydration readiness
+
+`page.goto()` resolves on the `load` event, but React hydrates 5–21 ms
+later on every build, production included (measured 2026-12-10). The
+Cloudflare build loads client components as module scripts, and on the live
+site the colour picker's upload input was usually not yet hydrated when
+`goto` returned. An action that lands in that window hits HTML with no event
+handlers. In the T13 production run, 13 tests failed for this reason without
+retries and passed on retry.
+
+`e2e/hydration.ts` closes the window without fixed delays:
+
+- An init script installs a stub of `window.__REACT_DEVTOOLS_GLOBAL_HOOK__`,
+  the integration point React's production builds call after every commit
+  (the stub only counts commits; a real DevTools hook is wrapped, not
+  replaced).
+- After each navigation, the fixture waits (bounded, 10 s) for the first
+  commit in the new document, and fails with the URL, ready state, whether
+  React connected, the commit count and the script count.
+- Responses that aren't `text/html` (API routes, `robots.txt`, the sitemap)
+  and HTML without scripts are not waited on.
+- Client-side navigations keep an already hydrated document; after a click
+  that loads a new document (the quiz links are plain `<a>`), call
+  `waitForHydration(page)`.
+
+**Dependency on React's DevTools hook.** The barrier relies on React
+calling `__REACT_DEVTOOLS_GLOBAL_HOOK__.inject()` and `onCommitFiberRoot()`.
+That interface is used by React DevTools and has been stable for years, but
+it is not a documented public API. After any React upgrade, run
+`hydration.spec.ts` first: if the hook changes, every navigation fails with
+"React did not hydrate within 10000 ms" and `reactConnected: false` in the
+diagnostics, rather than tests passing silently. Fix the stub in
+`e2e/hydration.ts`; do not raise the timeout or switch the barrier off.
+
+The barrier can be switched off per spec with
+`test.use({ hydrationBarrier: false })`. `hydration.spec.ts` does this for a
+few controls a visitor may use the instant a page appears. A failure there is
+a product issue (an early tap is lost), not test timing: report it
+separately instead of retrying it away.
+
+### Layout audit
+
+`scripts/layout-audit.mjs` measures page height, where each page's key
+content starts, horizontal overflow and text-column widths at 320×568,
+375×812, 390×844, 768×1024, 1024×768, 1440×900 and 1920×1080, for every
+public template and all 12 palette guides:
+
+```bash
+npm run build && npx next start --port 3300   # or any running build
+node scripts/layout-audit.mjs http://localhost:3300 <outDir> [--screenshots] [--browser=webkit]
+```
+
+It waits for `networkidle` and web fonts instead of fixed delays, and
+pages that need it (the quiz) wait for their controls. `--screenshots`
+adds first-viewport and full-page PNGs at 375×812 and 1440×900. Keep those
+outside the repository; commit only `measurements.json` (T14 baseline:
+`docs/evidence/t14/`). See DESIGN.md, "Checking work".
 
 ## Not covered by automated tests
 

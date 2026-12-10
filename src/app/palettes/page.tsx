@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/page-hero";
-import { PaletteCard } from "@/components/palette-card";
+import { PageHeader } from "@/components/page-header";
+import { SeasonCard } from "@/components/season-card";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
 
 export const metadata: Metadata = {
@@ -12,34 +12,37 @@ export const metadata: Metadata = {
 export default function PalettesPage() {
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="Seasonal Color Palettes"
-        description="The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity into more useful palette families."
-        image="/hero/hero-image-palettes.avif"
-        tone="light"
+        description={
+          <p>
+            The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity
+            into more useful palette families.
+          </p>
+        }
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Palette Guides" }]}
       />
-      <div className="shell section-space space-y-16">
+      {/* Each family is one row on desktop: its introduction, then its three
+          seasons. Two columns below that, so the four cells form a square
+          rather than leaving one card on its own. */}
+      <div className="shell section-space space-y-12 lg:space-y-16" data-audit="season-grid">
         {heroSeasonalPalettes.map((season) => (
-          <section key={season.key}>
-            <div className="mb-10 max-w-3xl">
-              <p className="eyebrow text-accent">{season.name}</p>
-              <h2 className="mt-3 text-4xl font-semibold">{season.name} Palettes</h2>
-              <p className="mt-4 text-lg leading-8 text-stone-600">
+          <section
+            key={season.key}
+            aria-labelledby={`family-${season.key}`}
+            className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
+          >
+            <div className="self-center pr-1 sm:pr-4">
+              <h2 id={`family-${season.key}`} className="text-xl font-semibold sm:text-3xl">
+                {season.name} Palettes
+              </h2>
+              <p className="mt-2 leading-6 text-stone-600 sm:mt-3 sm:leading-7">
                 {season.description}
               </p>
             </div>
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {season.subtypes.map((palette) => (
-                <PaletteCard
-                  key={palette.slug}
-                  palette={{
-                    ...palette,
-                    baseSeason: season.name,
-                    seasonDescription: season.description,
-                  }}
-                />
-              ))}
-            </div>
+            {season.subtypes.map((palette) => (
+              <SeasonCard key={palette.slug} season={palette} />
+            ))}
           </section>
         ))}
       </div>

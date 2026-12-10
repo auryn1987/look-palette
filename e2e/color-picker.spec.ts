@@ -1,13 +1,14 @@
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "./test";
+import { allowClipboard } from "./clipboard";
+import { expect, tabKey, test } from "./test";
 
 // 200 x 100 PNG: left half #FF0000, right half #0000FF.
 const fixture = path.join(import.meta.dirname, "fixtures", "red-blue.png");
 
 test.describe("image color picker", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test.beforeEach(async ({ page, context, browserName }) => {
+    await allowClipboard(context, browserName);
     await page.goto("/tools/color-picker");
   });
 
@@ -96,13 +97,15 @@ test.describe("image color picker", () => {
 
   test("controls are reachable and named for keyboard and screen-reader users", async ({
     page,
+    browserName,
   }) => {
+    const tab = tabKey(browserName);
     const upload = page.getByLabel("Upload image");
     await upload.focus();
     await expect(upload).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(page.getByRole("combobox", { name: "Color format" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
 
     await expect(page.locator("[aria-live='polite']")).toHaveText(
@@ -163,7 +166,7 @@ test.describe("image color picker", () => {
     await sample(0.25);
 
     const results = await new AxeBuilder({ page })
-      .include("main .space-y-8")
+      .include("main")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     const serious = results.violations
@@ -171,5 +174,32 @@ test.describe("image color picker", () => {
       .map((violation) => `${violation.id}: ${violation.help}`);
 
     expect(serious).toEqual([]);
+  });
+});
+
+// T14 Phase 3: the tool directly under the header; a file that isn't an
+// image says so.
+test.describe("color picker layout and errors", () => {
+  test("upload is the first thing under the header on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/tools/color-picker");
+    const upload = page.locator("label", { hasText: "Upload image" });
+    await expect(upload).toBeInViewport({ ratio: 1 });
+    expect(await upload.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(400);
+    await expect(page.getByText("Upload an image to start sampling colors.")).toBeInViewport();
+  });
+
+  test("a file that isn't an image shows a message instead of an empty frame", async ({ page }) => {
+    await page.goto("/tools/color-picker");
+    await page.getByLabel("Upload image").setInputFiles({
+      name: "not-really.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("this is not an image"),
+    });
+    await expect(page.locator("p[aria-live='polite']").first()).toHaveText(
+      "That file couldn't be opened as an image. Try a JPEG, PNG or WebP file.",
+    );
+    await expect(page.getByText("Upload an image to start sampling colors.")).toBeVisible();
+    await expect(page.getByRole("application", { name: "Image color sampler" })).toHaveCount(0);
   });
 });

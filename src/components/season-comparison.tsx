@@ -49,7 +49,7 @@ function Column({
   const characteristics = paletteCharacteristics(slug);
 
   return (
-    <div className="min-w-0 rounded-3xl border border-black/10 bg-white p-3 sm:p-5" data-testid={`compare-${slug}`}>
+    <div className="min-w-0 rounded-[1.25rem] border border-line bg-white p-3 sm:p-5" data-testid={`compare-${slug}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">{label}</p>
       <h4 className="mt-1 text-lg font-semibold text-stone-950 sm:text-2xl">{name}</h4>
 
@@ -88,7 +88,7 @@ function Column({
       </div>
 
       <Link
-        className="mt-4 inline-flex text-sm font-semibold text-ink underline-offset-4 hover:underline sm:text-base"
+        className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-ink underline-offset-4 hover:underline sm:text-base"
         href={paletteGuidePath(slug, { fromAssessment })}
       >
         View the {name} guide -&gt;
@@ -138,7 +138,7 @@ export function SeasonComparison({
                 />
                 <label
                   htmlFor={`${groupName}-${season}`}
-                  className="inline-flex cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
                 >
                   {seasons[season].name}
                   {reason ? <span className="ml-1 font-normal opacity-80">· {reason}</span> : null}
@@ -149,7 +149,7 @@ export function SeasonComparison({
         </fieldset>
       ) : null}
 
-      <p className="mt-5 rounded-2xl bg-stone-50 px-4 py-3 leading-7 text-stone-800" aria-live="polite">
+      <p className="mt-5 rounded-xl bg-stone-50 px-4 py-3 leading-7 text-stone-800" aria-live="polite">
         <strong>Biggest difference: {axisNames[difference.axis].toLowerCase()}.</strong> {difference.summary}
       </p>
 

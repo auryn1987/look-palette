@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
+import { PageHeader } from "@/components/page-header";
 import { PaletteActions } from "@/components/palette-actions";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
+import { SwatchGrid } from "@/components/swatch-grid";
+import { paletteIntros } from "@/lib/data/paletteIntros";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { isSeasonSlug } from "@/lib/seasons";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
@@ -42,6 +45,12 @@ export async function generateMetadata({
   };
 }
 
+/**
+ * Hair, eyes, metals and gemstones: 2 columns on mobile, 3 on tablet, 3 or 4
+ * on desktop (DESIGN.md, "Image grids"). The images are square, so square
+ * tiles show all of each image. On desktop every gallery uses the 4-column
+ * tile size; a 3-column gallery is narrowed to match instead of stretching.
+ */
 function ResourceGrid({
   title,
   description,
@@ -53,33 +62,31 @@ function ResourceGrid({
   folder: string;
   items: string[];
 }) {
-  const desktopColumns = items.length >= 6 ? "lg:grid-cols-3" : "lg:grid-cols-4";
+  const headingId = `${folder}-heading`;
+  // 75% of the width less a quarter gap: three tiles the size of four-column ones.
+  const desktopColumns =
+    items.length % 3 === 0 ? "lg:grid-cols-3 lg:max-w-[calc(75%-0.25rem)]" : "lg:grid-cols-4";
 
   return (
-    <section className="surface rounded-4xl p-6 sm:p-8">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <p className="mt-3 leading-7 text-stone-600">{description}</p>
-      <div className={`mt-6 grid gap-4 sm:grid-cols-2 ${desktopColumns}`}>
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="text-2xl font-semibold">{title}</h2>
+      <p className="measure mt-2 leading-7 text-stone-600">{description}</p>
+      <ul className={`mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4 ${desktopColumns}`}>
         {items.map((item) => (
-          <div
-            key={item}
-            className="overflow-hidden rounded-3xl border border-black/8 bg-white"
-          >
-            <div className="relative aspect-square">
+          <li key={item}>
+            <div className="relative aspect-square overflow-hidden rounded-xl border border-black/8 bg-white">
               <Image
                 src={`/${folder}/${item}.avif`}
                 alt={startCase(item)}
                 fill
-                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 100vw"
+                sizes="(min-width: 1024px) 290px, (min-width: 640px) 31vw, 47vw"
                 className="object-cover"
               />
             </div>
-            <p className="px-4 py-3 text-center text-sm font-medium text-stone-700">
-              {startCase(item)}
-            </p>
-          </div>
+            <p className="mt-2 text-center text-sm font-medium text-stone-700">{startCase(item)}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
@@ -87,25 +94,42 @@ function ResourceGrid({
 function SwatchSection({
   title,
   colors,
+  label,
 }: {
   title: string;
-  colors: string[];
+  colors: readonly string[];
+  label: string;
 }) {
+  const headingId = `${title.toLowerCase().replace(/\s+/g, "-")}-heading`;
+
   return (
-    <section className="surface rounded-4xl p-6 sm:p-8">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {colors.map((color) => (
-          <div key={color} className="space-y-2">
-            <div
-              className="h-24 rounded-[1.25rem] border border-black/10"
-              style={{ backgroundColor: color }}
-            />
-            <p className="text-center text-xs font-medium uppercase tracking-[0.12em] text-stone-500">
-              {color}
-            </p>
-          </div>
-        ))}
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="text-2xl font-semibold">{title}</h2>
+      <div className="mt-4">
+        <SwatchGrid colors={colors} label={label} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Colors to avoid are set apart by their surroundings, never by changing the
+ * swatches (DESIGN.md, "Swatch grids"): a label, a heading, an explanation
+ * and a bordered neutral panel.
+ */
+function AvoidSection({ name, colors }: { name: string; colors: readonly string[] }) {
+  return (
+    <section aria-labelledby="avoid-heading" className="card bg-white">
+      <p className="inline-flex items-center rounded-full border border-stone-400 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-800">
+        Avoid
+      </p>
+      <h2 id="avoid-heading" className="mt-3 text-2xl font-semibold">Colors to Avoid</h2>
+      <p className="measure mt-1 text-stone-600">
+        These colors are generally less flattering for the {name} seasonal palette. They are included for
+        reference and comparison.
+      </p>
+      <div className="mt-4">
+        <SwatchGrid colors={colors} label={`Colors to avoid for ${name}, ${colors.length} colors`} />
       </div>
     </section>
   );
@@ -123,102 +147,54 @@ export default async function PaletteDetailPage({
     notFound();
   }
 
-  const useLightHeaderText = lightTextPaletteNames.has(detail.name);
-
   return (
     <div>
       {/* Reads the query in the browser, so the guide stays statically rendered. */}
       <Suspense fallback={null}>
         <AssessmentOriginBanner focusAfterDismissId="palette-heading" />
       </Suspense>
-      <header className="relative overflow-hidden border-b border-black/10 bg-stone-950">
-        <div className="absolute inset-0">
-          <Image
-            src={detail.image}
-            alt={detail.name}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div
-            className={
-              useLightHeaderText
-                ? "absolute inset-0 bg-linear-to-r from-black/70 via-black/40 to-black/15"
-                : "absolute inset-0 bg-linear-to-r from-white/72 via-white/44 to-white/16"
-            }
-          />
-        </div>
-        <div className="shell relative py-12 sm:py-24">
-          {/* The panel keeps the text readable over any part of the photo
-              (WCAG 1.4.3): at least 5.7:1 even over pure white or black. */}
-          <div
-            className={`max-w-4xl rounded-4xl p-6 backdrop-blur-sm sm:p-8 ${
-              useLightHeaderText ? "bg-black/60" : "bg-white/85"
-            }`}
-          >
-            <h1
-              id="palette-heading"
-              tabIndex={-1}
-              className={`max-w-5xl outline-none text-balance text-5xl font-semibold sm:text-6xl ${
-                useLightHeaderText ? "text-white" : "text-black"
-              }`}
-            >
-              {detail.name}
-            </h1>
-            <p
-              className={`mt-4 max-w-4xl text-xl ${
-                useLightHeaderText ? "text-white" : "text-black"
-              }`}
-            >
-              {detail.subtitle}
-            </p>
-            <p
-              className={`mt-5 max-w-5xl text-lg leading-8 ${
-                useLightHeaderText ? "text-white" : "text-stone-900"
-              }`}
-            >
-              {detail.description}
-            </p>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title={detail.name}
+        titleId="palette-heading"
+        description={<p>{paletteIntros[palette]}</p>}
+        breadcrumbs={[
+          { name: "Home", href: "/" },
+          { name: "Palette Guides", href: "/palettes" },
+          { name: detail.name },
+        ]}
+        artwork={{ src: detail.image, tone: lightTextPaletteNames.has(detail.name) ? "dark" : "light" }}
+      />
 
-      <div className="shell section-space space-y-8">
-        <section aria-labelledby="share-heading" className="surface rounded-4xl p-6 sm:p-8">
-          <h2 id="share-heading" className="text-2xl font-semibold">Share or save this palette</h2>
-          <p className="mt-2 leading-7 text-stone-600">
-            Links go straight to this guide. The image is created on your device.
-          </p>
-          <PaletteActions
-            className="mt-4"
-            slug={palette}
-            name={detail.name}
-            subtitle={detail.subtitle}
-            bestColors={detail.bestColors}
-            bestNeutrals={detail.bestNeutrals}
-          />
-        </section>
-        <section className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="surface rounded-4xl p-6 sm:p-8">
+      {/* Same order on every screen size (DESIGN.md, "Palette page order"). */}
+      <div className="shell section-space space-y-12 lg:space-y-16">
+        <PaletteSizeGrid paletteName={detail.name} />
+        <SwatchSection title="Best Colors" colors={detail.bestColors} label={`Best colors for ${detail.name}`} />
+        <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} label={`Best neutrals for ${detail.name}`} />
+        <AvoidSection name={detail.name} colors={detail.worstColors} />
+
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <section aria-labelledby="description-heading">
             <p className="eyebrow text-accent">{detail.season}</p>
-            <h2 className="mt-2 text-2xl font-semibold">Palette Description</h2>
-            <p className="mt-4 leading-8 text-stone-600">{detail.description}</p>
-          </div>
-          <div className="surface rounded-4xl p-6 sm:p-8">
-            <h2 className="text-2xl font-semibold">Skin Range</h2>
-            <p className="mt-4 leading-8 text-stone-600">{detail.skinDescription}</p>
-            <div className="mt-6 grid grid-cols-5 gap-2">
+            <h2 id="description-heading" className="mt-2 text-2xl font-semibold">Palette Description</h2>
+            <p className="measure mt-3 leading-8 text-stone-700">{detail.description}</p>
+          </section>
+          <section aria-labelledby="skin-heading">
+            <h2 id="skin-heading" className="text-2xl font-semibold">Skin Range</h2>
+            <p className="measure mt-3 leading-8 text-stone-700">{detail.skinDescription}</p>
+            {/* A documented exception to the swatch grid: one strip of skin tones. */}
+            <ul aria-label={`${detail.name} skin tones`} className="mt-5 grid max-w-md grid-cols-5 gap-2">
               {detail.skin.map((color) => (
-                <div
+                <li
                   key={color}
-                  className="aspect-square rounded-2xl border border-black/8"
+                  className="aspect-square rounded-lg border border-black/10"
                   style={{ backgroundColor: color }}
-                />
+                >
+                  <span className="sr-only">{color}</span>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
+            </ul>
+          </section>
+        </div>
 
         <ResourceGrid
           title="Hair"
@@ -247,10 +223,20 @@ export default async function PaletteDetailPage({
           items={detail.gemstones}
         />
 
-        <PaletteSizeGrid paletteName={detail.name} />
-        <SwatchSection title="Best Colors" colors={detail.bestColors} />
-        <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} />
-        <SwatchSection title="Worst Colors" colors={detail.worstColors} />
+        <section aria-labelledby="share-heading" className="border-t border-line pt-8">
+          <h2 id="share-heading" className="text-2xl font-semibold">Share or save this palette</h2>
+          <p className="mt-2 leading-7 text-stone-600">
+            Links go straight to this guide. The image is created on your device.
+          </p>
+          <PaletteActions
+            className="mt-4"
+            slug={palette}
+            name={detail.name}
+            subtitle={detail.subtitle}
+            bestColors={detail.bestColors}
+            bestNeutrals={detail.bestNeutrals}
+          />
+        </section>
 
         {/* Not launched: absent from production (src/lib/newsletter/access.ts). */}
         {isNewsletterEnabled() ? (

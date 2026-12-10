@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ImageColorPicker } from "@/components/image-color-picker";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Image Color Picker",
@@ -11,14 +11,18 @@ export const metadata: Metadata = {
 export default function ColorPickerPage() {
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="Image Color Picker"
-        description="Upload a photo, click the swatches that catch your eye, and build a custom palette you can actually reuse."
-        image="/hero/hero-image-color-picker.avif"
-        tone="light"
-        overlay="none"
+        description={
+          <p>
+            Upload a photo, click the swatches that catch your eye, and build a custom palette you can actually
+            reuse.
+          </p>
+        }
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Color Picker" }]}
       />
-      <div className="shell section-space">
+      {/* The tool starts right under the header. */}
+      <div className="shell pt-5 pb-10 sm:pt-6 sm:pb-12 lg:pb-16">
         <ImageColorPicker />
       </div>
     </div>

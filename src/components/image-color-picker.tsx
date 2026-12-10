@@ -300,7 +300,16 @@ export function ImageColorPicker() {
 
     const image = new window.Image();
     image.onload = () => redrawDisplay(image);
+    // Not an image the browser can open (e.g. a renamed or damaged file):
+    // say so instead of showing an empty frame.
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setImageSource(null);
+      setHelpText("That file couldn't be opened as an image. Try a JPEG, PNG or WebP file.");
+    };
     image.src = objectUrl;
+    // Choosing the same file again should still trigger a change.
+    event.target.value = "";
   }
 
   function handleCanvasClick(event: MouseEvent<HTMLCanvasElement>) {
@@ -342,25 +351,26 @@ export function ImageColorPicker() {
     }
   }
 
+  const outlineButton =
+    "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-stone-400 bg-white px-4 text-sm font-semibold text-stone-950 transition hover:border-ink";
+
   return (
-    <div className="space-y-8">
-      <div className="surface rounded-4xl p-6 sm:p-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold">Image color picker</h2>
-            <p className="mt-2 leading-7 text-stone-600" aria-live="polite">
-              {helpText}
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="inline-flex min-h-12 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 hover:border-black! hover:bg-black! hover:text-white!">
-              Upload image
-              {/* sr-only rather than hidden so keyboard users can reach it. */}
-              <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
-            </label>
+    <div className="space-y-10 sm:space-y-12">
+      {/* The tool, straight under the page header (DESIGN.md, "Page headers").
+          Upload is the primary action, format a compact secondary control,
+          reset a text button. */}
+      <section aria-label="Image color picker" data-audit="tool">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <label className="button-primary cursor-pointer whitespace-nowrap focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
+            Upload image
+            {/* sr-only rather than hidden so keyboard users can reach it. */}
+            <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-700">
+            Format
             <select
               aria-label="Color format"
-              className="min-h-12 rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950"
+              className="select"
               value={format}
               onChange={(event) => setFormat(event.target.value as ColorFormat)}
             >
@@ -369,17 +379,20 @@ export function ImageColorPicker() {
               <option value="hsl">HSL</option>
               <option value="hsb">HSB</option>
             </select>
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!"
-            >
-              Reset
-            </button>
-          </div>
+          </label>
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-stone-700 underline underline-offset-4 hover:text-ink sm:ml-auto"
+          >
+            Reset
+          </button>
         </div>
+        <p className="measure mt-3 leading-7 text-stone-600" aria-live="polite">
+          {helpText}
+        </p>
 
-        <div className="mt-8 rounded-4xl border border-dashed border-stone-300 bg-white/70 p-4">
+        <div className="mt-4 rounded-[1.25rem] border border-dashed border-stone-300 bg-white/70 p-3 sm:p-4">
           {imageSource ? (
             <>
               <p id={instructionsId} className="mb-3 text-sm leading-6 text-stone-700">
@@ -394,12 +407,12 @@ export function ImageColorPicker() {
                 aria-describedby={instructionsId}
                 tabIndex={0}
                 onKeyDown={handleSamplerKey}
-                className="relative mx-auto w-fit max-w-full rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="relative mx-auto w-fit max-w-full rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
                 <canvas
                   ref={canvasRef}
                   aria-hidden="true"
-                  className="block max-w-full cursor-crosshair rounded-3xl"
+                  className="block max-w-full cursor-crosshair rounded-xl"
                   onClick={handleCanvasClick}
                 />
                 {ready ? (
@@ -424,45 +437,35 @@ export function ImageColorPicker() {
                       {pointColor ? `${formatHex(pointColor, format)}, ${describeColor(pointColor)}` : "no color"}
                     </span>
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => sampleAt(point)}
-                    className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!"
-                  >
-                    Add color at crosshair
-                  </button>
-                  <button
-                    type="button"
-                    onClick={addMainColors}
-                    className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!"
-                  >
-                    Add main colors
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => sampleAt(point)} className={outlineButton}>
+                      Add color at crosshair
+                    </button>
+                    <button type="button" onClick={addMainColors} className={outlineButton}>
+                      Add main colors
+                    </button>
+                  </div>
                 </div>
               ) : null}
             </>
           ) : (
-            <div className="flex h-72 items-center justify-center rounded-3xl bg-stone-100 text-center text-stone-700">
+            <div className="flex h-48 items-center justify-center rounded-xl bg-stone-100 px-4 text-center text-stone-700 sm:h-72">
               Upload an image to start sampling colors.
             </div>
           )}
         </div>
-      </div>
+      </section>
 
-      <div className="surface rounded-4xl p-6 sm:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-labelledby="picked-colors-heading">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <h2 className="text-2xl font-semibold">Picked colors</h2>
-            <p className="mt-2 text-sm leading-7 text-stone-600">
+            <h2 id="picked-colors-heading" className="text-2xl font-semibold">Picked colors</h2>
+            <p className="mt-1 text-sm leading-6 text-stone-600">
               Up to {MAX_COLORS} swatches. Select a color value to copy it.
             </p>
           </div>
           {colors.length ? (
-            <button
-              type="button"
-              onClick={copyPalette}
-              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-black bg-white px-5 py-3 text-sm font-semibold text-stone-950 transition hover:border-black! hover:bg-black! hover:text-white!"
-            >
+            <button type="button" onClick={copyPalette} className={outlineButton}>
               Copy full palette
             </button>
           ) : null}
@@ -470,20 +473,18 @@ export function ImageColorPicker() {
 
         {colors.length ? (
           <>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {colors.map((color, index) => (
-                <div
-                  key={`${color}-${index}`}
-                  className="rounded-3xl border border-stone-200 bg-white p-4"
-                >
+                <li key={`${color}-${index}`} className="rounded-xl border border-stone-200 bg-white p-3">
+                  {/* Painted with the exact sampled value. */}
                   <div
-                    className="h-24 rounded-2xl border border-black/8"
+                    className="h-20 rounded-lg border border-black/10 sm:h-24"
                     style={{ backgroundColor: hexColors[index] }}
                   />
                   <button
                     type="button"
                     onClick={() => copyColor(color, index)}
-                    className="mt-3 w-full text-left text-sm font-semibold text-stone-900"
+                    className="mt-2 flex min-h-11 w-full items-center break-all text-left text-sm font-semibold text-stone-900"
                   >
                     {copied === index ? (
                       "Copied"
@@ -494,31 +495,29 @@ export function ImageColorPicker() {
                       </>
                     )}
                   </button>
-                  <p className="mt-1 text-sm text-stone-700">{describeColor(hexColors[index])}</p>
+                  <p className="text-sm text-stone-700">{describeColor(hexColors[index])}</p>
                   <button
                     type="button"
                     onClick={() => removeColor(index)}
-                    className="mt-2 min-h-6 text-xs font-semibold uppercase tracking-[0.14em] text-stone-700"
+                    className="mt-1 min-h-11 text-xs font-semibold uppercase tracking-[0.14em] text-stone-700 underline-offset-4 hover:underline"
                   >
                     Remove<span className="sr-only"> {color}</span>
                   </button>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
 
             <textarea
               readOnly
               aria-label="Picked colors as text"
               value={colors.join(",\n")}
-              className="mt-6 min-h-40 w-full rounded-3xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-700"
+              className="mt-4 min-h-32 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-700"
             />
           </>
         ) : (
-          <div className="mt-6 rounded-3xl bg-stone-50 p-6 text-stone-600">
-            Your sampled palette will appear here.
-          </div>
+          <p className="mt-4 rounded-xl bg-stone-50 p-4 text-stone-600">Your sampled palette will appear here.</p>
         )}
-      </div>
+      </section>
     </div>
   );
 }

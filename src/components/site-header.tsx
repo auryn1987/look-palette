@@ -62,7 +62,7 @@ export function SiteHeader() {
       <div className="relative z-50">
         <div className="shell flex items-center justify-between gap-3 py-3 text-white sm:gap-6 sm:py-4">
           <Link
-            className="font-display text-[1.65rem] tracking-wide text-white sm:text-3xl md:text-4xl"
+            className="inline-flex min-h-11 items-center font-display text-[1.65rem] tracking-wide text-white sm:text-3xl md:text-4xl"
             href="/"
             onClick={closeMenu}
           >
@@ -73,7 +73,7 @@ export function SiteHeader() {
             {headerLinks.map((link) => (
               <Link
                 key={link.href}
-                className="transition-opacity hover:opacity-80"
+                className="inline-flex min-h-11 items-center transition-opacity hover:opacity-80"
                 href={link.href}
               >
                 {link.label}

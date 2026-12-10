@@ -3,7 +3,7 @@ import { NOT_SURE, assess, quickQuestionIds } from "@/lib/assessment";
 import { seasons } from "@/lib/seasons";
 import { canonical, comprehensive, quick } from "../tests/assessment/fixtures";
 import { answerUntilResult, choose, resultHeading } from "./quiz";
-import { expect, paletteSlugs, test } from "./test";
+import { expect, paletteSlugs, tabKey, test } from "./test";
 
 const landing = "/tools/seasonal-color-analysis";
 const quiz = "/tools/seasonal-color-analysis/quiz";
@@ -23,15 +23,18 @@ test.describe("landing page", () => {
     await expect(page.locator("main")).toContainText("This is an educational self-assessment, not a definitive color analysis.");
   });
 
-  test("hero links reach both pathways, including on mobile", async ({ page }) => {
+  // T14: the start buttons appear once, in the pathway cards straight after
+  // the header (the header no longer repeats them).
+  test("both pathways start on the first screen, including on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(landing);
-    const hero = page.locator("header").filter({ has: page.getByRole("heading", { level: 1 }) });
+    const pathways = page.getByRole("region", { name: "Choose how to start" });
 
-    await expect(hero.getByRole("link", { name: "Choose my season" })).toBeInViewport();
-    await expect(hero.getByRole("link", { name: "Take the free assessment" })).toBeInViewport();
-    await hero.getByRole("link", { name: "Take the free assessment" }).click();
-    await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: "Choose my season" })).toHaveCount(1);
+    await expect(pathways.getByRole("link", { name: "Quick: 7 questions" })).toBeInViewport();
+    await expect(pathways.getByRole("heading", { name: "Go straight to your palette" })).toBeInViewport();
+    await pathways.getByRole("link", { name: "Quick: 7 questions" }).click();
+    await expect(page.getByText("Question 1 of 7")).toBeVisible();
   });
 
   test("early access is described as optional and for shopping, not the quiz", async ({ page }) => {
@@ -66,7 +69,7 @@ test.describe("quick assessment", () => {
     await expect(page.getByText(/This is an educational self-assessment/)).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/\d+\s?%|accura|probabilit|scientific/i);
 
-    await page.getByRole("link", { name: "View the Soft Summer palette guide" }).click();
+    await page.getByRole("link", { name: "Explore your palette: Soft Summer" }).click();
     await expect(page).toHaveURL("/palettes/soft-summer?from=assessment");
     await expect(page.getByRole("heading", { name: "Suggested by your self-assessment" })).toBeVisible();
   });
@@ -116,7 +119,7 @@ test.describe("quick assessment", () => {
     await expect(await resultHeading(page)).toHaveText("Your answers sit between several palettes");
     await expect(page.locator("main")).not.toContainText("Your suggested season");
     for (const { season } of expected.alternatives) {
-      await expect(page.getByRole("link", { name: `View the ${seasons[season].name} palette guide` })).toBeVisible();
+      await expect(page.getByRole("link", { name: `Explore this palette: ${seasons[season].name}` })).toBeVisible();
     }
   });
 });
@@ -188,7 +191,8 @@ test.describe("leaving and choosing a season", () => {
 });
 
 test.describe("keyboard and screen readers", () => {
-  test("the quick assessment can be completed with the keyboard alone", async ({ page }) => {
+  test("the quick assessment can be completed with the keyboard alone", async ({ page, browserName }) => {
+    const tab = tabKey(browserName);
     await page.goto(`${quiz}?mode=quick`);
     // Until the quiz has rendered, the first <h2> on the page is a footer heading.
     await expect(page.getByText("Question 1 of 7")).toBeVisible();
@@ -199,14 +203,14 @@ test.describe("keyboard and screen readers", () => {
       await expect(heading).toBeFocused();
       // Questions with swatches offer "Describe colors in words" before the options.
       if (await page.getByRole("button", { name: "Describe colors in words" }).count()) {
-        await page.keyboard.press("Tab");
+        await page.keyboard.press(tab);
         await expect(page.getByRole("button", { name: "Describe colors in words" })).toBeFocused();
       }
-      await page.keyboard.press("Tab"); // into the radio group
+      await page.keyboard.press(tab); // into the radio group
       await page.keyboard.press("ArrowDown"); // select an option
       await expect(page.locator("form[novalidate] input[type=radio]:checked")).toHaveCount(1);
-      await page.keyboard.press("Tab"); // Back
-      await page.keyboard.press("Tab"); // Continue
+      await page.keyboard.press(tab); // Back
+      await page.keyboard.press(tab); // Continue
       await expect(page.getByRole("button", { name: "Continue" })).toBeFocused();
       await page.keyboard.press("Enter");
     }

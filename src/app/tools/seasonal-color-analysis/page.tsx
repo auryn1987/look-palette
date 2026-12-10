@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 import { SeasonPicker } from "@/components/season-picker";
 import { ASSESSMENT_DISCLAIMER } from "@/components/season-quiz/copy";
 
@@ -39,54 +39,36 @@ const quizHref = "/tools/seasonal-color-analysis/quiz";
 export default function SeasonalColorAnalysisPage() {
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="Find your seasonal color palette"
-        description="Already know your season? Go straight to your palette. Not sure? Take our free self-assessment. It runs in your browser, with no photos, account or email needed."
-        image="/hero/hero-image-seasonal-color.avif"
-        tone="light"
-        actions={
-          <>
-            <Link className="button-primary" href="#choose-your-season">
-              Choose my season
-            </Link>
-            <a
-              className="button-secondary border-stone-300! bg-white! text-stone-900!"
-              href={quizHref}
-            >
-              Take the free assessment
-            </a>
-          </>
+        description={
+          <p>
+            Not sure of your season? Take our free self-assessment. It runs in your browser, with no photos,
+            account or email needed. Already know it? Go straight to your palette.
+          </p>
         }
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Seasonal Color Analysis" }]}
       />
 
-      <section className="shell section-space" aria-labelledby="pathways-heading">
+      {/* The two ways to start, straight after the header: the start buttons
+          appear once, here (DESIGN.md, "Layout principles"). */}
+      <section className="shell pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pb-16" aria-labelledby="pathways-heading">
         <h2 id="pathways-heading" className="sr-only">
           Choose how to start
         </h2>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="surface flex flex-col rounded-4xl p-6 sm:p-8">
-            <p className="eyebrow text-accent">I know my season</p>
-            <h3 className="mt-3 text-3xl font-semibold text-stone-950">Go straight to your palette</h3>
-            <p className="mt-4 flex-1 leading-7 text-stone-600">
-              Choose from all 12 seasons to see your best colors, neutrals, metals and
-              styling guidance. No questions needed.
-            </p>
-            <div className="mt-6">
-              <Link className="button-primary" href="#choose-your-season">
-                Choose my season
-              </Link>
-            </div>
-          </div>
-
-          <div className="surface flex flex-col rounded-4xl p-6 sm:p-8">
+        <div className="grid gap-3 sm:gap-5 lg:grid-cols-2">
+          {/* This page's own task, the self-assessment, comes first; visitors
+              who know their season have the card beside it (below on a
+              phone) and the full season list further down. */}
+          <div className="card flex flex-col">
             <p className="eyebrow text-accent">Help me find my season</p>
-            <h3 className="mt-3 text-3xl font-semibold text-stone-950">Take the free self-assessment</h3>
-            <p className="mt-4 flex-1 leading-7 text-stone-600">
+            <h3 className="mt-2 text-2xl font-semibold text-stone-950 sm:mt-3 sm:text-3xl">Take the free self-assessment</h3>
+            <p className="mt-3 flex-1 leading-7 text-stone-600 sm:mt-4">
               Start with the quick version for a preliminary suggestion, or take the full
               version for a more considered one. Your answers stay on your device.
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a className="button-primary" href={`${quizHref}?mode=quick`}>
+            <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row">
+              <a className="button-primary" href={`${quizHref}?mode=quick`} data-audit="assessment-start">
                 Quick: 7 questions
               </a>
               <a
@@ -97,20 +79,34 @@ export default function SeasonalColorAnalysisPage() {
               </a>
             </div>
           </div>
+          <div className="card flex flex-col">
+            <p className="eyebrow text-accent">I know my season</p>
+            <h3 className="mt-2 text-2xl font-semibold text-stone-950 sm:mt-3 sm:text-3xl">Go straight to your palette</h3>
+            <p className="mt-3 flex-1 leading-7 text-stone-600 sm:mt-4">
+              Choose from all 12 seasons to see your best colors, neutrals, metals and
+              styling guidance. No questions needed.
+            </p>
+            <div className="mt-5 sm:mt-6">
+              <Link className="button-primary" href="#choose-your-season">
+                Choose my season
+              </Link>
+            </div>
+          </div>
+
         </div>
       </section>
 
       <section
         id="choose-your-season"
-        className="shell section-space scroll-mt-24 pt-0"
+        className="shell scroll-mt-24 pb-10 sm:pb-12 lg:pb-16"
         aria-labelledby="choose-your-season-heading"
       >
-        <div className="mb-10 max-w-3xl">
+        <div className="mb-6 sm:mb-8">
           <p className="eyebrow text-accent">I know my season</p>
-          <h2 id="choose-your-season-heading" className="mt-3 text-4xl font-semibold text-stone-950">
+          <h2 id="choose-your-season-heading" className="mt-2 text-3xl font-semibold text-stone-950 sm:mt-3 sm:text-4xl">
             Choose your season
           </h2>
-          <p className="mt-4 text-lg leading-8 text-stone-600">
+          <p className="measure mt-3 text-base leading-7 text-stone-600 sm:mt-4 sm:text-lg sm:leading-8">
             The 12-season system groups palettes by warmth, depth and clarity. Pick
             yours to explore its colors and characteristics.
           </p>
@@ -118,45 +114,50 @@ export default function SeasonalColorAnalysisPage() {
         <SeasonPicker />
       </section>
 
-      <section className="shell section-space pt-0" aria-labelledby="how-it-works-heading">
-        <div className="surface rounded-4xl px-6 py-10 sm:px-10">
-          <div className="max-w-3xl">
-            <p className="eyebrow text-accent">Help me find my season</p>
-            <h2 id="how-it-works-heading" className="mt-3 text-4xl font-semibold text-stone-950">
-              How the self-assessment works
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-stone-600">
-              Seasonal color analysis looks at how warm or cool, light or deep, and
-              soft or bright your natural coloring is, and how much contrast there is
-              between your features.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {steps.map((item) => (
-              <div key={item.step} className="rounded-[1.75rem] border border-black/10 bg-white p-6">
-                <p className="font-display text-5xl text-accent" aria-hidden="true">
-                  {item.step}
-                </p>
-                <h3 className="mt-4 text-2xl font-semibold text-stone-950">{item.title}</h3>
-                <p className="mt-3 leading-7 text-stone-600">{item.description}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <p className="max-w-3xl text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
-            <a className="button-primary shrink-0" href={`${quizHref}?mode=quick`}>
-              Start the self-assessment
-            </a>
-          </div>
+      {/* A heading and one level of cards, not cards inside a panel. */}
+      <section className="shell pb-10 sm:pb-12 lg:pb-16" aria-labelledby="how-it-works-heading">
+        <p className="eyebrow text-accent">Help me find my season</p>
+        <h2 id="how-it-works-heading" className="mt-2 text-3xl font-semibold text-stone-950 sm:mt-3 sm:text-4xl">
+          How the self-assessment works
+        </h2>
+        <p className="measure mt-3 text-base leading-7 text-stone-600 sm:mt-4 sm:text-lg sm:leading-8">
+          Seasonal color analysis looks at how warm or cool, light or deep, and
+          soft or bright your natural coloring is, and how much contrast there is
+          between your features.
+        </p>
+        <ol className="mt-6 grid gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">
+          {steps.map((item) => (
+            <li key={item.step} className="card">
+              <p className="font-display text-4xl text-accent sm:text-5xl" aria-hidden="true">
+                {item.step}
+              </p>
+              <h3 className="mt-3 text-xl font-semibold text-stone-950 sm:mt-4 sm:text-2xl">{item.title}</h3>
+              <p className="mt-2 leading-7 text-stone-600 sm:mt-3">{item.description}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-6 flex flex-col gap-4 sm:mt-8 lg:flex-row lg:items-center lg:justify-between">
+          <p className="measure text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
+          <a className="button-primary shrink-0" href={`${quizHref}?mode=quick`}>
+            Start the self-assessment
+          </a>
         </div>
       </section>
 
-      <section id="early-access" className="shell section-space scroll-mt-24 pt-0">
-        <div className="overflow-hidden rounded-4xl bg-ink px-6 py-10 text-white sm:px-10">
-          <div className="max-w-3xl">
+      <section
+        id="early-access"
+        // Focus target for the footer's link to this form (FooterSignup).
+        tabIndex={-1}
+        className="shell scroll-mt-24 pb-10 outline-none sm:pb-12 lg:pb-16"
+        aria-labelledby="early-access-heading"
+      >
+        <div className="overflow-hidden rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10">
+          <div className="measure">
             <p className="eyebrow text-white/72">In development</p>
-            <h2 className="mt-3 text-4xl font-semibold">Hear when shopping launches</h2>
-            <p className="mt-4 text-lg leading-8 text-white/78">
+            <h2 id="early-access-heading" className="mt-2 text-3xl font-semibold sm:mt-3 sm:text-4xl">
+              Hear when shopping launches
+            </h2>
+            <p className="mt-4 text-base leading-7 text-white/78 sm:text-lg sm:leading-8">
               We&apos;re building a way to browse clothing in colors that suit
               your season. It isn&apos;t available yet.
             </p>
@@ -167,7 +168,7 @@ export default function SeasonalColorAnalysisPage() {
               palette guides.
             </p>
           </div>
-          <div className="mt-8 max-w-2xl">
+          <div className="mt-6 max-w-2xl sm:mt-8">
             <EarlyAccessForm
               source="seasonal-analysis-footer"
               buttonLabel="Notify me"

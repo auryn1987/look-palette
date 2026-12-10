@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/blog/article-body";
 import { ArticleCard, ArticleMeta, DraftBadge } from "@/components/blog/article-card";
-import { Breadcrumbs } from "@/components/blog/breadcrumbs";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PaletteLinks } from "@/components/blog/palette-links";
 import { getArticle, getArticles, getRelatedArticles } from "@/lib/blog/articles";
 import { blogAuthors } from "@/lib/blog/schema";

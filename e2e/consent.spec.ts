@@ -3,8 +3,9 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { isTrackerUrl, trackerGlobals } from "@/lib/analytics-routes";
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from "@/lib/consent";
 import { canonical, quick } from "../tests/assessment/fixtures";
+import { addHydrationBarrier, installHydrationProbe } from "./hydration";
 import { answerUntilResult, resultHeading } from "./quiz";
-import { expect, test } from "./test";
+import { expect, tabKey, test } from "./test";
 
 // These tests need a build with mock vendors: `npm run build:e2e`. Every
 // vendor request is answered here by a stub, so nothing reaches Google,
@@ -279,6 +280,8 @@ test.describe("choices", () => {
     await markDocument(page);
 
     const other = await context.newPage();
+    await installHydrationProbe(other);
+    addHydrationBarrier(other);
     await mockVendors(other);
     await other.goto("/faq");
     await footerChoices(other).click();
@@ -375,7 +378,7 @@ test.describe("the self-assessment stays tracker-free", () => {
       // The hand-off page names the suggested season and comes straight from
       // the quiz, so it never loads trackers either, nor does anything
       // reached from it without a full page load.
-      await page.getByRole("link", { name: "View the Soft Summer palette guide" }).click();
+      await page.getByRole("link", { name: "Explore your palette: Soft Summer" }).click();
       await expect(page).toHaveURL("/palettes/soft-summer?from=assessment");
       await expect(page.getByRole("heading", { name: "Suggested by your self-assessment" })).toBeVisible();
       await page.waitForLoadState("networkidle");
@@ -415,17 +418,18 @@ test.describe("accessibility", () => {
       .violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
   }
 
-  test("the banner is reached first by keyboard and works without a mouse", async ({ page }) => {
+  test("the banner is reached first by keyboard and works without a mouse", async ({ page, browserName }) => {
+    const tab = tabKey(browserName);
     const vendors = await mockVendors(page);
     await page.goto("/");
     await expect(banner(page)).toBeVisible();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(banner(page).getByRole("link", { name: "Privacy policy" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(banner(page).getByRole("button", { name: "Reject all" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(banner(page).getByRole("button", { name: "Accept all" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(banner(page).getByRole("button", { name: "Choose" })).toBeFocused();
 
     // Escape closes the preferences and returns focus to the opener.
@@ -438,7 +442,7 @@ test.describe("accessibility", () => {
 
     // Choose analytics with the keyboard alone.
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(dialog(page).getByRole("checkbox", { name: "Analytics" })).toBeFocused();
     await page.keyboard.press("Space");
     await dialog(page).getByRole("button", { name: "Save my choices" }).focus();

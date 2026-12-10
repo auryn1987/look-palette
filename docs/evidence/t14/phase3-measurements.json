@@ -1,0 +1,2997 @@
+{
+  "baseURL": "http://localhost:3300",
+  "browser": "chromium",
+  "capturedAt": "2026-12-10T05:39:57.790Z",
+  "pages": {
+    "home": {
+      "path": "/",
+      "320x568": {
+        "height": 5605,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 216,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 231,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1273,
+          "screens": 2.24,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 5446,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 271,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 231,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1145,
+          "screens": 1.41,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 5463,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 286,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 231,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1145,
+          "screens": 1.36,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 5497,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 185,
+        "widestTextColumn": 686,
+        "h1Count": 1,
+        "h1Bottom": 295,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1089,
+          "screens": 1.06,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 4700,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 183,
+        "widestTextColumn": 768,
+        "h1Count": 1,
+        "h1Bottom": 395,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1185,
+          "screens": 1.54,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 4516,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 243,
+        "widestTextColumn": 768,
+        "h1Count": 1,
+        "h1Bottom": 395,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1185,
+          "screens": 1.32,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 4516,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 243,
+        "widestTextColumn": 768,
+        "h1Count": 1,
+        "h1Bottom": 395,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 1185,
+          "screens": 1.1,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      }
+    },
+    "palettes": {
+      "path": "/palettes",
+      "320x568": {
+        "height": 3541,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 288,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 327,
+          "screens": 0.58,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 3705,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 343,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 327,
+          "screens": 0.4,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 3737,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 358,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 299,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 6100,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 278,
+          "screens": 0.27,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 3481,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 183,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 293,
+          "screens": 0.38,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 3337,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 243,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 293,
+          "screens": 0.33,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 3337,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 243,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=season-grid]",
+          "top": 293,
+          "screens": 0.27,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-clear-spring": {
+      "path": "/palettes/clear-spring",
+      "320x568": {
+        "height": 9980,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 441,
+          "screens": 0.78,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 10072,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10180,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8674,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7118,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7490,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7490,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-warm-spring": {
+      "path": "/palettes/warm-spring",
+      "320x568": {
+        "height": 9944,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9980,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10088,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8341,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7058,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7430,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7430,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-light-spring": {
+      "path": "/palettes/light-spring",
+      "320x568": {
+        "height": 9988,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 10008,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10052,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8369,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7086,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7490,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7490,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-light-summer": {
+      "path": "/palettes/light-summer",
+      "320x568": {
+        "height": 9888,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9980,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10024,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8614,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7058,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7462,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7462,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-cool-summer": {
+      "path": "/palettes/cool-summer",
+      "320x568": {
+        "height": 9800,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9948,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 9992,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8281,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 6998,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7402,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7402,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-soft-summer": {
+      "path": "/palettes/soft-summer",
+      "320x568": {
+        "height": 9996,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 10068,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10088,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8614,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7090,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7462,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7462,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-soft-autumn": {
+      "path": "/palettes/soft-autumn",
+      "320x568": {
+        "height": 9856,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 10008,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10024,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.49,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8582,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7058,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7430,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7430,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-warm-autumn": {
+      "path": "/palettes/warm-autumn",
+      "320x568": {
+        "height": 9832,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9984,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10024,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.49,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8586,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7030,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7434,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7434,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-deep-autumn": {
+      "path": "/palettes/deep-autumn",
+      "320x568": {
+        "height": 9972,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 10044,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10084,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8646,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7090,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7462,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7462,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-deep-winter": {
+      "path": "/palettes/deep-winter",
+      "320x568": {
+        "height": 9860,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 469,
+          "screens": 0.83,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9956,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 9972,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8558,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7002,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7406,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7406,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-cool-winter": {
+      "path": "/palettes/cool-winter",
+      "320x568": {
+        "height": 9772,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 445,
+          "screens": 0.78,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9920,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 417,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 9972,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8253,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 7002,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7374,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7374,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "palette-clear-winter": {
+      "path": "/palettes/clear-winter",
+      "320x568": {
+        "height": 9712,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 192,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 441,
+          "screens": 0.78,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 9844,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.48,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 9888,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 168,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 389,
+          "screens": 0.46,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 8530,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 654,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 218,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 431,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 6974,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 388,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.59,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 7378,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 7378,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 496,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 225,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=palette]",
+          "top": 454,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "analysis": {
+      "path": "/tools/seasonal-color-analysis",
+      "320x568": {
+        "height": 6188,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 254,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 658,
+          "screens": 1.16,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 5865,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 309,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 602,
+          "screens": 0.74,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 5910,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 324,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 602,
+          "screens": 0.71,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 5812,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 185,
+        "widestTextColumn": 686,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 521,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 4708,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 183,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 572,
+          "screens": 0.74,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 4464,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 243,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 544,
+          "screens": 0.6,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 4464,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 243,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 544,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "quiz-intro": {
+      "path": "/tools/seasonal-color-analysis/quiz",
+      "320x568": {
+        "height": 2589,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 184,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 830,
+          "screens": 1.46,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2405,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 722,
+          "screens": 0.89,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2405,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 722,
+          "screens": 0.86,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 1779,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 612,
+          "screens": 0.6,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 1706,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 643,
+          "screens": 0.84,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1514,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 643,
+          "screens": 0.71,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1514,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=assessment-start]",
+          "top": 643,
+          "screens": 0.6,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "quiz-question": {
+      "path": "/tools/seasonal-color-analysis/quiz?mode=quick",
+      "320x568": {
+        "height": 2816,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 109,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 505,
+          "screens": 0.89,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2732,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 117,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 749,
+          "screens": 0.92,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2700,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 117,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 781,
+          "screens": 0.93,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 1959,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 129,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 837,
+          "screens": 0.82,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 1862,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 844,
+          "screens": 1.1,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1670,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 844,
+          "screens": 0.94,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1670,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 844,
+          "screens": 0.78,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "quiz-comparison": {
+      "path": "/tools/seasonal-color-analysis/quiz?mode=quick",
+      "320x568": {
+        "height": 2534,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 288,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 109,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 505,
+          "screens": 0.89,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2390,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 343,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 117,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 749,
+          "screens": 0.92,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2390,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 358,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 117,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 781,
+          "screens": 0.93,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 1897,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 560,
+        "widestTextColumn": 560,
+        "h1Count": 1,
+        "h1Bottom": 129,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 775,
+          "screens": 0.76,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 1800,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 560,
+        "widestTextColumn": 560,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 782,
+          "screens": 1.02,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1608,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 560,
+        "widestTextColumn": 560,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 782,
+          "screens": 0.87,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1608,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 560,
+        "widestTextColumn": 560,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main button[type=submit]:text-is('Continue')",
+          "top": 782,
+          "screens": 0.72,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "quiz-result": {
+      "path": "/tools/seasonal-color-analysis/quiz?mode=quick",
+      "320x568": {
+        "height": 5185,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 288,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 109,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 200,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 4714,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 343,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 117,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 172,
+          "screens": 0.21,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 4702,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 358,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 117,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 172,
+          "screens": 0.2,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 3644,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 129,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main h2",
+          "top": 184,
+          "screens": 0.18,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 3563,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 191,
+          "screens": 0.25,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 3439,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 191,
+          "screens": 0.21,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 3439,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 136,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 191,
+          "screens": 0.18,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "color-picker": {
+      "path": "/tools/color-picker",
+      "320x568": {
+        "height": 2406,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 347,
+          "screens": 0.61,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2235,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 280,
+          "screens": 0.34,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2179,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 280,
+          "screens": 0.33,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 1905,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 302,
+          "screens": 0.29,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 1816,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 317,
+          "screens": 0.41,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1624,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 317,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1624,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "[data-audit=tool]",
+          "top": 317,
+          "screens": 0.29,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "faq": {
+      "path": "/faq",
+      "320x568": {
+        "height": 7145,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 288,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 364,
+          "screens": 0.64,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 6473,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 343,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 364,
+          "screens": 0.45,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 6305,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 358,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 364,
+          "screens": 0.43,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 5164,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 359,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 5091,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 390,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 4899,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 390,
+          "screens": 0.43,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 4899,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h3, main h2:not(:text-is('Frequently Asked Questions'))",
+          "top": 390,
+          "screens": 0.36,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "blog": {
+      "path": "/blog",
+      "320x568": {
+        "height": 2759,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 238,
+        "widestTextColumn": 256,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 557,
+          "screens": 0.98,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2678,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 293,
+        "widestTextColumn": 311,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 588,
+          "screens": 0.72,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2659,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 308,
+        "widestTextColumn": 326,
+        "h1Count": 1,
+        "h1Bottom": 199,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 596,
+          "screens": 0.71,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 2196,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 300,
+        "widestTextColumn": 640,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 579,
+          "screens": 0.56,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 2099,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 257,
+        "widestTextColumn": 672,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 585,
+          "screens": 0.76,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1891,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 337,
+        "widestTextColumn": 672,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 630,
+          "screens": 0.7,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1891,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 337,
+        "widestTextColumn": 672,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main ul a[href^='/blog/']",
+          "top": 630,
+          "screens": 0.58,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "blog-article": {
+      "path": "/blog/how-seasonal-color-analysis-works",
+      "320x568": {
+        "height": 12084,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 240,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 390,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 197,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 10240,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 295,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 349,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 197,
+          "screens": 0.24,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 10118,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 310,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 349,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 197,
+          "screens": 0.23,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 6946,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 640,
+        "widestTextColumn": 720,
+        "h1Count": 1,
+        "h1Bottom": 305,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 169,
+          "screens": 0.17,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 6731,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 672,
+        "widestTextColumn": 768,
+        "h1Count": 1,
+        "h1Bottom": 328,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 192,
+          "screens": 0.25,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 6548,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 672,
+        "widestTextColumn": 768,
+        "h1Count": 1,
+        "h1Bottom": 328,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 192,
+          "screens": 0.21,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 6548,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 672,
+        "widestTextColumn": 768,
+        "h1Count": 1,
+        "h1Bottom": 328,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main article p, main p",
+          "top": 192,
+          "screens": 0.18,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "tools": {
+      "path": "/tools",
+      "320x568": {
+        "height": 2900,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 288,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 697,
+          "screens": 1.23,
+          "inFirstViewport": false
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2736,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 343,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 613,
+          "screens": 0.76,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2736,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 358,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 613,
+          "screens": 0.73,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 2029,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main h2",
+          "top": 703,
+          "screens": 0.69,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 1868,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 742,
+          "screens": 0.97,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1676,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 742,
+          "screens": 0.82,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1676,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 680,
+        "widestTextColumn": 680,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 742,
+          "screens": 0.69,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "about": {
+      "path": "/about",
+      "320x568": {
+        "height": 6303,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 224,
+        "widestTextColumn": 288,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 332,
+          "screens": 0.58,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 5905,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 279,
+        "widestTextColumn": 343,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 332,
+          "screens": 0.41,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 5821,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 294,
+        "widestTextColumn": 358,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main h2",
+          "top": 332,
+          "screens": 0.39,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 4022,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 197,
+        "widestTextColumn": 336,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main h2",
+          "top": 358,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 3571,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 277,
+        "widestTextColumn": 456,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 389,
+          "screens": 0.51,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 3217,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 357,
+        "widestTextColumn": 576,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 389,
+          "screens": 0.43,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 3255,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": 357,
+        "widestTextColumn": 576,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main h2",
+          "top": 389,
+          "screens": 0.36,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    },
+    "contact": {
+      "path": "/contact",
+      "320x568": {
+        "height": 2356,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 317,
+          "screens": 0.56,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "375x812": {
+        "height": 2300,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 317,
+          "screens": 0.39,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "390x844": {
+        "height": 2300,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 160,
+        "siteHeaderHeight": 69,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 317,
+          "screens": 0.38,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "768x1024": {
+        "height": 1848,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 194,
+        "siteHeaderHeight": 77,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 343,
+          "screens": 0.33,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1024x768": {
+        "height": 1791,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 382,
+          "screens": 0.5,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1440x900": {
+        "height": 1599,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 382,
+          "screens": 0.42,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      },
+      "1920x1080": {
+        "height": 1599,
+        "horizontalOverflow": false,
+        "narrowestTextColumn": null,
+        "widestTextColumn": null,
+        "h1Count": 1,
+        "h1Bottom": 209,
+        "siteHeaderHeight": 84,
+        "key": {
+          "selector": "main form, main input[type=email]",
+          "top": 382,
+          "screens": 0.35,
+          "inFirstViewport": true
+        },
+        "consoleErrors": []
+      }
+    }
+  }
+}

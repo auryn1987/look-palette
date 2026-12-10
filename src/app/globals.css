@@ -59,16 +59,95 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+/* Layout foundations (DESIGN.md, "Breakpoints and containers"): 16/24/32px
+   page padding at mobile/tablet/desktop around at most 1200px of content. */
 .shell {
+  --page-padding: 1rem;
   margin: 0 auto;
-  width: min(100%, 76rem);
-  padding-left: 1rem;
-  padding-right: 1rem;
+  width: 100%;
+  max-width: calc(75rem + 2 * var(--page-padding));
+  padding-left: var(--page-padding);
+  padding-right: var(--page-padding);
 }
 
 .section-space {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+/* In a layer so Tailwind utilities can override them (unlayered rules such
+   as .surface win over every utility). */
+@layer components {
+  /* Running text and single-task flows. */
+  .measure {
+    max-width: 42.5rem;
+  }
+
+  .measure-task {
+    max-width: 35rem;
+  }
+
+  /* The one card level allowed on mobile: 16px padding, 24px from desktop. */
+  .card {
+    border-radius: 1.25rem;
+    padding: 1rem;
+    background: rgba(255, 253, 249, 0.9);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+
+    @media (min-width: 1024px) {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Native selects: Safari ignores min-height on the default control (it
+     drew them 22px tall), so draw our own 44px box and chevron. */
+  .select {
+    appearance: none;
+    min-height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid #78716c;
+    background: white
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23191510' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right 0.9rem center;
+    padding: 0 2.25rem 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  /* Back / Continue in the quiz (DESIGN.md, "Sticky and fixed controls"). A
+     row under the answers; on phones held upright it sticks to the bottom of
+     the screen while the question scrolls. It is sticky within the form, so
+     at the end of the question it rests below the last answer instead of
+     covering it. Not on short landscape screens, where it would take too
+     much of the height. */
+  .quiz-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+
+    @media (max-width: 639px) and (min-height: 440px) {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      /* Full screen width, with the buttons still lined up with the form. */
+      margin-inline: calc(50% - 50vw);
+      padding: 0.75rem calc(50vw - 50%) calc(0.75rem + env(safe-area-inset-bottom));
+      background: rgb(250 246 239 / 0.96);
+      border-top: 1px solid var(--color-line);
+    }
+  }
+}
+
+/* While the quiz bar is sticky, keyboard focus and in-page scrolling stop
+   short of it (and of the sticky site header), so a focused answer is never
+   hidden behind either. */
+@media (max-width: 639px) and (min-height: 440px) {
+  html:has(.quiz-actions) {
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    scroll-padding-top: 5rem;
+  }
 }
 
 .surface {
@@ -146,7 +225,7 @@ summary::-webkit-details-marker {
 .eyebrow {
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -317,9 +396,24 @@ summary::-webkit-details-marker {
   color: var(--color-ink);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .shell {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    --page-padding: 1.5rem;
+  }
+
+  .section-space {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    --page-padding: 2rem;
+  }
+
+  .section-space {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
   }
 }

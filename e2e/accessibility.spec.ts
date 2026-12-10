@@ -69,8 +69,12 @@ test.describe("palette guide headings over photos", () => {
         await page.setViewportSize(viewport);
         await page.goto(`/palettes/${slug}`);
         await page.waitForLoadState("networkidle");
-        const texts = page.locator("header.relative").locator("h1, p");
-        await expect(texts).toHaveCount(3);
+        // The artwork header (DESIGN.md): breadcrumb links, the current
+        // page, the H1 and the subtitle, all on the readable panel.
+        const texts = page
+          .locator("header[data-variant=artwork]")
+          .locator("nav a, nav [aria-current=page], h1, p");
+        await expect(texts).toHaveCount(5);
 
         for (const text of await texts.all()) {
           const color = await text.evaluate((element) => {
@@ -119,25 +123,29 @@ test.describe("palette guide headings over photos", () => {
 });
 
 test.describe("email fields", () => {
-  test("the early-access field has a visible label, autocomplete and an announced result", async ({ page }) => {
-    await page.route("**/api/subscribe", (route) =>
-      route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "Enter a valid email address." }) }),
-    );
-    await page.goto("/");
-    const footer = page.getByRole("contentinfo");
-    const email = footer.getByRole("textbox", { name: "Email address" });
-    await expect(email).toBeVisible();
-    await expect(footer.getByText("Email address", { exact: true })).toBeVisible();
-    await expect(email).toHaveAttribute("autocomplete", "email");
-    await expect(email).toHaveAttribute("type", "email");
+  // The footer form on most pages; on the home page (T14) the footer links to
+  // the in-page form instead, so that one is checked there.
+  for (const [path, where] of [["/palettes", "footer"], ["/", "home page"]] as const) {
+    test(`the early-access field (${where}) has a visible label, autocomplete and an announced result`, async ({ page }) => {
+      await page.route("**/api/subscribe", (route) =>
+        route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "Enter a valid email address." }) }),
+      );
+      await page.goto(path);
+      const form = where === "footer" ? page.getByRole("contentinfo") : page.locator("#shopping-updates");
+      const email = form.getByRole("textbox", { name: "Email address" });
+      await expect(email).toBeVisible();
+      await expect(form.getByText("Email address", { exact: true })).toBeVisible();
+      await expect(email).toHaveAttribute("autocomplete", "email");
+      await expect(email).toHaveAttribute("type", "email");
 
-    await email.fill("someone@example.com");
-    await footer.getByRole("button", { name: "Notify me" }).click();
-    const status = footer.getByRole("status");
-    await expect(status).toHaveText("Enter a valid email address.");
-    await expect(email).toHaveAttribute("aria-invalid", "true");
-    await expect(email).toHaveAccessibleDescription("Enter a valid email address.");
-  });
+      await email.fill("someone@example.com");
+      await form.getByRole("button", { name: "Notify me" }).click();
+      const status = form.getByRole("status");
+      await expect(status).toHaveText("Enter a valid email address.");
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expect(email).toHaveAccessibleDescription("Enter a valid email address.");
+    });
+  }
 
   test("every early-access field on the landing page is labelled", async ({ page }) => {
     await page.goto("/tools/seasonal-color-analysis");

@@ -35,8 +35,8 @@ export function MarketingHero({
         />
         <div className="absolute inset-0 bg-white/28" />
       </div>
-      <div className="shell relative py-5 sm:py-20 lg:py-28">
-        <div className="max-w-4xl rounded-3xl bg-paper/82 p-5 shadow-[0_24px_60px_rgba(51,38,22,0.1)] backdrop-blur-sm sm:rounded-4xl sm:p-8 lg:p-10">
+      <div className="shell relative py-4 sm:py-20 lg:py-28">
+        <div className="max-w-4xl rounded-3xl bg-paper/82 p-4 shadow-[0_24px_60px_rgba(51,38,22,0.1)] backdrop-blur-sm sm:rounded-4xl sm:p-8 lg:p-10">
           {eyebrow ? (
             <p className="eyebrow text-stone-950">{eyebrow}</p>
           ) : null}
@@ -45,7 +45,7 @@ export function MarketingHero({
           >
             {title}
           </h1>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-stone-700 sm:mt-6 sm:text-lg sm:leading-8 lg:text-xl">
+          <p className="mt-3 max-w-3xl text-base leading-7 text-stone-700 sm:mt-6 sm:text-lg sm:leading-8 lg:text-xl">
             {description}
           </p>
           {children}

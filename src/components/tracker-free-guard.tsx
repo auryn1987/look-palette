@@ -40,7 +40,16 @@ function subscribe(onChange: () => void) {
  * Renders the self-assessment only in a document that has never run, or
  * started loading, third-party analytics.
  */
-export function TrackerFreeGuard({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
+export function TrackerFreeGuard({
+  children,
+  fallback,
+  header,
+}: {
+  children: ReactNode;
+  fallback: ReactNode;
+  /** The page header, shown above the notice when the quiz can't start. */
+  header?: ReactNode;
+}) {
   // null on the server: nothing interactive renders until the browser has checked.
   const state = useSyncExternalStore<DocumentState | null>(subscribe, documentState, () => null);
 
@@ -62,19 +71,24 @@ export function TrackerFreeGuard({ children, fallback }: { children: ReactNode; 
   }
   if (state === "blocked") {
     return (
-      <div role="alert" className="surface rounded-4xl p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold text-stone-950">The self-assessment can&apos;t start privately</h2>
-        <p className="mt-3 max-w-3xl leading-7 text-stone-700">
-          Tracking scripts are running in this browser tab, possibly from a browser extension. To keep your answers
-          private, the questions are hidden while they are present.
-        </p>
-        <p className="mt-3 max-w-3xl leading-7 text-stone-700">
-          Try opening the self-assessment in a new tab or a private window, or turn off extensions for this site.
-        </p>
-        <a className="button-primary mt-5 inline-flex" href="/tools/seasonal-color-analysis/quiz" target="_blank" rel="noopener">
-          Open in a new tab
-        </a>
-      </div>
+      <>
+        {header}
+        <div className="shell section-space">
+          <div role="alert" className="card measure">
+            <h2 className="text-2xl font-semibold text-stone-950">The self-assessment can&apos;t start privately</h2>
+            <p className="mt-3 max-w-3xl leading-7 text-stone-700">
+              Tracking scripts are running in this browser tab, possibly from a browser extension. To keep your answers
+              private, the questions are hidden while they are present.
+            </p>
+            <p className="mt-3 max-w-3xl leading-7 text-stone-700">
+              Try opening the self-assessment in a new tab or a private window, or turn off extensions for this site.
+            </p>
+            <a className="button-primary mt-5 inline-flex" href="/tools/seasonal-color-analysis/quiz" target="_blank" rel="noopener">
+              Open in a new tab
+            </a>
+          </div>
+        </div>
+      </>
     );
   }
   return fallback;

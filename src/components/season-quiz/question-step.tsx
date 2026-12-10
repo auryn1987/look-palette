@@ -31,7 +31,7 @@ interface QuestionStepProps {
 
 function SwatchRow({ swatches, size = "md" }: { swatches: readonly Swatch[]; size?: "md" | "lg" }) {
   return (
-    <span className="flex overflow-hidden rounded-2xl border border-black/10" aria-hidden="true">
+    <span className="flex overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
       {swatches.map((swatch, index) => (
         <span
           key={`${swatch.hex}-${index}`}
@@ -65,6 +65,26 @@ function SwatchDescription({ text, visible }: { text: string; visible: boolean }
   );
 }
 
+function RadioMark({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
+        checked ? "border-ink bg-ink" : "border-stone-400 bg-white",
+      )}
+    >
+      {checked ? <span className="h-2 w-2 rounded-full bg-white" /> : null}
+    </span>
+  );
+}
+
+/**
+ * One answer. `row` (most questions): a compact full-width row at least 56px
+ * tall with a small swatch, the label and the radio mark. `card` (Set A / Set
+ * B comparisons): large swatches, because the comparison needs the colour
+ * area (DESIGN.md, "Exceptions"). Swatch colours are shown exactly as given.
+ */
 function OptionCard({
   question,
   option,
@@ -73,7 +93,7 @@ function OptionCard({
   swatches,
   description,
   showDescription,
-  large,
+  variant,
   onAnswer,
 }: {
   question: Question;
@@ -83,10 +103,16 @@ function OptionCard({
   swatches?: readonly Swatch[];
   description?: string;
   showDescription?: boolean;
-  large?: boolean;
+  variant: "row" | "card";
   onAnswer: (optionId: string) => void;
 }) {
   const id = `${question.id}-${option.id}`;
+  const text = (
+    <span className="min-w-0 flex-1">
+      <span className="block font-semibold text-stone-900">{label}</span>
+      {description ? <SwatchDescription text={description} visible={Boolean(showDescription)} /> : null}
+    </span>
+  );
 
   return (
     <label htmlFor={id} className="relative block cursor-pointer">
@@ -97,31 +123,50 @@ function OptionCard({
         value={option.id}
         checked={checked}
         onChange={() => onAnswer(option.id)}
-        className="peer sr-only"
+        // Safari neither scrolls a radio into view nor treats it as
+        // :focus-visible when the arrow keys move focus to it. The form
+        // records keyboard use (data-keyboard), which drives the focus ring
+        // and this scroll (scroll-padding keeps it clear of sticky bars).
+        onFocus={(event) => {
+          if (event.currentTarget.form?.dataset.keyboard !== undefined) {
+            event.currentTarget.scrollIntoView({ block: "nearest" });
+          }
+        }}
+        // Invisible but covering the whole answer, so when keyboard focus
+        // scrolls it into view the whole row is shown, clear of the sticky
+        // Back / Continue bar.
+        className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer appearance-none opacity-0"
       />
       <span
         className={cn(
-          "flex h-full flex-col gap-3 rounded-3xl border-2 bg-white p-4 transition",
+          "flex h-full rounded-xl border-2 transition",
           "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
-          checked ? "border-ink bg-ink-soft" : "border-stone-200 hover:border-stone-400",
+          "group-data-keyboard/form:peer-focus:outline-3 group-data-keyboard/form:peer-focus:outline-offset-2 group-data-keyboard/form:peer-focus:outline-ink",
+          checked ? "border-ink bg-ink-soft" : "border-stone-200 bg-white hover:border-stone-400",
+          variant === "row" ? "min-h-14 items-center gap-3 px-3 py-2" : "flex-col gap-3 p-3 sm:p-4",
         )}
       >
-        {swatches ? <SwatchRow swatches={swatches} size={large ? "lg" : "md"} /> : null}
-        <span className="flex items-start justify-between gap-3">
-          <span>
-            <span className="block text-sm font-semibold text-stone-900 sm:text-base">{label}</span>
-            {description ? <SwatchDescription text={description} visible={Boolean(showDescription)} /> : null}
-          </span>
-          <span
-            aria-hidden="true"
-            className={cn(
-              "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-              checked ? "border-ink bg-ink" : "border-stone-400 bg-white",
-            )}
-          >
-            {checked ? <span className="h-2 w-2 rounded-full bg-white" /> : null}
-          </span>
-        </span>
+        {variant === "row" ? (
+          <>
+            {swatches ? (
+              <span className="flex h-8 w-12 shrink-0 overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
+                {swatches.map((swatch, index) => (
+                  <span key={`${swatch.hex}-${index}`} className="block flex-1" style={{ backgroundColor: swatch.hex }} />
+                ))}
+              </span>
+            ) : null}
+            {text}
+            <RadioMark checked={checked} />
+          </>
+        ) : (
+          <>
+            {swatches ? <SwatchRow swatches={swatches} size="lg" /> : null}
+            <span className="flex items-start justify-between gap-3">
+              {text}
+              <RadioMark checked={checked} />
+            </span>
+          </>
+        )}
       </span>
     </label>
   );
@@ -177,11 +222,20 @@ export function QuestionStep({
   );
 
   return (
-    <form onSubmit={submit} noValidate className="surface rounded-4xl p-5 sm:p-8">
-      <div className="mb-6">
-        <div className="mb-2 flex justify-between text-sm font-medium text-stone-600">
-          <span>{progressLabel}</span>
-        </div>
+    <form
+      onSubmit={submit}
+      noValidate
+      className="group/form measure-task mx-auto"
+      // Keyboard or pointer, for the answers' focus ring and scrolling.
+      onKeyDown={(event) => {
+        event.currentTarget.dataset.keyboard = "";
+      }}
+      onPointerDown={(event) => {
+        delete event.currentTarget.dataset.keyboard;
+      }}
+    >
+      <div className="mb-4">
+        <p className="mb-2 text-sm font-medium text-stone-600">{progressLabel}</p>
         {progress ? (
           <div
             role="progressbar"
@@ -201,12 +255,12 @@ export function QuestionStep({
 
       <fieldset aria-describedby={cn(question.help && helpId, error && errorId) || undefined}>
         <legend className="w-full">
-          <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-semibold text-stone-950 outline-none sm:text-3xl">
+          <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-semibold text-stone-950 outline-none">
             {question.text}
           </h2>
         </legend>
         {question.help ? (
-          <p id={helpId} className="mt-3 max-w-3xl leading-7 text-stone-600">
+          <p id={helpId} className="mt-2 leading-7 text-stone-600">
             {question.help}
           </p>
         ) : null}
@@ -216,7 +270,7 @@ export function QuestionStep({
             type="button"
             aria-pressed={describeColors}
             onClick={() => onDescribeColorsChange(!describeColors)}
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
           >
             <span aria-hidden="true">{describeColors ? "✓" : "+"}</span>
             Describe colors in words
@@ -224,7 +278,7 @@ export function QuestionStep({
         ) : null}
 
         {questionSwatches[question.id] ? (
-          <div className="mt-5 max-w-md">
+          <div className="mt-4">
             <SwatchRow swatches={questionSwatches[question.id]} size="lg" />
             <p className={describeColors ? "mt-2 text-sm leading-6 text-stone-700" : "sr-only"}>
               Example colors: {swatchText(questionSwatches[question.id])}
@@ -232,7 +286,8 @@ export function QuestionStep({
           </div>
         ) : null}
 
-        <div className={cn("mt-6 grid gap-3", comparison ? "sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-3")}>
+        {/* Set A and Set B stay side by side, even on a phone, so they can be compared. */}
+        <div className={cn("mt-4 grid", comparison ? "grid-cols-2 gap-3" : "gap-2 sm:grid-cols-2")}>
           {primaryOptions.map(({ option, label, description }) => (
             <OptionCard
               key={option.id}
@@ -243,12 +298,12 @@ export function QuestionStep({
               description={description}
               showDescription={describeColors}
               swatches={swatchesFor[option.id]}
-              large={Boolean(comparison)}
+              variant={comparison ? "card" : "row"}
               onAnswer={onAnswer}
             />
           ))}
         </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {secondaryOptions.map((option) => (
             <OptionCard
               key={option.id}
@@ -256,30 +311,32 @@ export function QuestionStep({
               option={option}
               checked={answer === option.id}
               label={option.label}
+              variant="row"
               onAnswer={onAnswer}
             />
           ))}
         </div>
         {comparison ? (
-          <p className="mt-4 text-sm text-stone-500">Colors on screens are approximate; fabric in daylight is more reliable.</p>
+          <p className="mt-3 text-sm text-stone-600">Colors on screens are approximate; fabric in daylight is more reliable.</p>
         ) : null}
       </fieldset>
 
       {error ? (
-        <p id={errorId} role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p id={errorId} role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           Choose an answer to continue. If you&apos;re unsure, choose &ldquo;Not sure&rdquo;.
         </p>
       ) : null}
 
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+      {/* Sticky at the bottom of the screen on phones (globals.css). */}
+      <div className="quiz-actions">
         <button
           type="button"
           onClick={onBack}
-          className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800 transition hover:border-stone-500"
+          className="min-h-12 rounded-full border border-stone-300 bg-white px-5 font-semibold text-stone-800 transition hover:border-stone-500 sm:px-6"
         >
           Back
         </button>
-        <button type="submit" className="button-primary">
+        <button type="submit" className="button-primary min-h-12 flex-1 sm:ml-auto sm:flex-none sm:px-8">
           {continueLabel}
         </button>
       </div>

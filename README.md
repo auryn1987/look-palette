@@ -1,5 +1,14 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Project documentation
+
+- [`DESIGN.md`](DESIGN.md): canonical layout and visual design guide. Read it
+  before changing any page or component.
+- [`docs/TESTING.md`](docs/TESTING.md): tests, hydration readiness and the
+  layout audit.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) and
+  [`docs/CLOUDFLARE.md`](docs/CLOUDFLARE.md): environments and deployment.
+
 ## Getting Started
 
 First, run the development server:
