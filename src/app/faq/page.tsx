@@ -308,11 +308,12 @@ export default function FaqPage() {
           <p>Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment.</p>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "FAQ" }]}
+        layout="editorial"
       />
       {/* Questions are separated by rules, not boxed: no cards inside a card,
           and the full width for the text on a phone. */}
-      <div className="shell section-space">
-        <div className="measure divide-y divide-line border-y border-line">
+      <div className="shell pt-6 pb-10 sm:pb-12 lg:pt-8 lg:pb-16">
+        <div className="editorial divide-y divide-line border-y border-line">
           {faqs.map((item, index) => (
             <section key={item.question} aria-labelledby={`faq-${index}`} className="py-6 sm:py-8">
               <h2 id={`faq-${index}`} className="text-xl font-semibold text-stone-950 sm:text-2xl">

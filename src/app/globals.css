@@ -87,6 +87,13 @@ summary::-webkit-details-marker {
     max-width: 35rem;
   }
 
+  /* Centred editorial column for text-focused pages (FAQ, contact, legal,
+     blog articles): 720px wide, text left-aligned. Header and body share it. */
+  .editorial {
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+
   /* The one card level allowed on mobile: 16px padding, 24px from desktop. */
   .card {
     border-radius: 1.25rem;

@@ -19,9 +19,10 @@ export default function ContactPage() {
           </p>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Contact" }]}
+        layout="editorial"
       />
-      <div className="shell section-space">
-        <div className="card measure">
+      <div className="shell pt-6 pb-10 sm:pb-12 lg:pt-8 lg:pb-16">
+        <div className="card editorial">
           <ContactForm />
         </div>
       </div>

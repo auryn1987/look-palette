@@ -83,15 +83,19 @@ export default async function ArticlePage({ params }: Params) {
           ]),
         }}
       />
-      <Breadcrumbs
-        items={[
-          { name: "Home", href: "/" },
-          { name: "Blog", href: "/blog" },
-          { name: article.title },
-        ]}
-      />
+      {/* Breadcrumbs, article and next steps share the centred editorial
+          column (DESIGN.md, "Page layouts"); related articles use the width. */}
+      <div className="editorial">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            { name: "Blog", href: "/blog" },
+            { name: article.title },
+          ]}
+        />
+      </div>
 
-      <article aria-labelledby="article-title">
+      <article aria-labelledby="article-title" className="editorial">
         {article.status === "draft" ? (
           <p
             role="note"
@@ -151,7 +155,7 @@ export default async function ArticlePage({ params }: Params) {
 
       <aside
         aria-labelledby="article-next-steps"
-        className="mt-14 max-w-4xl rounded-4xl bg-ink px-6 py-10 text-white sm:px-10"
+        className="editorial mt-14 rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10"
       >
         <h2 id="article-next-steps" className="text-3xl font-semibold">
           Explore your palette
