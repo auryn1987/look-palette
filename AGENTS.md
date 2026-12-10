@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Look Palette
+
+- UI work follows `DESIGN.md` (canonical layout and visual design guide). Check changed pages with `scripts/layout-audit.mjs` as described there and in `docs/TESTING.md`.
