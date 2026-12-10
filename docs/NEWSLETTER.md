@@ -556,6 +556,44 @@ contacts only).
 | 14 | Isolation | Sign up a non-approved address on staging; inspect other Brevo lists | 403 and nothing written; no change to any non-`LP TEST` list |
 | 15 | Clean-up | Delete the T1–T3 contacts in Brevo, the staging webhook and the test API key; delete the dev Convex test records | The account is back to no contacts; no staging credentials left |
 
+### Results of the staging test (2026-12-10)
+
+Run on the staging Worker (PR #24 `c03b935`, Convex fix `43bd660` on dev)
+with the shared Brevo account, list `LP TEST newsletter` (id 4), DOI
+template id 1 and three approved addresses `hey+lp-test-1/2/3@lookpalette.com`.
+Production Worker and production Convex were not touched.
+
+| # | Result |
+|---|---|
+| Allow-list | Pass. Four unlisted look-alikes (other domain, `hey@`, `+lp-test-4`, suffix trick) got 403; nothing written |
+| 1 | Pass. `pending` with a nonce; **Brevo had no contact at all before the click**, so the nonce isn't stored early |
+| 2 | Pass. Contact created and added to the list by API before the click: still `pending` |
+| 3 | Pass. A wrong `LP_DOI_NONCE` on an active contact: still `pending` |
+| 4 | Pass. Real clicks (Firefox on `/newsletter/confirmed`, then Brevo's webhook) → `subscribed`, evidence `doi-nonce`; Brevo got `LP_CONSENT`, a 43-char `LP_PREF_TOKEN`, `SEASON` |
+| 5 | Pass. Duplicate signup of a confirmed address: same 202, no request, season kept. A pending episode: 3 requests in 24 h, the 4th ignored; 6th signup from one client in 15 min → 429 |
+| 6 | Pass. 13/13 season changes via the preferences API reached Convex and Brevo. With an invalid key: recorded with `providerSeasonPending`, synced by reconcile once the key was restored |
+| 7 | Pass for logs: 121 requests, 6 console lines, no address, token, nonce or key in any log line or URL. Click tracking: see below |
+| 8 | Pass. No-send `POST /smtp/template/preview` per contact: 13/13 editions exact; empty or invalid `SEASON` → `unknown` (`{% else %}`). The preview needs an existing contact |
+| 9 | Pass. Preferences-page unsubscribe pushed the block; a manual unblock in Brevo was re-blocked within 8 s by the `contactUpdated` webhook alone; a Brevo-side block became `unsubscribed` by webhook alone. A re-signup stays `pending` and blocked until a new click |
+| 10 | **Brevo's DOI click lifts an earlier blocklist** (and Brevo sends DOI emails to blocklisted contacts). Look Palette re-subscribed only on the new nonce and issued a new token |
+| 11 | **Failed, fixed, re-tested.** Hard bounce/spam (simulated) → `suppressed`; re-signup sends nothing. But a manual unblock left the contact active and emailable: suppressed records were ignored by reconcile and the sweep. Fixed in `43bd660`; re-run: blocked again, still `suppressed` |
+| 12 | Pass. No token, wrong token, basic auth → 401; forged unsubscribe for an active contact changes nothing; non-test address ignored |
+| 13 | Pass. Broken template id: failure recorded, 202 unchanged; a reconcile within 2 min sent nothing; retry later delivered exactly one email. The `*/15` trigger ran (01:15 UTC) and attempted the retries. The successful retries happened via manual reconcile runs (same route), not the trigger |
+| 14 | Pass. Account: 3 test contacts + the pre-existing contact in "Your first list" (unchanged); 0 campaigns |
+| 15 | Partly. All staging secrets removed (only `CONVEX_PREVIEW_URL` remains); routes 401/503. **The webhook could not be deleted by API** (`permission_denied` for this key): delete it in the dashboard. Test contacts kept (all blocklisted); dev Convex records kept for review |
+
+**Delivery versus inbox placement.** Ordinary external test emails to all
+four `hey…@lookpalette.com` addresses were delivered **to spam** (owner,
+before the test). Brevo's DOI emails were all delivered; the owner saw the
+two later test-address-2 emails **in the inbox**. Placement of the first
+three Brevo emails wasn't recorded. Delivery is verified; reliable inbox
+placement is not.
+
+**Click tracking.** The owner reported landing on `/newsletter/confirmed`.
+The raw `href` of the DOI button (Brevo link or tracking redirect) was not
+recorded, so whether Brevo click-tracks DOI and preference links is still
+open (§7 gate 3).
+
 ### Pre-test confirmations (owner's conditions, 2026-12-10)
 
 | Condition | How it holds | Evidence |
