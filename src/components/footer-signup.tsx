@@ -21,6 +21,10 @@ export function FooterSignup() {
       <p className="self-center">
         <a
           className="inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4 transition hover:text-white/80"
+          // The target section has tabIndex={-1}, so following the link
+          // focuses it (HTML's fragment navigation) and the next Tab goes into
+          // the form. Without that, focus stayed on this link and Tab went on
+          // through the footer.
           href={anchor}
         >
           Notify me when shopping launches

@@ -1,4 +1,4 @@
-import { expect, test } from "./test";
+import { expect, tabKey, test } from "./test";
 
 // DESIGN.md, "Email signup": one shopping-updates form per page. Pages with
 // their own form link to it from the footer instead of repeating it.
@@ -34,7 +34,26 @@ test.describe("shopping-updates signup", () => {
       await expect(page.locator(anchor).getByRole("textbox", { name: "Email address" })).toBeInViewport();
 
       // Tab from the target goes into the form.
+      await expect(page.locator(anchor)).toBeFocused();
       await page.keyboard.press("Tab");
+      await expect(page.locator(anchor).getByRole("textbox", { name: "Email address" })).toBeFocused();
+    });
+
+    test(`${path}: the footer link works from the keyboard`, async ({ page, browserName }) => {
+      await page.goto(path);
+      const reject = page.getByRole("button", { name: "Reject all" });
+      if (await reject.isVisible()) {
+        await reject.click();
+        // The banner returns focus to <main> once it closes; let that happen
+        // before focusing the link, or it takes focus away mid-test.
+        await expect(page.locator("main")).toBeFocused();
+      }
+      const link = page.getByRole("contentinfo").getByRole("link", { name: "Notify me when shopping launches" });
+      await link.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(new RegExp(`${anchor}$`));
+      await expect(page.locator(anchor)).toBeFocused();
+      await page.keyboard.press(tabKey(browserName));
       await expect(page.locator(anchor).getByRole("textbox", { name: "Email address" })).toBeFocused();
     });
 

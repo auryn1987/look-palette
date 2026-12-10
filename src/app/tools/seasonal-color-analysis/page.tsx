@@ -146,7 +146,9 @@ export default function SeasonalColorAnalysisPage() {
 
       <section
         id="early-access"
-        className="shell scroll-mt-24 pb-10 sm:pb-12 lg:pb-16"
+        // Focus target for the footer's link to this form (FooterSignup).
+        tabIndex={-1}
+        className="shell scroll-mt-24 pb-10 outline-none sm:pb-12 lg:pb-16"
         aria-labelledby="early-access-heading"
       >
         <div className="overflow-hidden rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10">
