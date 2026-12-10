@@ -23,7 +23,7 @@ export function FooterSignup() {
           className="inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4 transition hover:text-white/80"
           href={anchor}
         >
-          Sign up with the form on this page
+          Notify me when shopping launches
         </a>
       </p>
     );

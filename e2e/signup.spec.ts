@@ -20,7 +20,7 @@ test.describe("shopping-updates signup", () => {
       await expect(footer.locator("input")).toHaveCount(0);
       await expect(footer).toContainText("Shopping updates");
 
-      const link = footer.getByRole("link", { name: "Sign up with the form on this page" });
+      const link = footer.getByRole("link", { name: "Notify me when shopping launches" });
       await expect(link).toHaveAttribute("href", anchor);
       await link.click();
       await expect(page).toHaveURL(new RegExp(`${anchor}$`));
@@ -58,7 +58,7 @@ test.describe("shopping-updates signup", () => {
       await page.goto(path);
       const footer = page.getByRole("contentinfo");
       await expect(footer.getByRole("textbox", { name: "Email address" })).toBeVisible();
-      await expect(footer.getByRole("link", { name: "Sign up with the form on this page" })).toHaveCount(0);
+      await expect(footer.getByRole("link", { name: "Notify me when shopping launches" })).toHaveCount(0);
     });
   }
 });
