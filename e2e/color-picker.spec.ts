@@ -109,7 +109,7 @@ test.describe("image color picker", () => {
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
 
     await expect(page.locator("[aria-live='polite']")).toHaveText(
-      "Upload an image, then click it or use the keyboard to sample colors.",
+      "Upload an image, then select a point on it or use the keyboard to sample colors.",
     );
   });
 
@@ -150,6 +150,82 @@ test.describe("image color picker", () => {
     await page.getByRole("button", { name: "Add main colors" }).click();
     await expect(page.getByRole("button", { name: /^Copy #/ })).toHaveText(["Copy #0000FF", "Copy #FF0000"]);
     await expect(page.locator("p[aria-live='polite']").first()).toHaveText("Added 1 main color: #FF0000 (medium, vivid red).");
+  });
+
+  // T14.1 (staging QA): feedback and focus for copy, remove and reset.
+  test("copy reports success, and a blocked clipboard offers the value to copy by hand", async ({ page }) => {
+    const { sample } = await uploadAndSample(page);
+    await sample(0.25);
+    await sample(0.75);
+    const status = page.locator("p[aria-live='polite']").first();
+
+    await page.getByRole("button", { name: "Copy #FF0000" }).click();
+    await expect(status).toHaveText("Copied #FF0000.");
+
+    // Now block the clipboard, as some browsers and settings do.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) },
+      });
+    });
+    await page.getByRole("button", { name: "Copy #0000FF" }).click();
+    await expect(status).toHaveText("Your browser blocked copying. Select the color value below to copy it.");
+    const field = page.getByRole("textbox", { name: "Color value to copy" });
+    await expect(field).toHaveValue("#0000FF");
+    await expect(field).toBeFocused();
+
+    await page.getByRole("button", { name: "Copy full palette" }).click();
+    await expect(status).toHaveText(
+      "Your browser blocked copying. The palette is selected in the text box below; copy it from there.",
+    );
+    const text = page.getByRole("textbox", { name: "Picked colors as text" });
+    await expect(text).toBeFocused();
+    expect(await text.evaluate((node: HTMLTextAreaElement) => node.value.slice(node.selectionStart, node.selectionEnd))).toBe(
+      "#FF0000,\n#0000FF",
+    );
+  });
+
+  test("removing a color announces it and keeps focus in the palette", async ({ page }) => {
+    const { sample } = await uploadAndSample(page);
+    await sample(0.25);
+    await sample(0.75);
+    const status = page.locator("p[aria-live='polite']").first();
+
+    await page.getByRole("button", { name: "Remove #FF0000" }).click();
+    await expect(status).toHaveText("Removed #FF0000. 1 color left.");
+    await expect(page.getByRole("button", { name: "Copy #0000FF" })).toBeFocused();
+
+    await page.getByRole("button", { name: "Remove #0000FF" }).click();
+    await expect(status).toHaveText("Removed #0000FF. No colors left.");
+    await expect(page.getByRole("application", { name: "Image color sampler" })).toBeFocused();
+  });
+
+  test("Reset is unavailable with nothing to clear, then clears, announces and focuses Upload", async ({ page }) => {
+    const resetButton = page.getByRole("button", { name: "Reset" });
+    await expect(resetButton).toHaveAttribute("aria-disabled", "true");
+
+    const { sample } = await uploadAndSample(page);
+    await sample(0.25);
+    await expect(resetButton).toHaveAttribute("aria-disabled", "false");
+    await resetButton.click();
+    await expect(page.locator("p[aria-live='polite']").first()).toHaveText(
+      "Image and picked colors cleared. Upload an image to start again.",
+    );
+    await expect(page.getByLabel("Upload image")).toBeFocused();
+    await expect(page.getByText("Your sampled palette will appear here.")).toBeVisible();
+  });
+
+  test("Upload, Format and Reset sit together in one toolbar on desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const boxes = await page.getByRole("group", { name: "Picker controls" }).evaluate((group) =>
+      [...group.children].map((child) => child.getBoundingClientRect()),
+    );
+    // One row, with no wide gap before Reset.
+    expect(new Set(boxes.map((box) => Math.round(box.top + box.height / 2))).size).toBe(1);
+    for (let index = 1; index < boxes.length; index++) {
+      expect(boxes[index].left - boxes[index - 1].right).toBeLessThanOrEqual(24);
+    }
   });
 
   test("works at phone width", async ({ page }) => {

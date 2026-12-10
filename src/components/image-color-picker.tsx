@@ -100,7 +100,7 @@ function convertColor(r: number, g: number, b: number, format: ColorFormat) {
 }
 
 const MAX_COLORS = 16;
-const START_HELP = "Upload an image, then click it or use the keyboard to sample colors.";
+const START_HELP = "Upload an image, then select a point on it or use the keyboard to sample colors.";
 
 /** Crosshair position as fractions of the image width and height. */
 type Point = { x: number; y: number };
@@ -146,6 +146,12 @@ function formatHex(hex: string, format: ColorFormat) {
 
 export function ImageColorPicker() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const swatchListRef = useRef<HTMLUListElement | null>(null);
+  const paletteTextRef = useRef<HTMLTextAreaElement | null>(null);
+  // Shown when the browser blocks copying a single colour: a field to copy by hand.
+  const [manualCopy, setManualCopy] = useState<string | null>(null);
+  const manualCopyId = useId();
   const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [imageSource, setImageSource] = useState<string | null>(null);
   // Swatches are stored as hex and only formatted for display, so switching
@@ -296,7 +302,7 @@ export function ImageColorPicker() {
     setHexColors([]);
     setCopied(null);
     setReady(false);
-    setHelpText("Click the image, or move the crosshair with the arrow keys and press Enter, to add colors.");
+    setHelpText("Select a point on the image, or move the crosshair with the arrow keys and press Enter, to add colors.");
 
     const image = new window.Image();
     image.onload = () => redrawDisplay(image);
@@ -322,33 +328,77 @@ export function ImageColorPicker() {
     sampleAt(target);
   }
 
+  // Copy feedback follows the palette guides (PaletteActions): a status
+  // message on success, and a field to copy from by hand when the browser
+  // blocks the clipboard.
   async function copyColor(color: string, index: number) {
-    await navigator.clipboard.writeText(color);
-    setCopied(index);
-    window.setTimeout(() => setCopied(null), 1200);
+    try {
+      await navigator.clipboard.writeText(color);
+      setManualCopy(null);
+      setCopied(index);
+      setHelpText(`Copied ${color}.`);
+      window.setTimeout(() => setCopied(null), 1200);
+    } catch {
+      setManualCopy(color);
+      setHelpText("Your browser blocked copying. Select the color value below to copy it.");
+    }
   }
 
   async function copyPalette() {
-    await navigator.clipboard.writeText(colors.join(",\n"));
-    setHelpText("Palette copied to your clipboard.");
+    try {
+      await navigator.clipboard.writeText(colors.join(",\n"));
+      setManualCopy(null);
+      setHelpText("Palette copied to your clipboard.");
+    } catch {
+      setManualCopy(null);
+      setHelpText("Your browser blocked copying. The palette is selected in the text box below; copy it from there.");
+      paletteTextRef.current?.focus();
+      paletteTextRef.current?.select();
+    }
   }
 
   function removeColor(index: number) {
+    const removed = colors[index];
+    const remaining = hexColors.length - 1;
     setHexColors((current) => current.filter((_, currentIndex) => currentIndex !== index));
+    setManualCopy(null);
+    setHelpText(
+      remaining > 0
+        ? `Removed ${removed}. ${remaining} ${remaining === 1 ? "color" : "colors"} left.`
+        : `Removed ${removed}. No colors left.`,
+    );
+    // Keep focus in the palette: the next swatch (or the previous one if the
+    // last was removed); with none left, the image sampler or Upload.
+    window.requestAnimationFrame(() => {
+      const buttons = swatchListRef.current?.querySelectorAll<HTMLButtonElement>("[data-copy-color]");
+      const next = buttons?.[Math.min(index, buttons.length - 1)];
+      if (next) {
+        next.focus();
+        return;
+      }
+      const sampler = document.querySelector<HTMLElement>("[role=application]");
+      (sampler ?? fileInputRef.current)?.focus();
+    });
   }
 
+  const canReset = imageSource !== null || hexColors.length > 0;
+
   function reset() {
+    if (!canReset) return;
     setImageSource(null);
     setHexColors([]);
     setCopied(null);
+    setManualCopy(null);
     setReady(false);
     setPointColor(null);
-    setHelpText(START_HELP);
+    setHelpText("Image and picked colors cleared. Upload an image to start again.");
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (canvas && context) {
       context.clearRect(0, 0, canvas.width, canvas.height);
     }
+    // Focus moves to Upload, the next useful control, not the page body.
+    fileInputRef.current?.focus();
   }
 
   const outlineButton =
@@ -360,11 +410,11 @@ export function ImageColorPicker() {
           Upload is the primary action, format a compact secondary control,
           reset a text button. */}
       <section aria-label="Image color picker" data-audit="tool">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3" role="group" aria-label="Picker controls">
           <label className="button-primary cursor-pointer whitespace-nowrap focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
             Upload image
             {/* sr-only rather than hidden so keyboard users can reach it. */}
-            <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
           </label>
           <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-700">
             Format
@@ -380,10 +430,14 @@ export function ImageColorPicker() {
               <option value="hsb">HSB</option>
             </select>
           </label>
+          {/* Grouped with Upload and Format. aria-disabled rather than
+              disabled, so it stays in the tab order and is announced as
+              unavailable while there is nothing to clear. */}
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-stone-700 underline underline-offset-4 hover:text-ink sm:ml-auto"
+            aria-disabled={!canReset}
+            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-stone-700 underline underline-offset-4 hover:text-ink aria-disabled:cursor-not-allowed aria-disabled:text-stone-500 aria-disabled:no-underline"
           >
             Reset
           </button>
@@ -473,7 +527,22 @@ export function ImageColorPicker() {
 
         {colors.length ? (
           <>
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {manualCopy ? (
+              <div className="mt-4 max-w-sm">
+                <label htmlFor={manualCopyId} className="text-sm font-semibold text-stone-800">
+                  Color value to copy
+                </label>
+                <input
+                  id={manualCopyId}
+                  readOnly
+                  value={manualCopy}
+                  autoFocus
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-base text-stone-900"
+                />
+              </div>
+            ) : null}
+            <ul ref={swatchListRef} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {colors.map((color, index) => (
                 <li key={`${color}-${index}`} className="rounded-xl border border-stone-200 bg-white p-3">
                   {/* Painted with the exact sampled value. */}
@@ -483,6 +552,7 @@ export function ImageColorPicker() {
                   />
                   <button
                     type="button"
+                    data-copy-color
                     onClick={() => copyColor(color, index)}
                     className="mt-2 flex min-h-11 w-full items-center break-all text-left text-sm font-semibold text-stone-900"
                   >
@@ -508,6 +578,7 @@ export function ImageColorPicker() {
             </ul>
 
             <textarea
+              ref={paletteTextRef}
               readOnly
               aria-label="Picked colors as text"
               value={colors.join(",\n")}
