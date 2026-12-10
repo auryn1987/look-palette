@@ -7,6 +7,7 @@ import { distinguishingCharacteristic, relatedSeasons } from "@/lib/seasons/comp
 import { canonical, quick } from "../tests/assessment/fixtures";
 import { answerUntilResult, resultHeading } from "./quiz";
 import { expect, paletteSlugs, test } from "./test";
+import { allowClipboard } from "./clipboard";
 
 const quiz = "/tools/seasonal-color-analysis/quiz";
 const bannerHeading = "Suggested by your self-assessment";
@@ -214,8 +215,8 @@ test.describe("close-season comparison", () => {
 });
 
 test.describe("season-only sharing", () => {
-  test("copy link puts only the plain guide URL on the clipboard", async ({ page, context, baseURL }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("copy link puts only the plain guide URL on the clipboard", async ({ page, context, baseURL, browserName }) => {
+    await allowClipboard(context, browserName);
     await stubShare(page, "absent");
     await page.goto(`${quiz}?mode=quick`);
     await answerUntilResult(page, softSummer);
@@ -260,8 +261,8 @@ test.describe("season-only sharing", () => {
     await expect(page.getByRole("status").filter({ hasText: /copied|blocked/ })).toHaveCount(0);
   });
 
-  test("the guide share link drops the assessment marker", async ({ page, context, baseURL }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("the guide share link drops the assessment marker", async ({ page, context, baseURL, browserName }) => {
+    await allowClipboard(context, browserName);
     await stubShare(page, "absent");
     await page.goto("/palettes/warm-autumn?from=assessment");
     await page.getByRole("button", { name: "Copy link to the Warm Autumn palette" }).click();
@@ -322,8 +323,8 @@ test.describe("palette download", () => {
 });
 
 test.describe("privacy", () => {
-  test("results, comparison, sharing and download send nothing anywhere", async ({ page, context, guard }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("results, comparison, sharing and download send nothing anywhere", async ({ page, context, guard, browserName }) => {
+    await allowClipboard(context, browserName);
     const requests: { method: string; url: string; body: string | null }[] = [];
     page.on("request", (request) => requests.push({ method: request.method(), url: request.url(), body: request.postData() }));
 

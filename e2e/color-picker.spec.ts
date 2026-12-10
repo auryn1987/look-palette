@@ -1,13 +1,14 @@
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "./test";
+import { allowClipboard } from "./clipboard";
+import { expect, tabKey, test } from "./test";
 
 // 200 x 100 PNG: left half #FF0000, right half #0000FF.
 const fixture = path.join(import.meta.dirname, "fixtures", "red-blue.png");
 
 test.describe("image color picker", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test.beforeEach(async ({ page, context, browserName }) => {
+    await allowClipboard(context, browserName);
     await page.goto("/tools/color-picker");
   });
 
@@ -96,13 +97,15 @@ test.describe("image color picker", () => {
 
   test("controls are reachable and named for keyboard and screen-reader users", async ({
     page,
+    browserName,
   }) => {
+    const tab = tabKey(browserName);
     const upload = page.getByLabel("Upload image");
     await upload.focus();
     await expect(upload).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(page.getByRole("combobox", { name: "Color format" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
 
     await expect(page.locator("[aria-live='polite']")).toHaveText(

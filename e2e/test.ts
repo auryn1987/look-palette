@@ -36,6 +36,9 @@ const writeRoutes = [
 
 type Guard = { externalRequests: string[] };
 
+/** WebKit's report of a same-origin RSC prefetch it cancelled on navigation. */
+const webkitCancelledPrefetch = /^Fetch API cannot load (https?:\/\/[^\s?]+)\?_rsc=[\w-]+ due to access control checks\.$/;
+
 /**
  * Every test runs behind a guard that:
  * - blocks any request leaving the site under test, so tests never depend on
@@ -54,7 +57,7 @@ export const test = base.extend<{ guard: Guard; hydrationBarrier: boolean }>({
     await provide(page);
   },
   guard: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL, browserName }, use, testInfo) => {
       const origin = new URL(baseURL!).origin;
       const guard: Guard = { externalRequests: [] };
       const blockedWrites: string[] = [];
@@ -75,7 +78,32 @@ export const test = base.extend<{ guard: Guard; hydrationBarrier: boolean }>({
 
         return route.continue();
       });
-      page.on("pageerror", (error) => pageErrors.push(error.message));
+      // WebKit reports each Next.js link prefetch (`?_rsc=`) it cancels
+      // because the page is navigating away as "Fetch API cannot load …
+      // due to access control checks". The page's own error handlers never
+      // see it and nothing is shown to visitors (investigated in T14 Phase 4,
+      // docs/TESTING.md). Only that exact report, on WebKit, within a second
+      // of the page starting a new navigation, is set aside; it is recorded
+      // as an annotation, never silently dropped. Every other error fails.
+      let navigationStartedAt = -Infinity;
+      page.on("request", (request) => {
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigationStartedAt = Date.now();
+      });
+      page.on("pageerror", (error) => {
+        // WebKit's error is split at "http:" into name and message, so the
+        // full text is the first line of the stack.
+        const cancelled = webkitCancelledPrefetch.exec((error.stack ?? error.message).split("\n")[0]);
+        if (
+          browserName === "webkit" &&
+          cancelled &&
+          new URL(cancelled[1]).origin === origin &&
+          Date.now() - navigationStartedAt < 1000
+        ) {
+          testInfo.annotations.push({ type: "webkit-cancelled-prefetch", description: error.message });
+          return;
+        }
+        pageErrors.push(error.message);
+      });
 
       await use(guard);
 
@@ -85,5 +113,13 @@ export const test = base.extend<{ guard: Guard; hydrationBarrier: boolean }>({
     { auto: true },
   ],
 });
+
+/**
+ * The key that moves keyboard focus to the next control. Safari's Tab only
+ * reaches form fields unless "Press Tab to highlight each item" is on;
+ * Option+Tab reaches buttons and links too, as Safari keyboard users press
+ * it. Playwright's WebKit follows that default (docs/TESTING.md).
+ */
+export const tabKey = (browserName: string) => (browserName === "webkit" ? "Alt+Tab" : "Tab");
 
 export { expect };

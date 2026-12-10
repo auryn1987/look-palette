@@ -3,7 +3,7 @@ import { NOT_SURE, assess, quickQuestionIds } from "@/lib/assessment";
 import { seasons } from "@/lib/seasons";
 import { canonical, comprehensive, quick } from "../tests/assessment/fixtures";
 import { answerUntilResult, choose, resultHeading } from "./quiz";
-import { expect, paletteSlugs, test } from "./test";
+import { expect, paletteSlugs, tabKey, test } from "./test";
 
 const landing = "/tools/seasonal-color-analysis";
 const quiz = "/tools/seasonal-color-analysis/quiz";
@@ -191,7 +191,8 @@ test.describe("leaving and choosing a season", () => {
 });
 
 test.describe("keyboard and screen readers", () => {
-  test("the quick assessment can be completed with the keyboard alone", async ({ page }) => {
+  test("the quick assessment can be completed with the keyboard alone", async ({ page, browserName }) => {
+    const tab = tabKey(browserName);
     await page.goto(`${quiz}?mode=quick`);
     // Until the quiz has rendered, the first <h2> on the page is a footer heading.
     await expect(page.getByText("Question 1 of 7")).toBeVisible();
@@ -202,14 +203,14 @@ test.describe("keyboard and screen readers", () => {
       await expect(heading).toBeFocused();
       // Questions with swatches offer "Describe colors in words" before the options.
       if (await page.getByRole("button", { name: "Describe colors in words" }).count()) {
-        await page.keyboard.press("Tab");
+        await page.keyboard.press(tab);
         await expect(page.getByRole("button", { name: "Describe colors in words" })).toBeFocused();
       }
-      await page.keyboard.press("Tab"); // into the radio group
+      await page.keyboard.press(tab); // into the radio group
       await page.keyboard.press("ArrowDown"); // select an option
       await expect(page.locator("form[novalidate] input[type=radio]:checked")).toHaveCount(1);
-      await page.keyboard.press("Tab"); // Back
-      await page.keyboard.press("Tab"); // Continue
+      await page.keyboard.press(tab); // Back
+      await page.keyboard.press(tab); // Continue
       await expect(page.getByRole("button", { name: "Continue" })).toBeFocused();
       await page.keyboard.press("Enter");
     }

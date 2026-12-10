@@ -1,5 +1,6 @@
 import path from "node:path";
 import { waitForHydration } from "./hydration";
+import { allowClipboard } from "./clipboard";
 import { expect, test } from "./test";
 
 const fixture = path.join(import.meta.dirname, "fixtures", "red-blue.png");
@@ -75,8 +76,8 @@ test.describe("early interaction, without the hydration barrier", () => {
     await uploadWorks(page);
   });
 
-  test("palette guide copy link works immediately", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("palette guide copy link works immediately", async ({ page, context, browserName }) => {
+    await allowClipboard(context, browserName);
     await page.goto("/palettes/soft-autumn");
     await page.getByRole("button", { name: "Copy link to the Soft Autumn palette" }).click();
     await expect(page.getByText("Link copied.")).toBeVisible();
