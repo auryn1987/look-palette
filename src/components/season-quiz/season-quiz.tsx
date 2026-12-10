@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import {
   assess,
+  comparisons,
   comprehensiveQuestionIds,
   getQuestion,
   nextFollowUp,
@@ -92,7 +93,11 @@ export function SeasonQuiz({
     }
   }, [saving, state]);
 
-  // Move focus to the new heading whenever the step changes.
+  // When the step changes (Continue, Back, start, result): bring the new
+  // step into view below the sticky site header, then move focus to its
+  // heading. Scrolling is explicit rather than left to focus(), which scrolls
+  // differently in each browser; it only happens when the step's top isn't
+  // already in view, and is instant for people who prefer reduced motion.
   const stepKey = `${state.mode}:${state.index}:${onResult}`;
   const firstRender = useRef(true);
   useEffect(() => {
@@ -100,7 +105,16 @@ export function SeasonQuiz({
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    const heading = headingRef.current;
+    if (!heading) return;
+    const step = heading.closest("form") ?? heading;
+    const header = document.querySelector("body header")?.getBoundingClientRect().bottom ?? 0;
+    const top = step.getBoundingClientRect().top;
+    if (top < header || top > window.innerHeight * 0.5) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, top + window.scrollY - header - 12), behavior: reduceMotion ? "instant" : "smooth" });
+    }
+    heading.focus({ preventScroll: true });
   }, [stepKey]);
 
   function update(next: QuizState) {
@@ -258,6 +272,11 @@ export function SeasonQuiz({
             question={question}
             answer={state.answers[question.id]}
             progressLabel={progressLabel}
+            comparisonNumber={
+              comparisons[question.id]
+                ? state.path.slice(0, state.index + 1).filter((id) => comparisons[id]).length
+                : null
+            }
             progress={coreIndex >= 0 ? { value: coreIndex + 1, max: core.length } : null}
             error={error}
             headingRef={headingRef}

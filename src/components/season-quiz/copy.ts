@@ -55,3 +55,11 @@ export const questionShortNames: Record<string, string> = {
   followup_chroma: "an extra comparison",
   followup_contrast: "an extra comparison",
 };
+
+/**
+ * Display-only context for questions that build on the one before (the
+ * question text itself is assessment data and is unchanged).
+ */
+export const questionContext: Record<string, string> = {
+  overall_depth: "Use the same black-and-white photo as the previous question.",
+};
