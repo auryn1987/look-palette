@@ -65,7 +65,7 @@ const seasonGrids = [
 
 test.describe("season cards", () => {
   for (const { path, grid } of seasonGrids) {
-    test(`${path}: 12 single-link cards, in order, two columns on mobile`, async ({ page }) => {
+    test(`${path}: 12 single-link cards, in order, two columns on mobile`, async ({ page, browserName }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(path);
       const cards = page.locator(`${grid} article`);
@@ -86,9 +86,10 @@ test.describe("season cards", () => {
       );
       expect(gridColumns.every((count) => count === 2), `grid columns ${gridColumns}`).toBe(true);
 
-      // Keyboard: Tab moves from one card's link to the next.
+      // Keyboard: Tab moves from one card's link to the next. (Safari's default
+      // Tab skips links; Option+Tab reaches them.)
       await links.first().focus();
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
       await expect(links.nth(1)).toBeFocused();
 
       // The whole card is the link's target, not just the name: click the image area.

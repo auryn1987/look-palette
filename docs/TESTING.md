@@ -120,9 +120,14 @@ staging Worker: `SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_CONSENT_UI=true npm run 
   rather than filtering it out. Tests that navigate soon after hydration
   (footer links, reload) fail on WebKit for this reason. It is harmless to
   visitors as far as we know, but is tracked as a WebKit finding, not a test
-  problem. Open for investigation in T14 Phase 4 (the two affected WebKit
-  tests: `hydration.spec.ts` reload and `navigation.spec.ts` footer links);
-  do not filter the error to make them pass.
+  problem. Open for investigation in T14 Phase 4. It is intermittent and
+  hits tests that leave a page soon after hydration: `hydration.spec.ts`
+  reload and full-page link navigation, `navigation.spec.ts` footer links
+  (seen 2026-12-10, `--repeat-each=3`). Do not filter the error to make
+  them pass.
+- WebKit doesn't support granting `clipboard-write`, so the copy tests that
+  call `grantPermissions` (colour picker, results sharing, the early "Copy
+  link" test) fail there at setup. Tracked for T14 Phase 4.
 - `/palettes/Clear-Spring` returns 404 in production but 200 under
   `next start` on macOS, because the case-insensitive filesystem serves the
   prerendered `clear-spring.html`. The tests avoid case-variant URLs for this
