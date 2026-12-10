@@ -67,8 +67,9 @@ dashboard or a SaaS template.
 
 ## Page headers
 Two patterns only:
-- **Home hero:** the glass card over a photo. Home page only. Its spacing may
-  be tightened on mobile, but the look stays.
+- **Home hero:** the glass card over a photo. Home page only. On mobile the
+  card and the two pathway cards use 16px padding and tight gaps (T14); the
+  look, photography and known-season-first order stay.
 - **Page header** (`PageHeader`, `src/components/page-header.tsx`) for every
   other page: breadcrumbs where useful, one H1, one short intro. Target height
   ~200px on mobile and ~240px on desktop below the site header; these are
@@ -173,9 +174,17 @@ Same order at every size:
 - Back / Continue (`.quiz-actions`): a sticky bottom bar on phones held
   upright (width < 640px, height ≥ 440px); Continue is the primary button.
   Elsewhere it's a row under the answers.
-- **Result:** on the page background; the season card is the only card
-  level. One primary action, "View the <season> palette guide"; continuing
-  to the full assessment is secondary; "Start over" is a text button.
+- **Result:** on the page background. A single suggestion reads "Your
+  suggested season" as a small label above the season name (one heading),
+  with the preliminary label and intro for quick results. Its card: an even
+  5-column preview of the 10 best colours and first 5 neutrals (exact
+  values, 8px radius, no labels), the one-line summary, then "Explore your
+  palette" (accessible name adds the season) as the one primary button, and
+  Copy link / Download PNG as quiet text buttons. Several suggestions (tie,
+  no clear match) use the same card with the season as its heading and an
+  outline "Explore this palette", so "Continue to the full assessment" stays
+  the one primary action. "Browse all 12 seasons" sits with Back and Start
+  over; the compact header drops "I already know my season" on the result.
 
 ## Colour picker
 - The tool starts directly under the plain page header.
@@ -212,6 +221,10 @@ Same order at every size:
   padding, not bigger text or icons.
 - One primary button per view. Secondary actions are outline buttons;
   destructive or reset actions are text buttons.
+- Native selects use `.select` (44px pill with its own chevron): Safari
+  ignores `min-height` on the default control.
+- Footer links and social icons have 44px targets (`layout.spec.ts` checks
+  controls on the main templates at 375 and 1440px).
 - No hover-only interactions; anything shown on hover must also work on tap
   and keyboard.
 - Visible focus on every control. Accessible contrast (WCAG 2.2 AA) for text,
