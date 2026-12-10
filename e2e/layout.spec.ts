@@ -123,3 +123,62 @@ test.describe("FAQ", () => {
     await expect(main).toContainText("Clear Winter (also called Bright Winter)");
   });
 });
+
+// DESIGN.md, "Interactive elements": standalone controls, navigation,
+// footer links and social icons are at least 44px tall (a pseudo-element
+// hit area counts). Links inside running text are exempt (WCAG 2.5.8), and
+// so is the unlaunched newsletter form (not in production).
+test.describe("touch targets", () => {
+  const paths = [
+    "/",
+    "/palettes",
+    "/palettes/soft-autumn",
+    "/tools",
+    "/tools/seasonal-color-analysis",
+    "/tools/seasonal-color-analysis/quiz?mode=quick",
+    "/tools/color-picker",
+    "/faq",
+    "/about",
+    "/contact",
+  ];
+  for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
+    test(`controls are at least 44px tall at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const small: string[] = [];
+      for (const path of paths) {
+        await page.goto(path);
+        if (path.includes("quiz")) await expect(page.getByText("Question 1 of 7")).toBeVisible();
+        small.push(
+          ...(await page.evaluate(() => {
+            const out: string[] = [];
+            const selector = "a[href], button, input:not([type=hidden]), select, textarea, summary";
+            for (const element of document.querySelectorAll<HTMLElement>(selector)) {
+              const rect = element.getBoundingClientRect();
+              if (!rect.width || !rect.height || getComputedStyle(element).visibility === "hidden") continue;
+              if (element.closest("[data-testid=palette-newsletter]")) continue;
+              // Radios and checkboxes inside a (sized) label, and visually hidden inputs.
+              if (element.matches("input[type=radio], input[type=checkbox], input[type=file]") && (element.closest("label") || rect.width <= 1)) continue;
+              const block = element.closest("p, li, dd, td");
+              if (element.tagName === "A" && block && block.textContent!.trim().length > element.textContent!.trim().length + 15) continue;
+              let height = rect.height;
+              for (const pseudo of ["::before", "::after"]) {
+                const style = getComputedStyle(element, pseudo);
+                if (style.content !== "none" && style.position === "absolute") {
+                  height = Math.max(height, rect.height - parseFloat(style.top) - parseFloat(style.bottom));
+                }
+              }
+              // A stretched card link: the whole card is the target.
+              if (element.matches("article a")) height = element.closest("article")!.getBoundingClientRect().height;
+              if (height < 43.5) {
+                const name = (element.getAttribute("aria-label") || element.textContent || element.getAttribute("name") || "").trim();
+                out.push(`${location.pathname} ${element.tagName.toLowerCase()} "${name.slice(0, 40)}" ${Math.round(height)}px`);
+              }
+            }
+            return out;
+          })),
+        );
+      }
+      expect(small).toEqual([]);
+    });
+  }
+});

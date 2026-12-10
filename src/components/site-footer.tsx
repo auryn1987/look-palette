@@ -31,14 +31,15 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
               colors that suit you. The assessment, palette guides and color
               picker are free; seasonal shopping is in development.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
+            {/* Each icon has a 44px target; the icons themselves keep their size. */}
+            <div className="mt-4 -ml-3 flex flex-wrap items-center">
               {socialLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="opacity-75 transition hover:opacity-100"
+                  className="inline-flex size-11 items-center justify-center opacity-75 transition hover:opacity-100"
                 >
                   <Image
                     src={link.icon}
@@ -52,17 +53,18 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
             </div>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-[1fr_1fr_1.2fr]">
+          {/* Two columns on a phone: 44px link targets without a long column. */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-[1fr_1fr_1.2fr]">
             {groups.map((group) => (
               <div key={group.title}>
                 <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">
                   {group.title}
                 </h2>
-                <div className="mt-4 space-y-3">
+                <div className="mt-2">
                   {group.links.map((link) => (
                     <Link
                       key={link.href}
-                      className="block text-sm text-white/75 transition hover:text-white"
+                      className="flex min-h-11 items-center text-sm text-white/75 transition hover:text-white"
                       href={link.href}
                     >
                       {link.label}
