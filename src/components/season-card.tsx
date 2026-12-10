@@ -42,7 +42,7 @@ export function SeasonCard({
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink",
       )}
     >
-      <div className={cn("relative aspect-square overflow-hidden", desktopImage === "landscape" && "lg:aspect-[4/3]")}>
+      <div className={cn("relative aspect-square overflow-hidden bg-stone-100", desktopImage === "landscape" && "lg:aspect-[4/3]")}>
         <Image
           src={season.image}
           alt=""

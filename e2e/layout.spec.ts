@@ -43,8 +43,15 @@ test.describe("palette guide layout", () => {
           expect(viewport.images as readonly number[]).toContain(count);
         }
 
-        // On desktop every gallery uses the same tile size, whatever its column count.
+        // On desktop every gallery uses the same tile size, whatever its column count,
+        // and running text keeps to the reading width (T14.1).
         if (viewport.name === "desktop") {
+          const wide = await page.locator("main p").evaluateAll((paragraphs) =>
+            paragraphs
+              .filter((p) => (p.textContent ?? "").trim().length > 40 && p.getBoundingClientRect().width > 690)
+              .map((p) => `${Math.round(p.getBoundingClientRect().width)}px: ${p.textContent!.trim().slice(0, 40)}`),
+          );
+          expect(wide).toEqual([]);
           const tileWidths = await page
             .locator("main section:has(img) > ul > li")
             .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
