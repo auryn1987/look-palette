@@ -96,6 +96,7 @@ Convex tables (additive; `waitlist` and `contactMessages` are unchanged):
 | Signup, `subscribed` or `suppressed` | Nothing (season and status unchanged) |
 | Provider shows contact active **with our current nonce**, local `pending` | `subscribed` (`consent_confirmed`, evidence `doi-nonce`); then a preferences token and `LP_CONSENT=confirmed` are issued |
 | Provider shows contact active without our nonce, local `pending` | Nothing: an import or manual addition is not consent |
+| Any opt-out (ours, or first seen at the provider), and any push-back | Pushed to the provider as `emailBlacklisted` **and** `LP_CONSENT=withdrawn`, durably (§7) |
 | Provider shows contact active, local `unsubscribed` or `suppressed` | Status unchanged; the opt-out is **pushed back** to the provider (for `suppressed`, added after the staging test on 2026-12-10 found a re-activated suppressed contact left emailable) |
 | Provider blocked or list-unsubscribed | `unsubscribed` (a pending re-signup stays pending) |
 | Provider blocked: hard bounce or spam complaint | `suppressed`, permanently |
@@ -251,7 +252,7 @@ resolved. There is no delivery engine: campaigns are sent from Brevo.
     transactional tracking can only be turned off on request (Enterprise).
     The exposure is to Brevo only, which already stores `LP_PREF_TOKEN`, but
     it adds the token to click reports. Staging step 7 checks what Brevo
-    actually does; before launch the owner chooses (§7, gate 3).
+    actually does; before launch the owner chooses (§11, gate 3).
   - The double opt-in link (`{{ params.DOIurl }}`) is Brevo's own URL. It
     carries Brevo's confirmation token, not ours; the redirect target
     `/newsletter/confirmed` carries nothing and records nothing.
@@ -313,7 +314,7 @@ and cannot be separated:
 | Marketing webhooks | Fire for events on all lists; I found no per-list filter | Before production launch the staging webhook is deleted; meanwhile each environment ignores addresses it doesn't own |
 | Sender, domain authentication, templates | Shared (harmless) | Test templates are named `LP TEST …` |
 | Sending quota (300/day on Free) | Tests consume the production quota | Tests send a handful of emails |
-| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§7, gate 4) |
+| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§11, gate 4) |
 
 **Application-side isolation (implemented in PR #24):**
 
@@ -546,7 +547,7 @@ contacts only).
 | 4 | Confirmation | Click the link in T1's email | Redirect to `/newsletter/confirmed`; the webhook (or reconcile) makes it `subscribed`, evidence `doi-nonce`; Brevo shows `LP_CONSENT=confirmed`, `LP_PREF_TOKEN`, `SEASON=soft-autumn` |
 | 5 | Duplicates don't subscribe | Sign up T1 again (different season); sign up T2 four times | T1: same 202, no email, season unchanged. T2: at most 3 emails, still `pending` |
 | 6 | Season sync | Open T1's preferences link; change to Deep Winter. Then, with a wrong `BREVO_STAGING_API_KEY` for a moment, change to Cool Winter, restore the key and let the scheduled run (or a manual reconcile) retry | Convex and Brevo `SEASON=deep-winter`; a `season_updated` event. Failed change: Convex `cool-winter` with `providerSeasonPending`, then Brevo `cool-winter` and the flag cleared |
-| 7 | Token leakage | Check the request log in the browser devtools; the Worker logs (`wrangler tail`) for the whole test; the confirmation email's and a test campaign's raw link `href`s; Brevo's click report after clicking | Token only in the fragment and the POST body; not in any URL, Referer or log line, and no address in any log line. **Record** whether Brevo rewrites the DOI link and the preferences link, and whether the click report shows the fragment (input to §7 gate 3) |
+| 7 | Token leakage | Check the request log in the browser devtools; the Worker logs (`wrangler tail`) for the whole test; the confirmation email's and a test campaign's raw link `href`s; Brevo's click report after clicking | Token only in the fragment and the POST body; not in any URL, Referer or log line, and no address in any log line. **Record** whether Brevo rewrites the DOI link and the preferences link, and whether the click report shows the fragment (input to §11 gate 3) |
 | 8 | `{% elif %}` content | Render `renderSeasonalSection` for a sample issue into a test campaign for the test list; use **Preview** per contact (T1 = Deep Winter, T2 = unknown), or one test send to T1 | Correct section per contact; `else` for unknown. If `elif` fails, switch to independent `if` blocks |
 | 9 | Unsubscribes aren't reversed | Unsubscribe T1 with Brevo's link | Webhook → `unsubscribed`; then re-activate T1 by hand in Brevo and run reconcile: pushed back to blocked. Signing T1 up again → `pending` only, never `subscribed` without a new click |
 | 10 | Re-subscription after an opt-out | T1 clicks the new confirmation | Record whether Brevo's DOI lifts the blocklist (**verify**); either way Look Palette subscribes only with the new nonce |
@@ -558,41 +559,67 @@ contacts only).
 
 ### Results of the staging test (2026-12-10)
 
-Run on the staging Worker (PR #24 `c03b935`, Convex fix `43bd660` on dev)
-with the shared Brevo account, list `LP TEST newsletter` (id 4), DOI
-template id 1 and three approved addresses `hey+lp-test-1/2/3@lookpalette.com`.
-Production Worker and production Convex were not touched.
+Run on the staging Worker (PR #24 `c03b935`; Convex `43bd660` on dev after
+the fix) against the shared Brevo account: list `LP TEST newsletter` (id 4),
+DOI template id 1, approved addresses `hey+lp-test-1/2/3@lookpalette.com`
+(T1–T3). Production Worker and production Convex were not touched. Redacted
+records: `docs/evidence/t13-staging-2026-12-10.json`.
+
+**Not an unconditional 15/15.** The categories below are separate on
+purpose.
+
+**A. Passed as designed**
 
 | # | Result |
 |---|---|
-| Allow-list | Pass. Four unlisted look-alikes (other domain, `hey@`, `+lp-test-4`, suffix trick) got 403; nothing written |
-| 1 | Pass. `pending` with a nonce; **Brevo had no contact at all before the click**, so the nonce isn't stored early |
-| 2 | Pass. Contact created and added to the list by API before the click: still `pending` |
-| 3 | Pass. A wrong `LP_DOI_NONCE` on an active contact: still `pending` |
-| 4 | Pass. Real clicks (Firefox on `/newsletter/confirmed`, then Brevo's webhook) → `subscribed`, evidence `doi-nonce`; Brevo got `LP_CONSENT`, a 43-char `LP_PREF_TOKEN`, `SEASON` |
-| 5 | Pass. Duplicate signup of a confirmed address: same 202, no request, season kept. A pending episode: 3 requests in 24 h, the 4th ignored; 6th signup from one client in 15 min → 429 |
-| 6 | Pass. 13/13 season changes via the preferences API reached Convex and Brevo. With an invalid key: recorded with `providerSeasonPending`, synced by reconcile once the key was restored |
-| 7 | Pass for logs: 121 requests, 6 console lines, no address, token, nonce or key in any log line or URL. Click tracking: see below |
-| 8 | Pass. No-send `POST /smtp/template/preview` per contact: 13/13 editions exact; empty or invalid `SEASON` → `unknown` (`{% else %}`). The preview needs an existing contact |
-| 9 | Pass. Preferences-page unsubscribe pushed the block; a manual unblock in Brevo was re-blocked within 8 s by the `contactUpdated` webhook alone; a Brevo-side block became `unsubscribed` by webhook alone. A re-signup stays `pending` and blocked until a new click |
-| 10 | **Brevo's DOI click lifts an earlier blocklist** (and Brevo sends DOI emails to blocklisted contacts). Look Palette re-subscribed only on the new nonce and issued a new token |
-| 11 | **Failed, fixed, re-tested.** Hard bounce/spam (simulated) → `suppressed`; re-signup sends nothing. But a manual unblock left the contact active and emailable: suppressed records were ignored by reconcile and the sweep. Fixed in `43bd660`; re-run: blocked again, still `suppressed` |
-| 12 | Pass. No token, wrong token, basic auth → 401; forged unsubscribe for an active contact changes nothing; non-test address ignored |
-| 13 | Pass. Broken template id: failure recorded, 202 unchanged; a reconcile within 2 min sent nothing; retry later delivered exactly one email. The `*/15` trigger ran (01:15 UTC) and attempted the retries. The successful retries happened via manual reconcile runs (same route), not the trigger |
-| 14 | Pass. Account: 3 test contacts + the pre-existing contact in "Your first list" (unchanged); 0 campaigns |
-| 15 | Partly. All staging secrets removed (only `CONVEX_PREVIEW_URL` remains); routes 401/503. **The webhook could not be deleted by API** (`permission_denied` for this key): delete it in the dashboard. Test contacts kept (all blocklisted); dev Convex records kept for review |
+| Allow-list | Four unlisted look-alikes (other domain, `hey@`, `+lp-test-4`, suffix trick): 403, nothing written |
+| 1 | `pending` with a nonce; **Brevo had no contact at all before the click**: the nonce isn't stored early |
+| 2 | Contact created and listed by API before the click: still `pending` |
+| 3 | Wrong `LP_DOI_NONCE` on an active contact: still `pending` |
+| 4 | Real clicks (owner's browser on `/newsletter/confirmed`, then Brevo's webhook) → `subscribed`, evidence `doi-nonce`; Brevo got `LP_CONSENT=confirmed`, a 43-char `LP_PREF_TOKEN`, `SEASON` |
+| 5 | Duplicate signup of a confirmed address: same 202, no request, season kept. A pending episode: 3 requests in 24 h, the 4th ignored. 6th signup from one client in 15 min: 429 |
+| 6 (sync) | 13/13 season changes via the preferences API reached Convex and Brevo |
+| 7 (logs) | 121 requests, 6 console lines: no address, token, nonce or key in any log line or URL |
+| 8 | No-send `POST /smtp/template/preview` per contact: 13/13 editions exact; empty or invalid `SEASON` → `unknown` (`{% else %}`). Needs an existing contact |
+| 9 | Preferences-page unsubscribe pushed the block. A manual unblock was re-blocked within 8 s by Brevo's `contactUpdated` webhook alone. A Brevo-side block became `unsubscribed` by webhook alone. Re-signup stays `pending` and blocked until a new click |
+| 10 | Recorded behaviour: **Brevo sends DOI emails to blocklisted contacts, and the DOI click lifts the blocklist.** Look Palette re-subscribed only on the new nonce and issued a new token |
+| 12 | No token, wrong token, basic auth: 401. Forged unsubscribe for an active contact: no change. Non-test address: ignored |
+| 14 | Account: 3 test contacts + the pre-existing contact in "Your first list" (unchanged); 0 campaigns |
 
-**Delivery versus inbox placement.** Ordinary external test emails to all
-four `hey…@lookpalette.com` addresses were delivered **to spam** (owner,
-before the test). Brevo's DOI emails were all delivered; the owner saw the
-two later test-address-2 emails **in the inbox**. Placement of the first
-three Brevo emails wasn't recorded. Delivery is verified; reliable inbox
-placement is not.
+**B. Passed, but the success path ran through a manual reconcile**
 
-**Click tracking.** The owner reported landing on `/newsletter/confirmed`.
-The raw `href` of the DOI button (Brevo link or tracking redirect) was not
-recorded, so whether Brevo click-tracks DOI and preference links is still
-open (§7 gate 3).
+| # | What happened |
+|---|---|
+| 6 (failure) | With an invalid key, the season change was recorded (`providerSeasonPending`). The 01:15 UTC scheduled run attempted and failed it (as intended). After the key was restored, a **manual** reconcile delivered it, before the next scheduled run |
+| 13 | Broken template id: failure recorded, 202 unchanged; a reconcile within 2 min sent nothing. The retry that delivered exactly one email ran from a **manual** reconcile. The `*/15` trigger is proven to fire and call the route (01:15 UTC) but not proven to complete a successful retry |
+
+**C. Failed, fixed, re-tested**
+
+| # | What happened |
+|---|---|
+| 11 | Simulated hard bounce and spam → `suppressed`; re-signup sends nothing. But a manual unblock in Brevo left the contact **active and emailable**: reconcile ignored suppressed records and the sweep skipped them. Fixed in `43bd660`; re-run on staging: blocked again, still `suppressed` |
+
+**D. Changed after the test, unit-tested only (not run against Brevo)**
+
+- `c6b3feb`: every opt-out also sets `LP_CONSENT=withdrawn` (one PUT with
+  `emailBlacklisted: true`), opt-outs first seen at Brevo are pushed back,
+  and unsubscribing a contact Brevo no longer has counts as done (§7).
+  The combined PUT and the 404 handling are **unverified against Brevo**.
+
+**E. Incomplete or unverified**
+
+- **Click tracking (step 7):** the raw `href` of the DOI button was not
+  captured, so whether Brevo rewrites it through a tracking domain is
+  unknown (§8).
+- **Inbox placement:** ordinary external emails to all four
+  `hey…@lookpalette.com` addresses went **to spam** (owner, before the
+  test). Brevo's DOI emails were all **delivered**; the two later T2 emails
+  were in the **inbox**; placement of the first three wasn't recorded.
+  Delivery is verified; reliable inbox placement is not.
+- **Real bounces and complaints:** simulated (manual block plus
+  authenticated test webhooks), not produced by real mail.
+- **Clean-up (step 15):** see §9. The webhook can't be deleted with the
+  test key (`permission_denied`) and is left for the owner.
 
 ### Pre-test confirmations (owner's conditions, 2026-12-10)
 
@@ -601,45 +628,186 @@ open (§7 gate 3).
 | 1. IP blocking left at the default | §5.3 step 4 no longer deactivates it; failures are recorded and retried | this document |
 | 2. Only authorised test addresses can be contacted | The only email Look Palette causes is Brevo's DOI email, requested only by `requestConfirmation`. Outside production: the signup route refuses other addresses before any write (403); reconcile, webhooks and retries skip them; and `restrictRecipients` wraps the Brevo adapter so every provider method throws for them. No campaign is created | `tests/newsletter/service.test.ts` ("staging on the shared Brevo account"), `tests/newsletter/provider.test.ts`; staging step 14 |
 | 3. The staging key and webhook can't touch real subscriber records through the app | The adapter only calls `GET/PUT /contacts/{email}` and `POST /contacts/doubleOptinConfirmation` for one address at a time, and every one passes the allow-list; it has no list-wide, import, delete or campaign call. Webhook events for other addresses get no lookup and no write. The list guard refuses any non-`LP TEST` list. (The key itself is account-wide: a leaked key could; hence its short life.) | as above; staging steps 12, 14 |
-| 4. Confirmation, unsubscribe and preference links not tracked or logged | Logging: §4 "Logs". Tracking: the DOI link is Brevo's own; the unsubscribe link is Brevo's `{{ unsubscribe }}`; the preferences link can't be excluded per link as far as documented, so staging step 7 measures it and §7 gate 3 decides | staging step 7 |
+| 4. Confirmation, unsubscribe and preference links not tracked or logged | Logging: §4 "Logs". Tracking: the DOI link is Brevo's own; the unsubscribe link is Brevo's `{{ unsubscribe }}`; the preferences link can't be excluded per link as far as documented, so staging step 7 measures it and §11 gate 3 decides | staging step 7 |
 | 5. Asynchronous provider work durably recorded before the request completes, with retries | §2 durability rule (all four writes); staging Cron Trigger every 15 minutes; 2-minute grace against duplicate emails | `tests/newsletter/service.test.ts` ("durable retries"); staging steps 6, 13 |
-| 6. DOI evidence is a hard launch gate | §7 gate 1 | staging steps 2–4 |
+| 6. DOI evidence is a hard launch gate | §11 gate 1 | staging steps 2–4 |
 
-## 7. Release checklist (production, needs approval at each step)
+## 7. Suppression and sending eligibility (review, 2026-12-10)
 
-**Hard launch gates.** The newsletter does not launch while any of these is
-open:
+**Authoritative state:** Look Palette's `subscribers.status` in Convex.
+Brevo never creates or upgrades a Look Palette subscriber; its state is read
+back and the status rules (§2) decide.
 
-1. **Double opt-in evidence.** Staging steps 2–4 show that Brevo stores
-   `LP_DOI_NONCE` only on the actual click, that a manual list addition or a
-   wrong nonce never confirms, and that a real click does. If Brevo stores
-   DOI attributes before the click, the evidence model is redesigned and
-   re-tested first.
-2. **Opt-outs and suppression** (steps 9–11) hold.
-3. **Preferences link and click tracking:** an owner decision based on
-   step 7: accept Brevo-only exposure, have Brevo disable tracking, or
-   leave the token link out of campaigns.
-4. **API IP security** for production: a separate review of keeping
-   blocking on (with Brevo's per-IP approvals), a fixed egress IP, or
-   another approach.
+**What makes a contact eligible for a campaign (in Brevo, at send time):**
+on the production list **and** not blocklisted **and**
+`LP_CONSENT = "confirmed"`. Brevo enforces its own blocklist regardless.
+Since `c6b3feb`:
 
-**Steps:**
+- Only `issueTokenAndSync` writes `LP_CONSENT=confirmed`, and only after
+  `applyProviderObservation` matched the latest nonce (a real DOI click).
+- **Every opt-out withdraws it.** `provider.unsubscribe` sends one PUT:
+  `emailBlacklisted: true` and `LP_CONSENT: "withdrawn"`. This covers
+  opt-outs made on the preferences page, opt-outs first seen at Brevo
+  (webhook or sweep), suppression, and re-activations pushed back. Each is
+  flagged `providerUnsubscribePending` before the call and retried until
+  Brevo accepts. A contact Brevo no longer has counts as done.
+- Brevo's DOI click applies only the DOI request's attributes (`SEASON`,
+  `LP_ID`, `LP_DOI_NONCE`), never `LP_CONSENT`.
 
-1. Staging test (§6) passed, including the **verify** steps (3, 8, 10), and
-   gates 1–4 closed.
-2. Owner: DNS records added and Brevo domain authenticated (§5.7); staging
-   webhook and test key deleted.
-3. Privacy policy: add the newsletter (purpose; data held: email, season,
-   consent records; processor Brevo and its location; withdrawal;
-   retention), with legal review. Draft wording is in PR #24.
-4. Production list ("Look Palette newsletter", **not** `LP TEST`), the
-   segment "production list and `LP_CONSENT` = confirmed", the production
-   API key, and the production webhook with its own token.
-5. Convex production: set `CONVEX_SERVER_SECRET`, then deploy the schema and
-   functions (additive; the hourly rate-limit cron starts).
-6. Production Worker secrets, and the Cron Trigger `*/15 * * * *`.
-7. Flip `newsletterLaunched`, update smoke expectations, and release with the
-   usual production verification.
-8. First campaign: send to the production segment only, with the
-   preferences link handled as decided at gate 3. Never send to the test
-   list.
+| Question | Answer | Evidence |
+|---|---|---|
+| Can a voluntarily unsubscribed contact re-subscribe without a new DOI? | No. A signup starts a new episode with a **new** nonce; only a contact carrying that nonce confirms. Old nonces, list additions and unblocks don't | Staging 2, 3, 9, 10; `service.test.ts` |
+| Can ordinary signup or confirmation lift a hard-bounce or spam suppression? | No. Signups for `suppressed` are ignored (no email), and `reconcile` never changes a suppressed status | Staging 11; `convex-newsletter.test.ts` "suppresses … permanently" |
+| Does a manual unblock in Brevo change Look Palette's state? | No. Status is unchanged; the block is pushed back (unsubscribed: before and after the fix; suppressed: since `43bd660`) | Staging 9, 11 (re-run) |
+| Can stale or out-of-order webhooks re-activate a suppressed contact? | No. Webhooks are hints; state is read from the API. A read that started before a status change is discarded (`statusVersion`). Suppressed status has no transition out | `convex-newsletter.test.ts` "skips a read that started before a status change" |
+| Do reconciliation failures make suppressed contacts eligible? | Not by themselves. A failed push leaves the flag and is retried every run; the opt-out is already recorded locally | `service.test.ts` "keeps the consent withdrawal queued …" |
+
+**The window between a manual unblock and reconciliation.** Before
+`c6b3feb`, an unblocked (or old-link re-confirmed) contact kept
+`LP_CONSENT=confirmed` and was **eligible** until the webhook or sweep
+blocked it again: seconds with the webhook, up to a sweep cycle without it
+(25 records per 15-minute run). Since `c6b3feb` the marker is already
+`withdrawn` by then, so unblocking alone doesn't make the contact eligible.
+This is unit-tested, **not yet verified against Brevo**.
+
+**Residual risks** (launch blockers in §11):
+
+1. **An opt-out push that hasn't reached Brevo yet.** An unsubscribe on the
+   preferences page while Brevo is unreachable: Look Palette records it,
+   but Brevo still has the contact eligible until the retry succeeds. Gate:
+   no campaign is sent while any `providerUnsubscribePending` record exists.
+2. **Manual edits to `LP_*` attributes or the segment** in the dashboard
+   bypass all of this. Policy: never edit them by hand; review the segment
+   definition before each send.
+3. **Contacts confirmed before `c6b3feb`** carry `LP_CONSENT=confirmed`
+   and no withdrawal. In production there are none. The three test
+   contacts are blocklisted and only on the test list.
+4. **Sweep latency** for missed webhooks (re-reads 25 per run). Gate: a
+   full reconciliation pass just before each send.
+
+No campaign infrastructure was added; the pre-send gate is a launch
+requirement.
+
+## 8. Click tracking and sensitive URLs (review, 2026-12-10)
+
+| URL | What it carries | Tracking exposure |
+|---|---|---|
+| DOI button `{{ params.DOIurl }}` | Brevo's own confirmation token (Brevo generates the URL) | If rewritten, only through Brevo. **Not verified** |
+| Redirect `/newsletter/confirmed` | Nothing (static page, records nothing) | None |
+| `LP_DOI_NONCE` | Never in any URL: an attribute only | None |
+| Preferences `/newsletter/preferences#t=<token>` | The preferences token, in the fragment (never sent to our server or in Referer) | Only in campaigns, and none were sent. A tracking redirect would record it at Brevo, which already stores `LP_PREF_TOKEN` |
+| Brevo `{{ unsubscribe }}` | Brevo's own link | Brevo-hosted |
+
+**Evidence:** none on rewriting. The owner reported the landing page, not
+the button's raw `href`. **Brevo controls:** I found no documented per-link
+opt-out in Brevo. Community answers say transactional tracking can be
+turned off only on request (Enterprise); this is unverified. So disabling
+tracking on these links is **not confirmed possible**, and this stays a
+launch blocker (§11 gate 3). Options if Brevo does rewrite them:
+- accept Brevo-only exposure;
+- ask Brevo to disable tracking;
+- or drop the token from campaign links in favour of a "send me my
+  preferences link" request.
+
+## 9. Brevo resources after the test (inventory, 2026-12-10)
+
+| Resource | Id | Status | Keep? |
+|---|---|---|---|
+| Sender "Look Palette" `hey@lookpalette.com` | 2 | Active | **Production foundation** |
+| Domain `lookpalette.com` authentication (brevo-code, `brevo1/2._domainkey`, DMARC `p=none`) | n/a | Authenticated | **Production foundation** |
+| Attributes `SEASON`, `LP_ID`, `LP_DOI_NONCE`, `LP_PREF_TOKEN`, `LP_CONSENT` (Text) | n/a | Exist | **Production foundation** |
+| Folder "Look Palette" | 3 | Exists | **Production foundation** |
+| List "LP TEST newsletter" | 4 | Holds the 3 test contacts | Test-only; keep (holds the blocked test contacts) |
+| Template "LP TEST newsletter: confirm your subscription" (`optin`, active) | 1 | Test-only by name; content reusable | Keep (owner). Production gets its own DOI template |
+| Template "LP TEST seasonal preview (never sent)" (inactive) | 2 | Test-only | Keep (owner) |
+| Contacts `hey+lp-test-1/2/3@lookpalette.com` | 2, 4, 3 | All blocklisted | Keep blocked until the owner approves removal. Brevo advises against deleting blocklisted contacts |
+| Marketing webhook → `look-palette-staging…/api/newsletter/webhook` | **2734398** | Exists; staging answers 401 | **Owner deletes** (the test key gets `permission_denied`) |
+| API key used for the test (created 2026-12-10, kept in `.env.local` as `BREVO_API_KEY`) | n/a | Removed from `.env.local` and from staging | **Owner revokes** in Brevo |
+| "Your first list" (1 pre-existing contact), sender "Via Ventures" | 2, 1 | Untouched | Not part of T13 |
+
+**Clean-up completed by me:**
+- Staging Worker: all 9 test secrets removed; only `CONVEX_PREVIEW_URL`
+  remains. Newsletter API: webhook and reconcile 401, signup 503. The
+  provider defaults to the mock, and no Brevo key exists there.
+- The staging `*/15` trigger stays but can't act: `reconcileRequest` returns
+  nothing without `NEWSLETTER_RECONCILE_TOKEN`; the route would 401 and
+  then 503 (no server secret, no provider).
+- Dev Convex (`woozy-starling-17`, verified as the development
+  deployment): deleted exactly 3 `subscribers`, their 28
+  `subscriberEvents`, and the 3 `rateLimits` rows created by the test.
+  - A temporary internal function, never committed, refused any record not
+    tied to the approved addresses; it was removed and dev redeployed from
+    the committed code.
+  - `waitlist` and `contactMessages` untouched; no pending provider work
+    remained.
+  - Redacted evidence: `docs/evidence/t13-staging-2026-12-10.json`.
+- `BREVO_API_KEY` removed from `.env.local`; no copy remains in temporary
+  files; the log capture and the build worktree are deleted.
+- Dev Convex keeps its own `CONVEX_SERVER_SECRET` (dev only, harmless; the
+  staging Worker no longer has it).
+
+## 10. Merging PR #24 while the newsletter is disabled
+
+| Concern | Finding |
+|---|---|
+| Production signup or sending | `newsletterLaunched = false`. In production every newsletter page, form and API route returns 404 before reading the body; the palette-guide section and quiz link render only when enabled. Smoke checks this on the production target in CI and after every production deploy |
+| Brevo contacts | Production reads only `BREVO_API_KEY`, which the production Worker doesn't have. Every route 404s first |
+| Production Convex | Not deployed by merge, CI or Vercel (manual `npx convex deploy` only). **Note:** once merged, the next approved production Convex deploy (for any feature) carries the newsletter schema (empty tables), functions and the hourly rate-limit purge. All newsletter functions fail closed without `CONVEX_SERVER_SECRET`, which production doesn't have. Name this in that deploy's approval |
+| Production reconciliation | The production Worker gets no Cron Trigger (config and test). `scheduled()` does nothing without the reconcile token, and the route 404s |
+| Production credentials | None needed |
+| Unfinished functionality exposed | Not in production. Previews (Cloudflare staging, Vercel preview deployments) show the newsletter pages; without `CONVEX_SERVER_SECRET` their API answers 503 and writes nothing. The production Worker's only secret is `CONVEX_PROD_URL` (checked 2026-12-10) |
+| Analytics and consent | No analytics or consent file changed |
+| Deploys triggered by merge | CI only. Production deploy is the manual, approved `cloudflare-production` workflow. Staging auto-deploy is off (`CLOUDFLARE_STAGING_AUTO_DEPLOY` unset). Vercel (rollback) builds `main` as production: newsletter 404 |
+| Staging deploy smoke | Fixed in `c6b3feb`: the staging workflow now expects the preview, so the next staging deploy from `main` doesn't fail |
+
+**Merge and release procedure:**
+1. Owner approves the merge.
+2. Squash-merge PR #24 (no deploy happens).
+3. CI on `main`.
+4. Owner runs `cloudflare-production` (manual approval) for the release.
+5. Verify production:
+   - `/newsletter*` 404, and no newsletter on the palette guides or quiz;
+   - `POST /api/newsletter/*` 404;
+   - sitemap without `/newsletter`;
+   - analytics still suspended;
+   - shop 404s;
+   - production Convex unchanged (no newsletter functions; waitlist and
+     contact counts only).
+6. Optionally deploy staging from `main`.
+
+T14 starts only after this.
+
+## 11. Production launch checklist (operational; separate from T13)
+
+T13 delivers the subscriber foundation, production-disabled. **Nothing
+below is done**, unless marked as verified on staging. Every step needs
+explicit owner approval; no newsletter activation or campaign without it.
+
+**Hard gates**
+
+| # | Requirement | Status |
+|---|---|---|
+| 1 | DOI evidence: nonce stored only on the real click; list additions and wrong nonces never confirm | Verified on staging (steps 1–4) for `c03b935`. Re-check with the launch build |
+| 2 | Re-subscription and suppression behaviour (§7), including the `c6b3feb` consent withdrawal with a real Brevo PUT (combined body, 404 handling) | Partly: steps 9–11 verified; `c6b3feb` unverified against Brevo |
+| 3 | Click tracking: capture the raw `href` of a real DOI email and of a preferences link in a test send; decide per §8 | **Open** |
+| 4 | Production API IP restrictions: keep blocking on; decide how Workers' changing egress IPs are handled (per-IP approvals, fixed egress, or another approach) after a separate review | **Open** |
+
+**Configuration**
+
+| Requirement | Status |
+|---|---|
+| Independent deliverability tests to separate mailboxes at Gmail, Outlook, Yahoo and iCloud where practical. Record delivery **and** inbox placement for the DOI email and a campaign test send. The three `hey+lp-test-N` contacts route to one Google Workspace mailbox and count as **one** deliverability sample | **Open** (ordinary mail to `hey@` landed in spam) |
+| Domain authentication: brevo-code and `brevo1/2._domainkey` present. Confirm Google Workspace DKIM signing is on. DMARC is `p=none` with `rua=mailto:rua@dmarc.brevo.com`; review the reports for 2–4 weeks before any stricter policy (separate decision) | Partly |
+| Production API key: new key named for production, never the test key, stored only as the production Worker secret `BREVO_API_KEY`. Least privilege if Brevo offers per-resource permissions (the test key had no webhook-delete permission, so key scopes exist; review them). Test key revoked | **Open** |
+| Production list "Look Palette newsletter" (not `LP TEST`) and segment "production list **and** `LP_CONSENT` = confirmed" (blocklisted excluded by Brevo) | **Open** |
+| Production DOI template (tag `optin`, from `hey@lookpalette.com`, link `{{ params.DOIurl }}`) | **Open** (test template 1 exists) |
+| Production webhook with its own bearer token, created by `scripts/brevo-setup.mjs`; the staging webhook deleted first | **Open** |
+| Production scheduled reconciliation: Cron Trigger `*/15 * * * *` on the production Worker plus `NEWSLETTER_RECONCILE_TOKEN`; verify one scheduled run completes a real retry (not verified on staging) | **Open** |
+| Production Convex: `CONVEX_SERVER_SECRET`, then the schema and functions (additive; starts the hourly rate-limit purge) | **Open** |
+| Production Worker secrets: `NEWSLETTER_PROVIDER` unset (production defaults to Brevo), `BREVO_API_KEY`, `BREVO_NEWSLETTER_LIST_ID`, `BREVO_DOI_TEMPLATE_ID`, `NEWSLETTER_CONFIRMED_URL`, `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN`, `CONVEX_SERVER_SECRET` | **Open** |
+| Confirmation and preferences URL handling: `NEWSLETTER_CONFIRMED_URL` = `https://lookpalette.com/newsletter/confirmed`; preferences links per gate 3 | **Open** |
+| Privacy policy: newsletter purpose, data held (email, season, consent records), processor Brevo and its location, withdrawal, retention. Legal review. (No draft exists yet) | **Open** |
+| Consent and unsubscribe: consent wording version `2026-12-09.1` reviewed; Brevo's `{{ unsubscribe }}` and the company postal address in every campaign footer; preferences link per gate 3 | **Open** |
+| Pre-send gate for every campaign: zero `providerUnsubscribePending` records, a full reconciliation pass just before sending, segment definition reviewed, never the test list (§7 residual risks) | **Open** (procedure; no tooling yet) |
+| Final production smoke and verification after activation; then flip `newsletterLaunched` only with approval | **Open** |
+| Explicit owner approval before activation and before any campaign | Required |
