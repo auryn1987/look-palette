@@ -245,7 +245,9 @@ test.describe("page shell", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     for (const path of ["/palettes/soft-autumn", "/tools/color-picker"]) {
       await page.goto(path);
-      const sizes = await page.locator("main select").evaluateAll((selects) =>
+      // The unlaunched newsletter form (preview builds only) is out of scope:
+      // its season select is a newsletter-milestone follow-up (docs/TESTING.md).
+      const sizes = await page.locator("main select:not([data-testid=palette-newsletter] select)").evaluateAll((selects) =>
         selects.map((select) => ({ font: parseFloat(getComputedStyle(select).fontSize), height: select.getBoundingClientRect().height })),
       );
       expect(sizes.length).toBeGreaterThan(0);

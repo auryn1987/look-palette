@@ -134,6 +134,7 @@ suite in WebKit too. Each difference falls into one of three kinds:
 | Tab skips buttons and links | Browser default | Safari's Tab reaches form fields only unless "Press Tab to highlight each item" is on; Option+Tab reaches everything. The keyboard-only assessment test failed the same way on the pre-T14 baseline (`4e723a7`). Keyboard tests use `tabKey()` (Option+Tab on WebKit); assertions are unchanged. The newsletter page's keyboard tests (unlaunched, T13) still use Tab and fail on `next start` WebKit. |
 | A radio focused with the arrow keys isn't scrolled into view or `:focus-visible` | Site defect, fixed | The quiz's answers now track keyboard use themselves (T14 Phase 4 / 3b fix), so the focused answer shows a ring and clears the sticky bar. |
 | `min-height` ignored on native `<select>` (22 px tall) | Site defect, fixed | The `.select` style draws a 44 px control. |
+| Newsletter season `<select>` is 25 px tall in WebKit (preview builds only) | Site defect, out of scope | The unlaunched newsletter form's select ignores `min-height` in Safari, like the guide and picker selects did before `.select`. Fix when the newsletter is worked on (use `.select`). |
 | `/shop/<season>/product/<id>` overflows by 48 px at 390 px | Site defect, out of scope | Preview-only shop (not in production): a grid column doesn't shrink around its illustration in WebKit. Untouched by T14; fix with `min-w-0` when the shop is worked on. |
 
 #### Manual Safari checks
