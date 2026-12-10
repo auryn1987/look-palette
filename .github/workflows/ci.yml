@@ -50,6 +50,8 @@ jobs:
           # same opt-in at runtime for its dynamic routes.
           LOOK_PALETTE_SHOP_PREVIEW: "1"
           SMOKE_EXPECT_SHOP_PREVIEW: "true"
+          # Local builds serve the unlaunched newsletter for review.
+          SMOKE_EXPECT_NEWSLETTER_PREVIEW: "true"
           # build:e2e uses mock consent, so the banner is rendered.
           SMOKE_EXPECT_CONSENT_UI: "true"
         run: |
@@ -121,6 +123,7 @@ jobs:
           SMOKE_EXPECT_NO_BACKEND: "true"
           SMOKE_EXPECT_NOINDEX: "true"
           SMOKE_EXPECT_SHOP_PREVIEW: "true"
+          SMOKE_EXPECT_NEWSLETTER_PREVIEW: "true"
           # Staging is inert: the banner is shown but no vendor ever loads.
           SMOKE_EXPECT_CONSENT_UI: "true"
         run: |
@@ -135,6 +138,7 @@ jobs:
         env:
           E2E_BASE_URL: http://localhost:3201
           E2E_SHOP_PREVIEW: "1"
+          E2E_NEWSLETTER_PREVIEW: "1"
         run: npm run test:e2e
 
       - name: Upload Playwright report

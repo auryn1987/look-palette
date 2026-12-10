@@ -148,3 +148,29 @@ export async function runMutation<Mutation extends FunctionReference<"mutation">
   const client = new ConvexHttpClient(url);
   return client.mutation(mutation, args, { skipQueue: true });
 }
+
+export async function runQuery<Query extends FunctionReference<"query">>(
+  query: Query,
+  args: Query["_args"],
+): Promise<FunctionReturnType<Query>> {
+  const { url, reason } = resolveConvexTarget();
+
+  if (!url) {
+    throw new Error(`Convex is not configured. ${reason ?? ""}`.trim());
+  }
+
+  assertUsableConvexUrl(url);
+
+  const client = new ConvexHttpClient(url);
+  return client.query(query, args);
+}
+
+/**
+ * The secret that newsletter Convex functions require (docs/BACKEND-SECURITY.md).
+ * Each Convex deployment has its own value, and each environment holds only
+ * its own, so a misconfigured preview cannot write to production.
+ */
+export function getConvexServerSecret(env: Env = process.env) {
+  const secret = env.CONVEX_SERVER_SECRET?.trim();
+  return secret && secret.length >= 32 ? secret : null;
+}

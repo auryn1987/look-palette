@@ -1,0 +1,221 @@
+{
+  "description": "Redacted dev Convex (woozy-starling-17) records from the T13 Brevo staging test, captured before deletion. No addresses, ids, nonces, token hashes or client keys.",
+  "capturedAt": "2026-12-10T01:36:41Z",
+  "subscribers": {
+    "T1": {
+      "address": "hey+lp-test-1@lookpalette.com (approved test address)",
+      "finalStatus": "unsubscribed",
+      "suppressionReason": "unsubscribed",
+      "season": "cool-winter",
+      "statusVersion": 3,
+      "confirmationRequests": [
+        "2026-12-10T01:05:40Z"
+      ],
+      "consentConfirmedAt": "2026-12-10T01:07:14Z",
+      "pendingProviderWork": [],
+      "hadPreferenceToken": true,
+      "events": [
+        {
+          "at": "2026-12-10T01:05:40Z",
+          "type": "consent_requested",
+          "source": "newsletter-page",
+          "season": "soft-autumn"
+        },
+        {
+          "at": "2026-12-10T01:07:14Z",
+          "type": "consent_confirmed",
+          "source": "provider",
+          "evidence": "doi-nonce"
+        },
+        {
+          "at": "2026-12-10T01:10:27Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "light-spring"
+        },
+        {
+          "at": "2026-12-10T01:10:31Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "light-summer"
+        },
+        {
+          "at": "2026-12-10T01:10:35Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "cool-summer"
+        },
+        {
+          "at": "2026-12-10T01:10:39Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "soft-summer"
+        },
+        {
+          "at": "2026-12-10T01:10:43Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "warm-autumn"
+        },
+        {
+          "at": "2026-12-10T01:10:48Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "deep-autumn"
+        },
+        {
+          "at": "2026-12-10T01:10:52Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "deep-winter"
+        },
+        {
+          "at": "2026-12-10T01:10:56Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "cool-winter"
+        },
+        {
+          "at": "2026-12-10T01:11:00Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "clear-winter"
+        },
+        {
+          "at": "2026-12-10T01:11:05Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "clear-spring"
+        },
+        {
+          "at": "2026-12-10T01:11:09Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "warm-spring"
+        },
+        {
+          "at": "2026-12-10T01:11:13Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "unknown"
+        },
+        {
+          "at": "2026-12-10T01:11:17Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "soft-autumn"
+        },
+        {
+          "at": "2026-12-10T01:14:55Z",
+          "type": "season_updated",
+          "source": "preferences-page",
+          "season": "cool-winter"
+        },
+        {
+          "at": "2026-12-10T01:28:23Z",
+          "type": "unsubscribed",
+          "source": "provider",
+          "reason": "unsubscribed"
+        }
+      ]
+    },
+    "T2": {
+      "address": "hey+lp-test-2@lookpalette.com (approved test address)",
+      "finalStatus": "unsubscribed",
+      "suppressionReason": "unsubscribed",
+      "season": "warm-autumn",
+      "statusVersion": 7,
+      "confirmationRequests": [
+        "2026-12-10T01:07:27Z",
+        "2026-12-10T01:20:59Z",
+        "2026-12-10T01:21:06Z"
+      ],
+      "consentConfirmedAt": "2026-12-10T01:27:15Z",
+      "pendingProviderWork": [],
+      "hadPreferenceToken": true,
+      "events": [
+        {
+          "at": "2026-12-10T01:07:27Z",
+          "type": "consent_requested",
+          "source": "newsletter-page",
+          "season": "light-summer"
+        },
+        {
+          "at": "2026-12-10T01:13:23Z",
+          "type": "consent_confirmed",
+          "source": "provider",
+          "evidence": "doi-nonce"
+        },
+        {
+          "at": "2026-12-10T01:17:06Z",
+          "type": "unsubscribed",
+          "source": "preferences-page",
+          "reason": "unsubscribed"
+        },
+        {
+          "at": "2026-12-10T01:20:59Z",
+          "type": "consent_requested",
+          "source": "newsletter-page",
+          "season": "warm-autumn"
+        },
+        {
+          "at": "2026-12-10T01:21:06Z",
+          "type": "consent_requested",
+          "source": "newsletter-page",
+          "season": "warm-autumn"
+        },
+        {
+          "at": "2026-12-10T01:27:15Z",
+          "type": "consent_confirmed",
+          "source": "provider",
+          "evidence": "doi-nonce"
+        },
+        {
+          "at": "2026-12-10T01:28:43Z",
+          "type": "unsubscribed",
+          "source": "preferences-page",
+          "reason": "unsubscribed"
+        }
+      ]
+    },
+    "T3": {
+      "address": "hey+lp-test-3@lookpalette.com (approved test address)",
+      "finalStatus": "suppressed",
+      "suppressionReason": "hard_bounce",
+      "season": "deep-winter",
+      "statusVersion": 4,
+      "confirmationRequests": [
+        "2026-12-10T01:07:06Z"
+      ],
+      "consentConfirmedAt": "2026-12-10T01:07:29Z",
+      "pendingProviderWork": [],
+      "hadPreferenceToken": true,
+      "events": [
+        {
+          "at": "2026-12-10T01:07:06Z",
+          "type": "consent_requested",
+          "source": "newsletter-page",
+          "season": "deep-winter"
+        },
+        {
+          "at": "2026-12-10T01:07:29Z",
+          "type": "consent_confirmed",
+          "source": "provider",
+          "evidence": "doi-nonce"
+        },
+        {
+          "at": "2026-12-10T01:12:19Z",
+          "type": "unsubscribed",
+          "source": "provider",
+          "reason": "unsubscribed"
+        },
+        {
+          "at": "2026-12-10T01:12:21Z",
+          "type": "suppressed",
+          "source": "provider",
+          "reason": "hard_bounce"
+        }
+      ]
+    }
+  }
+}

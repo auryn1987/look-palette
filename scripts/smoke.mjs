@@ -12,6 +12,13 @@
 //                                    served, noindexed. Use for previews and
 //                                    local builds. By default the shop must
 //                                    404, as it does in production.
+//   SMOKE_EXPECT_NEWSLETTER_PREVIEW=true
+//                                    Expect the unlaunched newsletter (/newsletter
+//                                    and the palette-guide signup) to be served,
+//                                    noindexed. Use for previews and local
+//                                    builds. By default /newsletter must 404 and
+//                                    no guide may contain the signup, as in
+//                                    production until launch.
 //   SMOKE_EXPECT_NOINDEX=true        Expect every page to send X-Robots-Tag
 //                                    noindex (Cloudflare staging on workers.dev).
 //                                    On https://lookpalette.com the homepage
@@ -34,6 +41,7 @@ const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/+$/, "")
 const expectNoBackend = process.env.SMOKE_EXPECT_NO_BACKEND === "true";
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const expectShopPreview = process.env.SMOKE_EXPECT_SHOP_PREVIEW === "true";
+const expectNewsletterPreview = process.env.SMOKE_EXPECT_NEWSLETTER_PREVIEW === "true";
 const expectNoindex = process.env.SMOKE_EXPECT_NOINDEX === "true";
 const expectConsentUi = process.env.SMOKE_EXPECT_CONSENT_UI === "true";
 const isLiveSite = new URL(baseUrl).host === "lookpalette.com";
@@ -188,6 +196,42 @@ for (const route of shopRoutes) {
   }
 }
 
+// The newsletter is not launched (src/lib/newsletter/access.ts).
+for (const route of ["/newsletter", "/newsletter/confirmed", "/newsletter/preferences"]) {
+  if (expectNewsletterPreview) {
+    await check(`GET ${route} -> 200, noindex`, async () => {
+      const response = await request(route);
+      expectStatus(response, 200);
+      if (!/<meta name="robots" content="noindex, nofollow"\s*\/?>/.test(await response.text())) {
+        throw new Error("robots meta tag missing");
+      }
+    });
+  } else {
+    await check(`GET ${route} -> 404 (newsletter not launched)`, async () => {
+      expectStatus(await request(route), 404);
+    });
+  }
+}
+
+await check(
+  expectNewsletterPreview
+    ? "palette guide offers the newsletter (preview)"
+    : "palette guide has no newsletter signup (not launched)",
+  async () => {
+    const html = await (await request("/palettes/soft-autumn")).text();
+    const present = html.includes('data-testid="palette-newsletter"');
+    if (present !== expectNewsletterPreview) {
+      throw new Error(`newsletter signup ${present ? "present" : "absent"}`);
+    }
+  },
+);
+
+await check("sitemap does not list the newsletter", async () => {
+  if ((await (await request("/sitemap.xml")).text()).includes("/newsletter")) {
+    throw new Error("/newsletter found in sitemap.xml");
+  }
+});
+
 await check("sitemap does not list the shop", async () => {
   if ((await (await request("/sitemap.xml")).text()).includes("/shop")) {
     throw new Error("/shop found in sitemap.xml");
@@ -330,6 +374,26 @@ if (expectNoBackend) {
     });
     expectStatus(response, 503);
   });
+
+  // Previews fail closed without a backend; production-target builds 404
+  // before reading the body.
+  await check(
+    `POST /api/newsletter/subscribe without backend -> ${expectNewsletterPreview ? 503 : 404}`,
+    async () => {
+      const response = await request("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          email: "smoke-test@example.com",
+          season: "unknown",
+          source: "newsletter-page",
+          consent: true,
+          consentTextVersion: "2026-12-09.1",
+        }),
+      });
+      expectStatus(response, expectNewsletterPreview ? 503 : 404);
+    },
+  );
 }
 
 if (failures.length > 0) {

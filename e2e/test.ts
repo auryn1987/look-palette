@@ -24,7 +24,14 @@ export const analyticsHosts = [
 ];
 
 // Routes that write to Convex. Browser tests must never submit them.
-const writeRoutes = ["/api/subscribe", "/api/contact"];
+const writeRoutes = [
+  "/api/subscribe",
+  "/api/contact",
+  "/api/newsletter/subscribe",
+  "/api/newsletter/preferences",
+  "/api/newsletter/webhook",
+  "/api/newsletter/reconcile",
+];
 
 type Guard = { externalRequests: string[] };
 

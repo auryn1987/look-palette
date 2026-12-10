@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { applyResponsePolicy, HSTS, PAGE_CACHE_CONTROL } from "../worker/response-policy";
 
 function respond(
@@ -45,5 +45,40 @@ describe("Cloudflare response policy", () => {
     const res = respond("https://lookpalette.com/about/", { location: "/about" }, { status: 308 });
     expect(res.status).toBe(308);
     expect(res.headers.get("location")).toBe("/about");
+  });
+});
+
+describe("scheduled newsletter reconciliation", () => {
+  it("calls the reconcile route with the bearer token, and does nothing without one", async () => {
+    const { reconcileRequest } = await import("../worker/scheduled");
+    const token = "r".repeat(48);
+    const request = reconcileRequest({ NEWSLETTER_RECONCILE_TOKEN: token })!;
+    expect(request.method).toBe("POST");
+    expect(new URL(request.url).pathname).toBe("/api/newsletter/reconcile");
+    expect(request.headers.get("authorization")).toBe(`Bearer ${token}`);
+    expect(request.headers.get("content-type")).toBe("application/json");
+    expect(reconcileRequest({})).toBeNull();
+    expect(reconcileRequest({ NEWSLETTER_RECONCILE_TOKEN: "short" })).toBeNull();
+  });
+
+  it("runs every 15 minutes on staging only; production has no Cron Trigger before the launch", async () => {
+    const load = async (target: string) => {
+      vi.resetModules();
+      vi.stubEnv("LOOK_PALETTE_ENV", target);
+      const { default: config } = await import("../cloudflare.config");
+      return (config as unknown as { worker: { triggers?: unknown } }).worker;
+    };
+    expect((await load("preview")).triggers).toEqual([{ type: "scheduled", schedule: "*/15 * * * *" }]);
+    expect(await load("production")).not.toHaveProperty("triggers");
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("deploy workflows and the unlaunched newsletter", () => {
+  it("smoke-tests staging as a preview (newsletter served) and production as not launched", async () => {
+    const { readFileSync } = await import("node:fs");
+    const read = (name: string) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8");
+    expect(read("cloudflare-staging.yml")).toMatch(/SMOKE_EXPECT_NEWSLETTER_PREVIEW: "true"/);
+    expect(read("cloudflare-production.yml")).not.toMatch(/SMOKE_EXPECT_NEWSLETTER_PREVIEW/);
   });
 });

@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 // The target is chosen by LOOK_PALETTE_ENV at build time, and
 // scripts/cloudflare-build.mjs refuses to build without a valid one. Pages are
@@ -41,6 +41,10 @@ export default defineConfig({
     // (docs/CLOUDFLARE-DNS-RUNBOOK.md).
     workersDev: !isProduction,
     previewUrls: false,
+    // Newsletter retries and reconciliation (worker/scheduled.ts), staging
+    // only. The handler does nothing without NEWSLETTER_RECONCILE_TOKEN.
+    // Production gets its trigger at the newsletter launch (docs/NEWSLETTER.md §7).
+    ...(isProduction ? {} : { triggers: [triggers.scheduled({ schedule: "*/15 * * * *" })] }),
     // About 4× the slowest request measured on staging (72 ms), so a runaway
     // request fails with error 1102 instead of running for the 30 s default.
     // Workers Free rejects any CPU limit (error 100328), so neither Worker
