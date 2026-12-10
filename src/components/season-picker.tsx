@@ -1,53 +1,21 @@
-import Image from "next/image";
-import Link from "next/link";
+import { SeasonCard } from "@/components/season-card";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
 
 /**
- * "I know my season": all 12 seasons as links to their palette guides,
- * grouped by family. No questions, account or email needed.
+ * "I know my season": all 12 seasons as links to their palette guides, in
+ * family order. Two columns on mobile so all 12 fit in a few screens; each
+ * card names its family. No questions, account or email needed.
  */
 export function SeasonPicker() {
   return (
-    <div className="space-y-10">
-      {heroSeasonalPalettes.map((family) => (
-        <section key={family.key} aria-labelledby={`season-family-${family.key}`}>
-          <h3 id={`season-family-${family.key}`} className="eyebrow mb-4 text-accent">
-            {family.name}
-          </h3>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {family.subtypes.map((palette) => (
-              <li key={palette.slug}>
-                <Link
-                  href={`/palettes/${palette.slug}`}
-                  className="surface group block h-full overflow-hidden rounded-[1.75rem] transition hover:-translate-y-0.5 hover:shadow-[0_24px_60px_rgba(51,38,22,0.12)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
-                      src={palette.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="grid grid-cols-5" aria-hidden="true">
-                    {palette.bestColors.slice(0, 5).map((color) => (
-                      <div key={color} className="h-4" style={{ backgroundColor: color }} />
-                    ))}
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xl font-semibold text-stone-950">{palette.name}</p>
-                    <p className="mt-3 text-sm leading-7 text-stone-600">{palette.shortDescription}</p>
-                    <span className="mt-4 inline-flex text-sm font-semibold text-ink">
-                      View the {palette.name} palette -&gt;
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4" data-audit="season-grid">
+      {heroSeasonalPalettes.flatMap((family) =>
+        family.subtypes.map((season) => (
+          <li key={season.slug}>
+            <SeasonCard season={season} family={family.name} />
+          </li>
+        )),
+      )}
+    </ul>
   );
 }

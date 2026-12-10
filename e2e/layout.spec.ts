@@ -54,3 +54,46 @@ test.describe("palette guide layout", () => {
     }
   }
 });
+
+// Season cards (DESIGN.md, "Image grids"): all 12 seasons, each card one link
+// with nothing else interactive inside, two columns on mobile.
+const seasonGrids = [
+  { path: "/", grid: "#choose-your-season [data-audit=season-grid]" },
+  { path: "/tools/seasonal-color-analysis", grid: "#choose-your-season [data-audit=season-grid]" },
+  { path: "/palettes", grid: "[data-audit=season-grid]" },
+] as const;
+
+test.describe("season cards", () => {
+  for (const { path, grid } of seasonGrids) {
+    test(`${path}: 12 single-link cards, in order, two columns on mobile`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(path);
+      const cards = page.locator(`${grid} article`);
+      await expect(cards).toHaveCount(12);
+
+      const focusable = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
+      const links = page.locator(`${grid} article a`);
+      for (let index = 0; index < paletteSlugs.length; index++) {
+        const [slug, name] = paletteSlugs[index];
+        await expect(cards.nth(index).locator(focusable)).toHaveCount(1);
+        await expect(links.nth(index)).toHaveAttribute("href", `/palettes/${slug}`);
+        await expect(links.nth(index)).toHaveAccessibleName(`View the ${name} palette`);
+      }
+
+      // Every grid holding the cards has two columns on mobile.
+      const gridColumns = await cards.evaluateAll((items) =>
+        items.map((item) => getComputedStyle(item.closest("ul, section")!).gridTemplateColumns.split(" ").length),
+      );
+      expect(gridColumns.every((count) => count === 2), `grid columns ${gridColumns}`).toBe(true);
+
+      // Keyboard: Tab moves from one card's link to the next.
+      await links.first().focus();
+      await page.keyboard.press("Tab");
+      await expect(links.nth(1)).toBeFocused();
+
+      // The whole card is the link's target, not just the name: click the image area.
+      await cards.nth(3).click({ position: { x: 20, y: 20 } });
+      await expect(page).toHaveURL(`/palettes/${paletteSlugs[3][0]}`);
+    });
+  }
+});

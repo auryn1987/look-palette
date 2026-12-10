@@ -121,9 +121,16 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
 - Keep each image's full content: the gallery images are square, so the tiles
   are square (`object-cover` crops nothing). Keep the alt text.
 - Prefer a two-column grid on mobile over horizontal carousels.
-- Mobile season cards: portrait, season name and colour strip only. The
-  description appears from tablet up and on the palette page. The whole card
-  is one link with no other controls inside it.
+- Season cards (`SeasonCard`, `src/components/season-card.tsx`): square
+  portrait, a 5-colour strip and the season name on mobile; the short
+  description and "View palette" from tablet up. The name is the card's only
+  link, stretched over the whole card (one tab stop, accessible name "View
+  the <season> palette"); nothing else inside the card is interactive.
+- Season grids: the "Choose your season" picker is one list of all 12 in
+  family order (each card names its family), 2 / 3 / 4 columns. The palette
+  index keeps one section per family: its introduction plus its three cards,
+  2 columns up to desktop (a 2×2 square, no lone card) and one row of 4 on
+  desktop.
 
 ## Palette page order
 Same order at every size:
