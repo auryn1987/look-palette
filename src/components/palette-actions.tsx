@@ -16,18 +16,31 @@ interface PaletteActionsProps {
   bestColors: readonly string[];
   bestNeutrals: readonly string[];
   className?: string;
+  /** Lower-emphasis text buttons, e.g. under a primary action on a result. */
+  quiet?: boolean;
 }
 
 const noSubscription = () => () => {};
 
-const buttonClass =
+const outlineButton =
   "inline-flex min-h-11 items-center justify-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:border-stone-500";
+const quietButton =
+  "inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-stone-700 underline-offset-4 hover:text-ink hover:underline";
 
 /**
  * Share, copy-link and PNG download for one palette. Shared links are the
  * plain guide URL: no answers, scores, storage data or origin marker.
  */
-export function PaletteActions({ slug, name, subtitle, bestColors, bestNeutrals, className }: PaletteActionsProps) {
+export function PaletteActions({
+  slug,
+  name,
+  subtitle,
+  bestColors,
+  bestNeutrals,
+  className,
+  quiet = false,
+}: PaletteActionsProps) {
+  const buttonClass = quiet ? quietButton : outlineButton;
   const canShare = useSyncExternalStore(
     noSubscription,
     () => typeof navigator.share === "function",
@@ -96,7 +109,11 @@ export function PaletteActions({ slug, name, subtitle, bestColors, bestNeutrals,
 
   return (
     <div className={className}>
-      <div role="group" aria-label={`Share or save the ${name} palette`} className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={`Share or save the ${name} palette`}
+        className={quiet ? "flex flex-wrap justify-center gap-x-2" : "flex flex-wrap gap-2"}
+      >
         {canShare ? (
           <button type="button" className={buttonClass} onClick={share} aria-label={`Share the ${name} palette`}>
             Share
@@ -114,7 +131,9 @@ export function PaletteActions({ slug, name, subtitle, bestColors, bestNeutrals,
           Download PNG
         </button>
       </div>
-      <p role="status" className="mt-2 min-h-5 text-sm text-stone-600">
+      {/* Quiet: no reserved height (it sits at the end of a card); the
+          region stays in the page so announcements still work. */}
+      <p role="status" className={quiet ? "text-center text-sm text-stone-600 not-empty:mt-1" : "mt-2 min-h-5 text-sm text-stone-600"}>
         {status}
       </p>
       {manualUrl ? (

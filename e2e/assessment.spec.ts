@@ -69,7 +69,7 @@ test.describe("quick assessment", () => {
     await expect(page.getByText(/This is an educational self-assessment/)).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/\d+\s?%|accura|probabilit|scientific/i);
 
-    await page.getByRole("link", { name: "View the Soft Summer palette guide" }).click();
+    await page.getByRole("link", { name: "Explore your palette: Soft Summer" }).click();
     await expect(page).toHaveURL("/palettes/soft-summer?from=assessment");
     await expect(page.getByRole("heading", { name: "Suggested by your self-assessment" })).toBeVisible();
   });
@@ -119,7 +119,7 @@ test.describe("quick assessment", () => {
     await expect(await resultHeading(page)).toHaveText("Your answers sit between several palettes");
     await expect(page.locator("main")).not.toContainText("Your suggested season");
     for (const { season } of expected.alternatives) {
-      await expect(page.getByRole("link", { name: `View the ${seasons[season].name} palette guide` })).toBeVisible();
+      await expect(page.getByRole("link", { name: `Explore this palette: ${seasons[season].name}` })).toBeVisible();
     }
   });
 });

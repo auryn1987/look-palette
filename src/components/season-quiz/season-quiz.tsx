@@ -205,7 +205,8 @@ export function SeasonQuiz({
         <header className="shell pt-3 sm:pt-4" data-variant="compact">
           <div className={cn("flex flex-wrap items-center justify-between gap-x-4", taskColumn)}>
             <h1 className="text-lg font-semibold text-stone-950 sm:text-xl">Find your season</h1>
-            {exitLink}
+            {/* On the result, the way to all seasons sits with its actions. */}
+            {question ? exitLink : null}
           </div>
         </header>
       ) : (
@@ -273,6 +274,7 @@ export function SeasonQuiz({
             onContinueToFull={continueToFull}
             onBack={back}
             onStartOver={startOver}
+            exitHref={exitHref}
             newsletterLink={newsletterLink}
           />
         ) : null}

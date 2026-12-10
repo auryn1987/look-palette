@@ -378,7 +378,7 @@ test.describe("the self-assessment stays tracker-free", () => {
       // The hand-off page names the suggested season and comes straight from
       // the quiz, so it never loads trackers either, nor does anything
       // reached from it without a full page load.
-      await page.getByRole("link", { name: "View the Soft Summer palette guide" }).click();
+      await page.getByRole("link", { name: "Explore your palette: Soft Summer" }).click();
       await expect(page).toHaveURL("/palettes/soft-summer?from=assessment");
       await expect(page.getByRole("heading", { name: "Suggested by your self-assessment" })).toBeVisible();
       await page.waitForLoadState("networkidle");

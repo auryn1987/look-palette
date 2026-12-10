@@ -8,6 +8,7 @@ import { PaletteActions } from "@/components/palette-actions";
 import { type ComparisonOption, SeasonComparison } from "@/components/season-comparison";
 import { type SeasonSlug, paletteGuidePath, seasons } from "@/lib/seasons";
 import { relatedSeasons } from "@/lib/seasons/compare";
+import { cn } from "@/lib/utils";
 import {
   ASSESSMENT_DISCLAIMER,
   dimensionNames,
@@ -30,64 +31,67 @@ interface ResultStepProps {
   onContinueToFull: () => void;
   onBack: () => void;
   onStartOver: () => void;
+  /** All 12 seasons, for visitors who'd rather choose for themselves. */
+  exitHref: string;
   /** Show a plain link to the newsletter page (preview builds only until launch). */
   newsletterLink?: boolean;
 }
 
 const fullExtraQuestions = 7;
 
+/**
+ * A suggested season: an even 5-column preview of its best colours and
+ * first neutrals (exact palette values, no labels: the guide has those), its
+ * one-line summary, the guide as the main action, and quieter share / save
+ * actions. On a single result the season name is the page heading, so the
+ * card doesn't repeat it.
+ */
 function SeasonCard({
   slug,
   summary,
-  emphasis,
+  single,
 }: {
   slug: SeasonSlug;
   summary: SeasonSummary;
-  emphasis?: boolean;
+  single?: boolean;
 }) {
   const name = seasons[slug].name;
+  const preview = [...summary.bestColors.slice(0, 10), ...summary.bestNeutrals.slice(0, 5)];
+  // The accessible name starts with the visible text and adds the season.
+  const cta = single ? "Explore your palette" : "Explore this palette";
 
   return (
-    <div className="overflow-hidden rounded-[1.25rem] border border-line bg-white">
-      <div className="grid grid-cols-10" aria-hidden="true">
-        {summary.bestColors.slice(0, 10).map((color) => (
-          <div key={color} className={emphasis ? "h-14" : "h-8"} style={{ backgroundColor: color }} />
+    <div className="flex flex-col rounded-[1.25rem] border border-line bg-white p-4 sm:p-5">
+      {single ? null : <h3 className="mb-3 text-xl font-semibold text-stone-950">{name}</h3>}
+      <ul className="grid grid-cols-5 gap-2" aria-hidden="true">
+        {preview.map((color, index) => (
+          <li
+            key={`${color}-${index}`}
+            className="aspect-square rounded-lg border border-black/10"
+            style={{ backgroundColor: color }}
+          />
         ))}
-      </div>
-      <div
-        className="grid"
-        style={{ gridTemplateColumns: `repeat(${Math.min(10, summary.bestNeutrals.length)}, 1fr)` }}
-        aria-hidden="true"
+      </ul>
+      <p className="mt-4 flex-1 leading-7 text-stone-700">{summary.subtitle}</p>
+      {/* The main next step: open the guide. The name says which season. */}
+      {/* Primary on a single result; on several, an outline button, so the
+          page keeps one primary action (e.g. the full assessment). */}
+      <Link
+        className={cn(single ? "button-primary" : "button-outline", "mt-4 w-full")}
+        href={paletteGuidePath(slug, { fromAssessment: true })}
+        aria-label={`${cta}: ${name}`}
       >
-        {summary.bestNeutrals.slice(0, 10).map((color) => (
-          <div key={color} className="h-4" style={{ backgroundColor: color }} />
-        ))}
-      </div>
-      <div className="p-4 sm:p-5">
-        <p className={emphasis ? "text-3xl font-semibold text-stone-950" : "text-xl font-semibold text-stone-950"}>
-          {name}
-        </p>
-        <p className="mt-2 leading-7 text-stone-600">{summary.subtitle}</p>
-        {/* The main next step: open the guide. */}
-        <Link
-          className={
-            emphasis
-              ? "button-primary mt-4 w-full sm:w-auto"
-              : "mt-3 inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline"
-          }
-          href={paletteGuidePath(slug, { fromAssessment: true })}
-        >
-          View the {name} palette guide -&gt;
-        </Link>
-        <PaletteActions
-          className="mt-4"
-          slug={slug}
-          name={name}
-          subtitle={summary.subtitle}
-          bestColors={summary.bestColors}
-          bestNeutrals={summary.bestNeutrals}
-        />
-      </div>
+        {cta}&nbsp;-&gt;
+      </Link>
+      <PaletteActions
+        quiet
+        className="mt-2"
+        slug={slug}
+        name={name}
+        subtitle={summary.subtitle}
+        bestColors={summary.bestColors}
+        bestNeutrals={summary.bestNeutrals}
+      />
     </div>
   );
 }
@@ -248,12 +252,14 @@ export function ResultStep({
   onContinueToFull,
   onBack,
   onStartOver,
+  exitHref,
   newsletterLink = false,
 }: ResultStepProps) {
   const quick = mode === "quick";
   const names = (slugs: SeasonSlug[]) => slugs.map((slug) => seasons[slug].name);
 
   let heading: string;
+  let suggested: string | null = null;
   let intro: string;
   let shown: SeasonSlug[] = [];
   const comparison = comparisonFor(result);
@@ -261,6 +267,7 @@ export function ResultStep({
   switch (result.status) {
     case "ok":
       heading = `Your suggested season: ${seasons[result.primary!].name}`;
+      suggested = seasons[result.primary!].name;
       intro = quick
         ? "This is a preliminary suggestion from 7 quick questions."
         : "This is the season that best matches your answers.";
@@ -295,7 +302,18 @@ export function ResultStep({
         tabIndex={-1}
         className="measure scroll-mt-32 text-3xl font-semibold text-balance text-stone-950 outline-none sm:text-4xl"
       >
-        {heading}
+        {suggested ? (
+          // A small label above the season, read as one heading:
+          // "Your suggested season: Warm Spring".
+          <>
+            <span className="block text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
+              Your suggested season<span className="sr-only">: </span>
+            </span>
+            <span className="mt-1 block text-4xl sm:text-5xl">{suggested}</span>
+          </>
+        ) : (
+          heading
+        )}
       </h2>
       <p className="measure mt-3 text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">{intro}</p>
 
@@ -312,9 +330,9 @@ export function ResultStep({
       ) : null}
 
       {shown.length > 0 ? (
-        <div className={shown.length > 1 ? "mt-6 grid gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3" : "measure mt-6"}>
+        <div className={shown.length > 1 ? "mt-6 grid gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3" : "mt-5 max-w-md"}>
           {shown.map((slug) => (
-            <SeasonCard key={slug} slug={slug} summary={summaries[slug]} emphasis={shown.length === 1} />
+            <SeasonCard key={slug} slug={slug} summary={summaries[slug]} single={shown.length === 1} />
           ))}
         </div>
       ) : null}
@@ -389,6 +407,12 @@ export function ResultStep({
         >
           Start over
         </button>
+        <Link
+          className="inline-flex min-h-11 items-center font-semibold text-stone-800 underline underline-offset-4 hover:text-ink"
+          href={exitHref}
+        >
+          Browse all 12 seasons
+        </Link>
       </div>
     </div>
   );

@@ -337,7 +337,7 @@ test.describe("privacy", () => {
       page.waitForEvent("download"),
       page.getByRole("button", { name: "Download PNG of the Soft Summer palette" }).click(),
     ]);
-    await page.getByRole("link", { name: "View the Soft Summer palette guide" }).click();
+    await page.getByRole("link", { name: "Explore your palette: Soft Summer" }).click();
     await expect(page.getByRole("heading", { name: bannerHeading })).toBeVisible();
 
     const tokens = answerTokens(softSummer);
