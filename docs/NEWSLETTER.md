@@ -1,10 +1,23 @@
 # Newsletter and subscriber foundation (T13)
 
-Status: **foundation only, not launched.** `newsletterLaunched = false` in
-`src/lib/newsletter/access.ts` keeps every newsletter page, form and API route
-out of production (pages and routes 404; guides and results render nothing).
-No provider account, paid plan, DNS record or real email is involved yet.
-Previews and local builds use a mock provider that never sends email.
+Status: **T13 complete (2026-12-10); newsletter not launched.** Commercial
+newsletter activation is deferred until every requirement in §11 is met and
+the owner approves it.
+
+- Merged: PR #24, squash commit `fabbe52`.
+- In production since 2026-12-10 02:22 UTC: Cloudflare Worker version
+  `2c4b91b9-a032-4f18-b51d-f1373a347945` (tag `fabbe52`).
+- Disabled: `newsletterLaunched = false` in `src/lib/newsletter/access.ts`.
+  Every newsletter page and API route returns 404 in production (GET on the
+  POST-only API paths returns 405, like the site's other POST-only routes);
+  guides, results and the sitemap show nothing.
+- Production Convex has no newsletter schema or functions and no
+  `CONVEX_SERVER_SECRET`. The production Worker has no Brevo credentials and
+  no Cron Trigger.
+- The shared Brevo account holds the authenticated domain, the sender, the
+  attributes and the test resources (§9). The staging integration test is
+  complete (§6); its test webhook and API key are deleted and revoked.
+- Previews and local builds use a mock provider that never sends email.
 
 Principle: Look Palette owns the relationship with each subscriber. The email
 provider delivers campaigns and enforces unsubscribes. Look Palette keeps its
