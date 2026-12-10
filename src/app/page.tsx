@@ -46,36 +46,36 @@ export default function HomePage() {
         title="Discover the colors that look best on you"
         description="Look Palette helps you choose clothing in colors that suit your seasonal palette. Start with the season you already know, or find it with our free self-assessment."
       >
-        <div className="mt-5 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-2.5 sm:mt-8 sm:gap-4 md:grid-cols-2">
           <section
             aria-labelledby="path-known-season"
-            className="flex flex-col rounded-[1.25rem] bg-white p-4 sm:rounded-3xl sm:p-6"
+            className="flex flex-col rounded-[1.25rem] bg-white px-4 py-3.5 sm:rounded-3xl sm:p-6"
           >
             <h2 id="path-known-season" className="text-xl font-semibold text-stone-950 sm:text-2xl">
               I know my season
             </h2>
-            <p className="mt-2 flex-1 leading-6 text-stone-600 sm:leading-7">
+            <p className="mt-1.5 flex-1 leading-6 text-stone-600 sm:mt-2 sm:leading-7">
               Pick from all 12 seasons and open your palette guide straight away.
               No quiz, account or email needed.
             </p>
-            <Link className="button-primary mt-4 text-base! sm:mt-5" href="#choose-your-season">
+            <Link className="button-primary mt-3 text-base! sm:mt-5" href="#choose-your-season">
               Choose my season
             </Link>
           </section>
 
           <section
             aria-labelledby="path-find-season"
-            className="flex flex-col rounded-[1.25rem] bg-white p-4 sm:rounded-3xl sm:p-6"
+            className="flex flex-col rounded-[1.25rem] bg-white px-4 py-3.5 sm:rounded-3xl sm:p-6"
           >
             <h2 id="path-find-season" className="text-xl font-semibold text-stone-950 sm:text-2xl">
               Find my season
             </h2>
-            <p className="mt-2 flex-1 leading-6 text-stone-600 sm:leading-7">
+            <p className="mt-1.5 flex-1 leading-6 text-stone-600 sm:mt-2 sm:leading-7">
               Take the free self-assessment, available now. No photo needed:
               answer 7 or 14 questions in your browser for a suggested season
               and its palette guide.
             </p>
-            <a className="button-primary mt-4 text-base! sm:mt-5" href={quizHref}>
+            <a className="button-primary mt-3 text-base! sm:mt-5" href={quizHref}>
               Take the free assessment
             </a>
           </section>
