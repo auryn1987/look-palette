@@ -59,16 +59,38 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+/* Layout foundations (DESIGN.md, "Breakpoints and containers"): 16/24/32px
+   page padding at mobile/tablet/desktop around at most 1200px of content. */
 .shell {
+  --page-padding: 1rem;
   margin: 0 auto;
-  width: min(100%, 76rem);
-  padding-left: 1rem;
-  padding-right: 1rem;
+  width: 100%;
+  max-width: calc(75rem + 2 * var(--page-padding));
+  padding-left: var(--page-padding);
+  padding-right: var(--page-padding);
 }
 
 .section-space {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+/* Running text and single-task flows. */
+.measure {
+  max-width: 42.5rem;
+}
+
+.measure-task {
+  max-width: 35rem;
+}
+
+/* The one card level allowed on mobile: 16px padding, 24px from desktop. */
+.card {
+  border-radius: 1.25rem;
+  padding: 1rem;
+  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
 }
 
 .surface {
@@ -146,7 +168,7 @@ summary::-webkit-details-marker {
 .eyebrow {
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -317,9 +339,28 @@ summary::-webkit-details-marker {
   color: var(--color-ink);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .shell {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    --page-padding: 1.5rem;
+  }
+
+  .section-space {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    --page-padding: 2rem;
+  }
+
+  .section-space {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .card {
+    padding: 1.5rem;
   }
 }

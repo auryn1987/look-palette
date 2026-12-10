@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleCard } from "@/components/blog/article-card";
-import { Breadcrumbs } from "@/components/blog/breadcrumbs";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getArticles, getPublishedArticles } from "@/lib/blog/articles";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/blog/structured-data";
 
