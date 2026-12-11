@@ -114,6 +114,9 @@ Known-good production revision before v1.0 work:
 
 ### Frontend (Cloudflare, current production)
 
+Current production: Worker version `62d036af-354a-4149-9aa4-6cac0df74e64`
+(tag `82205e1`, T14, 2026-12-11). Previous: `2c4b91b9` (tag `fabbe52`, T13).
+
 - Bad release: Workers → `look-palette` → Deployments → previous version →
   Rollback (instant; secrets are kept).
 - Back to Vercel entirely: `docs/CLOUDFLARE-DNS-RUNBOOK.md`, "Rollback to
