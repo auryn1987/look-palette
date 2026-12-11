@@ -144,7 +144,7 @@ function Notes({ result }: { result: AssessmentResult }) {
     if (item.type === "versus" && result.status === "tie") {
       // A tie has no primary, so describe the difference without ranking.
       notes.push(
-        `People with ${seasons[item.season].name} and ${seasons[item.other].name} coloring differ most in ${dimensionNames[item.dimension].toLowerCase()}, so your answers about that matter most here. Comparing their palettes below may help you decide.`,
+        `Your coloring: people with ${seasons[item.season].name} and ${seasons[item.other].name} coloring differ most in ${dimensionNames[item.dimension].toLowerCase()}, so your answers about that matter most here. The palette comparison below is separate: it shows how the two palettes' colors differ.`,
       );
     } else if (item.type === "versus" && item.lean !== "balanced") {
       notes.push(

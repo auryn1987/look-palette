@@ -109,7 +109,7 @@ test.describe("quick assessment", () => {
     // never read as contradicting each other: people's coloring (from the
     // assessment) versus the palettes themselves.
     const main = page.locator("main");
-    await expect(main).toContainText(/People with \w+ \w+ and \w+ \w+ coloring differ most in \w+/);
+    await expect(main).toContainText(/Your coloring: people with \w+ \w+ and \w+ \w+ coloring differ most in \w+/);
     await expect(main).toContainText(/Biggest difference between the palettes: \w+\./);
     await expect(main).not.toContainText(/ differ most on /);
   });

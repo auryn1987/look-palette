@@ -105,8 +105,13 @@ Two patterns only:
   own article header (breadcrumbs, H1, standfirst, date). The quiz and colour
   picker move in T14 Phase 3; the unlaunched newsletter pages keep
   `PageHero` until the newsletter launches.
-- Legacy pages (about, privacy, terms) sit on the page background, not in a
-  card (their markup has its own panels); running text is capped at 680px.
+- Legacy pages (privacy, terms) sit on the page background, not in a card.
+  They follow the FAQ: breadcrumbs, H1, introduction, section headings and
+  paragraphs share one left edge in the 720px column; numbered sections are
+  divided by `--color-line` rules; section headings are 20px on phones and
+  24px from 640px (`.legal-document`). The legacy wrappers' padding, margins
+  and spacing `<br>`s are removed when the page is rendered; the legal text is
+  never edited for layout.
 
 ## Swatch grids
 One rule for every palette swatch grid (Color Palette, Best Colors, Best
