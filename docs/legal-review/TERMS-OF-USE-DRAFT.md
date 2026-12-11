@@ -1,6 +1,10 @@
-# DRAFT — Website Terms of Use (pending review; not for publication)
+# DRAFT (superseded by the implemented text) — Website Terms of Use (pending review; not for publication)
 
-> **Status:** draft 3, 2026-12-11. Incorporates the approved owner
+> **Canonical public text (revision 6):** `content/legal/terms-of-use.md`, rendered on the site and copied to the `*-FINAL-PROPOSED.md` file. This draft keeps the review history and reviewer notes; where it differs in formatting (tables, code formatting), the canonical file wins.
+>
+> **Status:** draft 3, 2026-12-11; accepted in principle after independent
+> review (no text changes in revision 5). The clean proposed public text is
+> in `TERMS-OF-USE-FINAL-PROPOSED.md`. Incorporates the approved owner
 > decisions (operator structure, governing law Victoria with mandatory
 > consumer protections preserved, children, personal-name approach).
 > Written by an AI agent; **not professionally reviewed** (O11: targeted
@@ -36,10 +40,10 @@
 ## 1. About these terms
 
 These terms apply to your use of lookpalette.com (the "website"). Look
-Palette is one of the websites of **VIA VENTURES**, a registered business
-name of an individual sole trader based in Victoria, Australia (ABN 38 181
-104 715). In these terms, "we" and "us" mean that sole trader, operating
-Look Palette. Please read them with our
+Palette is operated by an individual sole trader based in Victoria,
+Australia (ABN 38 181 104 715), who trades under the registered business
+names **LOOK PALETTE** and **VIA VENTURES**. In these terms, "we" and "us"
+mean that sole trader. Please read them with our
 [Privacy Policy](/privacy-policy).
 
 By using the website you agree to these terms. If you do not agree, please

@@ -1,24 +1,29 @@
 # Retention and deletion procedure (manual)
 
-Revision 4, 2026-12-11. **The retention periods are approved business
-policy (owner decisions O3, O4, O5, O8, O9, O15).** The operational
-procedure below is **documented but not yet in operation**: no review has
-been run and no record has been deleted. The first run (including the
-one-off O15 deletion) is carried out separately, by the owner, outside
-this documentation task.
+Revision 6, 2026-12-11. **Approved policy, and in operation** (owner
+decisions O3, O4, O5, O8, O9, O15).
 
-Status labels: **Approved policy** · **Not yet implemented** ·
-**Implemented and verified** (none yet).
+**Owner-confirmed operational status (2026-12-11):** the private privacy
+action log is established; the monthly retention review is established;
+the approved one-off deletion of the existing contact records (O15) is
+complete (§9). These are owner confirmations; the agent did not read or
+count production records.
+
+Status labels: **Approved policy** · **Operating (owner-confirmed)**.
+
+The private enquiry register (§2a), suppression list (§4a) and privacy
+action log (§8) are operational records kept by the owner outside the
+repository.
 
 ## 1. Approved retention periods (O3)
 
 | Data | Approved period | Status |
 |---|---|---|
-| Contact-form messages confirmed as spam | Delete within 30 days of identification | Approved policy; not yet implemented |
-| Test submissions | Delete when testing is complete | Approved policy; not yet implemented |
+| Contact-form messages confirmed as spam | Delete when identified where practical, and in any case within 30 days of identification | Approved policy; operating (owner-confirmed) |
+| Test submissions | Delete when testing is complete | Approved policy; operating (owner-confirmed) |
 | Genuine contact enquiries | 12 months after resolution | Approved policy; none exist yet |
-| Related email in `hey@lookpalette.com` | Same period as the contact enquiry it belongs to | Approved policy; mail is deleted manually today |
-| Shopping launch waitlist | At most 24 months from sign-up, or 90 days after the shopping launch announcement, whichever comes first | Approved policy; not yet implemented (no record is older than 24 months; no announcement sent) |
+| Related email in `hey@lookpalette.com` | Same period as the contact enquiry it belongs to | Approved policy; operating (owner-confirmed) |
+| Shopping launch waitlist | At most 24 months from sign-up, or 90 days after the shopping launch announcement, whichever comes first | Approved policy; operating (owner-confirmed) (no record is older than 24 months; no announcement sent) |
 | Future newsletter subscribers | Separate retention policy required before activation | Not applicable (newsletter disabled) |
 
 **Exceptions (approved):** information may be kept longer where a law
@@ -36,11 +41,11 @@ proportionate. No automated deletion system is needed now.
 1. **Convex dashboard** → production deployment (US East) → **Data** →
    `contactMessages`:
    - classify new messages: genuine enquiry, spam, or owner test;
-   - spam: delete those identified at least 30 days ago at the latest
-     (deleting at identification is fine);
+   - spam: delete as soon as it is confirmed as spam where practical; the
+     30-day deadline is the outer limit, not the normal timing;
    - owner tests: delete once the related test is finished;
-   - genuine enquiries: once resolved, note the resolution month in the
-     log (§8); delete 12 months after it.
+   - genuine enquiries: once resolved, record the resolution date in the
+     private enquiry register (§2a); delete 12 months after it.
 2. `waitlist`: delete records whose `_creationTime` is more than 24 months
    ago. After the launch announcement is sent, delete all records 90 days
    after the send date, except §1 exceptions.
@@ -52,6 +57,20 @@ Notes: Convex deletes documents immediately. No Convex backups are
 configured (owner-confirmed); if backups are enabled later, deleted
 records persist in each backup until it expires and the Privacy Policy
 must say so. Never delete from other tables during this review.
+
+## 2a. Private enquiry register (resolution dates)
+
+A minimal private list, kept outside the repository with the privacy
+action log (for example one sheet in the owner's Google Workspace, access
+limited to the owner). One row per genuine enquiry:
+
+| Convex document id (`_id`) | Received (month) | Resolved (date) | Delete after (resolved + 12 months) |
+|---|---|---|---|
+
+No name, email address or message content: the Convex document id links
+the row to the record. When the record and its related mail are deleted,
+mark the row "deleted" with the date, and remove the row at the next
+annual tidy-up. Spam and test messages are not entered.
 
 ## 3. Access and correction requests (O4, O5)
 
@@ -72,9 +91,30 @@ must say so. Never delete from other tables during this review.
 4. Delete the person's documents from `waitlist` and/or `contactMessages`,
    and related mail, except what a §1 exception requires (record which
    exception in the log, without personal data).
-5. If a launch announcement has already been sent to them, keep only a
-   minimal suppression note if one is needed to avoid emailing them again.
+5. If a launch announcement has already been sent to them, or they ask not
+   to be contacted, add them to the suppression list (§4a) instead of
+   keeping their full record.
 6. Confirm to the requester what was done. Log it.
+
+## 4a. Consent and suppression records (no new tables)
+
+- **Consent evidence for the waitlist** is the waitlist record itself
+  (email, form source, `_creationTime`) together with the form wording in
+  the Git history. It is kept for the record's retention period. When the
+  launch announcement is sent, record the send date and the number of
+  recipients in the privacy action log (counts only).
+- **Suppression list:** only if someone unsubscribes or asks not to be
+  contacted, and only where needed to make sure they are not emailed
+  again. Keep the email address alone, with the date and "unsubscribed /
+  do not contact", in a private access-limited sheet next to the enquiry
+  register. Use it only to exclude addresses from any send. If the email
+  tool used for the announcement keeps its own unsubscribe list, rely on
+  that instead and do not duplicate it.
+- Review the suppression list once a year; remove entries that are no
+  longer needed (for example once no further emails to that list are
+  planned and the retention period has passed).
+- The newsletter has its own consent and suppression design (separate
+  policy before activation).
 
 ## 5. Privacy complaints
 
@@ -90,9 +130,12 @@ must say so. Never delete from other tables during this review.
 
 The site is general-audience and not directed to children under 13. If
 the owner learns that a child under 13 has provided personal information
-(for example through the contact form or the waitlist), delete it
-promptly (within the monthly review at the latest) and log the deletion.
-No age checks are performed.
+(for example through the contact form or the waitlist), act on it
+**promptly, as soon as practicable after learning of it**, without waiting
+for the monthly review: delete the record and related mail (keeping a
+suppression entry only if needed to avoid contacting them), reply to the
+parent or child if they made contact, and log the deletion (no personal
+details). No age checks are performed.
 
 ## 7. Historical analytics data (O7)
 
@@ -114,45 +157,23 @@ No age checks are performed.
 
 No email addresses, names or message content in the log.
 
-## 9. Approved one-off action: existing contact records (O15)
+## 9. Completed one-off action: existing contact records (O15)
 
-**Approved by the owner; to be carried out separately, not from the legal
-documentation worktree. Not yet done.**
+**Completed by the owner (owner-confirmed, 2026-12-11), outside the legal
+documentation worktree.**
 
-Scope: the 26 existing `contactMessages` documents (25 confirmed spam and
-1 completed owner test). Nothing else: every `waitlist` record and every
-other table stays untouched; new submissions are not deleted
-automatically.
-
-Pre-checks (all must pass):
-
-1. Confirm the dashboard is on the **production** deployment (US East), not
-   the development deployment, and the table is **`contactMessages`**.
-2. Record the aggregate count before (expected 26) and the `waitlist`
-   count (expected 188 as of 2026-12-10, or the current count). Counts
-   only; no export.
-3. Confirm the 26 are the intended records: the 25 the owner identified as
-   spam and the 1 owner test. If the count differs (for example a new
-   submission arrived), review the extra record individually and do not
-   delete it unless it is spam or a test under §2.
-4. Confirm none is needed for a legal obligation, security investigation
-   or other legitimate purpose.
-5. Verify the dashboard's document-deletion control (select documents →
-   delete, with the deployment's edit-confirmation prompt if enabled).
-
-Action and evidence:
-
-6. Delete the confirmed documents.
-7. Record the after counts: `contactMessages` 0 (or the number of retained
-   records) and `waitlist` unchanged.
-8. Add one line to the privacy action log, and update this section to
-   "Implemented and verified" with the date and counts (in a later
-   documentation change).
+| Item | Result |
+|---|---|
+| Scope | Production Convex, table `contactMessages` only |
+| Records reviewed | 26 (25 confirmed spam, 1 completed owner test) |
+| Records deleted | 26 (the 25 spam and the 1 test) |
+| Waitlist and other tables | Untouched |
+| Personal information exported | None; aggregate counts only, in the private action log |
+| New submissions | Not deleted automatically; handled by the monthly review (§2) |
 
 ## 10. Before the Privacy Policy is published
 
-- The first monthly review, including the O15 action, has been completed
-  and logged, so the published periods describe a procedure that is in
-  operation (publication blocker B-4 in
-  `CHANGES-AND-PUBLICATION-BLOCKERS.md`).
+- Done (owner-confirmed): the procedure is operating and the O15 action is
+  complete, so the published periods describe a procedure in operation
+  (publication blocker B-4, closed).
 - Newsletter retention is designed separately before any activation.

@@ -1,6 +1,6 @@
 # T14.5 Legal and privacy review package
 
-**Status: internal review package, revision 4, 2026-12-11. All 15 owner
+**Status: internal review package, revision 6, 2026-12-11 (implementation PR). All 15 owner
 policy decisions are approved; the documents are not published, not
 approved for publication and not professionally reviewed.** Start with
 `CHANGES-AND-PUBLICATION-BLOCKERS.md`. The drafts
@@ -53,6 +53,7 @@ Labels used throughout:
 | `COOKIE-AND-STORAGE-INVENTORY.md` | Every cookie and browser-storage item, by environment |
 | `EXISTING-LEGAL-ISSUES.md` | Phase B. Issue register for the current Privacy Policy, Terms and Affiliate Disclosure, with Git references to the originals |
 | `REGULATORY-RESEARCH.md` | Phase C. Preliminary research (Australia, United States, international), with official sources and dates accessed |
+| `PRIVACY-POLICY-FINAL-PROPOSED.md`, `TERMS-OF-USE-FINAL-PROPOSED.md` | **The clean public texts**, identical to `content/legal/*.md` (what the site renders). No markers or notes |
 | `PRIVACY-POLICY-DRAFT.md` | Phase D. Replacement Privacy Policy, **draft 4**, including the cookies and tracking section (brief items 7.1 and 7.4) |
 | `TERMS-OF-USE-DRAFT.md` | Phase D. Replacement Website Terms of Use, **draft 3**, including the assessment disclaimer (brief items 7.2 and 7.5) |
 | `AFFILIATE-DISCLOSURE-DRAFT.md` | Phase D. Future affiliate disclosure and placement rules (brief item 7.3). **Not for publication until affiliate links exist** |

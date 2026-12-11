@@ -1,7 +1,7 @@
 # Changes since the original package, and publication blockers
 
-Revision 4, 2026-12-11. For independent reviewers: read this first, then
-`README.md`.
+Revision 6, 2026-12-11 (implementation). For reviewers: read this first,
+then `README.md`.
 
 ## 1. Changes since the original review package
 
@@ -14,58 +14,48 @@ issue register, the research and draft 1 of each document. Since then:
 | Rebase | `88a0d35`…`cf99b64` | Same content, rebased onto `main` `d6cd5fd` (T14 closeout). Production is `82205e1` (T14.2); its privacy behaviour is identical to `fabbe52` |
 | 2 | `a4bbed3` | **Operator:** sole trader trading as **VIA VENTURES** (ABN 38 181 104 715), verified on ABN Lookup; not a company. Finding that **LOOK PALETTE** probably needs its own business-name registration. **No APP compliance claim** (A5). New `FUTURE-INCORPORATION-CHECKLIST.md` |
 | 3 | `1f6b70f` | **Owner-confirmed settings:** Convex US East, no backups, GA4 2-month retention, Clarity/Meta retained, monitored mailbox, manual contact handling, MFA, nothing exported. **Cloudflare reconciliation:** Web Analytics site with auto-install exists but is not observed running; Disable RUM rule documented; invocation logs off; 7-day log retention; query strings not redacted; **Network Error Logging** found; conditional security cookies. New hardening proposal and retention procedure (proposals) |
-| 4 | this commit | **All 15 owner decisions approved** (O1–O15). Privacy Policy **draft 4** and Terms **draft 3** remove resolved placeholders; approved retention, response, children, waitlist and governing-law policies incorporated; precise Cloudflare wording (configured vs observed; logs may contain technical details). Retention and deletion procedure updated (approved policy, not yet operating; O15 one-off action documented). New `T14.6-PROPOSED-SCOPE.md`. CSP absence recorded as a separate security item (F21). Decision register restructured |
+| 4 | `8d6c598` | **All 15 owner decisions approved** (O1–O15). Privacy Policy **draft 4** and Terms **draft 3** remove resolved placeholders; approved retention, response, children, waitlist and governing-law policies incorporated; precise Cloudflare wording (configured vs observed; logs may contain technical details). Retention and deletion procedure updated (approved policy, not yet operating; O15 one-off action documented). New `T14.6-PROPOSED-SCOPE.md`. CSP absence recorded as a separate security item (F21). Decision register restructured |
+| 5 | (folded into 6) | Independent-review corrections to the Privacy Policy: §2 no longer says personal information arrives only through the forms; §3.1 separates the main purpose (one announcement) from the secondary use (form source, campaign labels); §3.3 separates transient IP rate limiting from storage; §4.2 drops the browser-memory claim; §4.3 notes a shared guide reveals the palette; §5 drops the 30-minute cookie lifetime and states actual DNT/GPC behavior; §5.1 "may remain"; §7 Vercel's form-processing role; §8 qualified residual copies. Retention procedure refinements (spam deleted on identification, children promptly, private enquiry register, consent and suppression records) |
+| 6 | implementation PR | Owner operational confirmations (Disable RUM rule, NEL disabled, O15 deletion done, action log and monthly review operating, LOOK PALETTE registered). Operator wording names both registered business names. **Implementation:** the legal pages render `content/legal/*.md` (canonical public text) with the T14 legal styling; the legacy Svelte sources and the appended Affiliate Disclosure are removed; footer label "Terms of Use" (URL unchanged); collection notices with policy links on the waitlist and contact forms; regression tests for retired clauses, placeholders and markers |
 
-## 2. Marker legend (remaining placeholders in the drafts)
+## 2. Markers
 
-| Label | Meaning |
-|---|---|
-| `[[OWNER ACTION]]` | The owner supplies a value or does something |
-| `[[VERIFY]]` | Technical verification needed (none left inline; V5 applies to the whole policy) |
-| `[[OPERATIONAL]]` | Text changes when an approved operational change is completed |
-| `[[LEGAL]]` | Professional legal advice (none left inline; see reviewer notes) |
-| `[[LAUNCH]]` | Future commercial launch decision |
+The public texts (`content/legal/*.md`, identical to the
+`*-FINAL-PROPOSED.md` files) contain **no markers, placeholders or reviewer
+notes**; a unit test enforces it. The "Last updated" date is not in the
+text: the page renders it from `src/lib/legal/documents.ts`
+(`lastUpdated`), which must be set to the actual production publication
+date before merge (pre-merge check B-2).
 
-| Document | Marker | Label | Resolution | Blocks publication? |
-|---|---|---|---|---|
-| Privacy Policy | "Last updated" date | OWNER ACTION | Insert at publication | Yes, trivially (B-2) |
-| Privacy Policy §3.3 | NEL sentence | OPERATIONAL | Delete after NEL is disabled and verified (O14) | **No**: the sentence is accurate while NEL is on |
-| Privacy Policy §7 | Vercel row | OPERATIONAL | Delete after retirement (O6) | **No**: accurate while Vercel is live |
-| Terms of Use | "Last updated" date | OWNER ACTION | Insert at publication | Yes, trivially (B-2) |
-| Affiliate Disclosure | 4 markers (networks, label wording, cost claim, selection method) | LAUNCH | Commercial launch | Not published now |
+The drafts (`*-DRAFT.md`) keep their review markers and notes as history.
+The Affiliate Disclosure draft keeps four `[[LAUNCH]]` markers and is not
+published.
 
-Resolved and removed since draft 3: operator personal-name placeholder
-(O12; reviewer note 11), governing law (O2), retention periods (O3),
-response times (O5), children (O8), overseas-disclosure wording, OAIC
-sentence (A5; reviewer note 1), postal address (O10), MFA wording.
+## 3. Publication blockers and pre-merge checks
 
-## 3. Definitive publication blockers (current-website documents)
-
-These must all be complete before the Privacy Policy and Terms of Use
-replace the current pages.
-
-| # | Blocker | Type | Owner of the step |
-|---|---|---|---|
-| B-1 | Independent review completed; owner approves the final text for publication | Approval | Owner |
-| B-2 | Insert the "Last updated" date in both documents | Owner action | Owner / implementation PR |
-| B-3 | Implementation PR: replace the legacy legal sources with the approved text; remove the appended Affiliate Disclosure; add the one-line notice and policy link at the waitlist and contact forms; tests forbid the old phrases | Code change (separate approval) | Agent, after approval |
-| B-4 | Retention procedure operating: first monthly review done, including the approved O15 deletion, with counts logged | Operational | Owner |
-| B-5 | V1: verify the Disable RUM + Disable Zaraz Configuration Rule (the policy says Web Analytics is not active) | Technical verification | Owner (screenshot) or T14.6 |
-| B-6 | V5: production re-probe and traceability re-check against the release being deployed (cookies, beacon, `/cdn-cgi/`, response headers) | Technical verification | Agent |
+| # | Item | Status |
+|---|---|---|
+| B-1 | Final text approval and merge approval by the owner | **Open**: requested with the implementation PR |
+| B-2 | "Last updated" set to the actual production publication date (`lastUpdated` in `src/lib/legal/documents.ts`; provisionally 2026-12-11) | **Open**: update immediately before merge if publication is later |
+| B-3 | Implementation: approved text, legacy sources and appended Affiliate Disclosure removed, collection notices, regression tests | **Done in the PR** |
+| B-4 | Retention procedure operating, O15 deletion complete | **Closed** (owner-confirmed) |
+| B-5 | V1: Disable RUM Configuration Rule | **Closed** (owner-confirmed; no beacon observed) |
+| B-6 | V5: production re-probe and traceability re-check against the release | **Open**: after the approved staging deploy, before production approval, and again after publication |
+| B-7 | **Operator identification (final review requirement):** LOOK PALETTE appears on ABN Lookup for ABN 38 181 104 715 (owner registered it 2026-12-11; not yet shown at 02:40 UTC). Sufficiency of "business names + ABN + sole trader + state" without the personal name remains a targeted legal-review item (L4); no material issue identified, but sufficiency is **not established** in every jurisdiction | **Open**: re-check ABN Lookup before merge; if LOOK PALETTE is still not shown, either wait or revert to "one of the websites of VIA VENTURES" wording |
+| B-8 | **NEL reconciliation:** the owner reports NEL disabled, but production responses still carried `nel`/`report-to` headers at 02:41 UTC on 2026-12-11 (with cache-busting; also on static assets and the www redirect). The Privacy Policy keeps the accurate "currently asks some browsers to report … failures" sentence | **Open**: re-check headers before merge. If gone, delete that sentence (browsers may keep a cached policy for up to 7 days, which needs no policy text); if present, keep it and recheck the dashboard |
 
 ## 4. Not blockers: optional improvements
 
-- Professional legal review (O11), recommended before commercial launch:
-  L1 Privacy Act applicability; L4 personal name; L2–L3 Terms §11–§12.
-  My preliminary view (not advice) is that the current drafts are
-  publishable without them because they make no APP claim, identify the
-  operator by registered business name and ABN, and preserve mandatory
-  consumer rights. If a reviewer disagrees on L4, that becomes a blocker.
+- Professional legal review (O11): before commercial launch, or earlier if
+  a material issue arises. Targets: L1 Privacy Act applicability; L4
+  operator identification; L2–L3 Terms §11–§12. No material unresolved
+  legal issue was identified that requires it before publishing these
+  current-website documents; this is not a legal conclusion.
 - T14.6 items: query-string redaction, sanitised error logs, docs, RUM
   auto-install off, backend hardening (enumeration, server secret,
   persistent rate limits, generic errors).
-- O14 NEL disable; O6 Vercel retirement; O1 LOOK PALETTE registration;
-  O7 historical-data investigation.
+- O6 Vercel retirement (after the 20 December review); O7 historical-data
+  investigation.
 - V2 (Bot Fight Mode), V3 (URL in log metadata), V4 (Clarity favourites,
   Meta retention), V6/F21 (CSP).
 - Code: color-picker object URL (F10); read UTMs only at submit (F11);

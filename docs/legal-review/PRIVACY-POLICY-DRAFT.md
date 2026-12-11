@@ -1,6 +1,10 @@
-# DRAFT — Privacy Policy (pending review; not for publication)
+# DRAFT (superseded by the implemented text) — Privacy Policy (pending review; not for publication)
 
-> **Status:** draft 4, 2026-12-11. Incorporates all 15 approved owner
+> **Canonical public text (revision 6):** `content/legal/privacy-policy.md`, rendered on the site and copied to the `*-FINAL-PROPOSED.md` file. This draft keeps the review history and reviewer notes; where it differs in formatting (tables, code formatting), the canonical file wins.
+>
+> **Status:** draft 5, 2026-12-11 (draft 4 plus the independent-review
+> corrections). The clean proposed public text is in
+> `PRIVACY-POLICY-FINAL-PROPOSED.md`. Incorporates all 15 approved owner
 > decisions (`OWNER-DECISIONS.md` §1), the owner-confirmed provider
 > settings and the Cloudflare reconciliation (`TECHNICAL-PRIVACY-AUDIT.md`
 > §12–§13). Written by an AI agent; **not professionally reviewed** (owner
@@ -51,27 +55,28 @@ we will update this policy before the change goes live.
 
 ## 1. Who we are
 
-Look Palette is a free website about seasonal color analysis. It is one
-of the websites of **VIA VENTURES**, a registered business name of an
-individual sole trader based in Victoria, Australia (ABN 38 181 104 715).
-In this policy, "Look Palette", "we" and "us" mean that sole trader,
-operating Look Palette.
+Look Palette is a free website about seasonal color analysis. It is
+operated by an individual sole trader based in Victoria, Australia (ABN 38
+181 104 715), who trades under the registered business names **LOOK
+PALETTE** and **VIA VENTURES**. In this policy, "Look Palette", "we" and
+"us" mean that sole trader.
 
 For any privacy question or request, email **hey@lookpalette.com**. This
 mailbox is monitored.
 
 ## 2. The short version
 
-- You can use the palette guides, the self-assessment and the color
-  picker **without an account and without giving us your email**. We do
-  not use cookies for analytics, advertising or tracking (section 5).
+- You can use our free tools **without providing your name or email
+  address**, and without an account. We do not use cookies for analytics,
+  advertising or tracking (section 5).
 - Your **self-assessment answers are scored in your browser** and are not
   sent to us or anyone else.
 - **Images you use in the color picker are processed on your device** and
   are not uploaded to us.
-- We only receive personal information if you **join the shopping launch
-  list** (your email address) or **contact us** (your name, email address
-  and message). This information is stored in the **United States**.
+- We collect the information you provide when you **join the shopping
+  launch list** or **contact us**. It is stored in the **United States**.
+- Our hosting providers also process **technical information** needed to
+  deliver and protect the website (section 3.3).
 - We **do not sell** your personal information, and we do not currently use
   analytics or advertising tools on the website (section 5).
 
@@ -88,12 +93,14 @@ When you choose "Notify me", we collect:
   sometimes added to links in emails or posts), those labels; and
 - the **date and time** you joined.
 
-We use this for one purpose: to send you **one announcement** when Look
-Palette's seasonal shopping features are ready to try. We also look at
-which forms people use to join. Joining is optional and is not needed to
-use any of the free tools. It does **not** sign you up for a newsletter or
-any other emails. If we ever start a newsletter, you would need to sign up
-for it separately.
+We use your email address to send you **one announcement** when Look
+Palette's seasonal shopping features are ready to try. That is the main
+purpose of the list. We also use the form you used and any campaign labels
+to understand how people find and join the list.
+
+Joining is optional and is not needed to use any of the free tools. It
+does **not** sign you up for a newsletter or any other emails. If we ever
+start a newsletter, you would need to sign up for it separately.
 
 ### 3.2 If you contact us
 
@@ -119,8 +126,12 @@ each time your browser requests a page, such as your **IP address**,
 anything after the `?` in it) and the **page that referred you**. This is
 needed to deliver the website and protect it from abuse.
 
-Our website code uses your IP address only briefly, to limit how many
-times the forms can be submitted in a short period, and does not store it.
+When you submit the shopping-list or contact form, our website code uses
+your IP address briefly, in memory, to limit how many times the forms can
+be submitted in a short period. Your IP address is not saved with your
+sign-up or message, and our code does not write it to our database or our
+error logs. Our hosting and security providers process IP addresses as
+part of delivering and protecting the website, under their own practices.
 
 We do not log every page request. When something goes wrong in our
 website code, we record a technical error message to help us fix it. These
@@ -176,15 +187,18 @@ When you choose an image in the color picker, it is opened and displayed
 by your browser, and colors are sampled from it on your device. **The image
 is not uploaded to Look Palette**, and neither the image nor the colors you
 pick are sent to us. We do not read photo metadata (such as location data
-stored in some photos). Choosing "Reset" clears the image and colors from
-the page; the image is fully released from your browser's memory when you
-close or reload the page.
+stored in some photos). Choosing "Reset" clears the image and selected
+colors from the tool. We do not receive or keep a server-side copy of your
+image.
 
 ### 4.3 Sharing and downloading palettes
 
-The share and copy-link buttons on palette guides share the address of the
-guide itself, not your self-assessment answers or result. If you share
-through your device's share menu, the app you choose receives that link.
+The share and copy-link buttons on palette guides share a link to that
+guide. Anyone who receives the link can see which seasonal palette it is,
+and might guess that it is your suggested season, but the link does not
+contain your self-assessment answers or any record of your assessment. If
+you share through your device's share menu, the app you choose receives
+that link.
 Palette images (PNG files) are created on your device. Copy buttons put
 color values on your device's clipboard only when you ask.
 
@@ -197,9 +211,9 @@ media tracking tools on the website.
 **Security cookies.** Our hosting provider, Cloudflare, may set a
 short-lived security cookie (for example `__cf_bm` or `cf_clearance`) if it
 needs to check that a visitor is not an automated bot, for example during a
-security challenge. These cookies are used only for security and expire
-after a short time (typically 30 minutes). Ordinary visits do not normally
-receive them.
+security challenge. These cookies are used only for security, and they
+expire after a period set by Cloudflare that depends on the cookie and its
+configuration. Ordinary visits do not normally receive them.
 
 **Website performance measurement.** Cloudflare offers a "Web Analytics"
 feature that can measure page-load performance with a small script added
@@ -218,11 +232,16 @@ We use your browser's storage only for these features:
 Neither item is sent to us, except that campaign labels are included if you
 join the shopping launch list (section 3.1).
 
-**Do Not Track and similar signals.** Because we do not track visitors
-across websites or over time, there is nothing for a Do Not Track or Global
-Privacy Control signal to switch off today. No third party is permitted to
-collect personal information about your online activities on our website
-over time and across other websites.
+**Do Not Track and Global Privacy Control.** We do not currently use
+analytics, advertising or cross-site tracking tools on the website, and we
+have not added any third-party analytics, advertising or social media
+tools that collect information about your activity on our website over
+time or across other websites. The website does not currently change its
+behavior in response to Do Not Track or Global Privacy Control signals,
+because there is no such tracking for them to turn off. Our hosting
+providers process technical information as described in section 3.3. If
+we introduce analytics or advertising tools, we will update this policy
+first, including how we respond to these signals.
 
 If we decide to use analytics or advertising tools in the future, we will
 update this policy first and will ask for your permission where required.
@@ -234,11 +253,12 @@ self-assessment.
 Until December 3, 2026, our website used Google Analytics, Microsoft
 Clarity and the Meta Pixel to understand how the site was used and to
 measure advertising. We stopped using them on that date. Information they
-collected before then is held by Google, Microsoft and Meta under their own
-retention settings and policies; we have set Google Analytics to keep
-detailed event data for 2 months. We have kept these accounts so that we
-can decide later whether to use such tools again, and we will update this
-policy before we do.
+collected before then may remain with Google, Microsoft or Meta, depending
+on their retention settings and policies. Our Google Analytics setting
+keeps detailed event-level data for 2 months; that setting does not apply
+to all of Google's aggregated reports. We have kept these accounts so that
+we can decide later whether to use such tools again, and we will update
+this policy before we do.
 
 ## 6. How we use information
 
@@ -263,14 +283,14 @@ behalf for the purposes above:
 | Cloudflare, Inc. | Hosting, content delivery and security for lookpalette.com; technical error logs | All website requests (section 3.3); form submissions in transit | Cloudflare's global network; Cloudflare is based in the United States |
 | Convex, Inc. | Database for shopping-list sign-ups and contact messages | Sections 3.1 and 3.2 | United States |
 | Google LLC (Google Workspace) | Email for hey@lookpalette.com, including replies to contact messages | Emails you send us and our replies (section 3.2) | Google's data centers; Google is based in the United States |
-| Vercel Inc. | Backup hosting, kept temporarily in case we need to move the website back | Website requests made to our backup address | United States |
+| Vercel Inc. | Backup hosting, kept temporarily in case we need to move the website back. The backup address is publicly reachable | Website requests made to the backup address, including any shopping-list sign-ups or contact messages submitted there, which pass through Vercel to our database (Convex) | United States |
 
 [[OPERATIONAL: owner decision O6 approves retiring the Vercel backup after
 the 20 December 2026 review if Cloudflare remains stable. Delete the
 Vercel row once it is retired and verified; keep it while it is live.]]
 
-Information about past analytics (section 5.1) is held by Google,
-Microsoft and Meta under their own policies.
+Information from our past use of analytics (section 5.1) may remain with
+Google, Microsoft or Meta under their own policies.
 
 Shopping-list sign-ups and contact-form messages are stored in the United
 States. Because these providers are based in, or process data in, the
@@ -303,8 +323,10 @@ We may keep information for longer where the law requires it, or where we
 need a minimal record, for example to show that you asked to receive the
 launch announcement or that you asked us not to contact you.
 
-We review and delete information manually. Deleted information may remain
-for a short time in our providers' systems before it is removed.
+We review and delete information manually. When we delete information,
+our providers may take time to remove it from their systems, and residual
+copies (for example in their backups or logs) may remain for a period
+under their own deletion processes.
 
 ## 9. Your choices and rights
 
@@ -385,8 +407,9 @@ Email: hey@lookpalette.com
    either way.
 2. **Season in the URL (4.1).** The result is visible in the next page's
    address; saying so avoids "results never leave your device".
-3. **Color picker memory (4.2).** Reset does not revoke the object URL
-   (audit F10). If fixed, simplify to "Reset removes the image".
+3. **Color picker (4.2).** Draft 5 drops any claim about browser memory
+   (Reset does not revoke the object URL, audit F10); it states only what
+   the tool does and that there is no server-side copy.
 4. **Historical analytics (5.1).** GA4 2-month setting owner-confirmed;
    Google states aggregated reports are not affected, hence "detailed
    event data"; no deletion promise. Clarity and Meta retention are not
@@ -413,12 +436,23 @@ Email: hey@lookpalette.com
 11. **Operator identity (1, 15).** O12: disclose the legal operator's
     identity where legally required, without unnecessary prominence. The
     draft names the registered business name, its sole-trader status, the
-    state and the ABN; the ABN register links these to the individual. My
-    preliminary view is that this is sufficient for a website privacy
-    policy and terms, and ACMA's guidance accepts a business name with its
-    ABN to identify a sender; this is **not** legal advice (L4). If advice
+    state and the ABN; the ABN register links these to the individual.
+    Whether this is legally sufficient in every applicable jurisdiction is
+    **not established**; it is a final review requirement (B-7 in
+    `CHANGES-AND-PUBLICATION-BLOCKERS.md`, legal question L4). If the review
     says the personal name is required, add it to sections 1 and 15 only.
+    No personal or residential address is published.
 12. **Retention (8)** uses the approved periods (O3). The manual procedure
     (`RETENTION-AND-DELETION-PROCEDURE.md`) must be operating before
     publication (publication blocker B-4).
 13. **"One announcement" (3.1)** reflects O9.
+14. **Draft 5 corrections (independent review):** §2 no longer says
+    personal information is received only through the forms; §3.1
+    separates the main purpose from the secondary use of form source and
+    campaign labels; §3.3 separates transient rate limiting from storage
+    and makes no claim about providers' own IP handling; §4.3 notes that a
+    shared guide link can reveal the palette; §5 drops the 30-minute cookie
+    lifetime and states actual DNT/GPC behavior without guarantees about
+    infrastructure providers; §5.1 says historical data "may remain"; §7
+    describes Vercel's form-processing role; §8 no longer promises that
+    residual copies last only "a short time".

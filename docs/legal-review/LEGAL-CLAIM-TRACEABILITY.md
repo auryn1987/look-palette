@@ -119,3 +119,25 @@ the row.
 | PP-1 / PP-15 | Operator: VIA VENTURES (registered business name of an individual sole trader), ABN, Victoria; LOOK PALETTE not called registered | ABN Lookup; O1 (registration not yet done); O12 | **Verified** / **Approved policy** |
 | TOU-12 | Governing law Victoria; mandatory consumer protections preserved | Owner decision O2 | **Approved policy** |
 | PP-7 Vercel row | Vercel backup receives requests to the backup address | Verified 2026-12-11; O6 retirement pending | **Verified**; remove after retirement |
+
+## Revision 6 (implemented text, `content/legal/*.md`)
+
+Rows below supersede earlier rows for the same claims. Re-check every row
+against the release at B-6.
+
+| # | Claim in the implemented text | Evidence | Status |
+|---|---|---|---|
+| PP-1 / TOU-1 / PP-15 / TOU-14 | Operated by an individual sole trader in Victoria (ABN 38 181 104 715) trading under the registered business names LOOK PALETTE and VIA VENTURES | ABN Lookup (VIA VENTURES, sole trader, VIC: verified 2026-12-11); LOOK PALETTE registration **owner-confirmed 2026-12-11**, not yet on ABN Lookup at 02:40 UTC | VIA VENTURES **Verified**; LOOK PALETTE **Owner-confirmed**, public record pending (B-7) |
+| PP-2 | Free tools without name or email; we collect what you provide via the forms; hosting providers process technical information | Code; architecture | Verified |
+| PP-3.1 | Main purpose: one announcement; secondary: form source and campaign labels to understand how people join | O9; code (source and UTM fields) | Approved policy; Verified (code) |
+| PP-3.3 IP | IP used briefly in memory for form rate limiting; not saved with the record; our code does not write it to the database or error logs; providers process IPs under their own practices | `src/lib/client-ip.ts`, routes, `convex/schema.ts`, `logConvexError` (no IP) | Verified (code); provider handling not claimed |
+| PP-3.3 NEL | "Cloudflare also currently asks some browsers to report … when a connection … fails" | Production headers at 02:41 UTC 2026-12-11 still include `nel`/`report-to`; owner reports NEL disabled | **Discrepancy (B-8)**: sentence is accurate for what was observed; resolve before merge |
+| PP-4.2 | Reset clears the image and selected colors from the tool; no server-side copy | `reset()`; no network call | Verified (code) |
+| PP-4.3 | A shared guide link shows which palette; no answers or assessment record in it | `palette-actions.tsx` `shareUrl()` | Verified (code) |
+| PP-5 cookies | Cloudflare may set short-lived security cookies; lifetime set by Cloudflare per cookie and configuration | Cloudflare cookie docs; none observed for ordinary visits | Verified (docs, production) |
+| PP-5 Web Analytics | Set up in the account but not active; no script, no measurements sent | Site with auto-install (separate agent); Disable RUM rule **owner-confirmed**; no beacon observed | Verified (behaviour) / Owner-confirmed (rule) |
+| PP-5 DNT/GPC | No third-party analytics/advertising/social tools added; the site does not change behavior for DNT/GPC because there is no such tracking | Code (no GPC/DNT handling; `analyticsSuspended`); probes | Verified |
+| PP-5.1 | Past analytics data "may remain" with Google, Microsoft or Meta; GA4 event-level 2 months, not all aggregated reports | GA4 setting owner-confirmed; Google docs | Owner-confirmed / Verified (docs) |
+| PP-7 Vercel | Backup address publicly reachable; requests and any form submissions pass through Vercel to Convex | `look-palette.vercel.app` 200; Vercel Production has `CONVEX_PROD_URL` | Verified |
+| PP-8 | Approved retention periods; manual review; residual copies may remain under providers' processes | O3; procedure operating (owner-confirmed) | Approved policy; **Operating (owner-confirmed)** |
+| Forms | Waitlist notice: "We'll use your email only to tell you once when shopping launches." Contact notice: "We use your name, email and message only to read and reply to your message." Both link to the Privacy Policy | `early-access-form.tsx`, `contact-form.tsx`; e2e `signup.spec.ts` "collection notices" | Verified (code, tests) |

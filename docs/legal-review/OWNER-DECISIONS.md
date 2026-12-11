@@ -1,6 +1,6 @@
 # Owner decisions
 
-First prepared 2026-12-11; revision 4 the same day: **all 15 owner policy
+First prepared 2026-12-11; revision 6 the same day (owner operational confirmations; implementation PR). Revision 4: **all 15 owner policy
 decisions (O1–O15) are approved**, together with the earlier A1 (operator
 structure) and A5 (no blanket APP claim). Approval of a policy is not
 approval to publish the documents or to implement a change; publication
@@ -25,9 +25,9 @@ register.
 |---|---|---|---|
 | A1 | **Operator:** Australian sole trader trading under the registered business name **VIA VENTURES** (ABN 38 181 104 715). Not a company; VIA VENTURES Pty Ltd not incorporated (deferred) | Operator block in both drafts | Reflected in drafts |
 | A5 | **No unsupported blanket APP compliance claim**; applicable obligations unaffected | Privacy Policy states practices, not APP compliance | Reflected in drafts |
-| O1 | **Business name:** register LOOK PALETTE under the existing sole-trader ABN, subject to availability and requirements. Direction only; no registration or expenditure authorised in T14.5 | Drafts do **not** call LOOK PALETTE a registered name | **Awaiting owner action** (registration, separately) |
+| O1 | **Business name:** register LOOK PALETTE under the existing sole-trader ABN, subject to availability and requirements. Direction only; no registration or expenditure authorised in T14.5 | Drafts do **not** call LOOK PALETTE a registered name | **Done (owner-confirmed 2026-12-11)**; not yet shown on ABN Lookup at 02:40 UTC the same day (pre-merge check B-7) |
 | O2 | **Governing law:** Victoria, Australia, preserving mandatory consumer protections | Terms §12 | Reflected in drafts |
-| O3 | **Retention periods:** spam deleted within 30 days of identification; tests deleted when testing is complete; genuine enquiries 12 months after resolution; waitlist at most 24 months from sign-up or 90 days after the launch announcement, whichever first; related email follows the contact period; newsletter needs a separate policy before activation; exceptions for legal obligations and necessary consent records | Privacy Policy §8; procedure §1 | Policy reflected; **procedure not yet operating** |
+| O3 | **Retention periods:** spam deleted within 30 days of identification; tests deleted when testing is complete; genuine enquiries 12 months after resolution; waitlist at most 24 months from sign-up or 90 days after the launch announcement, whichever first; related email follows the contact period; newsletter needs a separate policy before activation; exceptions for legal obligations and necessary consent records | Privacy Policy §8; procedure §1 | **Operating (owner-confirmed)** |
 | O4 | **Deletion:** verified privacy requests handled manually | Procedure §3–§4 | Documented; not yet exercised |
 | O5 | **Response time:** aim to respond within 30 days, subject to applicable legal deadlines | Privacy Policy §9–§10 | Reflected |
 | O6 | **Vercel:** retire after the scheduled 20 December 2026 review if Cloudflare production and staging remain stable | Privacy Policy §7 Vercel row stays until retired | **Awaiting the review** |
@@ -38,8 +38,8 @@ register.
 | O11 | **Legal review:** AI-assisted drafting now; targeted professional review before commercial launch, or earlier where needed | Professional review is not a blocker for publishing the current-website documents | Reflected |
 | O12 | **Personal name:** disclose the legal operator's identity wherever legally required, without unnecessary prominent display | Drafts give business name, sole-trader status, state and ABN; personal name added only if L4 advice says it is required | Reflected; L4 open (non-blocking, see `CHANGES-AND-PUBLICATION-BLOCKERS.md`) |
 | O13 | **Cloudflare privacy hardening** under T14.6: query-string redaction; sanitise application and Convex error messages; keep necessary error logging; update runbook and docs; keep invocation logging off; keep infrastructure metrics and security protections | `T14.6-PROPOSED-SCOPE.md` | **Approved, awaiting T14.6** |
-| O14 | **Disable Network Error Logging (NEL)**, preserving infrastructure metrics, DDoS protection, managed rules and Browser Integrity Check; verify headers afterwards; account for cached NEL policies; update the policy only after verification | Privacy Policy keeps the NEL sentence until verified | **Approved, awaiting dashboard change** |
-| O15 | **Delete the 26 existing contact records** (25 confirmed spam + 1 completed owner test) manually, after pre-checks; waitlist and other tables untouched; counts only recorded | Procedure §9 | **Approved, awaiting the owner's separate action** |
+| O14 | **Disable Network Error Logging (NEL)**, preserving infrastructure metrics, DDoS protection, managed rules and Browser Integrity Check; verify headers afterwards; account for cached NEL policies; update the policy only after verification | Privacy Policy keeps the NEL sentence until verified | **Owner reports done (2026-12-11); production still sent NEL headers at 02:41 UTC** (pre-merge check B-8) |
+| O15 | **Delete the 26 existing contact records** (25 confirmed spam + 1 completed owner test) manually, after pre-checks; waitlist and other tables untouched; counts only recorded | Procedure §9 | **Done (owner-confirmed)**: 26 deleted; waitlist untouched |
 
 ## 2. Facts verified in official public records
 
@@ -148,21 +148,21 @@ No retention or deletion practice is implemented yet (§6).
 
 | # | Change | Where it happens | Blocks publication? |
 |---|---|---|---|
-| I1 | First monthly privacy review, including the O15 deletion (procedure §2, §9) | Owner, Convex dashboard | **Yes** (B-4) |
-| I2 | One-line notice and policy link at the waitlist and contact forms | Code change, separate PR | **Yes** (B-3) |
-| I3 | Replace the legacy legal page sources with the approved text | Code change, separate PR | It *is* the publication |
-| I4 | O14: disable NEL; verify headers | Owner, Cloudflare dashboard | No (policy describes NEL accurately until then) |
+| I1 | First monthly privacy review, including the O15 deletion (procedure §2, §9) | Owner, Convex dashboard | **Done (owner-confirmed)** |
+| I2 | One-line notice and policy link at the waitlist and contact forms | Implementation PR (T14.5) | In the PR |
+| I3 | Replace the legacy legal page sources with the approved text | Implementation PR (T14.5) | In the PR |
+| I4 | O14: disable NEL; verify headers | Owner reports done; **not yet visible in production headers** | Pre-merge check B-8 |
 | I5 | O13/T14.6: query-string redaction, sanitised error logs, docs | T14.6 engineering task | No (policy wording is accurate now) |
 | I6 | T14.6: verify the Disable RUM rule; disable RUM auto-install as a secondary safeguard | T14.6 / owner dashboard | No, but V1 must be closed (B-5) |
 | I7 | O6: retire Vercel after the 20 December review | Owner | No (row stays until then) |
-| I8 | O1: register LOOK PALETTE | Owner | No |
+| I8 | O1: register LOOK PALETTE | Done (owner-confirmed); public-register check pending | Pre-merge check B-7 |
 | I9 | O7: read-only investigation of historical analytics data | Owner | No |
 
 ## 7. Outstanding technical verification
 
 | # | Item | How | Blocks publication? |
 |---|---|---|---|
-| V1 | The "Disable RUM" + "Disable Zaraz" Configuration Rule exists and covers all requests | Owner screenshot or a token with ruleset read (T14.6) | **Yes** (B-5): the policy says Web Analytics is not active |
+| V1 | The "Disable RUM" + "Disable Zaraz" Configuration Rule exists and covers all requests | **Owner-confirmed (2026-12-11)**; consistent with no beacon observed | Closed (B-5) |
 | V2 | Bot Fight Mode / challenge settings | Owner, dashboard | No (conditional wording) |
 | V3 | Whether Workers Logs events carry the request URL when invocation logs are off | One staging error event | No (wording allows it) |
 | V4 | Clarity favourites from 2026-12-02/03; Meta dataset retention | Owner, read-only | No |
