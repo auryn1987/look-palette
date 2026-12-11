@@ -3,9 +3,13 @@ import type { ReactNode } from "react";
 import { isTrackerFreePath } from "@/lib/analytics-routes";
 import type { Block, Inline } from "@/lib/blog/markdown";
 
-/** Renders parsed article Markdown as elements. Text is never treated as HTML. */
-export function ArticleBody({ blocks }: { blocks: Block[] }) {
-  return <div className="article-prose">{blocks.map(renderBlock)}</div>;
+/**
+ * Renders parsed Markdown as elements. Text is never treated as HTML.
+ * `className` swaps the article typography for another page's (the legal
+ * pages use their own).
+ */
+export function ArticleBody({ blocks, className = "article-prose" }: { blocks: Block[]; className?: string }) {
+  return <div className={className}>{blocks.map(renderBlock)}</div>;
 }
 
 function renderBlock(block: Block, index: number): ReactNode {

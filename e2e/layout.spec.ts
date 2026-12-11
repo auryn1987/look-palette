@@ -136,8 +136,8 @@ test.describe("FAQ", () => {
 // divided by rules, and only the legacy spacing markup removed.
 test.describe("legal pages", () => {
   const legalPages = [
-    { path: "/privacy-policy", sections: 10, first: "1. We respect your privacy" },
-    { path: "/terms-and-conditions", sections: 20, first: "1. About The Website" },
+    { path: "/privacy-policy", sections: 15, first: "1. Who we are" },
+    { path: "/terms-and-conditions", sections: 14, first: "1. About these terms" },
   ];
   const viewports = [
     { width: 375, height: 812, heading: 20 },
