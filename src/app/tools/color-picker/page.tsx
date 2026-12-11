@@ -15,8 +15,7 @@ export default function ColorPickerPage() {
         title="Image Color Picker"
         description={
           <p>
-            Upload a photo, click the swatches that catch your eye, and build a custom palette you can actually
-            reuse.
+            Upload a photo, select the colors that catch your eye, and build a custom palette you can reuse.
           </p>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Color Picker" }]}

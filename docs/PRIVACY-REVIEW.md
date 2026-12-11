@@ -27,6 +27,11 @@ Baseline facts (verified 2026-12-04 unless stated):
 
 ## 1. Gaps between the current policy and the implementation
 
+See also `docs/IMPLEMENTATION-PLAN.md`, "Legal documents: substantive review
+before commercial launch" (2026-12-11): both the policy and the Terms still
+describe direct sales, registration, orders and payment details, which do not
+match the intended affiliate shopping model.
+
 | Clause | Current text | Problem |
 |---|---|---|
 | 10(d) | "the analytics and advertising tools … may record general information about how you use our pages, including the assessment page" | **Inaccurate since PR #10.** The assessment never loads them, and with #11 neither does the page it hands off to. Must be replaced before or with any analytics restoration. |

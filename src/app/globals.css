@@ -321,6 +321,57 @@ summary::-webkit-details-marker {
   text-decoration: underline;
 }
 
+/* Privacy policy and terms: the FAQ's editorial rhythm (DESIGN.md). One left
+   edge with the header, numbered sections divided by neutral rules, headings
+   20px on phones and 24px from 640px. */
+.legal-document > div {
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 1.5rem;
+}
+
+.legal-document h2 {
+  border-top: 1px solid var(--color-line);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.legal-document h2:first-of-type {
+  margin-top: 0;
+}
+
+/* A part heading ("Affiliate Disclosure") directly followed by its first
+   section: one rule above the pair, not one between them. */
+.legal-document h2 + h2 {
+  border-top: 0;
+  margin-top: 0.75rem;
+  padding-top: 0;
+}
+
+.legal-document p {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .legal-document > div {
+    padding-bottom: 2rem;
+  }
+
+  .legal-document h2 {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    font-size: 1.5rem;
+    line-height: 1.33;
+  }
+
+  .legal-document p {
+    margin-top: 1rem;
+    line-height: 2rem;
+  }
+}
+
 .prose-content h2,
 .prose-content h3 {
   font-weight: 700;

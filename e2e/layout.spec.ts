@@ -131,6 +131,57 @@ test.describe("FAQ", () => {
   });
 });
 
+// DESIGN.md: the legal pages follow the FAQ. One left edge for the header and
+// the text, section headings 20px on a phone and 24px on desktop, sections
+// divided by rules, and only the legacy spacing markup removed.
+test.describe("legal pages", () => {
+  const legalPages = [
+    { path: "/privacy-policy", sections: 10, first: "1. We respect your privacy" },
+    { path: "/terms-and-conditions", sections: 20, first: "1. About The Website" },
+  ];
+  const viewports = [
+    { width: 375, height: 812, heading: 20 },
+    { width: 1440, height: 900, heading: 24 },
+  ];
+
+  for (const legal of legalPages) {
+    for (const viewport of viewports) {
+      test(`${legal.path} at ${viewport.width}px`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(legal.path);
+        const main = page.getByRole("main");
+
+        await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
+        const sections = main.locator(".legal-document h2");
+        await expect(sections).toHaveCount(legal.sections);
+        await expect(sections.first()).toHaveText(legal.first);
+        await expect(main.locator(".legal-document h2 br")).toHaveCount(0);
+        const html = await main.locator(".legal-document").innerHTML();
+        expect(html, "blank lines made of consecutive <br>s").not.toMatch(/<br>\s*<br>/);
+
+        const lefts = await page.evaluate(() => {
+          const left = (element: Element | null | undefined) => Math.round(element!.getBoundingClientRect().left);
+          const h1 = document.querySelector("main h1");
+          return [
+            left(document.querySelector("main nav ol")),
+            left(h1),
+            left(h1?.parentElement?.querySelector("p")),
+            left(document.querySelector(".legal-document h2")),
+            left(document.querySelector(".legal-document p")),
+          ];
+        });
+        expect(new Set(lefts).size, `left edges ${lefts}`).toBe(1);
+
+        const sizes = await sections.evaluateAll((headings) => headings.map((h) => parseFloat(getComputedStyle(h).fontSize)));
+        expect(sizes.every((size) => size === viewport.heading), `heading sizes ${sizes}`).toBe(true);
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
+      });
+    }
+  }
+});
+
 // T14.1: on tablet and desktop the 12-season picker is three columns, so each
 // row is one family: Spring, Summer, Autumn, Winter.
 test.describe("season picker rows", () => {

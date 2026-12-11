@@ -195,6 +195,56 @@ Found by T6 (not a launch blocker, but should be fixed):
   "Palette Description") fail axe `color-contrast`. T6's own regions pass
   axe.
 
+## Legal documents: substantive review before commercial launch
+
+Recorded 2026-12-11 (T14 final refinements). T14 changed only the layout of
+`/privacy-policy` and `/terms-and-conditions`; the legal text, numbering,
+links and metadata are unchanged and still come from
+`look-palette-main/src/routes/*/+page.svelte`. Both documents need a
+substantive review, with professional advice, **before commercial launch**
+(affiliate shopping), because they describe a different business from
+Look Palette's intended affiliate model:
+
+- **Terms:** "Purchase Services" and products "listed for sale through the
+  Website" (clause 1), registration and member accounts (clauses 3–4),
+  purchase, returns, warranty and delivery (clauses 5–7). Look Palette has no
+  accounts and sells nothing directly; purchases happen on retailers' sites.
+- **Terms, template placeholders:** clause 14 names "the President of the
+  30", "held in 30, Australia" and "If 30 have elapsed"; these were never
+  filled in.
+- **Terms, structure:** the Affiliate Disclosure is appended after clause 18
+  with its own "1. About The Website" heading, so two sections share that
+  name.
+- **Privacy Policy:** clause 2(b) mentions processing "product or service
+  order[s]" and collecting "financial or credit card information"; see also
+  the clause-by-clause gaps in `docs/PRIVACY-REVIEW.md` §1 (analytics,
+  overseas recipients, contact address, local storage).
+
+Do not edit the legal text as part of design or layout work.
+
+## Deferred enhancements (T14 staging QA)
+
+Accepted by the owner on 2026-12-11 as not needed for T14. Each is a
+candidate for a later milestone, not current scope:
+
+- **Colour picker Reset undo.** Reset clears the image and colours at once
+  (it announces the reset and moves focus to Upload). Consider an undo
+  toast or confirmation.
+- **Responsive gallery images.** Guide gallery images are single 1024px
+  files (~90 KB) with no `srcset`, shown in ~160px slots on phones. Add
+  resized variants and `srcset`/`sizes`.
+- **Slimmer header on short landscape screens.** The sticky header is 77px
+  (~20% of a 375px-tall screen).
+- **Remember the palette size** (16 / 64 colours) across guides, e.g. in the
+  URL or local storage.
+- **Personalised result sharing.** Copy link and Download PNG share the
+  palette guide, not the assessment result. Any result link must keep
+  answers out of the URL (see T6).
+- **Full-screen assessment comparisons** for the "hold near your face"
+  questions on phones.
+- **HEIC support** in the colour picker: record what Safari does with a
+  camera-roll photo (`docs/TESTING.md`, manual checks), then decide.
+
 ## Decisions log
 
 - 2026-12-03: **privacy incident.** Production analytics received
