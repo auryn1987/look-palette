@@ -11,7 +11,7 @@ The published text is not stored in `src/`. Both pages are rendered by
 `src/components/static-legacy-page.tsx` from the old SvelteKit sources via
 `src/lib/legacy-content.ts`:
 
-| Document | Source file | Git blob (same in `fabbe52` = production and `82205e1` = main) | Last text change |
+| Document | Source file | Git blob (same in `fabbe52` and `82205e1`, both production releases on 2026-12-11) | Last text change |
 |---|---|---|---|
 | Privacy Policy | `look-palette-main/src/routes/privacy-policy/+page.svelte` | `7aef95defa7a73d6a6046ff93cf17a5dca583dcf` | `6f4a3ff` (#16, contact address) |
 | Terms & Conditions (incl. Affiliate Disclosure) | `look-palette-main/src/routes/terms-and-conditions/+page.svelte` | `2505555df280510c92eb623de3a3c6472572c782` | `6f4a3ff` (#16) |
@@ -63,7 +63,7 @@ legal entity beyond "LOOK PALETTE" and, in the Terms, ABN 38 181 104 715.
 | ID | Clause | Issue | Evidence | Treatment |
 |---|---|---|---|---|
 | T1 | 1(a) the Website lets you "browse and purchase various products … listed for sale"; "Purchase Services" | **Obsolete business model.** Nothing is sold; future purchases happen on retailers' sites | TA §1–2 | Remove; describe the free site |
-| T2 | 1(b) "operated by LOOK PALETTE (ABN 38 181 104 715)" | Entity type and ABN unconfirmed | — | Retain with **[OWNER]** confirmation |
+| T2 | 1(b) "operated by LOOK PALETTE (ABN 38 181 104 715)" | **Inaccurate operator identity.** The ABN is correct and active, but it belongs to an individual sole trader whose registered business name is VIA VENTURES; "LOOK PALETTE" is neither the entity nor a registered business name | ABN Lookup 2026-12-11; owner confirmation (`OWNER-DECISIONS.md` §1–§2) | Rewrite: "one of the websites of VIA VENTURES, a registered business name of an individual sole trader (ABN 38 181 104 715)" |
 | T3 | 1(b) "By using, browsing and/or reading the Website … you agree to be bound" | Browsewrap acceptance; enforceability of individual terms (especially limitations) is weaker without active assent, particularly in the US | — | Retain the concept, keep consumer terms modest; **legal review** |
 | T4 | 1(c), 2(a) changes take "immediate effect" | Acceptable for a free site if not retroactive; add "last updated" | — | Rewrite |
 | T5 | 3 "Registration to use the Purchase Services" (username, mailing address, telephone, password, "Other") | **Obsolete**: no accounts; template list item "(vi) Other" | TA §1 | Remove |

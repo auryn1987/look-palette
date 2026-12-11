@@ -1,7 +1,8 @@
 # DRAFT — Website Terms of Use (pending review; not for publication)
 
-> **Status:** draft 1, 2026-12-11, written by an AI agent. Not
-> professionally reviewed. Replaces the current "Terms & Conditions" in
+> **Status:** draft 2, 2026-12-11 (draft 1 plus the owner's confirmed
+> business structure), written by an AI agent. Not professionally reviewed
+> and **not approved for publication**. Replaces the current "Terms & Conditions" in
 > full; see `EXISTING-LEGAL-ISSUES.md` §3 for why no retail clause was
 > carried forward. Clauses marked **[LEGAL]** (limitations, governing law)
 > particularly need a qualified adviser. Sections are referenced as TOU-1,
@@ -11,6 +12,12 @@
 > links only in general, forward-looking terms (TOU-8) that are true today;
 > the affiliate disclosure itself waits for launch
 > (`AFFILIATE-DISCLOSURE-DRAFT.md`).
+>
+> **Operator block.** The operator's identity appears only in section 1
+> and the contact line in section 14, using the same values as the Privacy
+> Policy draft's operator block (sole trader trading as VIA VENTURES, ABN
+> 38 181 104 715, Victoria; not a company). Replace both places together
+> after any future incorporation (`FUTURE-INCORPORATION-CHECKLIST.md` §9).
 >
 > The page should be renamed "Terms of Use" (route can stay
 > `/terms-and-conditions`, or move with a redirect; implementation detail).
@@ -23,9 +30,12 @@
 
 ## 1. About these terms
 
-These terms apply to your use of lookpalette.com (the "website"), which is
-operated by [OWNER: legal name] (ABN [CONFIRM: 38 181 104 715]), trading as
-Look Palette ("we", "us"). Please read them with our
+These terms apply to your use of lookpalette.com (the "website"). Look
+Palette is one of the websites of **VIA VENTURES**, a registered business
+name of an individual sole trader based in Victoria, Australia (ABN 38 181
+104 715). In these terms, "we" and "us" mean that sole trader, operating
+Look Palette. [LEGAL L4 / OWNER O12: add the sole trader's personal name
+here only if required.] Please read them with our
 [Privacy Policy](/privacy-policy).
 
 By using the website you agree to these terms. If you do not agree, please
@@ -177,7 +187,8 @@ still enforce it later.
 
 ## 14. Contact
 
-Look Palette — hey@lookpalette.com
+Look Palette, a website of VIA VENTURES (ABN 38 181 104 715) —
+hey@lookpalette.com
 
 ---
 
@@ -217,6 +228,11 @@ legal requirement). The full explanation lives in section 3 of these terms.
    anything important **[LEGAL]**.
 4. **Children.** No minimum age is stated for browsing. The Privacy Policy
    covers under-13s. An owner decision may add an age for joining the list.
-5. **Future updates.** Shopping, affiliate links, the newsletter and any
+5. **Operator wording.** VIA VENTURES is a registered business name of a
+   sole trader, not a company; the text never says "Pty Ltd". Whether
+   "Look Palette" itself must be registered as a business name is open
+   (`OWNER-DECISIONS.md` §3, O1, L5); the wording "one of the websites of
+   VIA VENTURES" is accurate either way.
+6. **Future updates.** Shopping, affiliate links, the newsletter and any
    premium service each need an update (see the launch checklist). Paid
    features would need proper consumer-contract terms.

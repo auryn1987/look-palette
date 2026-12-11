@@ -1,6 +1,8 @@
 # Cookie and browser-storage inventory
 
-Prepared 2026-12-11 against `main` at `82205e1`; production runs `fabbe52`.
+Prepared 2026-12-11 against `main` at `82205e1`; production ran `fabbe52` at
+the first probe and `82205e1` from 00:46 UTC the same day (re-probed:
+identical results).
 Code search covered every `localStorage`, `sessionStorage`,
 `document.cookie`, `indexedDB` and Cache API use in `src/`. Production was
 probed in Chromium (desktop and mobile, 11 pages, no forms submitted).

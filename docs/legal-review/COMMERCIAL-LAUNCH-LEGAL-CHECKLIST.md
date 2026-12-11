@@ -10,7 +10,7 @@ needs the owner's approval; none is authorised by this document.
 | # | Step | Depends on |
 |---|---|---|
 | 1.1 | Independent review of this package | — |
-| 1.2 | Owner decisions, `OWNER-DECISIONS.md` Part A | 1.1 |
+| 1.2 | Dashboard checks and open owner decisions, `OWNER-DECISIONS.md` §4–§5 | 1.1 |
 | 1.3 | Optional professional review (Terms §11–12, APP statement) | 1.2 |
 | 1.4 | Final text with no `[OWNER]`/`[LEGAL]`/`[CONFIRM]` markers | 1.2–1.3 |
 | 1.5 | Implementation PR (separate approval): replace the legacy Svelte sources with the approved text; "Last updated" dates; remove the appended Affiliate Disclosure; add a one-line notice and policy link at the waitlist and contact forms; update `tests/public-content.test.ts` to forbid the old phrases ("Purchase Services", "President of the 30", "WORLDWIDE", "credit card", "Google Adwords") | 1.4; after T14 is in production, to avoid conflicting with the pending release |
@@ -23,6 +23,7 @@ needs the owner's approval; none is authorised by this document.
 
 ### 2.1 Channel3 shopping functionality / commercial product recommendations
 
+- [ ] Business-name decision made (`OWNER-DECISIONS.md` §3, O1/L5) before trading under "Look Palette" commercially
 - [ ] Channel3 written answers received (`docs/CHANNEL3-READINESS.md` §6) and agreement accepted; Publisher Terms §5 (end-user terms protecting Channel3 IP) and §9 (disclosure near links) reflected in the Terms
 - [ ] Terms of Use: add "Shopping features": prices and availability come from retailers and can change; purchases are with the retailer; we do not handle orders, delivery, returns, refunds or warranties; product images and descriptions belong to retailers
 - [ ] Privacy Policy: what product-browsing data is processed (search terms, selected season, filters); whether any is logged or sent to Channel3; any caching; Channel3 as a provider with its location
@@ -62,6 +63,11 @@ needs the owner's approval; none is authorised by this document.
 - [ ] Privacy Policy: advertising purposes, "sharing" for cross-context behavioural advertising, how to opt out; reconsider the "we do not sell or share" statement
 - [ ] Re-check Privacy Act small business exemption ("trading in personal information") and US state thresholds (CCPA 100,000-consumer prong) **[LEGAL]**
 - [ ] Global Privacy Control handling decided
+
+### 2.6a Native app or incorporation
+
+- [ ] If a native app is published under an organisation developer account, or the business is otherwise incorporated, follow `FUTURE-INCORPORATION-CHECKLIST.md` (operator block in both documents, data transfer notice, accounts)
+- [ ] App store privacy disclosures consistent with the Privacy Policy
 
 ### 2.6 Any premium service
 

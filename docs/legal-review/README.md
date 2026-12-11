@@ -15,11 +15,12 @@ This directory is documentation only. It is not served by the website
 | | Value | How verified |
 |---|---|---|
 | Repository revision reviewed | `main` at `82205e1` (T14.2, PR #29) | `git` |
-| Production Worker build | `fabbe52` (T13), deployed 2026-12-10 by run 48452952141 | `gh run list --workflow "Cloudflare production"`: no later production run |
+| Production Worker build | `82205e1` (T14.2), deployed 2026-12-11 00:46 UTC, during this audit. Before that, `fabbe52` (T13). No privacy-relevant difference between the two (diff and re-probe) | `gh run list --workflow "Cloudflare production"` |
 | Staging Worker build | `82205e1` (run on 2026-12-11 00:33 UTC) | `gh run list` |
-| Outstanding release | T14, T14.1 and T14.2 are merged and on staging, awaiting the owner's production approval. This review did not touch them | `gh run list`, release notes in `docs/IMPLEMENTATION-PLAN.md` |
+| T14 release | Merged, deployed to production by the owner on 2026-12-11 and closed (#30, `d6cd5fd`). This review did not touch it | `gh run list`; `docs/IMPLEMENTATION-PLAN.md` |
 | Legal text in production | Identical to `main`: both legal source files have the same Git blob in `fabbe52` and `82205e1` | `git rev-parse` (see `EXISTING-LEGAL-ISSUES.md` §1) |
-| Production browser probe | 2026-12-11, Chromium desktop and mobile, 11 pages, no forms submitted: **0 cookies, 0 third-party requests, 0 tracker globals, no consent banner** | `/tmp` probe script, results in `TECHNICAL-PRIVACY-AUDIT.md` §2 |
+| Production browser probe | 2026-12-11, Chromium desktop and mobile, 11 pages, no forms submitted: **0 cookies, 0 third-party requests, 0 tracker globals, no consent banner**. Repeated on `82205e1` (9 pages): identical | `/tmp` probe script, results in `TECHNICAL-PRIVACY-AUDIT.md` §2 |
+| Operator | Australian sole trader trading as **VIA VENTURES** (registered business name), ABN 38 181 104 715; not a company | Owner (2026-12-11) and ABN Lookup (`OWNER-DECISIONS.md` §2) |
 
 ## How to read it
 
@@ -47,9 +48,11 @@ Labels used throughout:
 | `TERMS-OF-USE-DRAFT.md` | Phase D. Replacement Website Terms of Use, including the assessment disclaimer (brief items 7.2 and 7.5) |
 | `AFFILIATE-DISCLOSURE-DRAFT.md` | Phase D. Future affiliate disclosure and placement rules (brief item 7.3). **Not for publication until affiliate links exist** |
 | `LEGAL-CLAIM-TRACEABILITY.md` | Every material factual claim in the drafts, with its evidence and status |
-| `OWNER-DECISIONS.md` | Decisions needed, split into "before publishing the current documents" and "before commercial launch" |
+| `OWNER-DECISIONS.md` | Confirmed decisions, facts verified in public records (ABN, business names), dashboard checks, open decisions, questions for legal advice, and launch-time decisions. Includes the finding on whether "Look Palette" needs its own business name |
+| `FUTURE-INCORPORATION-CHECKLIST.md` | Planning list for a possible future VIA VENTURES Pty Ltd (not an instruction to incorporate) |
 | `COMMERCIAL-LAUNCH-LEGAL-CHECKLIST.md` | What must be reviewed before shopping, affiliate links, the newsletter, analytics, advertising or a premium service |
 
+The brief's suggested `DATA-INVENTORY.md` is `TECHNICAL-PRIVACY-AUDIT.md` §3.
 The brief suggested separate cookie and assessment-disclaimer drafts. They are
 sections of the Privacy Policy and Terms drafts instead, so the site keeps two
 legal pages (plus a future affiliate disclosure) and each fact is stated once.
@@ -57,7 +60,7 @@ legal pages (plus a future affiliate disclosure) and each fact is stated once.
 ## What happens next
 
 1. Independent review of this package (ChatGPT and Claude), then the owner.
-2. Owner decisions in `OWNER-DECISIONS.md` Part A.
+2. Dashboard checks and open decisions in `OWNER-DECISIONS.md` §4–§5.
 3. Optional professional legal review (recommended items are marked **[LEGAL]**).
 4. Approved text returns to the coding agent for technical re-verification
    against the release then in production, and implementation as a separate,

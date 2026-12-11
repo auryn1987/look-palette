@@ -67,6 +67,13 @@ undisclosed commercial relationships (A8).
 
 ## 4. Interaction with other documents
 
+- **Account holder.** Affiliate and network accounts opened before any
+  incorporation would be in the sole trader's name (trading as VIA
+  VENTURES), with personal tax forms (for example a US W-8BEN). Plan their
+  transfer with `FUTURE-INCORPORATION-CHECKLIST.md` §7. The disclosure text
+  itself says "Look Palette" and "we", and needs no change on
+  incorporation.
+
 - **Terms of Use** TOU-8 already says purchases on other websites are
   between the visitor and the retailer. At launch, add a short "Shopping
   features" section referring to this disclosure.

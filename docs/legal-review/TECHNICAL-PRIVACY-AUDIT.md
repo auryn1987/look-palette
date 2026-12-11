@@ -1,7 +1,11 @@
 # Technical privacy audit (Phase A)
 
-Prepared 2026-12-11 against `main` at `82205e1`, with production running
-`fabbe52`. Read-only: no form was submitted, no Convex table was read, no
+Prepared 2026-12-11 against `main` at `82205e1`, with
+production then running `fabbe52`. **Update (same day):** the owner's approved
+production deploy of `82205e1` (T14.2) completed at 00:46 UTC during the audit.
+A diff of `fabbe52`..`82205e1` shows no privacy-relevant change (layout and
+copy only), and a re-probe of `82205e1` gave identical results; read
+"production" below as either revision. Read-only: no form was submitted, no Convex table was read, no
 dashboard was changed, and no email was sent. Labels are explained in
 `README.md`.
 
@@ -294,7 +298,7 @@ system and the browser vendor are outside Look Palette's control.
 | Cloudflare | DNS, CDN, TLS, Workers hosting, Workers Logs | **Active** | Every request (IP, headers, URL); form bodies in transit; error logs | Global edge; Cloudflare is US-headquartered. No residency guarantee inferred from the Melbourne edge | Cloudflare Customer DPA applies to self-serve plans (not re-read here) | Zone security/analytics settings; plan's log retention |
 | Convex | Database and functions | **Active** | Waitlist and contact records | **Unverified.** Dev is `ap-southeast-2` (Sydney, region in its URL). The production URL has no region label; Convex offers US East, EU (Ireland), Sydney and Canada (docs.convex.dev/production/regions, 2026-12-11). Do not state a country until the dashboard is checked | Convex terms and DPA not reviewed | **Region; backups; who has access** |
 | Google Workspace | Email for `hey@lookpalette.com` | **Active** | Emails people send | Unverified | Google Workspace data processing terms (not reviewed) | Retention settings |
-| Vercel | Former host; **rollback target** until at least 2026-12-20 | **Active but not serving lookpalette.com.** `look-palette.vercel.app` answers 200 with the current site (`Server: Vercel`) and, per `docs/DEPLOYMENT.md`, uses production Convex, so its forms would write to production | Requests to `*.vercel.app` only | US-headquartered; edge region `syd1` observed | Vercel DPA (not reviewed). Hobby plan is non-commercial | **Keep or retire after 2026-12-20?** |
+| Vercel | Former host; **rollback target** until at least 2026-12-20 | **Active but not serving lookpalette.com.** `look-palette.vercel.app` answers 200 with the current site (`Server: Vercel`). Vercel's Production environment has `CONVEX_PROD_URL` set (verified 2026-12-11 with `vercel env ls`, names and scopes only), so its forms are configured to write to production. Per-deployment URLs redirect to Vercel sign-in (Standard Protection) | Requests to `*.vercel.app` only | US-headquartered; edge region `syd1` observed | Vercel DPA (not reviewed). Hobby plan is non-commercial | **Keep or retire after 2026-12-20?** |
 | Brevo | Newsletter provider (chosen) | **Not used in production.** Account exists with authenticated domain, sender, attributes, a test list with 3 blocklisted test contacts (owner's addresses) | None from visitors | France-headquartered; data location **unverified** (`docs/NEWSLETTER.md` §1) | Not reviewed | Before newsletter launch |
 | Google Analytics 4 | Analytics | **Suspended** | None since 2026-12-03 | US | Google terms | Retention, Google signals, deletion of historical data |
 | Microsoft Clarity | Session replay | **Suspended** | None since 2026-12-03 | US | Microsoft terms | Project retention / deletion |
@@ -379,11 +383,11 @@ Severity is for prioritisation, not a legal conclusion.
 
 | # | Finding | Severity | When | Proposed treatment (separate approval) |
 |---|---|---|---|---|
-| F1 | The published Privacy Policy describes analytics, advertising cookies, Google AdWords, orders, credit-card data and "WORLDWIDE" transfers that do not match the site, and clause 10(d) wrongly says analytics may record the assessment page | High (accuracy) | **Immediate** | Replace with the draft once Part A decisions are made |
+| F1 | The published Privacy Policy describes analytics, advertising cookies, Google AdWords, orders, credit-card data and "WORLDWIDE" transfers that do not match the site, and clause 10(d) wrongly says analytics may record the assessment page | High (accuracy) | **Immediate** | Replace with the draft once the open decisions in `OWNER-DECISIONS.md` §5 are made |
 | F2 | The Terms describe a retail store (purchase, registration, warranty, delivery, PayPal), contain unfilled placeholders ("President of the 30"), leftover "SEASON PALETTE" text, and an indemnity and liability cap written for paid purchases | High (accuracy; possible unfair-contract-term exposure) | **Immediate** | Replace with the draft |
 | F3 | No privacy notice or policy link at the waitlist and contact forms | Medium | Immediate, with F1 | Add one sentence and a link at each form (copy change) |
 | F4 | No retention period or deletion procedure for waitlist, contact messages or `hey@` email | Medium | Decide before publishing the policy | Owner decision (§9), then a documented manual procedure; tooling later |
-| F5 | `look-palette.vercel.app` is publicly reachable with working forms writing to production Convex (per docs) | Medium | Before publishing (the policy must either name Vercel or it must be retired) | Owner decision: retire after 2026-12-20 or disclose |
+| F5 | `look-palette.vercel.app` is publicly reachable, and its forms are configured for production Convex (Vercel Production has `CONVEX_PROD_URL`; verified) | Medium | Before publishing (the policy must either name Vercel or it must be retired) | Owner decision: retire after 2026-12-20 or disclose |
 | F6 | Waitlist API reveals whether an address already signed up | Low–medium | Before commercial launch | Already proposed in `docs/BACKEND-SECURITY.md` §3 |
 | F7 | Public Convex mutations can be called directly, bypassing rate limits | Medium (abuse, junk data) | Before commercial launch | `docs/BACKEND-SECURITY.md` proposal |
 | F8 | Historical GA4/Clarity/Meta data from before 2026-12-03 is held under unverified retention | Low–medium | Before publishing (policy wording) | Owner checks settings; decide whether to mention past analytics |

@@ -20,10 +20,11 @@ is stated because it affects confidence:
 - **Known**: well-established provision cited from the statute without a
   fresh lookup this session. Lowest confidence of the three; verify.
 
-Facts about Look Palette used below: Australian-operated (Victoria per the
-current Terms), sole operator unconfirmed **[OWNER]**, ABN 38 181 104 715
-per the current Terms **[OWNER]**, annual turnover unknown but presumed
-small **[OWNER]**, collects email addresses (waitlist), contact messages,
+Facts about Look Palette used below: operated by an Australian **sole
+trader** in Victoria trading under the registered business name **VIA
+VENTURES**, ABN 38 181 104 715 (owner-confirmed and verified on ABN Lookup,
+2026-12-11; not GST-registered; not a company), annual turnover unknown
+but presumed small **[OWNER]**, collects email addresses (waitlist), contact messages,
 and nothing else server-side; no tracking in production; plans affiliate
 commerce for US consumers and an email newsletter.
 
@@ -40,6 +41,7 @@ commerce for US consumers and an email newsletter.
 | A7 | Australia | Children's Online Privacy Code | Uncertain (depends on A1 and audience) | Same | With A1 |
 | A8 | Australia | ACCC: disclosure of commercial relationships | No (no affiliate links yet) | **Yes** | Optional |
 | A9 | Australia | APP 1.7–1.9 automated decision transparency (from 10 Dec 2026) | Unlikely (the assessment makes no decision affecting rights, and runs on the device) | Unlikely | No |
+| A10 | Australia | Business Names Registration Act 2011: is "Look Palette" a name the business is carried on under? | **Possible** | More likely (affiliate income, email, app store) | **Yes** (or ASIC) |
 | U1 | United States | FTC Act §5: privacy and other statements must be truthful | **Yes** | Yes | No |
 | U2 | United States | FTC Endorsement Guides (affiliate disclosure) | No | **Yes** | Optional |
 | U3 | United States | CAN-SPAM | Yes, for a launch email to US recipients | Yes | No |
@@ -213,6 +215,24 @@ commerce for US consumers and an email newsletter.
 - **Applicability.** Unlikely: the assessment produces an educational
   suggestion on the visitor's own device and no decision about the person
   is made or retained by Look Palette. Record the reasoning.
+
+### A10. Business names (added 2026-12-11)
+
+- **Requirement.** Carrying on a business in Australia under a name not
+  registered to the entity is an offence (s 18), unless an exemption
+  applies: an individual under their own name, a company under its own
+  name, a partnership under all partners' names, or a prescribed
+  category (s 18(2); ASIC RG 235.28–235.30). A registered name must appear
+  in written communications and at places open to the public (ss 19–20).
+- **Sources.** ASIC RG 235 (August 2013): https://download.asic.gov.au/media/1247075/rg235.pdf (Read). ASIC, *Register a business name*: https://www.asic.gov.au/for-business-and-companies/business-names/register-a-business-name (Search). Act: https://www.legislation.gov.au/C2011A00126/latest/text (definitions Read from the 2011 as-made text via WIPO Lex; s 18(2) from RG 235 and a summary).
+- **Applicability.** VIA VENTURES is registered. "LOOK PALETTE" is not
+  registered to anyone (ABN Lookup, 2026-12-11). RG 235 does not address
+  brand or website names. Because the website presents itself as "Look
+  Palette" and will earn income and send email under that name, it may be
+  a name the business is carried on under. Finding and options:
+  `OWNER-DECISIONS.md` §3.
+- **Uncertainty.** No guidance found on brand names; the current
+  compilation of s 18 and reg 4 was not read verbatim.
 
 ## United States
 

@@ -1,7 +1,8 @@
 # Legal claim traceability
 
 Every material factual claim in the drafts, with its evidence. Prepared
-2026-12-11 against `main` `82205e1` (production `fabbe52`).
+2026-12-11 against `main` `82205e1` (production `fabbe52`, then `82205e1`
+from 00:46 UTC; privacy behaviour identical).
 
 **Status values:** **Verified** (code and/or production probe this
 session) · **Documented** (recorded in a repository document or earlier
@@ -44,7 +45,7 @@ the row.
 | PP-7a | Cloudflare hosts the site | DNS → Cloudflare IPs; `server: cloudflare`; `docs/CLOUDFLARE.md` | Verified (production) |
 | PP-7b | Convex stores waitlist and contact data | `src/lib/convex-server.ts`, functions | Verified (code) |
 | PP-7c | Convex storage region | Production URL has no region label; Convex offers US, EU, Sydney, Canada | **Unverified [OWNER]** |
-| PP-7d | Vercel backup hosting receives requests to the backup address | `look-palette.vercel.app` 200, `Server: Vercel`; production Convex per `docs/DEPLOYMENT.md` | Verified (reachability) / Documented (Convex wiring) |
+| PP-7d | Vercel backup hosting receives requests to the backup address | `look-palette.vercel.app` 200, `Server: Vercel`; Vercel Production env has `CONVEX_PROD_URL` (`vercel env ls`, 2026-12-11) | Verified (reachability and configuration) |
 | PP-8 | Retention periods | None implemented | **Decision** (not current practice) |
 | PP-8b | Deleted data may remain in backups | Convex backup configuration unknown | **Unverified** |
 | PP-9 | Requests handled free, within 30 days | No procedure exists | **Decision** |
@@ -59,7 +60,8 @@ the row.
 
 | # | Claim | Evidence | Status |
 |---|---|---|---|
-| TOU-1 | Operator name and ABN | Current Terms state ABN 38 181 104 715 | **Unverified [OWNER]** |
+| PP-1 / TOU-1 | Operated by an individual sole trader in Victoria with the registered business name VIA VENTURES, ABN 38 181 104 715; not a company | Owner confirmation (A1); ABN Lookup 2026-12-11: ABN active since 2017-09-01, Individual/Sole Trader, business name VIA VENTURES from 2024-12-13, main business location VIC | **Verified (official public record)** |
+| PP-15 / TOU-14 | "Look Palette, a website of VIA VENTURES" | Owner confirmation; Look Palette not itself a registered business name (ABN Lookup) | Verified; business-name question open (O1, L5) |
 | TOU-2a | Free; no account; no charge | Code (no payments, no accounts) | Verified (code) |
 | TOU-2b | We do not sell products on this website | No commerce code; `/shop` 404 in production | Verified (code + production) |
 | TOU-2c | Shopping features not available yet | `isShopPreviewEnabled` false in production; probe `/shop` 404 | Verified |

@@ -1,19 +1,41 @@
 # DRAFT — Privacy Policy (pending review; not for publication)
 
-> **Status:** draft 1, 2026-12-11, written by an AI agent from the technical
-> audit in this directory. Not professionally reviewed. Do not publish
-> while any `[OWNER]`, `[LEGAL]` or `[CONFIRM]` marker remains. Every
-> factual statement is traced in `LEGAL-CLAIM-TRACEABILITY.md` (section
-> numbers below are used there as PP-1, PP-2, …).
+> **Status:** draft 2, 2026-12-11 (draft 1 plus the owner's confirmed
+> business structure and the decision not to claim APP compliance),
+> written by an AI agent from the technical audit in this directory. Not
+> professionally reviewed and **not approved for publication**. Do not
+> publish while any `[OWNER]`, `[LEGAL]` or `[CONFIRM]` marker remains.
+> Every factual statement is traced in `LEGAL-CLAIM-TRACEABILITY.md`
+> (section numbers below are used there as PP-1, PP-2, …).
 >
 > Scope: describes lookpalette.com **as it operates in production on
-> 2026-12-11** (release `fabbe52`, and equally `82205e1` once T14 ships).
+> 2026-12-11** (release `82205e1`, deployed 00:46 UTC that day; its
+> privacy behaviour is identical to the previous release `fabbe52`).
 > It deliberately says nothing about shopping, affiliate links, the
 > newsletter or analytics as if they existed. Sections marked "Before
 > launch" in `COMMERCIAL-LAUNCH-LEGAL-CHECKLIST.md` must be added first.
 >
 > Language: American English for the public text; Australian legal names
 > kept as they are.
+>
+> **Operator block.** The operator's identity appears only in section 1
+> (and the contact line in section 15), so it can be replaced in one place
+> after any future incorporation (`FUTURE-INCORPORATION-CHECKLIST.md` §9).
+> Current values, confirmed by the owner and verified on ABN Lookup on
+> 2026-12-11:
+>
+> | Field | Current value | After incorporation |
+> |---|---|---|
+> | Operator | The individual sole trader who holds the business name VIA VENTURES | VIA VENTURES Pty Ltd |
+> | Legal form | Australian sole trader (not a company) | Australian proprietary company |
+> | Business name | VIA VENTURES (registered) | — |
+> | ABN | 38 181 104 715 | new company ABN |
+> | ACN | none | new ACN |
+> | State | Victoria | registered state |
+> | Personal name shown? | Not in this draft; see `OWNER-DECISIONS.md` O12 and L4 | — |
+>
+> Do not describe VIA VENTURES as a company or use "Pty Ltd" until it is
+> incorporated.
 
 ---
 
@@ -28,10 +50,12 @@ we will update this policy before the change goes live.
 
 ## 1. Who we are
 
-Look Palette is a free website about seasonal color analysis. It is
-operated by [OWNER: legal name of the operator, e.g. "Jane Citizen trading
-as Look Palette" or the company name] (ABN [CONFIRM: 38 181 104 715]),
-based in [CONFIRM: Victoria], Australia ("Look Palette", "we", "us").
+Look Palette is a free website about seasonal color analysis. It is one
+of the websites of **VIA VENTURES**, a registered business name of an
+individual sole trader based in Victoria, Australia (ABN 38 181 104 715).
+In this policy, "Look Palette", "we" and "us" mean that sole trader,
+operating Look Palette. [LEGAL L4 / OWNER O12: add the sole trader's
+personal name here only if required.]
 
 For any privacy question or request, email **hey@lookpalette.com**.
 
@@ -245,10 +269,9 @@ we will explain why, unless the law prevents us.
 
 Every launch email will include a way to unsubscribe.
 
-[LEGAL / OWNER: choose one statement, see `REGULATORY-RESEARCH.md` A1:
-(a) "We handle personal information in line with the Australian Privacy
-Principles in the Privacy Act 1988 (Cth)."; or (b) omit any claim about the
-Australian Privacy Principles and keep the practical commitments above.]
+<!-- Owner decision A5 (2026-12-11): no blanket claim of compliance with the
+Australian Privacy Principles. The commitments above describe what we do.
+Applicable legal obligations are unaffected; see OWNER-DECISIONS.md L1. -->
 
 ## 10. Questions and complaints
 
@@ -303,7 +326,7 @@ display a notice on the website.
 
 ## 15. Contact
 
-Look Palette
+Look Palette, a website of VIA VENTURES (ABN 38 181 104 715)
 Email: hey@lookpalette.com
 [OWNER: optional postal address or PO box; not required for this policy,
 but required in marketing emails (see `REGULATORY-RESEARCH.md` U3)]
@@ -312,8 +335,12 @@ but required in marketing emails (see `REGULATORY-RESEARCH.md` U3)]
 
 ## Reviewer notes (not part of the policy)
 
-1. **Why no "we adhere to the APPs" by default.** See
-   `REGULATORY-RESEARCH.md` A1. Section 9 offers both options.
+1. **No "we adhere to the APPs" statement.** Owner decision A5
+   (2026-12-11). The policy describes actual practices and makes practical
+   commitments (access, correction, deletion, no fee, response times)
+   instead. Whether the Privacy Act applies is still a question for advice
+   (`OWNER-DECISIONS.md` L1); the OAIC sentence in section 10 stays
+   conditional on that answer.
 2. **Why the season-in-URL paragraph (4.1).** The site's own copy says
    answers stay in the browser, which is true. The *result* is visible in
    the next page's address. Saying so avoids an over-broad claim
