@@ -25,7 +25,7 @@ the row.
 | PP-2a | The guides, assessment and colour picker work without an account or email | No account system (`src/app/signin`, `signup`, `dashboard` are static notices); tools have no sign-in gate | Verified (code) |
 | PP-2 / 5a | No cookies for analytics, advertising or tracking; ordinary visits receive no cookies | Production probes 2026-12-11 (`fabbe52` and `82205e1`): empty cookie jar, no `Set-Cookie` | Verified (production) |
 | PP-5c | Cloudflare may set short-lived security cookies (`__cf_bm`, `cf_clearance`) during bot checks or challenges, typically 30 minutes | Cloudflare cookie documentation; Bot Fight Mode **not readable** (API permission error); owner reported security cookies disabled | Conditional wording: Verified (docs); setting **Unverified** |
-| PP-5d | Cloudflare Web Analytics is turned off for the site: no script runs and nothing is sent from the browser | Agent-verified (separate): RUM site exists with auto-install (2026-12-06). Verified here: no beacon in HTML (7 pages, browser headers), no `/cdn-cgi/`, `sendBeacon`, POST or `cloudflareinsights` in a browser session (8 loads). Documented: "Disable RUM" Configuration Rule (runbook); not readable via API | Behaviour **Verified (production)**; mechanism **Documented**; re-check at publication |
+| PP-5d | Cloudflare Web Analytics "is set up in our Cloudflare account, but it is not currently active on our website: the script is not added to our pages and no measurements are sent from your browser" | Configuration: agent-verified (separate) site with auto-install. Behaviour: verified here (no beacon in HTML of 7 pages; browser session of 8 loads with no `/cdn-cgi/`, `sendBeacon`, POST or `cloudflareinsights`). Mechanism: Disable RUM rule documented, awaiting V1 | Configuration and behaviour **Verified**; mechanism **Documented**; **V1 and V5 required before publication** |
 | PP-5.1 | Google Analytics, Clarity and Meta Pixel used until 2026-12-03; stopped then; GA4 detailed event data kept 2 months; accounts kept | `docs/PRIVACY-REVIEW.md` §3 (suspension 2026-12-03); GA4 setting owner-confirmed; Clarity project and Meta dataset retained (owner-confirmed) | Dates Documented; GA4 setting **Owner-confirmed**; Clarity/Meta retention **Unverified** (not stated in the draft) |
 | PP-2c / 4.1 | Assessment answers are scored in the browser and not sent to Look Palette or anyone | `src/lib/assessment/score.ts` (pure); no network call in `src/components/season-quiz/*`; only `fetch` calls in `src/` are forms | Verified (code) |
 | PP-2d / 4.2 | Colour picker images are processed on the device and not uploaded | `image-color-picker.tsx`: `createObjectURL` → canvas; no network call | Verified (code) |
@@ -39,7 +39,7 @@ the row.
 | PP-3.2c | Contact messages are read manually; replies sent by email where needed; spam deleted | Owner-confirmed handling (Convex dashboard, Google Workspace); spam deletion is a proposal | Handling **Owner-confirmed**; spam deletion **Decision** |
 | PP-3.3a | Hosting provider receives IP, browser, URL, referrer | Inherent in HTTP via Cloudflare | Verified (architecture) |
 | PP-3.3b | Website code uses the IP only briefly for rate limiting and does not store it | `src/lib/client-ip.ts`; in-memory `Map` in both routes; nothing written to Convex or logs | Verified (code) |
-| PP-3.3c | We do not log every page request; short technical error logs kept about 7 days, not designed to contain personal information | `cloudflare.config.ts` (`invocationLogs: false`); agent-verified (separate): invocation logs off, Logpush off, no tail consumers; Cloudflare docs: 7-day retention; code review of log calls (`TECHNICAL-PRIVACY-AUDIT.md` §12.4). Whether log events carry the request URL is unverified | **Verified** (config, code, docs) |
+| PP-3.3c | We do not log every page request; technical error logs kept up to about 7 days; "we try to keep personal information out of them, but they can sometimes include technical details" | `cloudflare.config.ts` (`invocationLogs: false`); agent-verified (separate): invocation logs off, Logpush off, no tail consumers; Cloudflare docs: 7-day retention; code review (`TECHNICAL-PRIVACY-AUDIT.md` §12.4): Convex error messages not yet sanitised (T14.6 C2); URL in log metadata unverified (V3) | **Verified** (config, code, docs); wording deliberately does not claim logs cannot contain personal information |
 | PP-3.3d | Cloudflare network error logging reports failed connections only | Production `nel` header `success_fraction: 0.0`, `report-to` `a.nel.cloudflare.com`; Cloudflare NEL documentation | Verified (production headers); Cloudflare handling per Cloudflare |
 | PP-3.4 | No accounts, payments, postal addresses, orders; no purchased lists | Code search | Verified (code); lists **[OWNER]** |
 | PP-4.1a | Analytics never run on the self-assessment | `analytics-routes.ts`, `TrackerFreeGuard`, consent manager skip; and currently nothing runs at all | Verified (code + production) |
@@ -55,7 +55,7 @@ the row.
 | PP-7b | Convex stores waitlist and contact data | `src/lib/convex-server.ts`, functions | Verified (code) |
 | PP-7c | Sign-ups and contact messages are stored in the United States (Convex) | Owner-confirmed: Convex production region US East; consistent with the production URL having no region label | **Owner-confirmed** |
 | PP-7d | Vercel backup hosting receives requests to the backup address | `look-palette.vercel.app` 200, `Server: Vercel`; Vercel Production env has `CONVEX_PROD_URL` (`vercel env ls`, 2026-12-11) | Verified (reachability and configuration) |
-| PP-8 | Retention periods | Owner proposals (24 months / 90 days after launch; spam 30 days; enquiries 12 months after resolution); manual procedure proposed | **Decision** (pending approval; not current practice) |
+| PP-8 | Retention periods (24 months / 90 days after launch; spam 30 days; tests when complete; enquiries 12 months after resolution; exceptions) | Owner decision O3 (approved 2026-12-11); procedure documented | **Approved policy**; procedure **not yet operating** (blocker B-4) |
 | PP-8b | We delete manually; deleted information may remain briefly in providers' systems | Owner-confirmed: no Convex backups configured; Google Workspace manual deletion | **Owner-confirmed**; wording avoids guarantees |
 | PP-9 | Requests handled free, within 30 days | No procedure exists | **Decision** |
 | PP-9b | Launch emails will include unsubscribe | No email system for the waitlist exists yet | **Decision** (commitment; must be implemented) |
@@ -106,3 +106,16 @@ the row.
 | Owner questionnaire (2026-12-11) | Worker invocation logging enabled | Agent-verified (separate) and repo config: **disabled** | Corrected; the questionnaire answer was wrong |
 | Owner questionnaire (2026-12-11) | Cloudflare security cookies disabled | Bot Fight Mode not readable (API permission error); none observed | Treated as unverified; policy uses conditional wording |
 | Earlier probes | "0 third-party requests" read as "no Cloudflare reporting" | Network Error Logging reports go from the browser's reporting system, outside page network activity | NEL disclosed (PP-3.3d) |
+
+## Revision 4 additions (2026-12-11)
+
+| # | Claim (draft 4 / Terms draft 3) | Evidence | Status |
+|---|---|---|---|
+| PP-1b | "This mailbox is monitored" | Owner-confirmed (D5) | **Owner-confirmed** |
+| PP-3.1b | One announcement only; no newsletter enrolment | Owner decision O9; code (waitlist never read by newsletter code) | **Approved policy**; code Verified |
+| PP-3.3d | Network error logging currently enabled; failure reports only | Production headers (`nel`, `report-to`) | **Verified**; disabling approved (O14), not done |
+| PP-9 / PP-10 | Aim to respond within 30 days, or sooner where the law requires; requests handled individually; no fee | Owner decisions O4, O5 | **Approved policy**; not yet exercised |
+| PP-11 | Not directed to children under 13 | Owner decision O8 | **Approved policy** |
+| PP-1 / PP-15 | Operator: VIA VENTURES (registered business name of an individual sole trader), ABN, Victoria; LOOK PALETTE not called registered | ABN Lookup; O1 (registration not yet done); O12 | **Verified** / **Approved policy** |
+| TOU-12 | Governing law Victoria; mandatory consumer protections preserved | Owner decision O2 | **Approved policy** |
+| PP-7 Vercel row | Vercel backup receives requests to the backup address | Verified 2026-12-11; O6 retirement pending | **Verified**; remove after retirement |

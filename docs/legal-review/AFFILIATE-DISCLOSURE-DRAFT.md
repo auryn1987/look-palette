@@ -1,6 +1,6 @@
 # DRAFT — Affiliate Disclosure (future; not for publication now)
 
-> **Status:** draft 1, 2026-12-11. **Do not publish until affiliate links
+> **Status:** draft 1, 2026-12-11; status unchanged at revision 4 (all four markers are `[[LAUNCH]]` decisions). **Do not publish until affiliate links
 > or commercial product recommendations exist on lookpalette.com.** Today
 > there are none, so publishing this would describe something that does
 > not happen (and the existing disclosure appended to the Terms should be
@@ -16,11 +16,11 @@
 >
 > **Affiliate links.** Some links to products and retailers on Look Palette
 > are affiliate links. If you click one and then buy something, the
-> retailer (or a network working for them, such as [CONFIRM: Channel3 /
-> named affiliate networks]) may pay us a commission. We label these
-> links [CONFIRM: e.g. "Affiliate link" or "We may earn a commission"].
+> retailer (or a network working for them, such as [[LAUNCH: Channel3 /
+> named affiliate networks]]) may pay us a commission. We label these
+> links [[LAUNCH: e.g. "Affiliate link" or "We may earn a commission"]].
 >
-> **What it costs you.** [CONFIRM before publishing; see note 3.] You pay
+> **What it costs you.** [[LAUNCH: confirm before publishing; see §3.]] You pay
 > the price the retailer charges. We do not add anything to it.
 >
 > **You buy from the retailer, not from us.** Look Palette does not sell
@@ -30,12 +30,12 @@
 > and availability can change after we show them; the retailer's website
 > is always the final word.
 >
-> **How we choose what to show.** [CONFIRM: describe the actual method,
+> **How we choose what to show.** [[LAUNCH: describe the actual method,
 > e.g. "Products are selected because their colors match the palette you
 > are browsing. Whether a retailer pays a commission, and how much, does
 > not affect how a product is matched to your palette." Only publish the
 > second sentence if it is true of the implemented system and of any
-> editorial selection.]
+> editorial selection.]]
 >
 > **Questions.** Email hey@lookpalette.com.
 

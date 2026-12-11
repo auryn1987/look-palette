@@ -1,11 +1,16 @@
 # DRAFT — Website Terms of Use (pending review; not for publication)
 
-> **Status:** draft 2, 2026-12-11 (draft 1 plus the owner's confirmed
-> business structure), written by an AI agent. Not professionally reviewed
-> and **not approved for publication**. Replaces the current "Terms & Conditions" in
-> full; see `EXISTING-LEGAL-ISSUES.md` §3 for why no retail clause was
-> carried forward. Clauses marked **[LEGAL]** (limitations, governing law)
-> particularly need a qualified adviser. Sections are referenced as TOU-1,
+> **Status:** draft 3, 2026-12-11. Incorporates the approved owner
+> decisions (operator structure, governing law Victoria with mandatory
+> consumer protections preserved, children, personal-name approach).
+> Written by an AI agent; **not professionally reviewed** (O11: targeted
+> professional review before commercial launch or earlier where needed)
+> and **not approved for publication**. Replaces the current "Terms &
+> Conditions" in full; see `EXISTING-LEGAL-ISSUES.md` §3 for why no retail
+> clause was carried forward. Sections 11 and 12 are the recommended
+> targets of that professional review (Appendix B, notes 7–8); they are
+> not publication blockers for the current free website. One marker
+> remains (`[[OWNER ACTION]]`, the date). Sections are referenced as TOU-1,
 > TOU-2, … in `LEGAL-CLAIM-TRACEABILITY.md`.
 >
 > Scope: the current free website. It mentions retailers and affiliate
@@ -26,7 +31,7 @@
 
 # Terms of Use
 
-**Last updated:** [CONFIRM: publication date]
+**Last updated:** [[OWNER ACTION: insert the publication date]]
 
 ## 1. About these terms
 
@@ -34,8 +39,7 @@ These terms apply to your use of lookpalette.com (the "website"). Look
 Palette is one of the websites of **VIA VENTURES**, a registered business
 name of an individual sole trader based in Victoria, Australia (ABN 38 181
 104 715). In these terms, "we" and "us" mean that sole trader, operating
-Look Palette. [LEGAL L4 / OWNER O12: add the sole trader's personal name
-here only if required.] Please read them with our
+Look Palette. Please read them with our
 [Privacy Policy](/privacy-policy).
 
 By using the website you agree to these terms. If you do not agree, please
@@ -142,7 +146,7 @@ Nothing in these terms excludes, restricts or changes any right or remedy
 you have under the Australian Consumer Law or any other law that cannot be
 excluded, including consumer protection laws where you live.
 
-## 11. Limits on our responsibility [LEGAL]
+## 11. Limits on our responsibility
 
 To the extent the law allows:
 
@@ -158,26 +162,16 @@ These limits do not apply to the extent they are prohibited by law (see
 section 10), and they do not limit liability for fraud, or for death or
 personal injury caused by our negligence.
 
-[LEGAL: confirm whether any monetary cap is appropriate for a free
-consumer website. The current Terms' cap is tied to a "Purchase Price" and
-has no basis; this draft deliberately has no cap. No indemnity from users
-is included (see `EXISTING-LEGAL-ISSUES.md` T22).]
-
-## 12. Questions and disputes [LEGAL]
+## 12. Questions and disputes
 
 If you have a problem with the website, please contact us first at
 hey@lookpalette.com so we can try to resolve it.
 
-These terms are governed by the laws of [CONFIRM: Victoria], Australia. You
-may bring proceedings in the courts of [CONFIRM: Victoria], Australia. If
+These terms are governed by the laws of Victoria, Australia. You may bring
+proceedings in the courts of Victoria, Australia. If
 you are a consumer living elsewhere, this does not take away the
 protection of mandatory laws, or any right to bring proceedings in the
 courts, of the place where you live.
-
-[LEGAL: confirm the governing-law and forum approach for US consumers. The
-current Terms' compulsory mediation clause (with unfilled "30"
-placeholders) and the "exclusive venue" wording are intentionally not
-carried forward.]
 
 ## 13. General
 
@@ -221,18 +215,29 @@ legal requirement). The full explanation lives in section 3 of these terms.
    for residents of Australia".
 2. **Kept in substance:** operator identity, acceptance, changes,
    copyright, external links, consumer-law savings clause, governing law
-   (to be confirmed), severance.
+   (Victoria, approved O2, with mandatory consumer protections preserved),
+   severance.
 3. **Acceptance.** These are browsewrap terms (no click to accept). That
    suits a free site with no account, but weakens enforceability of
    limitation clauses, especially in the US. Do not rely on them for
-   anything important **[LEGAL]**.
-4. **Children.** No minimum age is stated for browsing. The Privacy Policy
-   covers under-13s. An owner decision may add an age for joining the list.
+   anything important.
+4. **Children.** O8: general-audience website, not directed to children
+   under 13; no age gate. The Privacy Policy covers under-13s.
 5. **Operator wording.** VIA VENTURES is a registered business name of a
-   sole trader, not a company; the text never says "Pty Ltd". Whether
-   "Look Palette" itself must be registered as a business name is open
-   (`OWNER-DECISIONS.md` §3, O1, L5); the wording "one of the websites of
-   VIA VENTURES" is accurate either way.
+   sole trader, not a company; the text never says "Pty Ltd". O1 approves
+   registering LOOK PALETTE under the sole-trader ABN, but it is **not
+   registered yet**, so the terms do not call it a registered name. "One of
+   the websites of VIA VENTURES" is accurate before and after registration.
+   Personal name: O12 and Privacy Policy reviewer note 11.
 6. **Future updates.** Shopping, affiliate links, the newsletter and any
    premium service each need an update (see the launch checklist). Paid
    features would need proper consumer-contract terms.
+7. **Professional review target: section 11** (no monetary cap, no user
+   indemnity, consumer-law carve-outs). The old cap was tied to a
+   "Purchase Price" and the indemnity was unsuitable (`EXISTING-LEGAL-ISSUES.md`
+   T18–T22). Recommended before commercial launch (O11); not a blocker for
+   the current free website, because the clause is narrower than the one it
+   replaces and preserves non-excludable rights.
+8. **Professional review target: section 12** for US consumers (governing
+   law and forum). Victoria is approved (O2); compulsory mediation and the
+   "exclusive venue" wording are intentionally not carried forward.

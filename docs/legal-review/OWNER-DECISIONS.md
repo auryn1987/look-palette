@@ -1,15 +1,17 @@
 # Owner decisions
 
-First prepared 2026-12-11; revised the same day with the owner's
-business-structure clarification, the official-register checks, and the
-owner's provider-dashboard confirmations (revision 3).
+First prepared 2026-12-11; revision 4 the same day: **all 15 owner policy
+decisions (O1–O15) are approved**, together with the earlier A1 (operator
+structure) and A5 (no blanket APP claim). Approval of a policy is not
+approval to publish the documents or to implement a change; publication
+and implementation each need separate approval.
 
-This register separates **confirmed owner decisions**, **facts verified in
-official public records**, **owner-confirmed dashboard facts**,
-**remaining technical verification**,
-**outstanding owner decisions** and **matters for professional legal
-advice**. A proposal or suggested default here is **not** approved unless
-it appears in §1. Nothing in this file approves publication of the legal
+This register separates **approved business policies**, **facts verified
+in official public records**, **owner-confirmed dashboard facts**,
+**implemented and verified practices**, **approved changes awaiting
+implementation**, **outstanding technical verification**,
+**matters for professional legal advice** and **future commercial launch
+requirements**. Nothing in this file approves publication of the legal
 documents.
 
 The repository is **public** (`auryn1987/look-palette`). For that reason
@@ -17,13 +19,27 @@ this package does not reproduce the sole trader's personal name, address
 or personal contact details, even though the name is on the public ABN
 register.
 
-## 1. Confirmed owner decisions
+## 1. Approved business policies
 
-| # | Decision | Confirmed | Effect on the drafts |
+| # | Decision (approved 2026-12-11) | Effect | Implementation status |
 |---|---|---|---|
-| A1 | **Operator structure.** Look Palette is operated by the owner as an **Australian sole trader**, trading under the registered business name **VIA VENTURES** (ABN 38 181 104 715). Look Palette is one of the owner's software and website brands. VIA VENTURES is **not** a company; VIA VENTURES Pty Ltd has **not** been incorporated, and incorporation is deferred until there is a commercial or operational reason, for example publishing a native app under an Apple Developer organisation account | 2026-12-11 | Operator block in the Privacy Policy and Terms drafts: "operated by the individual sole trader who holds the registered business name VIA VENTURES (ABN 38 181 104 715)". The individual's name is identified only where legally required (see L4) |
-| A5 | **No unsupported blanket claim** of compliance with the Australian Privacy Principles. This does not remove any obligation that applies by law | 2026-12-11 | Privacy Policy §9 option (a) removed; the policy states practices and commitments, not APP compliance |
-| — | Git recovery and the separate T14.5 worktree | 2026-12-11 | Process only |
+| A1 | **Operator:** Australian sole trader trading under the registered business name **VIA VENTURES** (ABN 38 181 104 715). Not a company; VIA VENTURES Pty Ltd not incorporated (deferred) | Operator block in both drafts | Reflected in drafts |
+| A5 | **No unsupported blanket APP compliance claim**; applicable obligations unaffected | Privacy Policy states practices, not APP compliance | Reflected in drafts |
+| O1 | **Business name:** register LOOK PALETTE under the existing sole-trader ABN, subject to availability and requirements. Direction only; no registration or expenditure authorised in T14.5 | Drafts do **not** call LOOK PALETTE a registered name | **Awaiting owner action** (registration, separately) |
+| O2 | **Governing law:** Victoria, Australia, preserving mandatory consumer protections | Terms §12 | Reflected in drafts |
+| O3 | **Retention periods:** spam deleted within 30 days of identification; tests deleted when testing is complete; genuine enquiries 12 months after resolution; waitlist at most 24 months from sign-up or 90 days after the launch announcement, whichever first; related email follows the contact period; newsletter needs a separate policy before activation; exceptions for legal obligations and necessary consent records | Privacy Policy §8; procedure §1 | Policy reflected; **procedure not yet operating** |
+| O4 | **Deletion:** verified privacy requests handled manually | Procedure §3–§4 | Documented; not yet exercised |
+| O5 | **Response time:** aim to respond within 30 days, subject to applicable legal deadlines | Privacy Policy §9–§10 | Reflected |
+| O6 | **Vercel:** retire after the scheduled 20 December 2026 review if Cloudflare production and staging remain stable | Privacy Policy §7 Vercel row stays until retired | **Awaiting the review** |
+| O7 | **Historical analytics:** retain account configurations; investigate unnecessary historical data; **no deletion authorised** | Privacy Policy §5.1; procedure §7 | Reflected; investigation pending |
+| O8 | **Children:** general-audience website, not directed at children under 13 | Privacy Policy §11; procedure §6 | Reflected |
+| O9 | **Waitlist:** one shopping launch announcement; no automatic newsletter enrolment | Privacy Policy §3.1 | Reflected |
+| O10 | **Postal address:** avoid publishing the residential address where legally permissible | No address in the drafts; a PO box or similar is needed before any marketing email (CAN-SPAM) | Reflected; launch-time action |
+| O11 | **Legal review:** AI-assisted drafting now; targeted professional review before commercial launch, or earlier where needed | Professional review is not a blocker for publishing the current-website documents | Reflected |
+| O12 | **Personal name:** disclose the legal operator's identity wherever legally required, without unnecessary prominent display | Drafts give business name, sole-trader status, state and ABN; personal name added only if L4 advice says it is required | Reflected; L4 open (non-blocking, see `CHANGES-AND-PUBLICATION-BLOCKERS.md`) |
+| O13 | **Cloudflare privacy hardening** under T14.6: query-string redaction; sanitise application and Convex error messages; keep necessary error logging; update runbook and docs; keep invocation logging off; keep infrastructure metrics and security protections | `T14.6-PROPOSED-SCOPE.md` | **Approved, awaiting T14.6** |
+| O14 | **Disable Network Error Logging (NEL)**, preserving infrastructure metrics, DDoS protection, managed rules and Browser Integrity Check; verify headers afterwards; account for cached NEL policies; update the policy only after verification | Privacy Policy keeps the NEL sentence until verified | **Approved, awaiting dashboard change** |
+| O15 | **Delete the 26 existing contact records** (25 confirmed spam + 1 completed owner test) manually, after pre-checks; waitlist and other tables untouched; counts only recorded | Procedure §9 | **Approved, awaiting the owner's separate action** |
 
 ## 2. Facts verified in official public records
 
@@ -47,8 +63,9 @@ application is made (not done; no application made).
 ## 3. Does Look Palette need its own registered business name? (finding for review)
 
 **Finding: probably yes, if "Look Palette" is the name under which the
-business deals with the public. This is not certain; confirm with ASIC or
-an adviser before relying on either answer. Nothing has been registered.**
+business deals with the public. Owner decision O1 (approved): register
+LOOK PALETTE under the sole-trader ABN, subject to availability. Not yet
+registered; nothing has been paid or lodged.**
 
 - **The rule.** Business Names Registration Act 2011 s 18: carrying on a
   business in Australia under a name that is not registered to the entity
@@ -107,48 +124,65 @@ Reported by the owner; not independently checked unless stated.
 | D7 | Contact messages reviewed **manually in Convex**; replies from Google Workspace; 26 records = 25 spam + 1 owner test; no genuine enquiries | Resolved | PP-3.2 |
 | D8 | **No waitlist or contact records exported** | Resolved | PP-8, deletion procedure |
 
-## 4a. Remaining technical verification
+## 5. Implemented and verified practices
 
-| # | Item | How | Priority |
+Practices that exist today and are verified (code, production probes, or
+owner-confirmed configuration):
+
+| Practice | Evidence |
+|---|---|
+| Assessment answers scored in the browser; optional local saving only | Code; production probes |
+| Color-picker images processed on the device | Code |
+| No analytics or advertising scripts in production (GA4, Clarity, Meta suspended) | Code (`analyticsSuspended`); production HTML and browser probes |
+| Cloudflare Web Analytics configured (site with auto-install) but **not observed running** | Separate agent check; HTML and browser probes |
+| Worker invocation logs off; application error logs on (about 7 days) | Repo config; separate agent check; Cloudflare docs |
+| Contact messages handled manually; replies via Google Workspace | Owner-confirmed |
+| `hey@lookpalette.com` monitored | Owner-confirmed |
+| MFA on administrative accounts | Owner-confirmed (not for public documents) |
+| Convex data in the United States; no Convex backups | Owner-confirmed |
+| No waitlist or contact data exported | Owner-confirmed |
+
+No retention or deletion practice is implemented yet (§6).
+
+## 6. Approved changes awaiting implementation
+
+| # | Change | Where it happens | Blocks publication? |
 |---|---|---|---|
-| V1 | The "Disable RUM" + "Disable Zaraz" Configuration Rule exists and covers all requests (documented; behaviour consistent; not readable with the available token) | Owner screenshot, or a token with ruleset read | Before publishing PP-5d |
-| V2 | Bot Fight Mode / challenge settings | Owner, dashboard | Low (policy wording is conditional) |
-| V3 | Whether Workers Logs events include the request URL when invocation logs are off | Inspect one staging error event | Low |
-| V4 | Clarity favourited recordings from 2026-12-02/03 (favourites last 9 months); Meta dataset retention | Owner, read-only; do not open recordings | Low |
-| V5 | Re-run the production browser probe (cookies, beacon, NEL headers) at publication | Agent | At publication |
+| I1 | First monthly privacy review, including the O15 deletion (procedure §2, §9) | Owner, Convex dashboard | **Yes** (B-4) |
+| I2 | One-line notice and policy link at the waitlist and contact forms | Code change, separate PR | **Yes** (B-3) |
+| I3 | Replace the legacy legal page sources with the approved text | Code change, separate PR | It *is* the publication |
+| I4 | O14: disable NEL; verify headers | Owner, Cloudflare dashboard | No (policy describes NEL accurately until then) |
+| I5 | O13/T14.6: query-string redaction, sanitised error logs, docs | T14.6 engineering task | No (policy wording is accurate now) |
+| I6 | T14.6: verify the Disable RUM rule; disable RUM auto-install as a secondary safeguard | T14.6 / owner dashboard | No, but V1 must be closed (B-5) |
+| I7 | O6: retire Vercel after the 20 December review | Owner | No (row stays until then) |
+| I8 | O1: register LOOK PALETTE | Owner | No |
+| I9 | O7: read-only investigation of historical analytics data | Owner | No |
 
-## 5. Outstanding owner decisions (not approved)
+## 7. Outstanding technical verification
 
-| # | Decision | Suggested default or owner proposal (not approved) |
-|---|---|---|
-| O1 | **Look Palette business name**: register LOOK PALETTE under the sole-trader ABN, or trade only as VIA VENTURES (§3) | Decide after L5; before commercial launch at the latest |
-| O2 (A3) | **Governing law**: Victoria? | Victoria, subject to L2 |
-| O3 (A6) | **Retention periods** | **Owner proposals, pending approval:** spam deleted within 30 days; test submissions when testing is complete; genuine enquiries 12 months after resolution; waitlist at most 24 months from sign-up or 90 days after the launch announcement, whichever first, subject to legal and consent-record needs; related email follows the contact period |
-| O4 (A7) | **Deletion procedure** | Manual procedure in `RETENTION-AND-DELETION-PROCEDURE.md` (proposal) |
-| O5 (A8) | **Response times** | 30 days; acknowledge in 7 |
-| O6 (A10) | **Vercel rollback site**: stop collection (host check), remove the Convex variable, or retire after 2026-12-20 | Host check now; retire after the window |
-| O7 (A12) | **Historical analytics** | Keep accounts; let data age out; disclose past use (draft §5.1); no deletion (`TECHNICAL-PRIVACY-AUDIT.md` §12.5) |
-| O8 (A13) | **Minimum age** | Not directed to under-13s; no gate |
-| O9 (A14) | **Waitlist emails** | One announcement, at most one reminder |
-| O10 (A17) | **Postal address** for marketing email | PO box or virtual mailbox |
-| O11 (A18) | **Professional review** timing | Publish accurate current documents after review; advice before launch |
-| O12 | **Personal name on the website** | Business name and ABN only, unless L4 says otherwise |
-| O13 | **Cloudflare privacy hardening** (`CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md`): query-string redaction, sanitised error logs, RUM site disabled at source, docs | Approve as a separate engineering task |
-| O14 | **Network Error Logging**: keep (disclosed) or turn off | Keep and disclose, unless the owner prefers fewer Cloudflare reports |
-| O15 | **Spam and test contact records already held** (25 spam, 1 test): apply the proposed procedure once approved | No deletion until O3/O4 are approved |
+| # | Item | How | Blocks publication? |
+|---|---|---|---|
+| V1 | The "Disable RUM" + "Disable Zaraz" Configuration Rule exists and covers all requests | Owner screenshot or a token with ruleset read (T14.6) | **Yes** (B-5): the policy says Web Analytics is not active |
+| V2 | Bot Fight Mode / challenge settings | Owner, dashboard | No (conditional wording) |
+| V3 | Whether Workers Logs events carry the request URL when invocation logs are off | One staging error event | No (wording allows it) |
+| V4 | Clarity favourites from 2026-12-02/03; Meta dataset retention | Owner, read-only | No |
+| V5 | Production re-probe immediately before publication (cookies, beacon, `/cdn-cgi`, response headers including NEL) | Agent | **Yes** (B-6) |
+| V6 | No production Content-Security-Policy header: security review item, **not** introduced in T14.5 | T14.6 or later | No |
 
-## 6. Matters for professional legal advice
+## 8. Matters for professional legal advice
 
 | # | Question | Why |
 |---|---|---|
 | L1 | Does the Privacy Act 1988 apply (small business exemption, turnover, "trading in personal information", future advertising)? What obligations follow either way? | A5 removes the blanket claim, not the obligations (`REGULATORY-RESEARCH.md` A1) |
 | L2 | Governing law and forum for US consumers (Terms §12) | O2 |
 | L3 | Terms §11 limits on responsibility, and the absence of a liability cap and of an indemnity | `REGULATORY-RESEARCH.md` A4–A5 |
-| L4 | Must the sole trader's **personal name** appear in the Privacy Policy, Terms or emails, or are the registered business name and ABN sufficient (Spam Act sender identification; APP 5-style identity; consumer law)? | O12; the draft uses business name + ABN |
-| L5 | Does trading as "Look Palette" require registering it as a business name (§3)? | O1 |
+| L4 | (O12 approved; advice decides the detail) Must the sole trader's **personal name** appear in the Privacy Policy, Terms or emails, or are the registered business name and ABN sufficient (Spam Act sender identification; APP 5-style identity; consumer law)? | O12; the draft uses business name + ABN |
+| L5 | Business-name requirement (§3) | Largely superseded by O1 (register LOOK PALETTE); advice only if registration is not pursued |
 | L6 | Retention of newsletter consent evidence versus deletion requests (Part B) | Before newsletter launch |
 
-## 7. Part B — can wait until commercial launch
+None of L1–L6 blocks publication of the current-website documents (O11); each is recommended before commercial launch. L1 and L4 are the highest priority.
+
+## 9. Future commercial launch requirements
 
 | # | Decision | Trigger |
 |---|---|---|

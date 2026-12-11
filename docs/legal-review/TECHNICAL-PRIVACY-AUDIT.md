@@ -351,9 +351,9 @@ are not current practice.
 
 | Data | Current | Gap | Proposed policy (for decision) |
 |---|---|---|---|
-| Waitlist | Indefinite | No period, no deletion tool, no unsubscribe | **Owner proposal (not approved):** at most 24 months from sign-up, or 90 days after the shopping launch announcement, whichever comes first, subject to legitimate legal and consent-record requirements. Procedure: `RETENTION-AND-DELETION-PROCEDURE.md` |
-| Contact messages | Indefinite | No period, no tool. Current contents: 25 spam, 1 owner test | **Owner proposal (not approved):** identified spam within 30 days; test submissions when testing is complete; genuine enquiries 12 months after resolution |
-| Email in `hey@` | Manual deletion (owner-confirmed) | No period | **Owner proposal (not approved):** follow the contact-message period |
+| Waitlist | Indefinite | No period, no deletion tool, no unsubscribe | **Approved (O3), not yet operating:** at most 24 months from sign-up, or 90 days after the shopping launch announcement, whichever comes first, subject to legitimate legal and consent-record requirements. Procedure: `RETENTION-AND-DELETION-PROCEDURE.md` |
+| Contact messages | Indefinite | No period, no tool. Current contents: 25 spam, 1 owner test | **Approved (O3), not yet operating:** identified spam within 30 days; test submissions when testing is complete; genuine enquiries 12 months after resolution |
+| Email in `hey@` | Manual deletion (owner-confirmed) | No period | **Approved (O3), not yet operating:** follow the contact-message period |
 | Saved assessment progress | Until the visitor deletes it | None: visitor-controlled | Keep as is; consider an expiry (e.g. 90 days) as a future enhancement |
 | UTM session storage | Until the tab/session ends | None | Keep as is |
 | Cloudflare Workers Logs | 7 days (Cloudflare documentation) | None | State "a short period (currently about 7 days)" or keep it general |
@@ -389,7 +389,7 @@ Severity is for prioritisation, not a legal conclusion.
 | F1 | The published Privacy Policy describes analytics, advertising cookies, Google AdWords, orders, credit-card data and "WORLDWIDE" transfers that do not match the site, and clause 10(d) wrongly says analytics may record the assessment page | High (accuracy) | **Immediate** | Replace with the draft once the open decisions in `OWNER-DECISIONS.md` §5 are made |
 | F2 | The Terms describe a retail store (purchase, registration, warranty, delivery, PayPal), contain unfilled placeholders ("President of the 30"), leftover "SEASON PALETTE" text, and an indemnity and liability cap written for paid purchases | High (accuracy; possible unfair-contract-term exposure) | **Immediate** | Replace with the draft |
 | F3 | No privacy notice or policy link at the waitlist and contact forms | Medium | Immediate, with F1 | Add one sentence and a link at each form (copy change) |
-| F4 | No retention period or deletion procedure for waitlist, contact messages or `hey@` email | Medium | Decide before publishing the policy | Owner decision (§9), then a documented manual procedure; tooling later |
+| F4 | No retention period or deletion procedure for waitlist, contact messages or `hey@` email | Medium | Before publishing the policy | **Policy approved (O3, O4); procedure documented, not yet operating** (`RETENTION-AND-DELETION-PROCEDURE.md`; blocker B-4) |
 | F5 | `look-palette.vercel.app` is publicly reachable, and its forms are configured for production Convex (Vercel Production has `CONVEX_PROD_URL`; verified) | Medium | Before publishing (the policy must either name Vercel or it must be retired) | Owner decision: retire after 2026-12-20 or disclose |
 | F6 | Waitlist API reveals whether an address already signed up | Low–medium | Before commercial launch | Already proposed in `docs/BACKEND-SECURITY.md` §3 |
 | F7 | Public Convex mutations can be called directly, bypassing rate limits | Medium (abuse, junk data) | Before commercial launch | `docs/BACKEND-SECURITY.md` proposal |
@@ -406,6 +406,7 @@ Severity is for prioritisation, not a legal conclusion.
 | F18 | Cloudflare **Network Error Logging** headers (`report-to`/`nel`, failures only) on every response; browsers send failure reports to `a.nel.cloudflare.com`. Not visible in page network activity | Low | Disclose; decide keep or disable | §12.3 |
 | F19 | Worker log query strings are **not redacted** (`redactQueryString` unset, default false). Application logs fire only on errors, mostly on POST API routes without query strings | Low | With the hardening task | `CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md` |
 | F20 | Bot Fight Mode and zone security settings could not be read through the API (permission error); conditional security cookies (`__cf_bm`, `cf_clearance`) are possible during challenges | Low | Policy wording | Conditional cookie wording in the policy; owner rechecks Bot Fight Mode in the dashboard |
+| F21 | No production **Content-Security-Policy** header | Low–medium (security hardening, not a privacy-policy issue) | Separate security review | Not introduced in T14.5; candidate for T14.6 or later (`T14.6-PROPOSED-SCOPE.md`, out of scope list) |
 
 No finding required an emergency change, and none was made.
 
@@ -541,3 +542,30 @@ Recommendation, without deleting anything:
 | U3 | Whether log events include the request URL when invocation logs are off | Query strings in logs | Inspect one staging error log in Workers Logs |
 | U4 | Clarity favourites; Meta dataset retention | Historical data | Owner, read-only |
 | U5 | Convex region and backups were owner-confirmed, not seen | PP-7 | Acceptable for publication |
+
+## 13. Revision 4 (2026-12-11): approved decisions and corrected wording
+
+No new technical audit was performed for revision 4. Changes:
+
+- **Owner decisions O1–O15 approved** (`OWNER-DECISIONS.md` §1). Effects on
+  findings: F4 (retention) has an approved policy, with the procedure not
+  yet operating; F5 (Vercel) is covered by O6 (retire after the 20
+  December review); F8 by O7 (retain configurations, investigate, no
+  deletion); F17 and F19 by O13/T14.6; F18 by O14 (disable NEL, not yet
+  done); F6, F7 and F15 are proposed backend items in T14.6.
+- **Precise wording adopted throughout the package:**
+  - Cloudflare Web Analytics is **configured** (site with automatic
+    installation) but **not observed running**. It is not described as
+    disabled at the configuration level.
+  - The Disable RUM Configuration Rule is **documented, awaiting direct
+    verification** (V1).
+  - Application error logs: Convex error messages are **not yet
+    sanitised**; the package does not claim the logs cannot contain
+    personal information until T14.6 (C2) and V3 are complete.
+  - NEL is **currently enabled**; disabling is approved but not done.
+- **CSP:** the absence of a production Content-Security-Policy header is
+  recorded as a separate security review item (F21, V6). It does not
+  explain why RUM is not running, and no CSP is introduced in T14.5.
+- **Contact records:** the O15 deletion of the 26 existing records is
+  approved and documented (`RETENTION-AND-DELETION-PROCEDURE.md` §9), to be
+  performed separately. No record was deleted in this task.

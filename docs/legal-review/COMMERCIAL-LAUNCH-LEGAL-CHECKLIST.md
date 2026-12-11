@@ -1,29 +1,32 @@
 # Commercial launch legal checklist
 
-Prepared 2026-12-11. Two separate tracks. Track 1 is the current-website
+Prepared 2026-12-11; revision 4 the same day. Two separate tracks. Track 1 is the current-website
 remediation and does not depend on any future decision. Track 2 lists what
 must be reviewed **before** each future capability goes live. Every item
 needs the owner's approval; none is authorised by this document.
 
 ## Track 1 — Current website remediation (independent of T15)
 
-| # | Step | Depends on |
+Revision 4 (2026-12-11). Status in brackets. The definitive blocker list
+is in `CHANGES-AND-PUBLICATION-BLOCKERS.md`.
+
+| # | Step | Status |
 |---|---|---|
-| 1.1 | Independent review of this package | — |
-| 1.2 | Dashboard checks and open owner decisions, `OWNER-DECISIONS.md` §4–§5 | 1.1 |
-| 1.3 | Optional professional review (Terms §11–12, APP statement) | 1.2 |
-| 1.4 | Final text with no `[OWNER]`/`[LEGAL]`/`[CONFIRM]` markers | 1.2–1.3 |
-| 1.5 | Implementation PR (separate approval): replace the legacy Svelte sources with the approved text; "Last updated" dates; remove the appended Affiliate Disclosure; add a one-line notice and policy link at the waitlist and contact forms; update `tests/public-content.test.ts` to forbid the old phrases ("Purchase Services", "President of the 30", "WORLDWIDE", "credit card", "Google Adwords") | 1.4; after T14 is in production, to avoid conflicting with the pending release |
-| 1.6 | Technical re-verification of every row in `LEGAL-CLAIM-TRACEABILITY.md` against the release being deployed | 1.5 |
-| 1.7 | Deploy through the normal approved production workflow; verify the pages | 1.6 |
-| 1.8 | Put the retention and deletion procedure into practice (manual procedure documented; tooling separately approved) | 1.2 |
-| 1.9 | Decide on the Vercel rollback deployment (retire or disclose) | 1.2 |
+| 1.1 | Independent review of this package (ChatGPT, Claude) | **Next** |
+| 1.2 | Owner decisions O1–O15 | **Done** (approved 2026-12-11) |
+| 1.3 | Professional review | Before commercial launch or earlier where needed (O11); not a blocker for this track |
+| 1.4 | Close V1 (Disable RUM rule) | Open (blocker B-5) |
+| 1.5 | First monthly privacy review incl. O15 deletion, logged | Open (blocker B-4); owner, separately |
+| 1.6 | Implementation PR (separate approval): replace the legacy Svelte sources with the approved text; "Last updated" dates; remove the appended Affiliate Disclosure; rename to "Terms of Use"; add a one-line notice and policy link at the waitlist and contact forms; update `tests/public-content.test.ts` to forbid the old phrases ("Purchase Services", "President of the 30", "WORLDWIDE", "credit card", "Google Adwords") | Open (blockers B-2, B-3); T14 is in production, so no release conflict |
+| 1.7 | Technical re-verification of every row in `LEGAL-CLAIM-TRACEABILITY.md` against the release being deployed, plus the production re-probe (V5) | Open (blocker B-6) |
+| 1.8 | Deploy through the normal approved production workflow; verify the pages | Open (separate approval) |
+| 1.9 | After publication: update the policy when NEL is disabled (O14) and when Vercel is retired (O6) | Follow-up |
 
 ## Track 2 — Before each future capability
 
 ### 2.1 Channel3 shopping functionality / commercial product recommendations
 
-- [ ] Business-name decision made (`OWNER-DECISIONS.md` §3, O1/L5) before trading under "Look Palette" commercially
+- [ ] LOOK PALETTE registered as a business name under the sole-trader ABN (O1 approved; registration by the owner) before trading under "Look Palette" commercially; then the drafts may call it a registered business name
 - [ ] Channel3 written answers received (`docs/CHANNEL3-READINESS.md` §6) and agreement accepted; Publisher Terms §5 (end-user terms protecting Channel3 IP) and §9 (disclosure near links) reflected in the Terms
 - [ ] Terms of Use: add "Shopping features": prices and availability come from retailers and can change; purchases are with the retailer; we do not handle orders, delivery, returns, refunds or warranties; product images and descriptions belong to retailers
 - [ ] Privacy Policy: what product-browsing data is processed (search terms, selected season, filters); whether any is logged or sent to Channel3; any caching; Channel3 as a provider with its location
