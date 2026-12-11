@@ -92,3 +92,31 @@ test.describe("shopping-updates signup", () => {
     });
   }
 });
+
+// T14.5: each collection form says what the details are for and links to the
+// Privacy Policy, before anything is sent.
+test.describe("collection notices", () => {
+  for (const path of ["/", "/tools/seasonal-color-analysis", "/faq"]) {
+    test(`${path}: the shopping-updates form has a notice and a policy link`, async ({ page }) => {
+      await page.goto(path);
+      const form = page.locator("form").filter({ has: page.getByRole("textbox", { name: "Email address" }) });
+      await expect(form).toHaveCount(1);
+      await expect(form).toContainText("We'll use your email only to tell you once when shopping launches.");
+      await expect(form.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy-policy");
+      const notice = form.getByText("We'll use your email only to tell you once when shopping launches.");
+      const noticeId = await notice.getAttribute("id");
+      expect(noticeId).toBeTruthy();
+      await expect(form.getByRole("textbox", { name: "Email address" })).toHaveAttribute(
+        "aria-describedby",
+        new RegExp(`(^| )${noticeId}( |$)`),
+      );
+    });
+  }
+
+  test("/contact: the contact form has a notice and a policy link", async ({ page }) => {
+    await page.goto("/contact");
+    const form = page.getByRole("main").locator("form").filter({ has: page.getByRole("button", { name: "Send message" }) });
+    await expect(form).toContainText("We use your name, email and message only to read and reply to your message.");
+    await expect(form.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy-policy");
+  });
+});

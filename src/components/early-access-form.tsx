@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { useEffect, useId, useState } from "react";
 
@@ -135,6 +136,7 @@ export function EarlyAccessForm({
   const isDark = theme === "dark";
   const inputId = `${id}-email`;
   const messageId = `${id}-message`;
+  const noticeId = `${id}-notice`;
 
   return (
     <form className="space-y-3" onSubmit={handleSubmit} aria-busy={status === "saving"}>
@@ -151,7 +153,8 @@ export function EarlyAccessForm({
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder={placeholder}
-          aria-describedby={message ? messageId : undefined}
+          // The result first, so an error is announced before the notice.
+          aria-describedby={message ? `${messageId} ${noticeId}` : noticeId}
           aria-invalid={status === "error" ? true : undefined}
           className={
             isDark
@@ -171,6 +174,14 @@ export function EarlyAccessForm({
           {status === "saving" ? "Submitting..." : buttonLabel}
         </button>
       </div>
+      {/* Collection notice (T14.5): what the address is for, before it is sent. */}
+      <p id={noticeId} className={isDark ? "text-sm leading-6 text-white/72" : "text-sm leading-6 text-stone-600"}>
+        We&apos;ll use your email only to tell you once when shopping launches.{" "}
+        {/* Inherits the notice's colour (a global rule sets links to inherit). */}
+        <Link href="/privacy-policy" className="font-semibold underline underline-offset-4">
+          Privacy Policy
+        </Link>
+      </p>
       {/* Always present, so the result is announced when it appears. */}
       <p
         id={messageId}

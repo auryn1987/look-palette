@@ -338,7 +338,10 @@ summary::-webkit-details-marker {
   font-weight: 600;
 }
 
-.legal-document h2:first-of-type {
+/* Only when a section heading opens the document (the Terms); the Privacy
+   Policy opens with an introduction, so its first section keeps the rule
+   and spacing. */
+.legal-document h2:first-child {
   margin-top: 0;
 }
 
@@ -352,6 +355,22 @@ summary::-webkit-details-marker {
 
 .legal-document p {
   margin-top: 0.75rem;
+}
+
+/* The T14.5 texts (content/legal/*.md) also have numbered subsections and
+   bulleted lists. */
+.legal-document h3 {
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+
+.legal-document ul {
+  list-style: disc;
+  margin-top: 0.75rem;
+}
+
+.legal-document li + li {
+  margin-top: 0.5rem;
 }
 
 @media (min-width: 640px) {
