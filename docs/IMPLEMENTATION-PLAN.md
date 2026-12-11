@@ -50,6 +50,8 @@ Architecture principles:
 | T4b | Scoring engine and tests | Merged (5ff22ae) | #7 |
 | T5 | Entry paths and interactive assessment UI | Approved for merge after review corrections; swatches v2026-12-02.1 approved (provisional) | #8 |
 | T6 | Results, season comparison and sharing | Draft PR | — |
+| T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
+| T14.5 | Legal and privacy remediation | Separate task, in progress | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -194,6 +196,61 @@ Found by T6 (not a launch blocker, but should be fixed):
 - The guide pages' `.eyebrow.text-accent` labels (e.g. "Summer" above
   "Palette Description") fail axe `color-contrast`. T6's own regions pass
   axe.
+
+## T14 closeout: responsive layout and design consistency
+
+**Complete (2026-12-11).** Owner-approved; includes T14.1 (desktop
+refinement and staging QA fixes) and T14.2 (legal page layout, colour picker
+intro, tie-note wording). Design rules: `DESIGN.md`.
+
+| | Merge | Staging |
+|---|---|---|
+| T14 | #27, `69fc5bb` | `66b934bb` |
+| T14.1 | #28, `132738a` | run 48539689117 |
+| T14.2 | #29, `82205e1` (CI 48681188523) | run 48682642578, Worker `a9881b03-1acb-4bcb-aa0a-f620444072a2` |
+
+**Production:** run 48684485722 (owner-approved in GitHub), Cloudflare
+Worker `look-palette` version `62d036af-354a-4149-9aa4-6cac0df74e64`, tag
+`82205e1`, 2026-12-11 00:48 UTC. Previous version `2c4b91b9` (`fabbe52`) is
+the rollback target.
+
+Production validation (2026-12-11, retries disabled):
+
+- Smoke: in-workflow pass; hosted 53/53.
+- Playwright against lookpalette.com, Chromium and WebKit: 694 passed,
+  0 failed, 218 skipped (per browser: consent 28, newsletter 39, shop 41,
+  routing 1, which don't apply to production).
+- Browser probe, Chromium and WebKit, 375×812 and 1440×900, 12 pages (home,
+  palette index, two guides, analysis, quiz, colour picker, FAQ, privacy,
+  terms, about, blog article): no horizontal overflow, one H1, no third-party
+  requests, no `/cdn-cgi` requests, no cookies, no consent banner, no
+  GA/Clarity/Meta scripts. Grids: home seasons 2 / 3 columns, swatches
+  4 / 8. Legal section headings 20 / 24 px on the H1's left edge. New colour
+  picker intro live.
+- Disabled: `/newsletter*` and `/shop*` 404; newsletter API POST 404 (GET
+  405, like other POST-only routes). Analytics suspended.
+- Production Convex unchanged by the release: tables `waitlist` (189) and
+  `contactMessages` (26), functions `contact:submit` and `waitlist:subscribe`
+  only, no environment variables. (Waitlist was 188 at T13; the extra record
+  is a site signup of 2026-12-10 02:41 UTC.)
+- Production Worker: only the `CONVEX_PROD_URL` secret (no Brevo
+  credentials), no Cron Triggers (schedules API: empty). No email sent.
+- Preview-only: the duplicate guide signup form (newsletter + footer)
+  appears only in preview builds; production renders one form.
+
+Open follow-ups (not T14 blockers):
+
+- WebKit: newsletter keyboard tests, the intermittent newsletter
+  confirmation-focus test, and the shop product-page overflow
+  (`docs/TESTING.md`, WebKit table). Newsletter and shop are not launched.
+- Deferred enhancements below.
+- **Real-device checks: not yet verified.** None of the iPhone Safari checks
+  in `docs/TESTING.md` ("Manual Safari checks") has been run on a device:
+  quiz bar vs toolbar and home indicator, consent banner inset, landscape
+  notch, select zoom, clipboard success, PNG download, HEIC, on-screen
+  keyboard with the email field. A look at the legal pages on a phone is
+  also outstanding.
+- Newsletter launch gates (`docs/NEWSLETTER.md` §11) all remain open.
 
 ## Legal remediation task (separate from T14)
 
