@@ -195,9 +195,13 @@ Found by T6 (not a launch blocker, but should be fixed):
   "Palette Description") fail axe `color-contrast`. T6's own regions pass
   axe.
 
-## Legal documents: substantive review before commercial launch
+## Legal remediation task (separate from T14)
 
-Recorded 2026-12-11 (T14 final refinements). T14 changed only the layout of
+A separate task, not part of any layout or design milestone. The owner
+intends to update the legal documents before commercial launch, and
+preferably sooner. Recorded 2026-12-11 (T14 final refinements).
+
+T14 changed only the layout of
 `/privacy-policy` and `/terms-and-conditions`; the legal text, numbering,
 links and metadata are unchanged and still come from
 `look-palette-main/src/routes/*/+page.svelte`. Both documents need a

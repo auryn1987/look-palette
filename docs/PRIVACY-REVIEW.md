@@ -27,8 +27,8 @@ Baseline facts (verified 2026-12-04 unless stated):
 
 ## 1. Gaps between the current policy and the implementation
 
-See also `docs/IMPLEMENTATION-PLAN.md`, "Legal documents: substantive review
-before commercial launch" (2026-12-11): both the policy and the Terms still
+See also `docs/IMPLEMENTATION-PLAN.md`, "Legal remediation task (separate
+from T14)" (2026-12-11): both the policy and the Terms still
 describe direct sales, registration, orders and payment details, which do not
 match the intended affiliate shopping model.
 
