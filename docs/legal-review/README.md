@@ -33,6 +33,10 @@ Labels used throughout:
   check, not re-checked here.
 - **Unverified**: cannot be established from the repository or a read-only
   check. Needs the owner, a dashboard or a provider.
+- **Owner-confirmed**: reported by the owner from a provider dashboard
+  (2026-12-11), not independently checked.
+- **Agent-verified (separate)**: checked through Cloudflare by a separate
+  coding agent (2026-12-11) and reported by the owner.
 - **[OWNER]**: a business decision. **[LEGAL]**: a question for a qualified
   adviser.
 
@@ -49,6 +53,8 @@ Labels used throughout:
 | `AFFILIATE-DISCLOSURE-DRAFT.md` | Phase D. Future affiliate disclosure and placement rules (brief item 7.3). **Not for publication until affiliate links exist** |
 | `LEGAL-CLAIM-TRACEABILITY.md` | Every material factual claim in the drafts, with its evidence and status |
 | `OWNER-DECISIONS.md` | Confirmed decisions, facts verified in public records (ABN, business names), dashboard checks, open decisions, questions for legal advice, and launch-time decisions. Includes the finding on whether "Look Palette" needs its own business name |
+| `CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md` | Proposed Cloudflare logging and RUM hardening, for a separate approved task (not implemented) |
+| `RETENTION-AND-DELETION-PROCEDURE.md` | Proposed manual retention and deletion procedure; periods pending owner approval |
 | `FUTURE-INCORPORATION-CHECKLIST.md` | Planning list for a possible future VIA VENTURES Pty Ltd (not an instruction to incorporate) |
 | `COMMERCIAL-LAUNCH-LEGAL-CHECKLIST.md` | What must be reviewed before shopping, affiliate links, the newsletter, analytics, advertising or a premium service |
 

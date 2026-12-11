@@ -9,7 +9,8 @@ probed in Chromium (desktop and mobile, 11 pages, no forms submitted).
 
 ## 1. Production today (lookpalette.com)
 
-**Cookies: none.** No `Set-Cookie` header on any probed page, and the
+**Cookies for ordinary visits: none observed.** No `Set-Cookie` header on
+any probed page (re-checked 2026-12-11 on `82205e1`), and the
 browser cookie jar was empty after the probe on desktop and mobile.
 
 | Name | Type | Purpose | Data stored | Party | Expiry | Category | Before any action? | Present in production | How to clear |
@@ -22,10 +23,30 @@ Nothing else: no consent record (the consent manager is not rendered in
 production), no analytics or advertising identifiers, no service worker, no
 IndexedDB, no Cache API.
 
-Cloudflare can set its own security cookies (for example `__cf_bm` or
-`cf_clearance`) if bot or challenge features are on for the zone. None was
-observed. The zone's security settings are **unverified** **[OWNER]**; if any
-such feature is enabled later, the policy needs a line for it.
+**Conditional Cloudflare security cookies.** Cloudflare may set its own
+cookies when a visitor is checked or challenged by its security features.
+None was observed for ordinary visits. The owner reported security cookies
+as disabled, but a separate check could not read Bot Fight Mode (API
+permission error), so the setting is **unverified**. The policy therefore
+must not say "no cookies ever".
+
+| Name | Set by | When | Purpose | Expiry (Cloudflare docs) | Category |
+|---|---|---|---|---|---|
+| `__cf_bm` | Cloudflare | Only if Bot Fight Mode / Bot Management is on | Bot score smoothing; encrypted | 30 minutes of inactivity | Strictly necessary (security) |
+| `cf_clearance` | Cloudflare | Only after a visitor passes a challenge | Proof the challenge was passed | 30 minutes by default (configurable) | Strictly necessary (security) |
+
+**Network Error Logging policy (browser-held, not a cookie).** Every
+response carries Cloudflare's `report-to` and `nel` headers. Supporting
+browsers keep this policy for 7 days (`max_age` 604800) and, only when a
+request to lookpalette.com fails at the network level, send a failure
+report to Cloudflare (`a.nel.cloudflare.com`). Successful requests are not
+reported (`success_fraction: 0.0`). Cloudflare documents that it does not
+store client IPs in this pipeline. Cleared with the browser's site data.
+
+**Cloudflare Web Analytics (RUM).** A Web Analytics site with automatic
+installation exists for the zone, but no beacon is injected and nothing is
+sent from browsers (see `TECHNICAL-PRIVACY-AUDIT.md` §12.2). RUM uses no
+cookies or local storage.
 
 ## 2. Staging and previews only
 

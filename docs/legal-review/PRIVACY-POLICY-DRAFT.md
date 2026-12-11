@@ -1,7 +1,8 @@
 # DRAFT — Privacy Policy (pending review; not for publication)
 
-> **Status:** draft 2, 2026-12-11 (draft 1 plus the owner's confirmed
-> business structure and the decision not to claim APP compliance),
+> **Status:** draft 3, 2026-12-11 (draft 2 plus the owner-confirmed
+> provider settings and the Cloudflare reconciliation in
+> `TECHNICAL-PRIVACY-AUDIT.md` §12),
 > written by an AI agent from the technical audit in this directory. Not
 > professionally reviewed and **not approved for publication**. Do not
 > publish while any `[OWNER]`, `[LEGAL]` or `[CONFIRM]` marker remains.
@@ -62,8 +63,8 @@ For any privacy question or request, email **hey@lookpalette.com**.
 ## 2. The short version
 
 - You can use the palette guides, the self-assessment and the color
-  picker **without an account, without giving us your email, and without
-  any cookies**.
+  picker **without an account and without giving us your email**. We do
+  not use cookies for analytics or advertising (section 5).
 - Your **self-assessment answers are scored in your browser** and are not
   sent to us or anyone else.
 - **Images you use in the color picker are processed on your device** and
@@ -72,7 +73,7 @@ For any privacy question or request, email **hey@lookpalette.com**.
   list** (your email address) or **contact us** (your name, email address
   and message).
 - We **do not sell** your personal information, and we do not currently use
-  analytics or advertising tracking on the website.
+  analytics or advertising tools on the website (section 5).
 
 ## 3. Information we collect
 
@@ -100,9 +101,13 @@ email us at hey@lookpalette.com, we receive your email address, your
 message and the usual information in an email (such as its date and any
 name shown with your address).
 
-We use this to read and reply to your message and to keep a record of our
-conversation. Please do not include sensitive information (such as health
-information) in a message.
+We read contact-form messages ourselves, and reply by email from
+hey@lookpalette.com where a reply is needed. Our email is provided by Google
+Workspace, so emails you send us, and our replies, are stored there.
+We use this information to read and reply to your message and to keep a
+record of our conversation. Please do not include sensitive information
+(such as health information) in a message. Messages that are clearly spam
+are deleted.
 
 ### 3.3 Information your browser sends when you visit
 
@@ -114,8 +119,17 @@ needed to deliver the website and protect it from abuse.
 
 Our website code uses your IP address only briefly, to limit how many
 times the forms can be submitted in a short period, and does not store it.
-We do not keep request logs. Our hosting provider, Cloudflare, processes
-this information as part of running its network (see section 7).
+We do not log every page request. When something goes wrong in our
+website code, we record a short technical error message to help fix it;
+these error logs are kept by our hosting provider for a short period
+(currently about 7 days) and are not designed to contain your personal
+information.
+
+Our hosting provider, Cloudflare, processes this information as part of
+running and protecting its network (see section 7). This includes
+aggregate traffic and security statistics. Cloudflare also asks some
+browsers to report to Cloudflare when a connection to our website fails
+("network error logging"); successful visits are not reported.
 
 ### 3.4 What we do not collect
 
@@ -170,8 +184,21 @@ color values on your device's clipboard only when you ask.
 
 ## 5. Cookies and browser storage
 
-**Look Palette does not currently set any cookies.** We do not use
-analytics, advertising or social media tracking on the website.
+**Look Palette does not set cookies for analytics, advertising or
+tracking**, and we do not currently use analytics, advertising or social
+media tracking tools on the website.
+
+**Security cookies.** Our hosting provider, Cloudflare, may set a
+short-lived security cookie (for example `__cf_bm` or `cf_clearance`) if it
+needs to check that a visitor is not an automated bot, for example during a
+security challenge. These cookies are used only for security and expire
+after a short time (typically 30 minutes). Ordinary visits do not normally
+receive them.
+
+**Website performance analytics.** Cloudflare offers a "Web Analytics"
+feature that measures page-load performance with a small script in your
+browser. It is turned off for our website: no such script runs and no
+measurements are sent from your browser. [CONFIRM at publication.]
 
 We use your browser's storage only for these features:
 
@@ -194,6 +221,17 @@ update this policy first and will ask for your permission where required.
 They will be off unless you turn them on, and they will never run on the
 self-assessment.
 
+### 5.1 Our past use of analytics
+
+Until December 3, 2026, our website used Google Analytics, Microsoft
+Clarity and the Meta Pixel to understand how the site was used and to
+measure advertising. We stopped using them on that date. Information they
+collected before then is held by Google, Microsoft and Meta under their own
+retention settings and policies; we have set Google Analytics to keep
+detailed event data for 2 months. We keep these accounts so that we can
+decide later whether to use such tools again, and we will update this
+policy before we do.
+
 ## 6. How we use information
 
 We use personal information to:
@@ -215,14 +253,15 @@ behalf for the purposes above:
 | Provider | What they do for us | Information involved | Where |
 |---|---|---|---|
 | Cloudflare, Inc. | Hosting, content delivery and security for lookpalette.com | All website requests (section 3.3); form submissions in transit | Cloudflare's global network; Cloudflare is based in the United States |
-| Convex, Inc. | Database for shopping-list sign-ups and contact messages | Sections 3.1 and 3.2 | [CONFIRM: region shown in the Convex dashboard, e.g. "United States" or "Australia (Sydney)"] |
-| Google LLC (Google Workspace) | Email for hey@lookpalette.com | Emails you send us (section 3.2) | [CONFIRM: per Google Workspace terms; Google is based in the United States] |
+| Convex, Inc. | Database for shopping-list sign-ups and contact messages | Sections 3.1 and 3.2 | United States |
+| Google LLC (Google Workspace) | Email for hey@lookpalette.com, including replies to contact messages | Emails you send us and our replies (section 3.2) | Google's data centers; Google is based in the United States |
+| Google, Microsoft, Meta | Historical analytics data only (section 5.1); no new data | Information collected before December 3, 2026 | United States and other countries, under their own policies |
 | [OWNER: keep this row only while the Vercel rollback deployment is live] Vercel Inc. | Backup hosting | Website requests made to our backup address | United States |
 
-Because some of these providers are based in, or store data in, the United
-States and other countries outside Australia, your information may be
-processed outside Australia. [LEGAL: confirm wording for overseas
-disclosure (APP 8 benchmark) once regions are confirmed.]
+Shopping-list sign-ups and contact-form messages are stored in the United
+States. Because these providers are based in, or process data in, the
+United States and other countries outside Australia, your information is
+processed outside Australia. [LEGAL: confirm overseas-disclosure wording.]
 
 We may also disclose personal information:
 
@@ -236,21 +275,24 @@ We may also disclose personal information:
 
 ## 8. How long we keep information
 
-[OWNER: choose and confirm periods before publication. The text below is
-the proposal from `TECHNICAL-PRIVACY-AUDIT.md` §9 and is **not current
-practice** until adopted.]
+[OWNER: the periods below are the owner's **proposals, pending
+approval**, and must not be published until they are approved and the
+manual procedure in `RETENTION-AND-DELETION-PROCEDURE.md` is operating.]
 
-- **Shopping launch list:** until we have sent the launch announcement and
-  [90 days] have passed, or until you ask us to remove you, whichever comes
-  first. If shopping has not launched within [24 months] of your sign-up,
-  we will delete your details.
-- **Contact messages and emails:** [24 months] after our last reply, unless
-  we need them longer to deal with a legal claim.
+- **Shopping launch list:** for up to [24 months] from when you joined, or
+  until [90 days] after we send the shopping launch announcement, whichever
+  comes first, or until you ask us to remove you. We may keep a minimal
+  record that you agreed to receive the announcement where the law
+  requires it.
+- **Contact messages and related emails:** [12 months] after your enquiry
+  is resolved. Spam is deleted within [30 days] of being identified.
+- **Technical error logs:** a short period set by our hosting provider
+  (section 3.3).
 - **Saved self-assessment progress and campaign labels:** stored only in
   your browser, under your control (section 5).
 
-Deleted information may remain in our providers' backups for a limited
-period before it is overwritten. [CONFIRM: Convex backup settings.]
+We delete information manually. Deleted information may remain for a short
+time in our providers' systems before it is removed.
 
 ## 9. Your choices and rights
 
@@ -297,10 +339,9 @@ decide whether to set a higher minimum age, e.g. 16, for joining the list.]
 
 We protect information with measures suited to the small amount we hold,
 including encryption in transit (HTTPS) for the whole website, keeping test
-systems separate from the live website, limiting access to the accounts
-that hold your information, and collecting as little as we can. [OWNER:
-confirm multi-factor authentication is on for Cloudflare, Convex, Google
-and GitHub before publishing "limiting access".]
+systems separate from the live website, limiting and protecting access to
+the accounts that hold your information, and collecting as little as we
+can.
 
 No website or online service can be guaranteed to be completely secure. If
 we become aware of a security incident that affects your personal
@@ -349,13 +390,11 @@ but required in marketing emails (see `REGULATORY-RESEARCH.md` U3)]
    (4.2).** Reset does not revoke the object URL
    (`TECHNICAL-PRIVACY-AUDIT.md` F10). If F10 is fixed before
    publication, simplify to "Reset removes the image".
-4. **Historical analytics.** Before 2026-12-03 the website used Google
-   Analytics, Microsoft Clarity and the Meta Pixel. The draft describes the
-   present. **[OWNER/LEGAL]** decide whether to add: "Until December 2026
-   our website used Google Analytics, Microsoft Clarity and the Meta Pixel.
-   Information those services collected before then is held by those
-   providers under their own retention settings." This is more transparent
-   and is recommended if the vendor properties still hold data.
+4. **Historical analytics (§5.1).** Added in draft 3, as recommended.
+   The GA4 2-month setting is owner-confirmed; Google states aggregated
+   reports are not affected by it, so the sentence says "detailed event
+   data" and promises nothing about deletion. Clarity and Meta retention
+   are unverified and not stated.
 5. **CalOPPA items** (effective date, review/correct, change notice, Do Not
    Track, third-party tracking statement) are in sections 9, 5 and 14.
 6. **Vercel row.** Remove if `look-palette.vercel.app` is retired before
@@ -364,3 +403,16 @@ but required in marketing emails (see `REGULATORY-RESEARCH.md` U3)]
    one-line notice and link at the waitlist and contact forms
    (`TECHNICAL-PRIVACY-AUDIT.md` F3), for example: "We'll use your email
    only to tell you when shopping launches. See our Privacy Policy."
+8. **Cloudflare wording (§3.3, §5).** Distinguishes application error
+   logs (7 days, Cloudflare documentation), infrastructure processing and
+   aggregate statistics, Network Error Logging (on today), conditional
+   security cookies (Bot Fight Mode unverified, so conditional wording),
+   and Cloudflare Web Analytics (site configured with automatic
+   installation, but not operating; documented Configuration Rule).
+   `TECHNICAL-PRIVACY-AUDIT.md` §12. If the hardening proposal is
+   approved and NEL is turned off, delete the NEL sentence. "Turned off for
+   our website" in §5 must be re-checked at publication (re-run the
+   browser probe).
+9. **No MFA or account details** are given in §12, by owner instruction.
+10. **"Stored in the United States" (§7)** rests on the owner's dashboard
+    confirmation of Convex US East; Vercel row unchanged pending O6.

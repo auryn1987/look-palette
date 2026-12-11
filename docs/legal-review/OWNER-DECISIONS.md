@@ -1,10 +1,12 @@
 # Owner decisions
 
 First prepared 2026-12-11; revised the same day with the owner's
-business-structure clarification and the official-register checks.
+business-structure clarification, the official-register checks, and the
+owner's provider-dashboard confirmations (revision 3).
 
 This register separates **confirmed owner decisions**, **facts verified in
-official public records**, **facts needing a dashboard check**,
+official public records**, **owner-confirmed dashboard facts**,
+**remaining technical verification**,
 **outstanding owner decisions** and **matters for professional legal
 advice**. A proposal or suggested default here is **not** approved unless
 it appears in §1. Nothing in this file approves publication of the legal
@@ -90,34 +92,50 @@ https://www.legislation.gov.au/C2011A00126/latest/text (definitions read
 from the 2011 as-made text; s 18(2) wording taken from RG 235.28 and a
 summary, not the current compilation).
 
-## 4. Facts needing a dashboard or account check (read-only)
+## 4. Owner-confirmed facts (provider dashboards, 2026-12-11)
 
-| # | Check | Where | Feeds |
+Reported by the owner; not independently checked unless stated.
+
+| # | Fact | Status | Feeds |
 |---|---|---|---|
-| D1 (A9) | Convex production **region**; whether **backups** exist and their retention (manual 7 days; periodic 7/14 days on Pro) | Convex dashboard: deployment settings, Backup & Restore | PP-7, PP-8 |
-| D2 (A11) | **MFA** on Cloudflare, Convex, Google Workspace, GitHub, Vercel, Brevo; who else has access | Each account's security page | PP-12 |
-| D3 (A12) | **GA4, Clarity, Meta** retention settings and whether the properties still hold pre-2026-12-03 data | Vendor dashboards (view only; do not open recordings) | PP reviewer note 4 |
-| D4 (A16) | **Cloudflare zone**: Bot Fight Mode, challenges, any cookie-setting feature; zone analytics/log retention; Workers Logs retention on Paid | Cloudflare dashboard | PP-3.3, PP-5 |
-| D5 (A4) | `hey@lookpalette.com` is monitored and mail reaches the inbox (spam folder) | Google Workspace | PP-1, 9, 10 |
-| D6 | Google Workspace mail retention settings | Google Admin | PP-8 |
-| D7 (A15) | How contact messages are read and answered; any exports or copies outside Convex | Owner's own practice | PP-3.2 |
+| D1 | Convex production region **US East**; **no backups configured** | Resolved (owner-confirmed) | PP-7, PP-8 |
+| D2 | **MFA** on Cloudflare, Convex, Google Workspace, GitHub, Vercel and Brevo admin accounts | Resolved (owner-confirmed); not to be listed in public documents | PP-12 |
+| D3 | GA4 data retention **2 months**; Clarity project and Meta dataset **retained** | Partly resolved: Clarity and Meta retention not verified | PP-5.1 |
+| D4 | Cloudflare: security cookies "disabled"; Worker invocation logging "enabled"; Web Analytics / RUM "enabled" | **Corrected** by a separate agent check: invocation logs **disabled**; Bot Fight Mode **unverifiable** (permission error); RUM site **exists with auto-install** but is **not operating** (`TECHNICAL-PRIVACY-AUDIT.md` §12) | PP-3.3, PP-5 |
+| D5 | `hey@lookpalette.com` receives mail and is **monitored** | Resolved | PP-1, 9, 10 |
+| D6 | Google Workspace mail: **manual deletion** (no automatic retention) | Resolved | PP-8 |
+| D7 | Contact messages reviewed **manually in Convex**; replies from Google Workspace; 26 records = 25 spam + 1 owner test; no genuine enquiries | Resolved | PP-3.2 |
+| D8 | **No waitlist or contact records exported** | Resolved | PP-8, deletion procedure |
+
+## 4a. Remaining technical verification
+
+| # | Item | How | Priority |
+|---|---|---|---|
+| V1 | The "Disable RUM" + "Disable Zaraz" Configuration Rule exists and covers all requests (documented; behaviour consistent; not readable with the available token) | Owner screenshot, or a token with ruleset read | Before publishing PP-5d |
+| V2 | Bot Fight Mode / challenge settings | Owner, dashboard | Low (policy wording is conditional) |
+| V3 | Whether Workers Logs events include the request URL when invocation logs are off | Inspect one staging error event | Low |
+| V4 | Clarity favourited recordings from 2026-12-02/03 (favourites last 9 months); Meta dataset retention | Owner, read-only; do not open recordings | Low |
+| V5 | Re-run the production browser probe (cookies, beacon, NEL headers) at publication | Agent | At publication |
 
 ## 5. Outstanding owner decisions (not approved)
 
-| # | Decision | Suggested default (not approved) |
+| # | Decision | Suggested default or owner proposal (not approved) |
 |---|---|---|
 | O1 | **Look Palette business name**: register LOOK PALETTE under the sole-trader ABN, or trade only as VIA VENTURES (§3) | Decide after L5; before commercial launch at the latest |
-| O2 (A3) | **Governing law**: Victoria? (main business location is Victoria per ABN Lookup) | Victoria, subject to L2 |
-| O3 (A6) | **Retention periods** for the waitlist, contact messages and `hey@` mail | Waitlist: launch + 90 days, max 24 months; messages: 24 months |
-| O4 (A7) | **Deletion procedure** (Convex dashboard, manual) and how requests are recorded | Written manual procedure |
-| O5 (A8) | **Response times**: requests and complaints | 30 days; acknowledge in 7 |
+| O2 (A3) | **Governing law**: Victoria? | Victoria, subject to L2 |
+| O3 (A6) | **Retention periods** | **Owner proposals, pending approval:** spam deleted within 30 days; test submissions when testing is complete; genuine enquiries 12 months after resolution; waitlist at most 24 months from sign-up or 90 days after the launch announcement, whichever first, subject to legal and consent-record needs; related email follows the contact period |
+| O4 (A7) | **Deletion procedure** | Manual procedure in `RETENTION-AND-DELETION-PROCEDURE.md` (proposal) |
+| O5 (A8) | **Response times** | 30 days; acknowledge in 7 |
 | O6 (A10) | **Vercel rollback site**: stop collection (host check), remove the Convex variable, or retire after 2026-12-20 | Host check now; retire after the window |
-| O7 (A12) | **Historical analytics data**: keep, delete or disclose | Disclose in one sentence; consider deletion |
-| O8 (A13) | **Minimum age** for the waitlist | Not directed to under-13s; no gate |
-| O9 (A14) | **Waitlist emails**: exactly what will be sent, and from which tool | One announcement, at most one reminder |
-| O10 (A17) | **Postal address** for marketing email (CAN-SPAM) | PO box or virtual mailbox; never a home address without an explicit choice |
-| O11 (A18) | **Professional review** before publishing the current documents, or only before commercial launch | Publish accurate current documents after review; advice before launch |
-| O12 | **Personal name on the website**: show only "VIA VENTURES (ABN …)", or also the individual's name | Business name and ABN only, unless L4 says otherwise |
+| O7 (A12) | **Historical analytics** | Keep accounts; let data age out; disclose past use (draft §5.1); no deletion (`TECHNICAL-PRIVACY-AUDIT.md` §12.5) |
+| O8 (A13) | **Minimum age** | Not directed to under-13s; no gate |
+| O9 (A14) | **Waitlist emails** | One announcement, at most one reminder |
+| O10 (A17) | **Postal address** for marketing email | PO box or virtual mailbox |
+| O11 (A18) | **Professional review** timing | Publish accurate current documents after review; advice before launch |
+| O12 | **Personal name on the website** | Business name and ABN only, unless L4 says otherwise |
+| O13 | **Cloudflare privacy hardening** (`CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md`): query-string redaction, sanitised error logs, RUM site disabled at source, docs | Approve as a separate engineering task |
+| O14 | **Network Error Logging**: keep (disclosed) or turn off | Keep and disclose, unless the owner prefers fewer Cloudflare reports |
+| O15 | **Spam and test contact records already held** (25 spam, 1 test): apply the proposed procedure once approved | No deletion until O3/O4 are approved |
 
 ## 6. Matters for professional legal advice
 

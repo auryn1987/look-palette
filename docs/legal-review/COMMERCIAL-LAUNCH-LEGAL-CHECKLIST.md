@@ -50,6 +50,8 @@ needs the owner's approval; none is authorised by this document.
 
 ### 2.4 Analytics enabled
 
+- [ ] Cloudflare Web Analytics (RUM) treated as analytics too: it stays disabled (Configuration Rule, and the auto-install site disabled per the hardening proposal) unless the policy and consent design cover it
+
 - [ ] `docs/PRIVACY-REVIEW.md` §5 dashboard checklist done and recorded (GA4 form interactions off, retention, Google signals off; Clarity strict masking, consent required)
 - [ ] Privacy Policy cookie section rewritten to list GA4 and Clarity, their cookies, purposes, providers, US processing, retention, and how to withdraw; "Do Not Track" statement revised (decide GPC handling)
 - [ ] Consent banner wording re-checked against the policy (both describe the same vendors)

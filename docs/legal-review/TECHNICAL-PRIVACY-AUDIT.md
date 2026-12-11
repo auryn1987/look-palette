@@ -115,8 +115,11 @@ mechanism exists in code or documentation; no period is invented.
 | Production status | Enabled. 26 records at the last count (2026-12-10, documented) |
 | Evidence | `src/components/contact-form.tsx`, `src/app/api/contact/route.ts`, `convex/contact.ts` |
 
-How the owner reads and answers messages is **unverified** (presumably the
-Convex dashboard, replying from `hey@lookpalette.com`). **[OWNER]**
+**Owner-confirmed (2026-12-11):** messages are reviewed manually in the
+Convex dashboard, and replies, where needed, are sent from Google Workspace.
+The 26 production records are 25 spam submissions and 1 test submission by
+the owner; there has been no genuine enquiry. No waitlist or contact record
+has been exported.
 
 ### 3.3 Email sent directly to hey@lookpalette.com
 
@@ -124,7 +127,7 @@ Convex dashboard, replying from `hey@lookpalette.com`). **[OWNER]**
 |---|---|
 | Data | Whatever the sender includes, plus email headers |
 | Storage | Google Workspace mailbox (MX `smtp.google.com`, documented in release notes) |
-| Retention, access, deletion | **Unverified**: Google Workspace settings are not in the repository **[OWNER]** |
+| Retention, access, deletion | **Owner-confirmed:** no automatic retention policy; mail is deleted manually. The mailbox receives mail and is monitored. Access is the owner's Workspace account |
 | Status | Enabled; the only public contact address (enforced by `tests/public-content.test.ts`) |
 
 ### 3.4 IP address and request metadata
@@ -134,7 +137,7 @@ Convex dashboard, replying from `hey@lookpalette.com`). **[OWNER]**
 | Data | IP address, user agent, requested URL (including query, e.g. `?from=assessment`, UTM parameters), referrer, TLS and timing data |
 | Processing | Cloudflare edge and Worker on every request. The app reads the IP only in `/api/contact` and `/api/subscribe`, for rate limiting |
 | Storage by Look Palette | **None.** The IP is a key in an in-memory `Map` inside one Worker isolate (5 signups or 3 messages per 15 minutes), never written to Convex or logged. Verified (code: `src/lib/client-ip.ts`, the two routes) |
-| Storage by Cloudflare | Cloudflare's own edge, security and analytics processing is outside the app; Worker request logs are **off**. Zone-level settings (security level, Bot Fight Mode, firewall events, zone analytics retention) are **unverified** **[OWNER]** |
+| Storage by Cloudflare | Cloudflare's own edge, security and analytics processing is outside the app. Worker invocation (request) logs are **off** (§12). Security cookies and zone analytics: see §12 |
 | Status | Enabled (inherent in serving a website) |
 
 ### 3.5 Server and error logs
@@ -142,7 +145,7 @@ Convex dashboard, replying from `hey@lookpalette.com`). **[OWNER]**
 | Field | Finding |
 |---|---|
 | Data | `console.error` from `logConvexError`: a fixed label, error name and message, the Convex host and the environment. No request body, email or IP is passed to it |
-| Storage | Cloudflare Workers Logs (observability on, invocation logs off). Retention **unverified** for the Paid plan; `docs/CLOUDFLARE.md` records 7 days on Free |
+| Storage | Cloudflare Workers Logs (observability on, invocation logs off, 100% sampling, persisted, no Logpush, no tail consumers). Retention **7 days** (Cloudflare documents 7 days for Workers Logs on Free and Paid). See §12 |
 | Residual risk | An error *message* from a network or Convex failure is logged verbatim. Field values are not interpolated by this app's code, so no personal data is expected, but this is not enforced the way the newsletter's `redactForLog` is. Low |
 | Error reporting service | **None** (no Sentry or similar). Verified (code) |
 
@@ -187,14 +190,14 @@ Verified (code: `src/components/palette-actions.tsx`). The share target
 
 ### 3.9 Browser storage and cookies
 
-See `COOKIE-AND-STORAGE-INVENTORY.md`. Production sets **no cookies**.
+See `COOKIE-AND-STORAGE-INVENTORY.md`. No cookies were observed for ordinary visits; Cloudflare may set short-lived security cookies during bot checks or challenges (§12).
 
 ### 3.10 Analytics and advertising identifiers
 
 | Item | Production | Evidence |
 |---|---|---|
 | GA4 `G-VH7XSDP7VY`, Clarity `yb7mjs8mzh`, Meta Pixel `930663906200948` | **Not loaded since 2026-12-03** (suspended). The ids remain in code and the vendor accounts still exist | `src/components/consent/vendors.ts`; `docs/PRIVACY-REVIEW.md` |
-| Historical data at those vendors | Before 2026-12-03 the live site loaded all three (since before v1.0). Data collected then is held by Google, Microsoft and Meta under each account's retention settings, which are **unverified** (`docs/PRIVACY-REVIEW.md` §5) | **[OWNER]** |
+| Historical data at those vendors | Before 2026-12-03 the live site loaded all three (since before v1.0). **Owner-confirmed:** GA4 data retention is set to **2 months** (this limits event-level data in explorations; Google states standard aggregated reports are not affected); the Clarity project and the Meta dataset are **retained**, with their historical retention not yet verified. See §12.5 |
 | Impact (affiliate network) | A `<meta name="impact-site-verification">` tag is on every page. It is inert (no script, no request) and indicates an Impact.com account or application. Its status is **unverified** | `src/app/layout.tsx` |
 
 ### 3.11 Rate-limiting records
@@ -295,9 +298,9 @@ system and the browser vendor are outside Look Palette's control.
 
 | Provider | Service | Status | Data it receives today | Location | Terms / DPA | Owner confirmation |
 |---|---|---|---|---|---|---|
-| Cloudflare | DNS, CDN, TLS, Workers hosting, Workers Logs | **Active** | Every request (IP, headers, URL); form bodies in transit; error logs | Global edge; Cloudflare is US-headquartered. No residency guarantee inferred from the Melbourne edge | Cloudflare Customer DPA applies to self-serve plans (not re-read here) | Zone security/analytics settings; plan's log retention |
-| Convex | Database and functions | **Active** | Waitlist and contact records | **Unverified.** Dev is `ap-southeast-2` (Sydney, region in its URL). The production URL has no region label; Convex offers US East, EU (Ireland), Sydney and Canada (docs.convex.dev/production/regions, 2026-12-11). Do not state a country until the dashboard is checked | Convex terms and DPA not reviewed | **Region; backups; who has access** |
-| Google Workspace | Email for `hey@lookpalette.com` | **Active** | Emails people send | Unverified | Google Workspace data processing terms (not reviewed) | Retention settings |
+| Cloudflare | DNS, CDN, TLS, security, Workers hosting, Workers Logs, Network Error Logging; Web Analytics (RUM) site configured but suppressed (§12) | **Active** | Every request (IP, headers, URL); form bodies in transit; application error logs (7 days); NEL failure reports from browsers | Global edge; Cloudflare is US-headquartered. No residency guarantee inferred from the Melbourne edge | Cloudflare Customer DPA applies to self-serve plans (not re-read here) | Bot Fight Mode (API permission error, §12) |
+| Convex | Database and functions | **Active** | Waitlist and contact records | **United States (US East)**: owner-confirmed in the dashboard, 2026-12-11. Consistent with the production URL having no region label. Not independently verified | Convex terms and DPA not reviewed | Resolved: region US East; **no backups configured** (owner-confirmed) |
+| Google Workspace | Email for `hey@lookpalette.com`; replies to contact messages | **Active** | Emails people send; replies | Not verified (Google's terms) | Google Workspace data processing terms (not reviewed) | Resolved: monitored; manual deletion (owner-confirmed) |
 | Vercel | Former host; **rollback target** until at least 2026-12-20 | **Active but not serving lookpalette.com.** `look-palette.vercel.app` answers 200 with the current site (`Server: Vercel`). Vercel's Production environment has `CONVEX_PROD_URL` set (verified 2026-12-11 with `vercel env ls`, names and scopes only), so its forms are configured to write to production. Per-deployment URLs redirect to Vercel sign-in (Standard Protection) | Requests to `*.vercel.app` only | US-headquartered; edge region `syd1` observed | Vercel DPA (not reviewed). Hobby plan is non-commercial | **Keep or retire after 2026-12-20?** |
 | Brevo | Newsletter provider (chosen) | **Not used in production.** Account exists with authenticated domain, sender, attributes, a test list with 3 blocklisted test contacts (owner's addresses) | None from visitors | France-headquartered; data location **unverified** (`docs/NEWSLETTER.md` §1) | Not reviewed | Before newsletter launch |
 | Google Analytics 4 | Analytics | **Suspended** | None since 2026-12-03 | US | Google terms | Retention, Google signals, deletion of historical data |
@@ -348,15 +351,15 @@ are not current practice.
 
 | Data | Current | Gap | Proposed policy (for decision) |
 |---|---|---|---|
-| Waitlist | Indefinite | No period, no deletion tool, no unsubscribe | Keep until the shopping launch announcement is sent plus a short window (e.g. 90 days) for follow-up questions; then delete, unless the person opts into something new. Delete on request within 30 days. Review annually if launch slips (e.g. delete records older than 24 months with no launch) |
-| Contact messages | Indefinite | No period, no tool | 24 months after the last message in the conversation, unless needed for a legal claim |
-| Email in `hey@` | Unknown (Google Workspace) | Not documented | Same as contact messages |
+| Waitlist | Indefinite | No period, no deletion tool, no unsubscribe | **Owner proposal (not approved):** at most 24 months from sign-up, or 90 days after the shopping launch announcement, whichever comes first, subject to legitimate legal and consent-record requirements. Procedure: `RETENTION-AND-DELETION-PROCEDURE.md` |
+| Contact messages | Indefinite | No period, no tool. Current contents: 25 spam, 1 owner test | **Owner proposal (not approved):** identified spam within 30 days; test submissions when testing is complete; genuine enquiries 12 months after resolution |
+| Email in `hey@` | Manual deletion (owner-confirmed) | No period | **Owner proposal (not approved):** follow the contact-message period |
 | Saved assessment progress | Until the visitor deletes it | None: visitor-controlled | Keep as is; consider an expiry (e.g. 90 days) as a future enhancement |
 | UTM session storage | Until the tab/session ends | None | Keep as is |
-| Cloudflare Workers Logs | Provider default | Period unverified on Paid | Confirm and state "a short period set by our hosting provider" |
-| Historical GA4/Clarity/Meta data | Vendor settings | Unverified | Confirm settings; consider deleting the old properties if analytics will be re-created |
+| Cloudflare Workers Logs | 7 days (Cloudflare documentation) | None | State "a short period (currently about 7 days)" or keep it general |
+| Historical GA4/Clarity/Meta data | GA4 2 months (event-level; owner-confirmed); Clarity and Meta not verified | Aggregated GA4 reports and Clarity heatmaps outlive the event-level setting | See §12.5 |
 | Newsletter (future) | Indefinite | No deletion path | Delete pending sign-ups not confirmed within 30 days; delete unsubscribed records after 12–24 months except a minimal suppression entry; keep consent evidence for as long as the subscription plus a limitation-period-based window **[LEGAL]** |
-| Convex backups | Unknown | Whether backups exist, and their retention | Confirm; disclose that deleted data can persist in backups for a limited period |
+| Convex backups | **None configured** (owner-confirmed) | — | Policy may say we do not keep separate backups, without promising it permanently |
 
 Any deletion tooling (an internal Convex mutation, a documented procedure)
 is a separate, approved change. Nothing was implemented here.
@@ -370,7 +373,7 @@ is a separate, approved change. Nothing was implemented here.
 | Secrets only in platform secret stores; build guard refuses `.env.local`; client bundle scanned for keys | `docs/CLOUDFLARE.md`, `scripts/` | General statement only |
 | Minimal logging; no request bodies; request logs off | `cloudflare.config.ts` | "We keep technical logs to a minimum" (avoid internal detail) |
 | Rate limiting of forms | In-memory only for waitlist/contact | "We use measures to limit abuse" (do not overstate) |
-| Access control to data | Convex/Google/Cloudflare accounts; MFA status **unverified** | Only after the owner confirms MFA: "Access is limited to people who need it" |
+| Access control to data | **Owner-confirmed:** MFA on Cloudflare, Convex, Google Workspace, GitHub, Vercel and Brevo administrative accounts | Only in general terms ("access is limited and protected"); do not list accounts or MFA configuration |
 | Encryption at rest | Provider claims, not verified here | Avoid unless quoting the provider |
 | Public Convex mutations callable without the app | `docs/BACKEND-SECURITY.md` (proposal not implemented) | Do not mention; it is an open defect |
 
@@ -390,8 +393,8 @@ Severity is for prioritisation, not a legal conclusion.
 | F5 | `look-palette.vercel.app` is publicly reachable, and its forms are configured for production Convex (Vercel Production has `CONVEX_PROD_URL`; verified) | Medium | Before publishing (the policy must either name Vercel or it must be retired) | Owner decision: retire after 2026-12-20 or disclose |
 | F6 | Waitlist API reveals whether an address already signed up | Low–medium | Before commercial launch | Already proposed in `docs/BACKEND-SECURITY.md` §3 |
 | F7 | Public Convex mutations can be called directly, bypassing rate limits | Medium (abuse, junk data) | Before commercial launch | `docs/BACKEND-SECURITY.md` proposal |
-| F8 | Historical GA4/Clarity/Meta data from before 2026-12-03 is held under unverified retention | Low–medium | Before publishing (policy wording) | Owner checks settings; decide whether to mention past analytics |
-| F9 | Convex production region and backups unknown | Medium (policy accuracy) | Before publishing | Owner checks the dashboard |
+| F8 | Historical GA4/Clarity/Meta data from before 2026-12-03: GA4 event-level retention 2 months (owner-confirmed); Clarity and Meta retention unverified; projects retained | Low–medium | Before publishing (policy wording) | Disclose past use; proportionate approach in §12.5 |
+| F9 | ~~Convex production region and backups unknown~~ **Resolved (owner-confirmed):** US East; no backups configured | — | — | Policy names the United States |
 | F10 | Colour picker Reset does not revoke the image's object URL | Low | Deferred | Revoke on reset/new image (small code change) |
 | F11 | UTM parameters saved to session storage on page load, before any signup | Low | Deferred | Disclose; optionally read UTMs only at submit |
 | F12 | Preview shop disclosure says "at no extra cost to you" and "It never affects which colours we show" | Low (preview only) | Before shopping | See `AFFILIATE-DISCLOSURE-DRAFT.md` |
@@ -399,5 +402,142 @@ Severity is for prioritisation, not a legal conclusion.
 | F14 | The policy promises APP compliance although the small business exemption may apply; the promise binds either way | Medium (legal position) | Decide before publishing | **[LEGAL]** / owner (`REGULATORY-RESEARCH.md` A1) |
 | F15 | 500 responses return the raw error message to the browser (`getConvexErrorMessage` on non-Convex errors) | Low | Deferred | Generic message (already proposed in `docs/BACKEND-SECURITY.md` §3) |
 | F16 | Newsletter has no subscriber deletion or retention | Medium | Before newsletter launch | Design with legal input |
+| F17 | Cloudflare Web Analytics (RUM) has a site for lookpalette.com with **automatic installation** (created 2026-12-06). Injection is currently suppressed (no beacon observed), consistent with the documented "Disable RUM" Configuration Rule, but suppression depends on that one rule; the runbook's "Web Analytics: no site" is out of date | Medium (a rule change would silently start RUM, including on the assessment) | Before publishing | §12.2; proposal in `CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md` |
+| F18 | Cloudflare **Network Error Logging** headers (`report-to`/`nel`, failures only) on every response; browsers send failure reports to `a.nel.cloudflare.com`. Not visible in page network activity | Low | Disclose; decide keep or disable | §12.3 |
+| F19 | Worker log query strings are **not redacted** (`redactQueryString` unset, default false). Application logs fire only on errors, mostly on POST API routes without query strings | Low | With the hardening task | `CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md` |
+| F20 | Bot Fight Mode and zone security settings could not be read through the API (permission error); conditional security cookies (`__cf_bm`, `cf_clearance`) are possible during challenges | Low | Policy wording | Conditional cookie wording in the policy; owner rechecks Bot Fight Mode in the dashboard |
 
 No finding required an emergency change, and none was made.
+
+
+## 12. Revision 3 (2026-12-11): owner-confirmed settings and Cloudflare reconciliation
+
+### 12.1 Evidence classes used in this section
+
+| Class | Meaning |
+|---|---|
+| **Owner-confirmed** | Reported by the owner from the provider dashboards (questionnaire, 2026-12-11). Not independently checked by this audit |
+| **Agent-verified (separate)** | Checked by a separate coding agent through the Cloudflare API/dashboard on 2026-12-11 and reported by the owner |
+| **Verified here** | Observed by this audit on 2026-12-11 in production responses, a browser, the code or official documentation |
+| **Unverified** | Could not be established |
+
+Owner-confirmed settings: Convex production region **US East**; Convex
+**no backups configured**; GA4 data retention **2 months**; Clarity project
+and Meta dataset **retained**; `hey@lookpalette.com` **receives mail and is
+monitored**; Google Workspace mail **deleted manually** (no automatic
+retention); **no waitlist or contact records exported**; **MFA** on the
+Cloudflare, Convex, Google Workspace, GitHub, Vercel and Brevo admin
+accounts; contact messages reviewed **manually in Convex**, replies from
+Google Workspace; 26 contact records = **25 spam + 1 owner test**.
+
+Corrected by the separate Cloudflare check: the questionnaire said Worker
+invocation logging is enabled. It is **disabled** (below). The
+questionnaire said Cloudflare security cookies are disabled; the separate
+check could not read Bot Fight Mode, so this is treated as **unverified**.
+
+### 12.2 Cloudflare Web Analytics (RUM) versus the suspended marketing analytics
+
+Three different things carry the word "analytics":
+
+| | What it is | Status in production |
+|---|---|---|
+| **GA4, Microsoft Clarity, Meta Pixel** | Marketing analytics and advertising scripts loaded by the app's consent manager | **Suspended.** `analyticsSuspended = true`, so `getConsentMode()` is `off` in production and the consent manager is not rendered at all. Its code is in the Worker bundle, which does not make it active. Verified here (code; production HTML and browser: no scripts, globals or requests) |
+| **Cloudflare Web Analytics / RUM** | A browser beacon (`static.cloudflareinsights.com/beacon.min.js`) that Cloudflare's edge can inject into HTML; it reports page-load timings to `/cdn-cgi/rum` (same origin) | **Site configured but not operating.** Agent-verified (separate): a Web Analytics site exists for lookpalette.com with automatic installation, created 2026-12-06. Verified here: no beacon in the HTML of 7 pages (including the quiz, the `?from=assessment` hand-off and a 404) fetched with browser `Accept: text/html` headers, and in a Chromium session across 8 page loads (281 requests): **no** `/cdn-cgi/` request, **no** `cloudflareinsights` script or `data-cf-beacon` attribute, **no** `__cfBeacon` global, **no** `navigator.sendBeacon` call (instrumented), **no** POST of any kind, including on page hide |
+| **Cloudflare infrastructure metrics** | Edge-side request counts, status codes, bandwidth, security events, derived from traffic at Cloudflare | Always on for a proxied zone; no browser script. Keep |
+
+**Why RUM is not operating.** `docs/CLOUDFLARE-DNS-RUNBOOK.md` records a
+zone **Configuration Rule** on all incoming requests with **Disable RUM**
+and **Disable Zaraz**, created by the owner on 2026-12-06 after the beacon
+was found being injected on the `cf-check` test hostname. Cloudflare
+documents that a configuration rule's `disable_rum` overrides Web
+Analytics for matching requests. The rule could **not** be read through
+the API in this audit (the available token has only account/zone read
+scopes; ruleset reads returned "Authentication error"), so its presence is
+**documented and consistent with observed behaviour**, not directly
+verified. There is **no CSP** header on production responses, so a CSP is
+**not** what blocks the beacon. Assessment pages are not affected today.
+
+The smoke test (`scripts/smoke.mjs`) fails a deployment if
+`cloudflareinsights.com` or `/cdn-cgi/` appears in page HTML, which would
+catch the injection returning on the pages it checks.
+
+Discrepancy: the runbook says "Web Analytics: no site … no automatic
+setup". The separate check found a site with automatic installation
+created on 2026-12-06 (the cutover day). The likely explanation is that
+the site was created during or after the cutover; either way, the runbook
+is out of date.
+
+### 12.3 Network Error Logging (newly found)
+
+Every production response carries Cloudflare's `report-to` (`cf-nel`
+group, endpoint `a.nel.cloudflare.com`) and `nel` headers with
+`success_fraction: 0.0` and `max_age` 604800 (7 days). Browsers that
+support NEL store this policy for 7 days and send a report to Cloudflare
+only when a request to lookpalette.com **fails** at the network level.
+These reports are sent by the browser's reporting system, outside the
+page, and do not appear in page network logs (so the earlier probe could
+not see them). Cloudflare documents that it does not store client IPs in
+the NEL pipeline, derives ASN, country and metro area, and does not share
+reports with third parties. It can be turned off per zone. Verified here
+(headers); Cloudflare's handling is Cloudflare's statement.
+
+### 12.4 Worker logs: configuration, content and retention
+
+Agent-verified (separate), both production and staging: Workers Logs
+observability **on**; persistent application logs **on**; sampling
+**100%**; automatic invocation logging **off**; tracing **off**; Logpush
+**off**; no tail consumers; no external log exports. This matches
+`cloudflare.config.ts` (`observability: { enabled: true, logs: {
+invocationLogs: false } }`). `redactQueryString` is **not set** (default
+`false`). Retention: Cloudflare documents **7 days** for Workers Logs on
+the Free and Paid plans.
+
+Application-emitted logs in production (verified here, code):
+
+| Source | When | Content | Personal information? |
+|---|---|---|---|
+| `logConvexError` (`src/lib/convex-server.ts`) | A waitlist or contact submission fails with a non-validation error (network, Convex outage) | Fixed label; error name, message and cause; Convex host; environment | Not by design. The message comes from the Convex client or network stack, not from form fields; not passed through a redaction function |
+| `isConvexConfigured` warning | Convex URL missing | Environment and a fixed reason | No |
+| vinext `logRequestError` | An unhandled exception in a route handler or page render | The error object (message and stack) | Not expected; the API routes catch their errors. A framework error message could include a path |
+| Newsletter routes, `worker/index.ts` scheduled handler | Newsletter disabled in production (routes 404 first); no Cron Trigger in production | `redactForLog`-sanitised messages; HTTP status | No |
+
+Cloudflare attaches invocation metadata to log events. Whether that
+metadata includes the **request URL** when invocation logs are off is
+**unverified**. If it does, a query string (for example UTM tags or
+`?from=assessment`) could appear alongside an error log; the form API
+routes are POSTs without query strings. Request bodies are never logged.
+
+### 12.5 Historical marketing analytics: proportionate approach (recommendation)
+
+- **GA4:** event-level retention 2 months (owner-confirmed). Google states
+  that the retention setting affects explorations and funnel reports, not
+  standard aggregated reports. Aggregated historical reports therefore
+  remain until the property or its data is deleted.
+- **Clarity:** project retained. Microsoft documents recordings kept 30 days
+  from recording, and heatmaps and favourited recordings 9 months. Data
+  from the 2026-12-02/03 window will have aged out of recordings by about
+  2027-01-02, and out of heatmaps by about September 2027, unless favourited.
+  The project's actual settings are unverified.
+- **Meta:** dataset retained; retention unverified.
+
+Recommendation, without deleting anything:
+1. Keep all accounts and configurations for possible future commercial use.
+2. Leave the data to age out under each vendor's retention; do not open
+   individual recordings.
+3. Owner checks, read-only, that no Clarity recordings from 2026-12-02/03
+   are favourited (favourites extend retention to 9 months), and records
+   the Meta dataset's retention when convenient.
+4. Disclose past use in one sentence in the Privacy Policy (draft §5.1).
+5. Before any restoration, apply `docs/PRIVACY-REVIEW.md` §5–§6 and the
+   launch checklist; a fresh GA4 property is an option if a clean start is
+   preferred.
+
+### 12.6 Remaining uncertainties (proportionate)
+
+| # | Item | Why it matters | How to close |
+|---|---|---|---|
+| U1 | Presence of the "Disable RUM" Configuration Rule (documented, behaviour-consistent, not read) | F17 | Owner screenshot or a token with ruleset read |
+| U2 | Bot Fight Mode / challenge settings | Conditional cookies | Owner checks dashboard |
+| U3 | Whether log events include the request URL when invocation logs are off | Query strings in logs | Inspect one staging error log in Workers Logs |
+| U4 | Clarity favourites; Meta dataset retention | Historical data | Owner, read-only |
+| U5 | Convex region and backups were owner-confirmed, not seen | PP-7 | Acceptable for publication |
