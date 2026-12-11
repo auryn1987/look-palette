@@ -283,6 +283,10 @@ Look Palette's intended affiliate model:
 
 Do not edit the legal text as part of design or layout work.
 
+**T14.5 (2026-12-11):** the audit, issue register, preliminary research and
+replacement drafts are in `docs/legal-review/` (start with its README). They
+are drafts pending independent and owner review; nothing is published.
+
 ## Deferred enhancements (T14 staging QA)
 
 Accepted by the owner on 2026-12-11 as not needed for T14. Each is a
