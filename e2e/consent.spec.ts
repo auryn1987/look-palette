@@ -4,6 +4,7 @@ import { isTrackerUrl, trackerGlobals } from "@/lib/analytics-routes";
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from "@/lib/consent";
 import { canonical, quick } from "../tests/assessment/fixtures";
 import { addHydrationBarrier, installHydrationProbe } from "./hydration";
+import { labelledSection } from "./labelled-section";
 import { answerUntilResult, resultHeading } from "./quiz";
 import { expect, tabKey, test } from "./test";
 
@@ -476,9 +477,11 @@ test.describe("accessibility", () => {
 
   test("banner and preferences pass automated WCAG checks", async ({ page }) => {
     await page.goto("/");
-    await expect(banner(page)).toBeVisible();
+    // Not banner(): getByRole("region") and axe in one document crash
+    // Firefox (e2e/labelled-section.ts).
+    const section = await labelledSection(page, "consent-banner-heading", "Your privacy choices");
     expect(await axe(page, "section[aria-labelledby='consent-banner-heading']")).toEqual([]);
-    await banner(page).getByRole("button", { name: "Choose" }).click();
+    await section.getByRole("button", { name: "Choose" }).click();
     await expect(dialog(page)).toBeVisible();
     expect(await axe(page, "dialog")).toEqual([]);
   });

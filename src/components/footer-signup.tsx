@@ -18,7 +18,8 @@ export function FooterSignup() {
 
   if (anchor) {
     return (
-      <p className="self-center">
+      <p className="flex flex-wrap items-center gap-x-6">
+        <span className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">Shopping updates</span>
         <a
           className="inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4 transition hover:text-white/80"
           // The target section has tabIndex={-1}, so following the link
@@ -33,5 +34,18 @@ export function FooterSignup() {
     );
   }
 
-  return <EarlyAccessForm source="footer" buttonLabel="Notify me" />;
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">
+          Shopping updates
+        </p>
+        <p className="mt-3 max-w-lg text-sm leading-7 text-white/70">
+          Optional: hear when Look Palette&apos;s upcoming seasonal shopping
+          features are ready to try. Not needed for the free assessment.
+        </p>
+      </div>
+      <EarlyAccessForm source="footer" buttonLabel="Notify me" />
+    </div>
+  );
 }

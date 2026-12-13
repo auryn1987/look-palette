@@ -32,8 +32,7 @@ const header = (
     title="Find your season"
     description={
       <p>
-        A free self-assessment: answer a few questions about your natural coloring and compare color sets near
-        your face.
+        Describe your natural coloring and compare colors near your face.
       </p>
     }
     breadcrumbs={[

@@ -173,14 +173,19 @@ Same order at every size:
    season's defining colours and overall look (`src/lib/data/paletteIntros.ts`,
    US English like the rest of the site's copy). It must not repeat the
    Palette Description; the header grows to fit it, but the palette still
-   starts on the first screen at 320×568.
-2. **Color Palette**: swatch grid with the palette size selector
+   starts on the first screen at 320×568. Measure the first painted swatch.
+   From the assessment, keep the attribution, Retake and Dismiss together.
+   The "About this result" disclosure contains the approved disclaimer in
+   full.
+2. **Color Palette** with the size selector and shortcuts to Best Colors,
+   Neutrals, Avoid and Save. Share and download controls follow the selected
+   grid. The guide PNG contains every selected colour in display order.
+   Shared links still open the default guide without answers or size data.
 3. Best Colors
 4. Best Neutrals
 5. Colors to Avoid
 6. Palette Description (once, capped at 680px)
 7. Skin range, hair, eyes, metals, gemstones
-8. Share / save
 
 ## Quiz
 - **Seasonal colour analysis page:** the header, then the two pathway cards
@@ -199,7 +204,7 @@ Same order at every size:
 - Questions that compare colour sets (Set A / Set B) keep large swatches
   and stay side by side, even on a phone (see "Exceptions").
 - Back / Continue (`.quiz-actions`): a sticky bottom bar on phones held
-  upright (width < 640px, height ≥ 440px); Continue is the primary button.
+  upright (width ≥ 19rem and < 640px, height ≥ 27.5rem). Continue is primary.
   Elsewhere it's a row under the answers. "Choose an answer to continue"
   appears inside the bar, above Continue, so it is always on screen.
 - Moving between steps scrolls the new step into view below the site
@@ -223,8 +228,12 @@ Same order at every size:
   the one primary action. "Browse all 12 seasons" sits with Back and Start
   over; the compact header drops "I already know my season" on the result.
 
+- Tied results explain the main palette difference above the preview cards.
+  The quiz PNG retains the ten best colours and five neutrals in that preview.
+
 ## Colour picker
-- The tool starts directly under the plain page header.
+- The tool starts directly under the plain page header. On phones, Upload
+  takes the first row and Format and Reset share the next when space permits.
 - Upload image is the primary button; Format is a compact labelled select;
   Reset is a text button, in the same toolbar group, `aria-disabled` while
   there is nothing to clear. Copy shows "Copied …" or, if the browser blocks
@@ -235,6 +244,9 @@ Same order at every size:
   frame. Images never leave the browser.
 
 ## Sticky and fixed controls
+- An open mobile menu keeps focus within the visible header. Dismissing it
+  restores focus to the toggle. Entering the desktop layout closes the menu,
+  releases the scroll lock and focuses the desktop assessment link.
 - Respect safe areas (`env(safe-area-inset-bottom)`) and mobile browser
   chrome; never cover the last item of the content: make the bar sticky
   within the content it belongs to (it then rests below the last item), and
@@ -295,6 +307,11 @@ Same order at every size:
 ## Exceptions
 A component may depart from these rules when its function or accessibility
 needs it. Record each exception here:
+- **Enlarged browser text** below 19rem of available viewport width uses
+  two columns for labelled swatches and one for season cards, result
+  comparisons and picked colours. The closed header and quiz actions scroll
+  with the page. The two Set A / Set B choices stay together. Standard
+  phone layouts at 320px and wider retain their usual column counts.
 - **Skin range:** a single row of the season's skin-tone swatches (5 per row
   on every breakpoint), read as one strip rather than a palette.
 - **Quiz comparison questions:** Set A / Set B keep large swatch cards, side

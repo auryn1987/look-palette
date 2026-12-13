@@ -59,9 +59,15 @@ const pages = [
   ...seasons.map((slug) => ({
     name: `palette-${slug}`,
     path: `/palettes/${slug}`,
-    key: ["[data-audit=palette]", "main h2:text-is('Color Palette')"],
+    key: ["[data-audit=palette] li > div"],
     screenshot: screenshotSeasons.has(slug),
   })),
+  {
+    name: "assessment-guide",
+    path: "/palettes/soft-summer?from=assessment",
+    ready: "#assessment-origin-heading",
+    key: ["[data-audit=palette] li > div"],
+  },
   { name: "analysis", path: "/tools/seasonal-color-analysis", key: ["[data-audit=assessment-start]", "main a:text-is('Quick: 7 questions')"] },
   { name: "quiz-intro", path: quiz, key: ["[data-audit=assessment-start]", "main button:has-text('Quick assessment')"] },
   {
@@ -90,6 +96,7 @@ const pages = [
   { name: "blog-article", path: "/blog/how-seasonal-color-analysis-works", key: ["main article p, main p"] },
   { name: "tools", path: "/tools", key: ["main h2"] },
   { name: "about", path: "/about", key: ["main h2"] },
+  { name: "accounts", path: "/dashboard", key: ["main a"] },
   { name: "contact", path: "/contact", key: ["main form, main input[type=email]"] },
 ];
 
@@ -175,6 +182,9 @@ for (const spec of pages) {
     await page.waitForTimeout(150);
 
     const result = await measure(page, spec.key, height);
+    if (!result.key && spec.key[0] === "[data-audit=palette] li > div") {
+      throw new Error(`No painted swatch on ${spec.path} at ${viewportKey}`);
+    }
     results.pages[spec.name][viewportKey] = { ...result, consoleErrors };
 
     if (screenshots && screenshotViewports.has(viewportKey) && spec.screenshot !== false) {

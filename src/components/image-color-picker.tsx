@@ -100,7 +100,7 @@ function convertColor(r: number, g: number, b: number, format: ColorFormat) {
 }
 
 const MAX_COLORS = 16;
-const START_HELP = "Upload an image, then select a point on it or use the keyboard to sample colors.";
+const START_HELP = "Select a point on the image or use the keyboard to sample colors.";
 
 /** Crosshair position as fractions of the image width and height. */
 type Point = { x: number; y: number };
@@ -402,7 +402,7 @@ export function ImageColorPicker() {
   }
 
   const outlineButton =
-    "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-stone-400 bg-white px-4 text-sm font-semibold text-stone-950 transition hover:border-ink";
+    "inline-flex min-h-11 items-center justify-center max-w-full rounded-full border border-stone-400 bg-white px-4 text-sm font-semibold text-stone-950 transition hover:border-ink";
 
   return (
     <div className="space-y-10 sm:space-y-12">
@@ -411,12 +411,12 @@ export function ImageColorPicker() {
           reset a text button. */}
       <section aria-label="Image color picker" data-audit="tool">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3" role="group" aria-label="Picker controls">
-          <label className="button-primary cursor-pointer whitespace-nowrap focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
+          <label className="button-primary w-full cursor-pointer sm:w-auto focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
             Upload image
             {/* sr-only rather than hidden so keyboard users can reach it. */}
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
           </label>
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-700">
+          <label className="inline-flex flex-wrap items-center gap-2 text-sm font-medium text-stone-700">
             Format
             <select
               aria-label="Color format"
@@ -542,7 +542,7 @@ export function ImageColorPicker() {
                 />
               </div>
             ) : null}
-            <ul ref={swatchListRef} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul ref={swatchListRef} className="mt-4 grid grid-cols-2 max-[19rem]:grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {colors.map((color, index) => (
                 <li key={`${color}-${index}`} className="rounded-xl border border-stone-200 bg-white p-3">
                   {/* Painted with the exact sampled value. */}

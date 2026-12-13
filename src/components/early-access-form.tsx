@@ -167,8 +167,8 @@ export function EarlyAccessForm({
           disabled={status === "saving"}
           className={
             isDark
-              ? "whitespace-nowrap rounded-full bg-white px-5 py-3 font-semibold text-ink transition hover:bg-white/90 disabled:opacity-70"
-              : "whitespace-nowrap rounded-full bg-black px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:opacity-70"
+              ? "rounded-full sm:whitespace-nowrap bg-white px-5 py-3 font-semibold text-ink transition hover:bg-white/90 disabled:opacity-70"
+              : "rounded-full sm:whitespace-nowrap bg-black px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:opacity-70"
           }
         >
           {status === "saving" ? "Submitting..." : buttonLabel}

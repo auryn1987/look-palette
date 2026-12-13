@@ -7,7 +7,7 @@
  */
 export function SwatchGrid({ colors, label }: { colors: readonly string[]; label: string }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-x-3 lg:grid-cols-8">
+    <ul aria-label={label} className="grid grid-cols-4 max-[19rem]:grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-x-3 lg:grid-cols-8">
       {colors.map((color, index) => (
         <li key={`${color}-${index}`}>
           <div

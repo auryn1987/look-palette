@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // Shop Your Palette joins these links when shopping launches. Until then no
 // header or footer link may point at /shop (tests/public-content.test.ts).
@@ -19,6 +19,17 @@ const primaryLink = { href: "/tools/seasonal-color-analysis", label: "Find Your 
 export function SiteHeader() {
   const pathname = usePathname();
   const menuId = useId();
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const logo = useRef<HTMLAnchorElement>(null);
+  const lastLink = useRef<HTMLAnchorElement>(null);
+  const desktopLink = useRef<HTMLAnchorElement>(null);
+
+  function dismiss() {
+    setOpenPath(null);
+    toggle.current?.focus({ preventScroll: true });
+  }
+
   // The menu remembers the path it was opened on, so navigating closes it
   // without needing an effect to reset state.
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -29,18 +40,45 @@ export function SiteHeader() {
       return;
     }
 
+    const container = header.current!;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function onResize() {
+      if (desktop.matches) {
+        setOpenPath(null);
+        desktopLink.current?.focus({ preventScroll: true });
+      }
+    }
+
+    // The header contains the whole open menu, including its close button.
+    // Inert also excludes the background from assistive technology.
+    const background = [...container.parentElement!.children].filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement && element !== container && !element.inert,
+    );
+    for (const element of background) element.inert = true;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    toggle.current?.focus({ preventScroll: true });
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOpenPath(null);
+        dismiss();
+      } else if (event.key === "Tab") {
+        if (document.activeElement === (event.shiftKey ? logo.current : lastLink.current)) {
+          event.preventDefault();
+          (event.shiftKey ? lastLink : logo).current?.focus();
+        }
       }
     }
 
     document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-
+    desktop.addEventListener("change", onResize);
+    onResize();
     return () => {
+      desktop.removeEventListener("change", onResize);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      for (const element of background) element.inert = false;
     };
   }, [open]);
 
@@ -49,19 +87,21 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink text-white">
+    <header ref={header} className="site-header sticky top-0 z-50 border-b border-white/10 bg-ink text-white">
       {open ? (
         <button
           type="button"
           aria-label="Close menu"
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={() => setOpenPath(null)}
+          tabIndex={-1}
+          onClick={dismiss}
         />
       ) : null}
 
-      <div className="relative z-50">
+      <div className={open ? "relative z-50 max-h-dvh overflow-y-auto" : "relative z-50"}>
         <div className="shell flex items-center justify-between gap-3 py-3 text-white sm:gap-6 sm:py-4">
           <Link
+            ref={logo}
             className="inline-flex min-h-11 items-center font-display text-[1.65rem] tracking-wide text-white sm:text-3xl md:text-4xl"
             href="/"
             onClick={closeMenu}
@@ -82,7 +122,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden items-center lg:flex">
-            <Link className="button-primary bg-accent!" href={primaryLink.href}>
+            <Link ref={desktopLink} className="button-primary bg-accent!" href={primaryLink.href}>
               {primaryLink.label}
             </Link>
           </div>
@@ -90,10 +130,11 @@ export function SiteHeader() {
           <button
             type="button"
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/10 lg:hidden"
+            ref={toggle}
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpenPath(open ? null : pathname)}
+            onClick={() => open ? dismiss() : setOpenPath(pathname)}
           >
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -117,6 +158,7 @@ export function SiteHeader() {
                 </Link>
               ))}
               <Link
+                ref={lastLink}
                 className="mt-2 rounded-full bg-accent px-3 py-3 text-center font-semibold text-white"
                 href={primaryLink.href}
                 onClick={closeMenu}

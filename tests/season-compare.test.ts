@@ -9,6 +9,7 @@ import {
   paletteCardFilename,
 } from "@/lib/palette-image";
 import { isSeasonSlug, paletteGuidePath, seasonSlugs, seasons, wheelNeighbours } from "@/lib/seasons";
+import { paletteSizes } from "@/lib/site-data";
 import {
   distinguishingCharacteristic,
   paletteAxes,
@@ -134,5 +135,56 @@ describe("palette card", () => {
     expect(texts).toContain("lookpalette.com/palettes/soft-summer");
     expect(PALETTE_CARD_WIDTH / PALETTE_CARD_HEIGHT).toBe(0.8);
     expect(paletteCardFilename("soft-summer")).toBe("look-palette-soft-summer.png");
+  });
+
+  // 20 and 18 are not multiples of their column count, so the last row is
+  // partial. Every swatch and hex code must still sit above the footer.
+  it.each([...paletteSizes, 20, 18])("fits all %i guide colours in order inside the card", (length) => {
+    const swatches: { color: string; x: number; y: number; width: number; height: number }[] = [];
+    const labels: { text: string; y: number }[] = [];
+    let fillStyle = "";
+    const context = {
+      set fillStyle(value: string) {
+        fillStyle = value;
+      },
+      get fillStyle() {
+        return fillStyle;
+      },
+      strokeStyle: "",
+      lineWidth: 0,
+      font: "",
+      textAlign: "left",
+      fillRect: (x: number, y: number, width: number, height: number) =>
+        swatches.push({ color: fillStyle, x, y, width, height }),
+      strokeRect: () => {},
+      fillText: (text: string, _x: number, y: number) => labels.push({ text, y }),
+      measureText: (text: string) => ({ width: text.length * 15 }),
+    } as unknown as CanvasRenderingContext2D;
+
+    const colors = Array.from({ length }, (_, i) => `#${(i + 1).toString(16).padStart(6, "0")}`);
+    drawPaletteCard(context, { slug: "soft-summer", name: "Soft Summer", colors });
+
+    const drawn = swatches.slice(1); // The first fill is the background.
+    expect(drawn.map(({ color }) => color)).toEqual(colors);
+    const hexLabels = labels.filter(({ text }) => text.startsWith("#"));
+    expect(hexLabels.map(({ text }) => text)).toEqual(colors.map((color) => color.toUpperCase()));
+
+    // The site address is drawn 70px above the bottom at 26px.
+    const footerTop = PALETTE_CARD_HEIGHT - 70 - 26;
+    for (const swatch of drawn) {
+      expect(swatch.x).toBeGreaterThanOrEqual(0);
+      expect(swatch.x + swatch.width).toBeLessThanOrEqual(PALETTE_CARD_WIDTH);
+      expect(swatch.height).toBeGreaterThan(0);
+      expect(swatch.y + swatch.height).toBeLessThan(footerTop);
+    }
+    for (const { y } of hexLabels) expect(y).toBeLessThan(footerTop);
+
+    // Row by row, left to right, without overlapping.
+    for (const [index, swatch] of drawn.entries()) {
+      const previous = drawn[index - 1];
+      if (!previous) continue;
+      const sameRow = swatch.y === previous.y;
+      expect(sameRow ? swatch.x >= previous.x + previous.width : swatch.y >= previous.y + previous.height).toBe(true);
+    }
   });
 });

@@ -90,7 +90,7 @@ export default async function ArticlePage({ params }: Params) {
           items={[
             { name: "Home", href: "/" },
             { name: "Blog", href: "/blog" },
-            { name: article.title },
+            { name: article.title, compactOnPhone: true },
           ]}
         />
       </div>

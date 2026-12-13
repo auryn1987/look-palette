@@ -27,28 +27,30 @@ export function AssessmentOriginBanner({ focusAfterDismissId }: { focusAfterDism
   }
 
   return (
-    <section
-      aria-labelledby="assessment-origin-heading"
-      className="shell pt-6"
-    >
-      <div className="flex items-start gap-4 rounded-3xl border border-ink/30 bg-ink-soft p-5">
-        <div className="flex-1">
-          <h2 id="assessment-origin-heading" className="font-semibold text-stone-950">
-            Suggested by your self-assessment
-          </h2>
-          <p className="mt-1 text-sm leading-7 text-stone-700">{ASSESSMENT_DISCLAIMER}</p>
-          <Link
-            href="/tools/seasonal-color-analysis/quiz"
-            className="mt-1 inline-flex text-sm font-semibold text-ink underline-offset-4 hover:underline"
-          >
-            Retake the self-assessment
-          </Link>
-        </div>
+    <section aria-labelledby="assessment-origin-heading" className="bg-ink-soft">
+      <div className="shell flex flex-wrap items-center gap-x-4 pt-2 text-sm sm:pb-2">
+        <h2 id="assessment-origin-heading" className="font-semibold">
+          Suggested by your self-assessment
+        </h2>
+        <details className="group open:basis-full">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-1 underline underline-offset-4">
+            <span aria-hidden="true" className="group-open:hidden">+</span>
+            <span aria-hidden="true" className="hidden group-open:inline">−</span>
+            About this result
+          </summary>
+          <p className="measure pb-2 text-base leading-7">{ASSESSMENT_DISCLAIMER}</p>
+        </details>
+        <Link
+          href="/tools/seasonal-color-analysis/quiz"
+          className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4"
+        >
+          Retake<span className="sr-only"> the self-assessment</span>
+        </Link>
         <button
           type="button"
           onClick={dismiss}
           aria-label="Dismiss the self-assessment note"
-          className="shrink-0 rounded-full border border-stone-300 bg-white px-3 py-1 text-sm font-semibold text-stone-800 hover:border-stone-500"
+          className="ml-auto min-h-11 font-semibold underline-offset-4 hover:underline"
         >
           Dismiss
         </button>

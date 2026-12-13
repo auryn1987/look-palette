@@ -66,6 +66,31 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+/* With larger browser fonts two labels can need more space than a
+   phone provides. Reflow at the same relative width as the controls. */
+@media (width < 19rem) {
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  .site-header:not(:has([aria-expanded="true"])) {
+    position: relative;
+  }
+
+  .site-header .font-display {
+    font-size: 1.25rem;
+  }
+
+  body .shell {
+    --page-padding: 0.5rem;
+  }
+
+  .quiz-actions > button {
+    width: 100%;
+    flex: auto;
+  }
+}
+
 /* Layout foundations (DESIGN.md, "Breakpoints and containers"): 16/24/32px
    page padding at mobile/tablet/desktop around at most 1200px of content. */
 .shell {
@@ -147,7 +172,7 @@ summary::-webkit-details-marker {
     gap: 0.75rem;
     margin-top: 1.5rem;
 
-    @media (max-width: 639px) and (min-height: 440px) {
+    @media (min-width: 19rem) and (max-width: 639px) and (min-height: 27.5rem) {
       position: sticky;
       bottom: 0;
       z-index: 10;
@@ -187,7 +212,7 @@ summary::-webkit-details-marker {
 /* While the quiz bar is sticky, keyboard focus and in-page scrolling stop
    short of it (and of the sticky site header), so a focused answer is never
    hidden behind either. */
-@media (max-width: 639px) and (min-height: 440px) {
+@media (min-width: 19rem) and (max-width: 639px) and (min-height: 27.5rem) {
   html:has(.quiz-actions) {
     scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     scroll-padding-top: 5rem;

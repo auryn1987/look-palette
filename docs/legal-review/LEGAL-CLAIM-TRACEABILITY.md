@@ -100,7 +100,7 @@ the row.
 | Terms 3–7 | Registration, purchases, PayPal, delivery | None exist | Terms wrong |
 | `docs/PRIVACY-REVIEW.md` baseline | Hosting: Vercel | Cloudflare since 2026-12-06 (Vercel = rollback) | That doc predates the cutover; this package supersedes it for hosting facts |
 | Preview `AffiliateDisclosure` | "at no extra cost … never affects which colours we show" | No evidence yet | Flagged (F12) |
-| Site copy "Upload a photo" (colour picker) | Implies upload | Nothing uploaded | Copy suggestion |
+| Site copy "Upload a photo" (colour picker) | Implies upload | Nothing uploaded | Intro reworded in T14.8 (see below); the button still reads "Upload image" |
 | `docs/BACKEND-SECURITY.md` | Vercel scoping for secrets | Cloudflare now hosts production | Doc partly outdated (not a legal claim) |
 | `docs/CLOUDFLARE-DNS-RUNBOOK.md` | "Web Analytics: no site … no automatic setup" | Agent-verified (separate): a Web Analytics site with automatic installation exists, created 2026-12-06; injection not observed (Configuration Rule documented) | Runbook out of date (hardening proposal H6) |
 | Owner questionnaire (2026-12-11) | Worker invocation logging enabled | Agent-verified (separate) and repo config: **disabled** | Corrected; the questionnaire answer was wrong |
@@ -141,3 +141,22 @@ against the release at B-6.
 | PP-7 Vercel | Backup address publicly reachable; requests and any form submissions pass through Vercel to Convex | `look-palette.vercel.app` 200; Vercel Production has `CONVEX_PROD_URL` | Verified |
 | PP-8 | Approved retention periods; manual review; residual copies may remain under providers' processes | O3; procedure operating (owner-confirmed) | Approved policy; **Operating (owner-confirmed)** |
 | Forms | Waitlist notice: "We'll use your email only to tell you once when shopping launches." Contact notice: "We use your name, email and message only to read and reply to your message." Both link to the Privacy Policy | `early-access-form.tsx`, `contact-form.tsx`; e2e `signup.spec.ts` "collection notices" | Verified (code, tests) |
+
+## T14.8 interface wording (2026-12-13)
+
+T14.8 shortened on-site copy after T14.5 was published. This changed the
+evidence for the rows below. Each row was re-checked against the T14.8
+branch merged with `main` `b516794`. The legal texts (`content/legal/*.md`)
+and form collection notices are unchanged. T14.8 changed no network, storage
+or form-handling code.
+
+| # | Claim and on-site wording | Evidence | Status |
+|---|---|---|---|
+| PP-2a | No account or email. Home: "No account or email needed." Tools: "Both tools are free and require no account or email." Quiz intro: "No uploads, account or email needed." | No account system; no sign-in gate | Verified (code) |
+| PP-2c / 4.1 | Quiz intro: "Answers stay in your browser." (was "Your answers stay in your browser. Nothing is uploaded…") | `score.ts` pure; no network call in `season-quiz/*` | Verified (code) |
+| PP-2d / 4.2 | Picker intro: "Build a reusable palette from a photo. Your image stays on this device." Tools card: "Choose a photo on your device" | `image-color-picker.tsx`: `createObjectURL` → canvas; no network call | Verified (code) |
+| PP-4.3 / TOU-6 | Guide: "Download all N displayed colors as a PNG on your device. Shared links open the default 64-color guide." (was "Links go straight to this guide. The image is created on your device.") The guide PNG now contains the selected 16–64 colours. The quiz PNG still contains the 10 best colours and 5 neutrals | `palette-actions.tsx` `shareUrl()` unchanged; `canvas.toBlob`; `palette-image.ts`; e2e `results-sharing.spec.ts` (no requests, PNG pixels, plain guide URL) | Verified (code, tests) |
+| TOU-3 | Disclaimer unchanged (`ASSESSMENT_DISCLAIMER`). On a guide opened from the assessment, it is in full inside the "About this result" disclosure. It stays visible on the analysis page and the result | `assessment-origin-banner.tsx`, `result-step.tsx`, `seasonal-color-analysis/page.tsx`; e2e disclosure test | Verified (code, tests) |
+| TOU-4 | Quiz intro: "Compare fabrics near your face. Screen colors are approximate." | `season-quiz.tsx` | Verified (code) |
+| Forms | Collection notices unchanged. The footer keeps its optional wording ("Not needed for the free assessment"). On `/` and `/tools/seasonal-color-analysis` it links to the in-page form, which has the notice | `footer-signup.tsx`, `early-access-form.tsx`; e2e `signup.spec.ts` | Verified (code, tests) |
+

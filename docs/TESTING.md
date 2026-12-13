@@ -62,6 +62,83 @@ The colour-picker fixture `e2e/fixtures/red-blue.png` is a generated
 200×100 PNG (left half `#FF0000`, right half `#0000FF`), so sampled values are
 exact.
 
+### T14.8 customer journey checks
+
+Run the isolated local suite with Node 24 and retries disabled.
+
+```bash
+npm run build:e2e
+E2E_ALL_BROWSERS=1 npx playwright test --retries=0 --workers=4
+```
+
+- `journey.spec.ts` checks home actions, whole-card tool links, FAQ topics
+  and focus after jumping within a guide. `mobile-navigation.spec.ts`
+  covers both Tab directions, dismissal, pointer use and crossing 64rem.
+- `enlarged-text.spec.ts` uses the Firefox western default font preference
+  at 32px in a separate test worker. Confirm the computed body font size,
+  intact hex labels, season names, usable controls and absence of horizontal
+  scrolling at 375px and 768px. Other engines skip these two preference
+  tests. Browser text sizing and page zoom are separate checks.
+- `layout.spec.ts` checks the first painted swatch on all twelve guides.
+  `results-sharing.spec.ts` also tests the assessment marker at 320×568
+  and 375×812, keyboard disclosure, retained disclaimer, 44px targets,
+  the tie summary and the colour at every cell of downloaded PNGs for all
+  seven guide sizes. The quiz preview still exports a summary.
+- `quiz-layout.spec.ts` requires both Quick and Full to fit at 375×812.
+- Firefox's Playwright build rejects the clipboard-read permission request.
+  Its isolated test profile enables native asynchronous clipboard access.
+  Chromium still grants permissions and WebKit uses the existing stand-in.
+  Real Safari clipboard and device behaviour still require manual checks.
+- `tests/season-compare.test.ts` checks the guide PNG geometry for all
+  seven sizes and for 18 and 20 colours. Those lengths leave a partial last
+  row. Every swatch and hex code must stay in order and above the footer.
+- Check free disk space before a full three-engine run. A nearly full disk
+  interrupted WebKit tests during the T14.8 run.
+
+#### Firefox axe crash
+
+In Firefox, some axe scans failed with `frame.evaluate: Page crashed`. The
+browser log showed Firefox's content process exiting on signal 11. This is
+a Firefox/Playwright defect, not a Look Palette defect (Playwright 1.65.2,
+axe-core 4.13.0). The trigger is a `<section aria-labelledby>`: Playwright
+resolves its accessible name and axe runs in the same document. The order
+does not matter. Name resolution happens through
+`getByRole("region", { name })` or through `getByLabel()` on a page that
+contains such a section. Minimal reproduction, with no application code:
+
+```js
+await page.setContent('<main><section aria-labelledby="h"><h2 id="h">Hi</h2></section></main>');
+await page.getByRole("region", { name: "Hi" }).waitFor();
+await new AxeBuilder({ page }).include("main").analyze(); // Page crashed
+```
+
+Each of these was safe in the same check: role lookups for other roles,
+names given by `aria-label` or text, dialogs named by `aria-labelledby`,
+CSS locators, and a reload between the lookup and the scan.
+
+The affected tests now use `e2e/labelled-section.ts` in any document they
+scan with axe. It finds the section with CSS and asserts the visible
+section and its heading text, so the name is still checked. These tests use it:
+
+- `results-sharing.spec.ts`: the assessment notice and the phone comparison
+- `consent.spec.ts`: banner and preferences WCAG checks
+- `color-picker.spec.ts`: the accessibility test, which uploads through a
+  CSS locator. The keyboard test still checks the "Upload image" label.
+
+Tests without an axe scan keep `getByRole("region", { name })`. Recheck
+after a Playwright or axe-core upgrade, and do not use `getByRole("region")`
+or `getByLabel()` in a document that a test scans with axe.
+
+#### Open items outside T14.8
+
+- WebKit, preview only: the newsletter confirmation and checkbox focus
+  checks fail, and a synthetic product preview page overflows by 48px.
+  All three also failed on `d6cd5fd`. Shop and newsletter stay gated off
+  in production. Fix them in those workstreams.
+- The open mobile menu makes the page behind it inert, but not the consent
+  banner, which sits outside that container. The banner appears only in
+  previews. Handle it with analytics activation.
+
 ### Running against a deployment
 
 ```bash
@@ -216,8 +293,11 @@ separately instead of retrying it away.
 
 `scripts/layout-audit.mjs` measures page height, where each page's key
 content starts, horizontal overflow and text-column widths at 320×568,
-375×812, 390×844, 768×1024, 1024×768, 1440×900 and 1920×1080, for every
-public template and all 12 palette guides:
+375×812, 390×844, 768×1024, 1024×768, 1440×900 and 1920×1080, for the main
+public templates, the account placeholder and all 12 palette guides. Guide
+measurements start at the first painted swatch, including a separate
+assessment-origin Soft Summer visit. Earlier reports used the section top
+and should not be compared directly with these swatch coordinates.
 
 ```bash
 npm run build && npx next start --port 3300   # or any running build
@@ -236,8 +316,6 @@ outside the repository; commit only `measurements.json` (T14 baseline:
   app code. Verified manually on 2026-12-02 (both 308 to `https://lookpalette.com/`).
 - Form submission end-to-end (waitlist, contact). Covered by unit tests with a
   mocked Convex client and by the manual preview check in `DEPLOYMENT.md`.
-- Keyboard-only colour sampling on the picker canvas. It is mouse/touch only;
-  see "Known gaps".
 
 ## Known gaps found by T3
 
@@ -248,9 +326,8 @@ outside the repository; commit only `measurements.json` (T14 baseline:
 - **Fixed in T3:** the upload input was `display:none` (unreachable by
   keyboard); the format select, read-only textarea and per-swatch buttons had
   no accessible names; status messages were not announced.
-- **Open:** the canvas cannot be sampled with a keyboard.
-- **Open:** the early-access email inputs rely on a placeholder instead of a
-  label (not in the axe scope of the picker test).
+- **Fixed:** keyboard sampling and labelled early-access fields are covered by
+  the colour picker and accessibility suites.
 - **Open, pre-existing:** `npm audit` reports 12 advisories, all in ESLint's
   dev-only dependency tree (`cross-spawn`, `brace-expansion`, `minimatch`). T3
   added none.

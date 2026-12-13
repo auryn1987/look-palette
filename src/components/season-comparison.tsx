@@ -138,7 +138,7 @@ export function SeasonComparison({
                 />
                 <label
                   htmlFor={`${groupName}-${season}`}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
+                  className="inline-flex max-w-full flex-wrap min-h-11 cursor-pointer items-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
                 >
                   {seasons[season].name}
                   {reason ? <span className="ml-1 font-normal opacity-80">· {reason}</span> : null}
@@ -153,7 +153,7 @@ export function SeasonComparison({
         <strong>Biggest difference between the palettes: {axisNames[difference.axis].toLowerCase()}.</strong> {difference.summary}
       </p>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-5">
+      <div className="mt-4 grid grid-cols-2 max-[19rem]:grid-cols-1 gap-2 sm:gap-5">
         <Column
           slug={first}
           label={firstLabel}

@@ -59,6 +59,7 @@ export function PageHeader({
         <div
           className={cn(
             "measure mt-2 text-base leading-7 sm:mt-3 sm:text-lg sm:leading-8",
+            artwork && "max-sm:leading-[1.4]",
             onDark ? "text-white" : artwork ? "text-black" : "text-stone-700",
           )}
         >
@@ -89,13 +90,13 @@ export function PageHeader({
           }
         />
       </div>
-      <div className="shell relative py-4 sm:py-8">
+      <div className="shell relative py-3 sm:py-8">
         {/* The panel keeps the text readable over any part of the artwork
             (WCAG 1.4.3): at least 4.5:1 even over pure white or black,
             measured by e2e/accessibility.spec.ts. */}
         <div
           className={cn(
-            "w-fit max-w-3xl rounded-[1.25rem] p-4 backdrop-blur-sm sm:p-6",
+            "w-fit max-w-3xl rounded-[1.25rem] p-3 backdrop-blur-sm sm:p-6",
             onDark ? "bg-black/60" : "bg-white/85",
           )}
         >

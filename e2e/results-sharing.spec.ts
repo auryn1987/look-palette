@@ -1,3 +1,4 @@
+import { paletteSizes } from "@/lib/site-data";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
@@ -8,6 +9,7 @@ import { canonical, quick } from "../tests/assessment/fixtures";
 import { answerUntilResult, resultHeading } from "./quiz";
 import { expect, paletteSlugs, test } from "./test";
 import { allowClipboard } from "./clipboard";
+import { labelledSection } from "./labelled-section";
 
 const quiz = "/tools/seasonal-color-analysis/quiz";
 const bannerHeading = "Suggested by your self-assessment";
@@ -30,7 +32,7 @@ function answerTokens(answers: Answers) {
 
 /** Axe scan of T6 regions. Whole pages are scanned in accessibility.spec.ts. */
 async function scan(page: Page, selector = "main") {
-  return (await new AxeBuilder({ page }).include(selector).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze())
+  return (await new AxeBuilder({ page }).include(selector).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze())
     .violations.filter((v) => v.impact === "serious" || v.impact === "critical")
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
 }
@@ -62,9 +64,9 @@ async function readPngSize(path: string) {
 test.describe("guide hand-off banner", () => {
   test("shows on an assessment-origin visit and can be dismissed", async ({ page }) => {
     await page.goto("/palettes/soft-summer?from=assessment");
-    const banner = page.getByRole("region", { name: bannerHeading });
+    // Not getByRole("region"): this test runs axe (e2e/labelled-section.ts).
+    const banner = await labelledSection(page, "assessment-origin-heading", bannerHeading);
 
-    await expect(banner).toBeVisible();
     await expect(banner).toContainText(disclaimer);
     expect(await scan(page, '[aria-labelledby="assessment-origin-heading"]')).toEqual([]);
     expect(await scan(page, '[aria-labelledby="share-heading"]')).toEqual([]);
@@ -78,6 +80,23 @@ test.describe("guide hand-off banner", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Soft Summer" })).toBeVisible();
     await expect(page.getByRole("heading", { name: bannerHeading })).toHaveCount(0);
   });
+
+  for (const [width, height] of [[320, 568], [375, 812]]) {
+    test(`the first swatch is on screen from an assessment at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/palettes/soft-summer?from=assessment");
+      const banner = page.getByRole("region", { name: bannerHeading });
+      await expect(banner).toBeVisible();
+      await expect(page.locator("[data-audit=palette] li > div").first()).toBeInViewport({ ratio: 0.5 });
+      for (const control of await banner.locator("summary, a, button").all()) {
+        expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      await banner.locator("summary").focus();
+      await page.keyboard.press("Enter");
+      await expect(banner.locator("p")).toBeVisible();
+      await expect(banner.locator("p")).toContainText(disclaimer);
+    });
+  }
 
   test("can be dismissed with the keyboard", async ({ page }) => {
     await page.goto("/palettes/deep-winter?from=assessment");
@@ -169,6 +188,9 @@ test.describe("close-season comparison", () => {
     await answerUntilResult(page, tie);
     const comparison = page.getByRole("region", { name: "Compare close seasons" });
 
+    const summary = distinguishingCharacteristic(a, b).summary;
+    const lead = page.locator("main h1 + p");
+    await expect(lead).toHaveText(summary);
     await expect(comparison.getByTestId(`compare-${a}`)).toContainText("Joint suggestion");
     await expect(comparison.getByTestId(`compare-${b}`)).toContainText("Joint suggestion");
     await expect(comparison).toContainText(distinguishingCharacteristic(a, b).summary);
@@ -201,7 +223,8 @@ test.describe("close-season comparison", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`${quiz}?mode=quick`);
     await answerUntilResult(page, softSummer);
-    const comparison = page.getByRole("region", { name: "Compare close seasons" });
+    // Not getByRole("region"): this test runs axe (e2e/labelled-section.ts).
+    const comparison = await labelledSection(page, "comparison-heading", "Compare close seasons");
     await comparison.scrollIntoViewIfNeeded();
 
     const columns = comparison.locator('[data-testid^="compare-"]');
@@ -290,6 +313,41 @@ test.describe("season-only sharing", () => {
 });
 
 test.describe("palette download", () => {
+  test("each downloaded guide contains the exact displayed colors in order", async ({ page }) => {
+    await page.goto("/palettes/soft-summer");
+    for (const size of paletteSizes) {
+      await page.getByLabel("Palette size").selectOption(String(size));
+      const labels = page.locator("[data-audit=palette] li p");
+      await expect(labels).toHaveCount(size);
+      const displayed = await labels.allInnerTexts();
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Download PNG of the Soft Summer palette" }).click(),
+      ]);
+      // Read the PNG itself. Sample the centre of every expected cell,
+      // independently of the canvas drawing code and the source palette.
+      const png = (await readFile(await file.path())).toString("base64");
+      const sampled = await page.evaluate(async ({ png, size }) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + png;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const columns = size === 16 ? 4 : size === 24 ? 6 : 8;
+        return Array.from({ length: size }, (_, i) => {
+          const x = 80 + (i % columns + 0.5) * 920 / columns;
+          const y = 260 + (Math.floor(i / columns) + 0.4) * 980 / (size / columns);
+          const rgb = context.getImageData(x, y, 1, 1).data.slice(0, 3);
+          return "#" + Array.from(rgb, (v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+        });
+      }, { png, size });
+      expect(sampled, `${size} colors`).toEqual(displayed);
+    }
+  });
+
   test("creates a 1080×1350 PNG in the browser from the guide", async ({ page, guard }) => {
     const requests: string[] = [];
     await page.goto("/palettes/clear-winter");

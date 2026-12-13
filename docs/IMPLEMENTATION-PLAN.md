@@ -52,6 +52,7 @@ Architecture principles:
 | T6 | Results, season comparison and sharing | Draft PR | — |
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
+| T14.8 | Accessibility and customer journey refinements | Independent review: approved for staging; corrections accepted (d8f0707). Synced with main after T14.5; PR awaiting approval | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -251,6 +252,32 @@ Open follow-ups (not T14 blockers):
   keyboard with the email field. A look at the legal pages on a phone is
   also outstanding.
 - Newsletter launch gates (`docs/NEWSLETTER.md` §11) all remain open.
+
+## T14.8 accessibility and customer journey
+
+Local checkpoint on `v1.5/accessibility-customer-journey`, based on
+`d6cd5fd`. No merge or deployment. The independent review of `bff9685`
+approved staging subject to minor corrections, now made: Firefox-safe
+locators for the axe tests (TESTING.md, "Firefox axe crash"), PNG rows for
+partial grids, and the "About this result" toggle (accepted, `d8f0707`).
+After T14.5 reached production, main (`b516794`) was merged in. The T14.5
+claim register now has a T14.8 wording section
+(`docs/legal-review/LEGAL-CLAIM-TRACEABILITY.md`). Merging and deploying
+need owner approval.
+
+- Contain menu focus, restore it on dismissal and clear scroll locking on
+  rotation. Reflow swatches, season cards, article links and quiz controls
+  when the browser default text size increases.
+- Keep both assessment choices visible, show the distinguishing palette
+  characteristic for ties, and preserve the approved disclosure behind
+  "About this result" on assessment-origin visits.
+- Offer guide shortcuts and generate the selected 16–64 colour PNG locally.
+  Quiz summaries and clean guide URLs keep the T6 behaviour.
+- Shorten repeated instructions and improve discovery actions, FAQ topic
+  navigation, article breadcrumbs, the picker toolbar and footer signups.
+- See TESTING.md for the regression checks and real-device limitations.
+  Keep the image refresh, legal and backend workstreams independent.
+  Shop and newsletter launch work and blog redesign remain deferred.
 
 ## Legal remediation task (separate from T14)
 

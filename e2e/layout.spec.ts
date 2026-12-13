@@ -30,6 +30,8 @@ test.describe("palette guide layout", () => {
         // The palette starts on the first screen.
         const paletteTop = await page.locator("[data-audit=palette]").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
         expect(paletteTop).toBeLessThan(viewport.height);
+        const firstColor = page.locator("[data-audit=palette] li > div").first();
+        await expect(firstColor).toBeInViewport({ ratio: 1 });
 
         // Every swatch grid (palette, best, neutrals, avoid) follows 4/6/8.
         const swatchColumns = await columns(page, "main ul[aria-label$='colors'], main ul[aria-label^='Best']");

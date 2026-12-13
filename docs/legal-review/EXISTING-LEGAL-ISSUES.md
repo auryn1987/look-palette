@@ -109,10 +109,10 @@ legal entity beyond "LOOK PALETTE" and, in the Terms, ABN 38 181 104 715.
 | Location | Text | Status |
 |---|---|---|
 | Consent banner and dialog (preview only) | Names GA4, Clarity, Meta; "They stay off unless you turn them on"; "Strictly necessary … Neither is sent to us or to anyone else" | Accurate for the implemented behaviour; not shown in production. Must be re-checked with the policy when analytics are restored |
-| Quiz intro | "Your answers stay in your browser. Nothing is uploaded…" | Accurate (TA §5) |
+| Quiz intro | "Your answers stay in your browser. Nothing is uploaded…" (T14.8: "Answers stay in your browser. No uploads, account or email needed.") | Accurate (TA §5) |
 | FAQ "What happens to my answers?" | Accurate; links to the policy "for information about data currently collected" | Accurate |
-| FAQ / guides: "The image is created on your device" | Accurate (TA §3.8) | Accurate |
-| Colour picker page: "Upload a photo" | Not a privacy claim, but "upload" implies a server; nothing is uploaded | Copy suggestion only |
+| FAQ / guides: "The image is created on your device" (T14.8 guide: "…as a PNG on your device") | Accurate (TA §3.8) | Accurate |
+| Colour picker page: "Upload a photo" | Not a privacy claim, but "upload" implies a server; nothing is uploaded | Copy suggestion only. T14.8: "Your image stays on this device." |
 | Shop preview `AffiliateDisclosure` | "at no extra cost to you. It never affects which colours we show." | Preview only; unsupported until verified (see affiliate draft) |
 | Newsletter consent (preview only) | Version `2026-12-09.1` | Accurate for the design; British "colour" on a US-facing form |
 | Waitlist and contact forms | No privacy link or notice | Gap (TA F3) |

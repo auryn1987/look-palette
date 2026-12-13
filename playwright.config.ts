@@ -28,7 +28,15 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     ...(process.env.E2E_ALL_BROWSERS
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          {
+            name: "firefox",
+            use: {
+              ...devices["Desktop Firefox"],
+              // Firefox rejects grantPermissions("clipboard-read"). Enable
+              // native clipboard access only in the isolated test profile.
+              launchOptions: { firefoxUserPrefs: { "dom.events.testing.asyncClipboard": true } },
+            },
+          },
           { name: "webkit", use: { ...devices["Desktop Safari"] } },
         ]
       : []),
