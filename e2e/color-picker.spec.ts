@@ -109,7 +109,7 @@ test.describe("image color picker", () => {
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
 
     await expect(page.locator("[aria-live='polite']")).toHaveText(
-      "Upload an image, then select a point on it or use the keyboard to sample colors.",
+      "Select a point on the image or use the keyboard to sample colors.",
     );
   });
 

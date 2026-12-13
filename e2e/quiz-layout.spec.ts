@@ -34,6 +34,7 @@ test.describe("assessment layout", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find your season");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Quick assessment/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: /Full assessment/ })).toBeInViewport({ ratio: 1 });
   });
 
   test("once started, a compact header and full-width answer rows at least 56px tall", async ({ page }) => {

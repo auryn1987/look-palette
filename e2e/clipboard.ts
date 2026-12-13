@@ -12,6 +12,7 @@ import type { BrowserContext } from "@playwright/test";
  * it is checked by hand (docs/TESTING.md, "Manual Safari checks").
  */
 export async function allowClipboard(context: BrowserContext, browserName: string) {
+  if (browserName === "firefox") return; // Native test profile pref in playwright.config.ts.
   if (browserName !== "webkit") {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     return;
