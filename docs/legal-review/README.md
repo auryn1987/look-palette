@@ -1,13 +1,13 @@
 # T14.5 Legal and privacy review package
 
-**Status: internal review package, revision 7, 2026-12-13 (release checkpoint, PR #31). All 15 owner
-policy decisions are approved; the documents are not published, not
-approved for publication and not professionally reviewed.** Start with
+**Status: revision 8, 2026-12-13. The Privacy Policy and Terms of Use are
+published (owner-approved, production `062d728`, 2026-12-13); they are not
+professionally reviewed.** Start with
 `CHANGES-AND-PUBLICATION-BLOCKERS.md`. The drafts
 were written by an AI coding agent from a technical audit and preliminary
 research. They are not legal advice and must not be described as
 professionally reviewed. The public pages `/privacy-policy` and
-`/terms-and-conditions` change only when PR #31 is released.
+`/terms-and-conditions` render `content/legal/*.md`.
 
 This directory is documentation only. It is not served by the website
 (`docs/` is not part of the build or `public/`).
