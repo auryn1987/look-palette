@@ -1,13 +1,13 @@
 # T14.5 Legal and privacy review package
 
-**Status: internal review package, revision 6, 2026-12-11 (implementation PR). All 15 owner
+**Status: internal review package, revision 7, 2026-12-13 (release checkpoint, PR #31). All 15 owner
 policy decisions are approved; the documents are not published, not
 approved for publication and not professionally reviewed.** Start with
 `CHANGES-AND-PUBLICATION-BLOCKERS.md`. The drafts
 were written by an AI coding agent from a technical audit and preliminary
 research. They are not legal advice and must not be described as
 professionally reviewed. The public pages `/privacy-policy` and
-`/terms-and-conditions` are unchanged.
+`/terms-and-conditions` change only when PR #31 is released.
 
 This directory is documentation only. It is not served by the website
 (`docs/` is not part of the build or `public/`).
@@ -22,7 +22,7 @@ This directory is documentation only. It is not served by the website
 | T14 release | Merged, deployed to production by the owner on 2026-12-11 and closed (#30, `d6cd5fd`). This review did not touch it | `gh run list`; `docs/IMPLEMENTATION-PLAN.md` |
 | Legal text in production | Identical to `main`: both legal source files have the same Git blob in `fabbe52` and `82205e1` | `git rev-parse` (see `EXISTING-LEGAL-ISSUES.md` §1) |
 | Production browser probe | 2026-12-11, Chromium desktop and mobile, 11 pages, no forms submitted: **0 cookies, 0 third-party requests, 0 tracker globals, no consent banner**. Repeated on `82205e1` (9 pages): identical. RUM check (8 loads, `sendBeacon` instrumented): no beacon. Response headers carry Cloudflare NEL | `/tmp` probe script, results in `TECHNICAL-PRIVACY-AUDIT.md` §2 |
-| Operator | Australian sole trader trading as **VIA VENTURES** (registered business name), ABN 38 181 104 715; not a company | Owner (2026-12-11) and ABN Lookup (`OWNER-DECISIONS.md` §2) |
+| Operator | Australian sole trader trading under the registered business names **LOOK PALETTE** and **VIA VENTURES**, ABN 38 181 104 715; not a company | Owner (2026-12-11) and ABN Lookup (LOOK PALETTE listed from 11 Dec 2026, checked 2026-12-13) |
 
 ## How to read it
 

@@ -151,11 +151,11 @@ No retention or deletion practice is implemented yet (§6).
 | I1 | First monthly privacy review, including the O15 deletion (procedure §2, §9) | Owner, Convex dashboard | **Done (owner-confirmed)** |
 | I2 | One-line notice and policy link at the waitlist and contact forms | Implementation PR (T14.5) | In the PR |
 | I3 | Replace the legacy legal page sources with the approved text | Implementation PR (T14.5) | In the PR |
-| I4 | O14: disable NEL; verify headers | Owner reports done; **not yet visible in production headers** | Pre-merge check B-8 |
+| I4 | O14: disable NEL; verify headers | Owner reports done; **headers still present on 2026-12-13**; owner to re-check the dashboard; carried to T14.6 C7 | No (policy text matches observed behaviour) |
 | I5 | O13/T14.6: query-string redaction, sanitised error logs, docs | T14.6 engineering task | No (policy wording is accurate now) |
 | I6 | T14.6: verify the Disable RUM rule; disable RUM auto-install as a secondary safeguard | T14.6 / owner dashboard | No, but V1 must be closed (B-5) |
 | I7 | O6: retire Vercel after the 20 December review | Owner | No (row stays until then) |
-| I8 | O1: register LOOK PALETTE | Done (owner-confirmed); public-register check pending | Pre-merge check B-7 |
+| I8 | O1: register LOOK PALETTE | **Done**: on ABN Lookup from 11 Dec 2026 (verified 2026-12-13) | Closed (B-7) |
 | I9 | O7: read-only investigation of historical analytics data | Owner | No |
 
 ## 7. Outstanding technical verification

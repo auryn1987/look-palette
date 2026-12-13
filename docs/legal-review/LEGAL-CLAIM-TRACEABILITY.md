@@ -127,11 +127,11 @@ against the release at B-6.
 
 | # | Claim in the implemented text | Evidence | Status |
 |---|---|---|---|
-| PP-1 / TOU-1 / PP-15 / TOU-14 | Operated by an individual sole trader in Victoria (ABN 38 181 104 715) trading under the registered business names LOOK PALETTE and VIA VENTURES | ABN Lookup (VIA VENTURES, sole trader, VIC: verified 2026-12-11); LOOK PALETTE registration **owner-confirmed 2026-12-11**, not yet on ABN Lookup at 02:40 UTC | VIA VENTURES **Verified**; LOOK PALETTE **Owner-confirmed**, public record pending (B-7) |
+| PP-1 / TOU-1 / PP-15 / TOU-14 | Operated by an individual sole trader in Victoria (ABN 38 181 104 715) trading under the registered business names LOOK PALETTE and VIA VENTURES | ABN Lookup (VIA VENTURES, sole trader, VIC: verified 2026-12-11); LOOK PALETTE on ABN Lookup from 11 Dec 2026 (checked 2026-12-13) | **Verified** |
 | PP-2 | Free tools without name or email; we collect what you provide via the forms; hosting providers process technical information | Code; architecture | Verified |
 | PP-3.1 | Main purpose: one announcement; secondary: form source and campaign labels to understand how people join | O9; code (source and UTM fields) | Approved policy; Verified (code) |
 | PP-3.3 IP | IP used briefly in memory for form rate limiting; not saved with the record; our code does not write it to the database or error logs; providers process IPs under their own practices | `src/lib/client-ip.ts`, routes, `convex/schema.ts`, `logConvexError` (no IP) | Verified (code); provider handling not claimed |
-| PP-3.3 NEL | "Cloudflare also currently asks some browsers to report … when a connection … fails" | Production headers at 02:41 UTC 2026-12-11 still include `nel`/`report-to`; owner reports NEL disabled | **Discrepancy (B-8)**: sentence is accurate for what was observed; resolve before merge |
+| PP-3.3 NEL | "Cloudflare also currently asks some browsers to report … when a connection … fails" | Production headers still include `nel`/`report-to` (2026-12-11 and 2026-12-13); owner reports NEL disabled | **Verified (production)**; delete the sentence only after the headers are verified gone (T14.6 C7) |
 | PP-4.2 | Reset clears the image and selected colors from the tool; no server-side copy | `reset()`; no network call | Verified (code) |
 | PP-4.3 | A shared guide link shows which palette; no answers or assessment record in it | `palette-actions.tsx` `shareUrl()` | Verified (code) |
 | PP-5 cookies | Cloudflare may set short-lived security cookies; lifetime set by Cloudflare per cookie and configuration | Cloudflare cookie docs; none observed for ordinary visits | Verified (docs, production) |
