@@ -283,6 +283,16 @@ Look Palette's intended affiliate model:
 
 Do not edit the legal text as part of design or layout work.
 
+**T14.5 (2026-12-11):** the audit, issue register, research, approved
+owner decisions and the replacement texts are in `docs/legal-review/`
+(start with `CHANGES-AND-PUBLICATION-BLOCKERS.md`). The implementation PR
+renders the new Privacy Policy and Terms of Use from `content/legal/*.md`
+at the existing URLs, removes the legacy legal sources and the appended
+Affiliate Disclosure, and adds collection notices to the waitlist and
+contact forms. Status: awaiting final text and merge approval; not
+published. Backend and Cloudflare findings are carried into T14.6
+(`docs/legal-review/T14.6-PROPOSED-SCOPE.md`).
+
 ## Deferred enhancements (T14 staging QA)
 
 Accepted by the owner on 2026-12-11 as not needed for T14. Each is a

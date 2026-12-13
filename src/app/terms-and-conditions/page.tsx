@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import { StaticLegacyPage } from "@/components/static-legacy-page";
-import { loadLegacyPage } from "@/lib/legacy-content";
+import { LegalDocumentPage } from "@/components/legal-document-page";
+import { getLegalDocument } from "@/lib/legal/documents";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await loadLegacyPage(["terms-and-conditions"]);
-  return { title: { absolute: page.title }, description: page.description };
-}
+const legal = getLegalDocument("terms-of-use");
 
-export default function TermsPage() {
-  return (
-    <StaticLegacyPage
-      routeSegments={["terms-and-conditions"]}
-      hero={{
-        title: "Terms & Conditions",
-        description: "Review the terms and conditions for using Look Palette.",
-      }}
-    />
-  );
+// The Terms of Use keep the original address, /terms-and-conditions, so
+// existing links keep working.
+export const metadata: Metadata = {
+  title: legal.title,
+  description: legal.description,
+};
+
+export default function TermsOfUsePage() {
+  return <LegalDocumentPage slug="terms-of-use" />;
 }

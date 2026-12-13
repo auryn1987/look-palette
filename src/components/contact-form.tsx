@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ChangeEvent, FormEvent } from "react";
 import { useState } from "react";
 
@@ -126,6 +127,15 @@ export function ContactForm() {
           {form.message.length}/{MAX_MESSAGE_LENGTH}
         </p>
       </label>
+
+      {/* Collection notice (T14.5). */}
+      <p className="text-sm leading-6 text-stone-600">
+        We use your name, email and message only to read and reply to your
+        message.{" "}
+        <Link href="/privacy-policy" className="font-semibold underline underline-offset-4">
+          Privacy Policy
+        </Link>
+      </p>
 
       {/* Always present, so the result is announced when it appears. */}
       <p role="status" className={status === "error" ? "text-red-600" : "text-emerald-700"}>

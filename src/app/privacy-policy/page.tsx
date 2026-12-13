@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
-import { StaticLegacyPage } from "@/components/static-legacy-page";
-import { loadLegacyPage } from "@/lib/legacy-content";
+import { LegalDocumentPage } from "@/components/legal-document-page";
+import { getLegalDocument } from "@/lib/legal/documents";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await loadLegacyPage(["privacy-policy"]);
-  return { title: { absolute: page.title }, description: page.description };
-}
+const legal = getLegalDocument("privacy-policy");
+
+export const metadata: Metadata = {
+  title: legal.title,
+  description: legal.description,
+};
 
 export default function PrivacyPolicyPage() {
-  return (
-    <StaticLegacyPage
-      routeSegments={["privacy-policy"]}
-      hero={{
-        title: "Privacy Policy",
-        description:
-          "Learn how Look Palette collects, uses, and protects your personal information.",
-      }}
-    />
-  );
+  return <LegalDocumentPage slug="privacy-policy" />;
 }

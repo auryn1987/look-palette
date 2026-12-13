@@ -43,7 +43,7 @@ export const footerGroups = [
     title: "Legal",
     links: [
       { href: "/privacy-policy", label: "Privacy Policy" },
-      { href: "/terms-and-conditions", label: "Terms & Conditions" },
+      { href: "/terms-and-conditions", label: "Terms of Use" },
     ],
   },
 ] as const;
