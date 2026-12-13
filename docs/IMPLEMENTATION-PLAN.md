@@ -52,7 +52,7 @@ Architecture principles:
 | T6 | Results, season comparison and sharing | Draft PR | — |
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
-| T14.8 | Accessibility and customer journey refinements | Independent review: approved for staging; corrections accepted (d8f0707). Synced with main after T14.5; PR awaiting approval | — |
+| T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -255,15 +255,36 @@ Open follow-ups (not T14 blockers):
 
 ## T14.8 accessibility and customer journey
 
-Local checkpoint on `v1.5/accessibility-customer-journey`, based on
-`d6cd5fd`. No merge or deployment. The independent review of `bff9685`
-approved staging subject to minor corrections, now made: Firefox-safe
-locators for the axe tests (TESTING.md, "Firefox axe crash"), PNG rows for
-partial grids, and the "About this result" toggle (accepted, `d8f0707`).
-After T14.5 reached production, main (`b516794`) was merged in. The T14.5
-claim register now has a T14.8 wording section
-(`docs/legal-review/LEGAL-CLAIM-TRACEABILITY.md`). Merging and deploying
-need owner approval.
+**Complete.** Merged as `22e4bce` (#33) after the independent review
+(`bff9685`, approved for staging), the accepted corrections (`d8f0707`) and
+a sync with T14.5 (`b516794`). The T14.5 claim register now has a T14.8
+wording section (`docs/legal-review/LEGAL-CLAIM-TRACEABILITY.md`).
+
+- Staging 2026-12-13: Worker version `d6f8261e`. 53 smoke checks passed. On
+  the deployed Worker, Chromium passed 359 tests and Firefox and WebKit
+  passed 320 T14.8 tests, with no failures.
+- Production 2026-12-13: owner-approved run `49102097474`, Worker version
+  `92b159ae`, smoke checks passed. Read-only browser checks of the T14.8
+  journeys passed 74 of 74. `/shop` and `/newsletter` return 404, and there
+  is no consent banner or tracker.
+- Deferred and accepted (TESTING.md):
+  - Preview-only WebKit failures: newsletter keyboard focus, intermittent
+    newsletter confirmation focus, and a 48px overflow on a shop preview
+    product page. All were also present on `main` before T14.8.
+  - Making the consent banner inert while the mobile menu is open. Handle it
+    with analytics activation.
+  - Mid-word wrapping at very large text sizes.
+  - The guide PNG without the season subtitle.
+- Physical-device acceptance is still outstanding:
+  - iPhone Safari: menu scroll lock and rotation, the safe area around the
+    sticky quiz bar, and saving the PNG.
+  - Safari "aA" and Android system font scale.
+  - VoiceOver: breadcrumbs, "About this result" and the menu with an
+    external keyboard.
+  - Clipboard on real devices.
+
+T14.8 closes the general website layout and customer journey phase. T14.6,
+T14.7 and T15 are separate tasks.
 
 - Contain menu focus, restore it on dismissal and clear scroll locking on
   rotation. Reflow swatches, season cards, article links and quiz controls
