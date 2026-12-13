@@ -259,9 +259,11 @@ Local checkpoint on `v1.5/accessibility-customer-journey`, based on
 `d6cd5fd`. No merge or deployment. The independent review of `bff9685`
 approved staging subject to minor corrections, now made: Firefox-safe
 locators for the axe tests (TESTING.md, "Firefox axe crash"), PNG rows for
-partial grids, and the "About this result" toggle. T14.5 merges first. T14.8
-then syncs with main and reconciles the T14.5 privacy claim register with
-the shorter quiz and picker wording. Owner acceptance is outstanding.
+partial grids, and the "About this result" toggle (accepted, `d8f0707`).
+After T14.5 reached production, main (`b516794`) was merged in. The T14.5
+claim register now has a T14.8 wording section
+(`docs/legal-review/LEGAL-CLAIM-TRACEABILITY.md`). Merging and deploying
+need owner approval.
 
 - Contain menu focus, restore it on dismissal and clear scroll locking on
   rotation. Reflow swatches, season cards, article links and quiz controls
