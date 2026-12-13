@@ -51,8 +51,8 @@ Architecture principles:
 | T5 | Entry paths and interactive assessment UI | Approved for merge after review corrections; swatches v2026-12-02.1 approved (provisional) | #8 |
 | T6 | Results, season comparison and sharing | Draft PR | — |
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
-| T14.5 | Legal and privacy remediation | Separate task, in progress | — |
-| T14.8 | Accessibility and customer journey refinements | Independent review: approved for staging; corrections done. Sync after T14.5 merges | — |
+| T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
+| T14.8 | Accessibility and customer journey refinements | Independent review: approved for staging; corrections accepted (d8f0707). Synced with main after T14.5; PR awaiting approval | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -307,6 +307,52 @@ Look Palette's intended affiliate model:
   overseas recipients, contact address, local storage).
 
 Do not edit the legal text as part of design or layout work.
+
+**T14.5: complete (closed 2026-12-13).** The audit, issue register,
+research, approved owner decisions and review history are in
+`docs/legal-review/` (start with `CHANGES-AND-PUBLICATION-BLOCKERS.md`).
+PR #31 renders the new Privacy Policy and Terms of Use from
+`content/legal/*.md` at the existing URLs (`/privacy-policy`,
+`/terms-and-conditions`; footer label "Terms of Use"), removes the legacy
+legal sources and the appended Affiliate Disclosure, and adds collection
+notices with a Privacy Policy link to the waitlist and contact forms. The
+texts are AI-drafted and owner-approved; they have not been
+professionally reviewed.
+
+| Step | Commit / run | Result |
+|---|---|---|
+| Merge | #31, squash `062d728`; main CI run 49096903034 | Passed |
+| Staging | run 49096914410, Worker `adf1e050-dfcb-4f40-b969-91aeff1ea77d` | Smoke test and browser probe passed |
+| Production | run 49097697253 (owner-approved in GitHub), Worker `look-palette` version `6f45aeff-7237-405c-ae7c-164a36614dd7`, 2026-12-13 10:22 UTC | Smoke test passed; verified below |
+
+**Published versions:** Privacy Policy and Terms of Use, "Last updated"
+**December 13, 2026** (effective on publication, 2026-12-13). Source:
+`content/legal/privacy-policy.md` and `content/legal/terms-of-use.md` at
+`062d728`.
+
+**Production verification (2026-12-13, read-only, no forms submitted):**
+both pages render with the correct titles, section counts (15 and 14),
+date and operator wording (LOOK PALETTE and VIA VENTURES, ABN 38 181 104
+715, sole trader); none of the retired clauses or review markers appear;
+the footer label is "Terms of Use"; the waitlist notice (footer and page
+forms) and the contact notice appear with policy links on desktop and
+mobile. Ordinary visits set no cookies, make no third-party requests,
+write no browser storage, load no trackers, send no beacons and show no
+consent banner. `/shop` returns 404 and the newsletter is not shown.
+The release changed no feature flags, API routes, Convex code or
+Cloudflare configuration; Convex was not deployed and Vercel is
+unchanged. The claims in the policy match this behaviour (B-6 closed).
+
+**Open after T14.5:**
+- NEL headers are still returned in production (and on the staging
+  `workers.dev` Worker) although the owner reports NEL disabled. The
+  policy discloses NEL accurately. The cause is not established;
+  investigation is T14.6 item C7.
+- Backend and Cloudflare hardening: T14.6
+  (`docs/legal-review/T14.6-PROPOSED-SCOPE.md`), not started.
+- Professional legal review before commercial launch (Privacy Act
+  applicability, operator identification, Terms §11–§12) and the
+  commercial-launch checklist (`docs/legal-review/COMMERCIAL-LAUNCH-LEGAL-CHECKLIST.md`).
 
 ## Deferred enhancements (T14 staging QA)
 

@@ -143,7 +143,10 @@ test.describe("email fields", () => {
       const status = form.getByRole("status");
       await expect(status).toHaveText("Enter a valid email address.");
       await expect(email).toHaveAttribute("aria-invalid", "true");
-      await expect(email).toHaveAccessibleDescription("Enter a valid email address.");
+      // The error first, then the collection notice (T14.5).
+      await expect(email).toHaveAccessibleDescription(
+        /^Enter a valid email address\. We'll use your email only to tell you once when shopping launches\./,
+      );
     });
   }
 
