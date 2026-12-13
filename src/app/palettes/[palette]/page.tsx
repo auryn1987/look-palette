@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { PageHeader } from "@/components/page-header";
-import { PaletteActions } from "@/components/palette-actions";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
 import { SwatchGrid } from "@/components/swatch-grid";
 import { paletteIntros } from "@/lib/data/paletteIntros";
@@ -105,7 +104,7 @@ function SwatchSection({
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="text-2xl font-semibold">{title}</h2>
+      <h2 id={headingId} tabIndex={-1} className="scroll-mt-24 text-2xl font-semibold">{title}</h2>
       <div className="mt-4">
         <SwatchGrid colors={colors} label={label} />
       </div>
@@ -120,7 +119,7 @@ function SwatchSection({
  */
 function AvoidSection({ name, colors }: { name: string; colors: readonly string[] }) {
   return (
-    <section aria-labelledby="avoid-heading" className="card bg-white">
+    <section id="avoid" tabIndex={-1} aria-labelledby="avoid-heading" className="card scroll-mt-24 bg-white">
       <p className="inline-flex items-center rounded-full border border-stone-400 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-800">
         Avoid
       </p>
@@ -167,8 +166,8 @@ export default async function PaletteDetailPage({
       />
 
       {/* Same order on every screen size (DESIGN.md, "Palette page order"). */}
-      <div className="shell section-space space-y-12 lg:space-y-16">
-        <PaletteSizeGrid paletteName={detail.name} />
+      <div className="shell space-y-12 pt-4 pb-10 sm:pt-8 sm:pb-12 lg:space-y-16 lg:pb-16">
+        <PaletteSizeGrid slug={palette} paletteName={detail.name} />
         <SwatchSection title="Best Colors" colors={detail.bestColors} label={`Best colors for ${detail.name}`} />
         <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} label={`Best neutrals for ${detail.name}`} />
         <AvoidSection name={detail.name} colors={detail.worstColors} />
@@ -223,21 +222,6 @@ export default async function PaletteDetailPage({
           folder="gemstones"
           items={detail.gemstones}
         />
-
-        <section aria-labelledby="share-heading" className="border-t border-line pt-8">
-          <h2 id="share-heading" className="text-2xl font-semibold">Share or save this palette</h2>
-          <p className="measure mt-2 leading-7 text-stone-600">
-            Links go straight to this guide. The image is created on your device.
-          </p>
-          <PaletteActions
-            className="mt-4"
-            slug={palette}
-            name={detail.name}
-            subtitle={detail.subtitle}
-            bestColors={detail.bestColors}
-            bestNeutrals={detail.bestNeutrals}
-          />
-        </section>
 
         {/* Not launched: absent from production (src/lib/newsletter/access.ts). */}
         {isNewsletterEnabled() ? (

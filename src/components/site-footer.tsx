@@ -54,7 +54,7 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           </div>
 
           {/* Two columns on a phone: 44px link targets without a long column. */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-[1fr_1fr_1.2fr]">
+          <div className="grid grid-cols-2 max-[19rem]:grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-[1fr_1fr_1.2fr]">
             {groups.map((group) => (
               <div key={group.title}>
                 <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">
@@ -76,16 +76,7 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           </div>
         </div>
 
-        <div className="mt-12 grid gap-8 border-t border-white/10 pt-10 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/60">
-              Shopping updates
-            </p>
-            <p className="mt-3 max-w-lg text-sm leading-7 text-white/70">
-              Optional: hear when Look Palette&apos;s upcoming seasonal shopping
-              features are ready to try. Not needed for the free assessment.
-            </p>
-          </div>
+        <div className="mt-12 border-t border-white/10 pt-10">
           <FooterSignup />
         </div>
 

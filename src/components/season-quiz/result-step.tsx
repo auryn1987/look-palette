@@ -7,7 +7,7 @@ import { dimensions } from "@/lib/assessment";
 import { PaletteActions } from "@/components/palette-actions";
 import { type ComparisonOption, SeasonComparison } from "@/components/season-comparison";
 import { type SeasonSlug, paletteGuidePath, seasons } from "@/lib/seasons";
-import { relatedSeasons } from "@/lib/seasons/compare";
+import { distinguishingCharacteristic, relatedSeasons } from "@/lib/seasons/compare";
 import { cn } from "@/lib/utils";
 import {
   ASSESSMENT_DISCLAIMER,
@@ -278,7 +278,7 @@ export function ResultStep({
       break;
     case "tie":
       heading = `Your answers point equally to ${names(result.tied).join(" and ")}`;
-      intro = "Both seasons match your answers equally well. Compare their palettes to see which feels more like you.";
+      intro = distinguishingCharacteristic(result.tied[0], result.tied[1]).summary;
       shown = result.tied;
       break;
     case "no-clear-match":

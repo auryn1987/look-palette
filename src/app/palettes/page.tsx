@@ -30,7 +30,7 @@ export default function PalettesPage() {
           <section
             key={season.key}
             aria-labelledby={`family-${season.key}`}
-            className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
+            className="grid grid-cols-2 max-[19rem]:grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-4"
           >
             <div className="self-center pr-1 sm:pr-4">
               <h2 id={`family-${season.key}`} className="text-xl font-semibold sm:text-3xl">

@@ -3,13 +3,11 @@
  * Nothing is uploaded and no image service is used.
  */
 
-export interface PaletteCardData {
-  slug: string;
-  name: string;
-  subtitle?: string;
-  bestColors: readonly string[];
-  bestNeutrals: readonly string[];
-}
+export type PaletteColors =
+  | { colors: readonly string[] }
+  | { bestColors: readonly string[]; bestNeutrals: readonly string[]; subtitle?: string };
+
+export type PaletteCardData = PaletteColors & { slug: string; name: string };
 
 /** Portrait 4:5, a common size for phone galleries and social posts. */
 export const PALETTE_CARD_WIDTH = 1080;
@@ -69,7 +67,7 @@ export function drawPaletteCard(
   context.font = `700 84px ${font}`;
   context.fillText(data.name, margin, 220);
 
-  if (data.subtitle) {
+  if ("subtitle" in data && data.subtitle) {
     // Shrink rather than wrap, so the layout below never moves.
     let fontSize = 30;
     context.font = `400 ${fontSize}px ${font}`;
@@ -81,15 +79,38 @@ export function drawPaletteCard(
     context.fillText(data.subtitle, margin, 272);
   }
 
-  context.fillStyle = ink;
-  context.font = `600 30px ${font}`;
-  context.fillText("Best colors", margin, 350);
-  const afterColors = drawSwatches(context, data.bestColors.slice(0, 10), 380, size, font);
-
-  context.fillStyle = ink;
-  context.font = `600 30px ${font}`;
-  context.fillText("Best neutrals", margin, afterColors + 70);
-  drawSwatches(context, data.bestNeutrals.slice(0, 5), afterColors + 100, size, font);
+  if ("colors" in data) {
+    // Guide sizes are multiples of eight. Fill the same portrait card
+    // with the selected grid, leaving room for every unbroken hex code.
+    const columns = data.colors.length === 16 ? 4 : data.colors.length === 24 ? 6 : 8;
+    const rows = data.colors.length / columns;
+    const gutter = 12;
+    const width = (PALETTE_CARD_WIDTH - margin * 2 + gutter) / columns - gutter;
+    const rowHeight = 980 / rows;
+    context.font = `500 20px ${font}`;
+    context.textAlign = "center";
+    data.colors.forEach((color, index) => {
+      const x = margin + (index % columns) * (width + gutter);
+      const y = 260 + Math.floor(index / columns) * rowHeight;
+      context.fillStyle = color;
+      context.fillRect(x, y, width, rowHeight - 42);
+      context.strokeStyle = "rgba(0, 0, 0, 0.12)";
+      context.strokeRect(x, y, width, rowHeight - 42);
+      context.fillStyle = muted;
+      context.fillText(color.toUpperCase(), x + width / 2, y + rowHeight - 17);
+    });
+    context.textAlign = "left";
+  } else {
+    // Assessment results still export their 10 best colors and five neutrals.
+    context.fillStyle = ink;
+    context.font = `600 30px ${font}`;
+    context.fillText("Best colors", margin, 350);
+    const afterColors = drawSwatches(context, data.bestColors.slice(0, 10), 380, size, font);
+    context.fillStyle = ink;
+    context.font = `600 30px ${font}`;
+    context.fillText("Best neutrals", margin, afterColors + 70);
+    drawSwatches(context, data.bestNeutrals.slice(0, 5), afterColors + 100, size, font);
+  }
 
   context.fillStyle = muted;
   context.font = `500 26px ${font}`;

@@ -108,7 +108,10 @@ export function SeasonQuiz({
     const heading = headingRef.current;
     if (!heading) return;
     const step = heading.closest("form") ?? heading;
-    const header = document.querySelector("body header")?.getBoundingClientRect().bottom ?? 0;
+    const siteHeader = document.querySelector(".site-header");
+    const header = siteHeader && getComputedStyle(siteHeader).position === "sticky"
+      ? siteHeader.getBoundingClientRect().bottom
+      : 0;
     const top = step.getBoundingClientRect().top;
     if (top < header || top > window.innerHeight * 0.5) {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -230,7 +233,7 @@ export function SeasonQuiz({
         </header>
       ) : null}
 
-      <div className={cn("shell space-y-5", started ? (question ? "pt-2" : "pt-6 lg:pt-10") + " pb-10 sm:pb-12 lg:pb-16" : "section-space")}>
+      <div className={cn("shell space-y-5", started ? (question ? "pt-2" : "pt-6 lg:pt-10") + " pb-10 sm:pb-12 lg:pb-16" : "pt-6 pb-10 sm:pt-8 sm:pb-16")}>
         {showResume ? (
           <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "measure")}>
             <p className="font-semibold text-stone-950">You have saved answers on this device.</p>
@@ -359,13 +362,10 @@ function Intro({
         Before you start
       </h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-7 text-stone-700">
-        <li>Use natural daylight if you can, and look at your skin without makeup.</li>
-        <li>Answer about your natural coloring. Choose &ldquo;Not sure&rdquo; whenever you can&apos;t tell.</li>
-        <li>
-          Some questions compare two color sets. Fabric held near your face in daylight works best. Colors on a
-          screen are approximate, so treat on-screen comparisons as a rough guide.
-        </li>
-        <li>Your answers stay in your browser. Nothing is uploaded and no account or email is needed.</li>
+        <li>Check your natural coloring in daylight, without makeup if possible.</li>
+        <li>Compare fabrics near your face. Screen colors are approximate.</li>
+        <li>Choose &ldquo;Not sure&rdquo; whenever you can&apos;t tell.</li>
+        <li>Answers stay in your browser. No uploads, account or email needed.</li>
       </ul>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <button

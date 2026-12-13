@@ -146,13 +146,13 @@ function OptionCard({
           "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
           "group-data-keyboard/form:peer-focus:outline-3 group-data-keyboard/form:peer-focus:outline-offset-2 group-data-keyboard/form:peer-focus:outline-ink",
           checked ? "border-ink bg-ink-soft" : "border-stone-200 bg-white hover:border-stone-400",
-          variant === "row" ? "min-h-14 items-center gap-3 px-3 py-2" : "flex-col gap-3 p-3 sm:p-4",
+          variant === "row" ? "min-h-14 items-center gap-3 px-3 py-2 max-[19rem]:gap-1 max-[19rem]:px-1" : "flex-col gap-3 p-3 max-[19rem]:p-1 sm:p-4",
         )}
       >
         {variant === "row" ? (
           <>
             {swatches ? (
-              <span className="flex h-8 w-12 shrink-0 overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
+              <span className="flex h-8 w-12 shrink-0 max-[19rem]:w-6 overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
                 {swatches.map((swatch, index) => (
                   <span key={`${swatch.hex}-${index}`} className="block flex-1" style={{ backgroundColor: swatch.hex }} />
                 ))}
@@ -164,7 +164,7 @@ function OptionCard({
         ) : (
           <>
             {swatches ? <SwatchRow swatches={swatches} size="lg" /> : null}
-            <span className="flex items-start justify-between gap-3">
+            <span className="flex items-start justify-between gap-3 max-[19rem]:flex-col">
               {text}
               <RadioMark checked={checked} />
             </span>
@@ -257,7 +257,7 @@ export function QuestionStep({
         ) : null}
       </div>
 
-      <fieldset aria-describedby={cn(question.help && helpId, error && errorId) || undefined}>
+      <fieldset className="min-w-0" aria-describedby={cn(question.help && helpId, error && errorId) || undefined}>
         <legend className="w-full">
           {comparisonNumber ? (
             <span className="mb-1 block text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
@@ -280,7 +280,7 @@ export function QuestionStep({
             type="button"
             aria-pressed={describeColors}
             onClick={() => onDescribeColorsChange(!describeColors)}
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="mt-3 inline-flex max-w-full min-h-11 items-center gap-2 rounded-full border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
           >
             <span aria-hidden="true">{describeColors ? "✓" : "+"}</span>
             Describe colors in words

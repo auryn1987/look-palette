@@ -9,7 +9,7 @@ import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
  */
 export function SeasonPicker() {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5" data-audit="season-grid">
+    <ul className="grid grid-cols-2 max-[19rem]:grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5" data-audit="season-grid">
       {heroSeasonalPalettes.flatMap((family) =>
         family.subtypes.map((season) => (
           <li key={season.slug}>

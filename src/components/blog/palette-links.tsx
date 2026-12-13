@@ -14,7 +14,7 @@ export function PaletteLinks({ slugs }: { slugs: SeasonSlug[] }) {
       {palettes.map((palette) => (
         <li key={palette.slug}>
           <Link
-            className="flex items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white px-4 py-3 font-semibold text-stone-950 underline-offset-4 hover:border-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white px-4 py-3 font-semibold text-stone-950 underline-offset-4 hover:border-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             href={paletteGuidePath(palette.slug)}
           >
             <span>{palette.name}</span>

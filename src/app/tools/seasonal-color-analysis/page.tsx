@@ -139,7 +139,7 @@ export default function SeasonalColorAnalysisPage() {
         <div className="mt-6 flex flex-col gap-4 sm:mt-8 lg:flex-row lg:items-center lg:justify-between">
           <p className="measure text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
           <a className="button-primary shrink-0" href={`${quizHref}?mode=quick`}>
-            Start the self-assessment
+            Start quick assessment
           </a>
         </div>
       </section>

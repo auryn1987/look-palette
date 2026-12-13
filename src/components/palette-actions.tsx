@@ -2,6 +2,7 @@
 
 import { useId, useState, useSyncExternalStore } from "react";
 import {
+  type PaletteColors,
   PALETTE_CARD_HEIGHT,
   PALETTE_CARD_WIDTH,
   drawPaletteCard,
@@ -9,16 +10,13 @@ import {
 } from "@/lib/palette-image";
 import { type SeasonSlug, paletteGuidePath } from "@/lib/seasons";
 
-interface PaletteActionsProps {
+type PaletteActionsProps = PaletteColors & {
   slug: SeasonSlug;
   name: string;
-  subtitle?: string;
-  bestColors: readonly string[];
-  bestNeutrals: readonly string[];
   className?: string;
   /** Lower-emphasis text buttons, e.g. under a primary action on a result. */
   quiet?: boolean;
-}
+};
 
 const noSubscription = () => () => {};
 
@@ -34,11 +32,9 @@ const quietButton =
 export function PaletteActions({
   slug,
   name,
-  subtitle,
-  bestColors,
-  bestNeutrals,
   className,
   quiet = false,
+  ...palette
 }: PaletteActionsProps) {
   const buttonClass = quiet ? quietButton : outlineButton;
   const canShare = useSyncExternalStore(
@@ -90,7 +86,7 @@ export function PaletteActions({
     }
 
     await document.fonts?.ready;
-    drawPaletteCard(context, { slug, name, subtitle, bestColors, bestNeutrals }, getComputedStyle(document.body).fontFamily);
+    drawPaletteCard(context, { slug, name, ...palette }, getComputedStyle(document.body).fontFamily);
 
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) {

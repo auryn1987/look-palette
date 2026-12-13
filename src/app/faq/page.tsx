@@ -53,6 +53,7 @@ const faqs = [
     ),
   },
   {
+    topic: "Assessment",
     question: "How does the Look Palette color analysis work?",
     answer: (
       <>
@@ -90,6 +91,7 @@ const faqs = [
     ),
   },
   {
+    topic: "Color picker",
     question: "What's the difference between the color picker and the self-assessment?",
     answer: (
       <>
@@ -116,6 +118,7 @@ const faqs = [
     ),
   },
   {
+    topic: "Palettes",
     question: "What are the 12 seasonal color palettes?",
     answer: (
       <>
@@ -186,6 +189,7 @@ const faqs = [
     ),
   },
   {
+    topic: "Shopping",
     question: "Will Look Palette recommend clothes for my season?",
     answer: (
       <>
@@ -240,6 +244,7 @@ const faqs = [
     ),
   },
   {
+    topic: "Privacy",
     question: "What happens to my answers?",
     answer: (
       <>
@@ -313,10 +318,17 @@ export default function FaqPage() {
       {/* Questions are separated by rules, not boxed: no cards inside a card,
           and the full width for the text on a phone. */}
       <div className="shell pt-6 pb-10 sm:pb-12 lg:pt-8 lg:pb-16">
+        <nav aria-label="FAQ topics" className="editorial mb-4 flex flex-wrap gap-x-5 text-sm font-semibold">
+          {faqs.map((item, index) => "topic" in item && (
+            <a key={item.topic} href={`#faq-${index}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              {item.topic}
+            </a>
+          ))}
+        </nav>
         <div className="editorial divide-y divide-line border-y border-line">
           {faqs.map((item, index) => (
             <section key={item.question} aria-labelledby={`faq-${index}`} className="py-6 sm:py-8">
-              <h2 id={`faq-${index}`} className="text-xl font-semibold text-stone-950 sm:text-2xl">
+              <h2 id={`faq-${index}`} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold text-stone-950 sm:text-2xl">
                 {item.question}
               </h2>
               <div className="mt-3 leading-7 text-stone-600 sm:mt-4 sm:leading-8">{item.answer}</div>

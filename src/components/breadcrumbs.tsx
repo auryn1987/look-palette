@@ -5,6 +5,8 @@ export interface Crumb {
   name: string;
   /** Omit for the current page. */
   href?: string;
+  /** The full title follows immediately in the article heading. */
+  compactOnPhone?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ export function Breadcrumbs({ items, tone = "dark" }: { items: Crumb[]; tone?: "
     <nav aria-label="Breadcrumb">
       <ol className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", light ? "text-white" : "text-stone-600")}>
         {items.map((item, index) => (
-          <li key={item.name} className="flex items-center gap-2">
+          <li key={item.name} className={cn("flex items-center gap-2", item.compactOnPhone && "max-sm:sr-only")}>
             {index > 0 ? (
               <span aria-hidden="true" className={light ? "text-white/80" : "text-stone-400"}>
                 /
