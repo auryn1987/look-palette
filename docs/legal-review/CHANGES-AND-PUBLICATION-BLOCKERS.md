@@ -37,7 +37,7 @@ published.
 | # | Item | Status |
 |---|---|---|
 | B-1 | Final text approval and merge approval by the owner | **Open**: requested with the implementation PR |
-| B-2 | "Last updated" set to the actual production publication date (`lastUpdated` in `src/lib/legal/documents.ts`; provisionally 2026-12-11) | **Open**: update immediately before merge if publication is later |
+| B-2 | "Last updated" set to the actual production publication date (`lastUpdated` in `src/lib/legal/documents.ts`) | **Set to 2026-12-13** (intended publication date) at merge; corrected in a follow-up if production publication happens later |
 | B-3 | Implementation: approved text, legacy sources and appended Affiliate Disclosure removed, collection notices, regression tests | **Done in the PR** |
 | B-4 | Retention procedure operating, O15 deletion complete | **Closed** (owner-confirmed) |
 | B-5 | V1: Disable RUM Configuration Rule | **Closed** (owner-confirmed; no beacon observed) |
