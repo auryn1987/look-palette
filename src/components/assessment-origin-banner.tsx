@@ -36,7 +36,7 @@ export function AssessmentOriginBanner({ focusAfterDismissId }: { focusAfterDism
           <summary className="flex min-h-11 cursor-pointer items-center gap-1 underline underline-offset-4">
             <span aria-hidden="true" className="group-open:hidden">+</span>
             <span aria-hidden="true" className="hidden group-open:inline">−</span>
-            Result limits
+            About this result
           </summary>
           <p className="measure pb-2 text-base leading-7">{ASSESSMENT_DISCLAIMER}</p>
         </details>

@@ -52,7 +52,7 @@ Architecture principles:
 | T6 | Results, season comparison and sharing | Draft PR | — |
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | Separate task, in progress | — |
-| T14.8 | Accessibility and customer journey refinements | Local implementation, awaiting independent review and product acceptance | — |
+| T14.8 | Accessibility and customer journey refinements | Independent review: approved for staging; corrections done. Sync after T14.5 merges | — |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -256,15 +256,19 @@ Open follow-ups (not T14 blockers):
 ## T14.8 accessibility and customer journey
 
 Local checkpoint on `v1.5/accessibility-customer-journey`, based on
-`d6cd5fd`. No merge or deployment. Independent review and owner acceptance
-are outstanding.
+`d6cd5fd`. No merge or deployment. The independent review of `bff9685`
+approved staging subject to minor corrections, now made: Firefox-safe
+locators for the axe tests (TESTING.md, "Firefox axe crash"), PNG rows for
+partial grids, and the "About this result" toggle. T14.5 merges first. T14.8
+then syncs with main and reconciles the T14.5 privacy claim register with
+the shorter quiz and picker wording. Owner acceptance is outstanding.
 
 - Contain menu focus, restore it on dismissal and clear scroll locking on
   rotation. Reflow swatches, season cards, article links and quiz controls
   when the browser default text size increases.
 - Keep both assessment choices visible, show the distinguishing palette
   characteristic for ties, and preserve the approved disclosure behind
-  Result limits on assessment-origin visits.
+  "About this result" on assessment-origin visits.
 - Offer guide shortcuts and generate the selected 16–64 colour PNG locally.
   Quiz summaries and clean guide URLs keep the T6 behaviour.
 - Shorten repeated instructions and improve discovery actions, FAQ topic

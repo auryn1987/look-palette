@@ -12,8 +12,14 @@ test.describe("image color picker", () => {
     await page.goto("/tools/color-picker");
   });
 
-  async function uploadAndSample(page: import("@playwright/test").Page) {
-    await page.getByLabel("Upload image").setInputFiles(fixture);
+  // `upload` defaults to the labelled control. The axe test passes a CSS
+  // locator instead: getByLabel() and axe in one document crash Firefox
+  // (e2e/labelled-section.ts). The label is checked by the keyboard test.
+  async function uploadAndSample(
+    page: import("@playwright/test").Page,
+    upload = page.getByLabel("Upload image"),
+  ) {
+    await upload.setInputFiles(fixture);
     const canvas = page.getByRole("application", { name: "Image color sampler" }).locator("canvas");
     await expect(canvas).toBeVisible();
     // Wait until the image has been drawn at its display size.
@@ -238,7 +244,8 @@ test.describe("image color picker", () => {
   });
 
   test("has no serious accessibility violations", async ({ page }) => {
-    const { sample } = await uploadAndSample(page);
+    const upload = page.locator('label:has-text("Upload image") input[type="file"]');
+    const { sample } = await uploadAndSample(page, upload);
     await sample(0.25);
 
     const results = await new AxeBuilder({ page })

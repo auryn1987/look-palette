@@ -9,6 +9,7 @@ import { canonical, quick } from "../tests/assessment/fixtures";
 import { answerUntilResult, resultHeading } from "./quiz";
 import { expect, paletteSlugs, test } from "./test";
 import { allowClipboard } from "./clipboard";
+import { labelledSection } from "./labelled-section";
 
 const quiz = "/tools/seasonal-color-analysis/quiz";
 const bannerHeading = "Suggested by your self-assessment";
@@ -63,9 +64,9 @@ async function readPngSize(path: string) {
 test.describe("guide hand-off banner", () => {
   test("shows on an assessment-origin visit and can be dismissed", async ({ page }) => {
     await page.goto("/palettes/soft-summer?from=assessment");
-    const banner = page.getByRole("region", { name: bannerHeading });
+    // Not getByRole("region"): this test runs axe (e2e/labelled-section.ts).
+    const banner = await labelledSection(page, "assessment-origin-heading", bannerHeading);
 
-    await expect(banner).toBeVisible();
     await expect(banner).toContainText(disclaimer);
     expect(await scan(page, '[aria-labelledby="assessment-origin-heading"]')).toEqual([]);
     expect(await scan(page, '[aria-labelledby="share-heading"]')).toEqual([]);
@@ -222,7 +223,8 @@ test.describe("close-season comparison", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`${quiz}?mode=quick`);
     await answerUntilResult(page, softSummer);
-    const comparison = page.getByRole("region", { name: "Compare close seasons" });
+    // Not getByRole("region"): this test runs axe (e2e/labelled-section.ts).
+    const comparison = await labelledSection(page, "comparison-heading", "Compare close seasons");
     await comparison.scrollIntoViewIfNeeded();
 
     const columns = comparison.locator('[data-testid^="compare-"]');

@@ -175,7 +175,8 @@ Same order at every size:
    Palette Description; the header grows to fit it, but the palette still
    starts on the first screen at 320×568. Measure the first painted swatch.
    From the assessment, keep the attribution, Retake and Dismiss together.
-   The Result limits disclosure contains the approved disclaimer in full.
+   The "About this result" disclosure contains the approved disclaimer in
+   full.
 2. **Color Palette** with the size selector and shortcuts to Best Colors,
    Neutrals, Avoid and Save. Share and download controls follow the selected
    grid. The guide PNG contains every selected colour in display order.

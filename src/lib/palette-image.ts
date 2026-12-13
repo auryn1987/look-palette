@@ -82,8 +82,9 @@ export function drawPaletteCard(
   if ("colors" in data) {
     // Guide sizes are multiples of eight. Fill the same portrait card
     // with the selected grid, leaving room for every unbroken hex code.
+    // Any other length ends in a partial row inside the same area.
     const columns = data.colors.length === 16 ? 4 : data.colors.length === 24 ? 6 : 8;
-    const rows = data.colors.length / columns;
+    const rows = Math.ceil(data.colors.length / columns);
     const gutter = 12;
     const width = (PALETTE_CARD_WIDTH - margin * 2 + gutter) / columns - gutter;
     const rowHeight = 980 / rows;
