@@ -19,6 +19,9 @@ import { shopSeasonPath } from "@/lib/shop/paths";
 import { type FixtureScenario, getShopProvider, isFixtureScenario } from "@/lib/shop/provider";
 import type { ShopCategorySlug } from "@/lib/shop/types";
 
+// Offers (price, stock, buy link) are fetched for every request and never cached.
+export const dynamic = "force-dynamic";
+
 type Params = Promise<{ season: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

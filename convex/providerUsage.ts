@@ -21,7 +21,12 @@ import { requireServer } from "./serverAuth";
 
 export const USAGE_PROVIDERS = ["channel3"] as const;
 
-/** Channel3's documented daily request quota and monthly free credits: limits can never exceed them (no paid overage). */
+/**
+ * Channel3's documented daily request quota and monthly free credits: limits
+ * can never exceed them. These counters see only this application's requests,
+ * not other use of the account, so they keep our own use inside the free
+ * allowance but can't guarantee the account is never charged.
+ */
 export const USAGE_CEILINGS = { dailyRequests: 10_000, monthlyCredits: 1_000, perSecond: 5 } as const;
 /** The approved pilot limits (T15.0): 8,000 requests a day, 200 search credits a month, 5 requests a second. */
 export const USAGE_DEFAULTS = { dailyRequests: 8_000, monthlyCredits: 200, perSecond: 5 } as const;

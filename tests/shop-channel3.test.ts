@@ -5,7 +5,8 @@ import { buildDecision } from "@/lib/shop/curation";
 import { createMemoryStores } from "@/lib/shop/store/memory";
 import type { CuratedColourway } from "@/lib/shop/store/types";
 import type { ProductVariant } from "@/lib/shop/types";
-import { createMemoryUsageGuard } from "@/lib/shop/usage";
+import { getSeasonProduct } from "@/lib/shop/catalogue";
+import { type UsageGuard, createMemoryUsageGuard } from "@/lib/shop/usage";
 
 /*
  * T15.4 step C: the Channel3 provider against synthetic product-detail
@@ -222,7 +223,7 @@ describe("Channel3 provider (synthetic responses)", () => {
 });
 
 describe("season pages with a live-shaped provider", () => {
-  async function sources(extraProducts: number) {
+  async function sources(extraProducts: number, live: { transport?: Channel3Transport; usage?: UsageGuard } = {}) {
     const ids = [siblings.Rust, siblings.Black];
     const stores = await catalogueWith(...ids.map((id) => curated(id)), ...Array.from({ length: extraProducts }, (_, i) => curated(`syn-extra-${i}`, { productId: `syn-extra-${i}` })));
     const send = vi.fn(synthetic);
@@ -235,8 +236,14 @@ describe("season pages with a live-shaped provider", () => {
     await stores.curation.recordDecision(approve.decision, "tester", at);
     await stores.curation.recordDecision(reject.decision, "tester", at);
     send.mockClear();
-    const live = createChannel3Provider({ transport: send, catalogue: stores.catalogue, usage: createMemoryUsageGuard() });
-    return { send, sources: { provider: live, catalogue: stores.catalogue, curation: stores.curation } };
+    if (live.transport) send.mockImplementation(live.transport);
+    // One provider per page request, as on the site.
+    const provider = () => createChannel3Provider({ transport: send, catalogue: stores.catalogue, usage: live.usage ?? createMemoryUsageGuard() });
+    return {
+      send,
+      sources: { provider: provider(), catalogue: stores.catalogue, curation: stores.curation },
+      request: () => ({ provider: provider(), catalogue: stores.catalogue, curation: stores.curation, approvedMerchants: ["sample-store.invalid"] }),
+    };
   }
 
   it("requests only colourways approved for the season, and nothing for other seasons", async () => {
@@ -247,6 +254,44 @@ describe("season pages with a live-shaped provider", () => {
     expect(page.cards).toEqual([]);
     send.mockClear();
     await listSeasonPage(s, "cool-winter");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("shows a fresh, exact, in-stock offer from an approved merchant, refetched for every page request", async () => {
+    let price = 62.95;
+    const { send, request } = await sources(0, {
+      transport: async () => Response.json({ ...detail("Rust"), offers: [{ ...detail("Rust").offers[0], price: { currency: "USD", price } }] }),
+    });
+    const [card] = (await listSeasonPage(request(), "deep-autumn")).cards;
+    expect(card.offer).toMatchObject({ variantId: group, price: { amountMinor: 6295 }, destination: "https://www.buy.trychannel3.com/syn", synthetic: false });
+    price = 49;
+    const [again] = (await listSeasonPage(request(), "deep-autumn")).cards;
+    expect(again.offer.price).toEqual({ amountMinor: 4900, currency: "USD" });
+    expect(send).toHaveBeenCalledTimes(2);
+    const detailView = await getSeasonProduct(request(), "deep-autumn", group);
+    expect(detailView?.approved.map((v) => v.offer.price?.amountMinor)).toEqual([4900]);
+  });
+
+  it.each<[string, Channel3Transport]>([
+    ["sold out", async () => Response.json({ ...detail("Rust"), offers: [{ ...detail("Rust").offers[0], availability: "OutOfStock" }] })],
+    ["second-hand only", async () => Response.json({ ...detail("Rust"), offers: [{ ...detail("Rust").offers[0], condition: "used" }] })],
+    ["priced in another currency", async () => Response.json({ ...detail("Rust"), offers: [{ ...detail("Rust").offers[0], price: { currency: "CAD", price: 80 } }] })],
+    ["without a valid buy link", async () => Response.json({ ...detail("Rust"), offers: [{ ...detail("Rust").offers[0], url: "https://elsewhere.invalid" }] })],
+    ["from an unapproved merchant", async () => Response.json({ ...detail("Rust"), offers: [{ ...detail("Rust").offers[0], domain: "other.invalid" }] })],
+    ["substituted by another colourway", async () => Response.json(detail("Black"))],
+    ["no longer listed (404)", async () => new Response(null, { status: 404 })],
+    ["failing at the provider", async () => { throw new Error("down"); }],
+    ["rate limited", async () => new Response(null, { status: 429, headers: { "Retry-After": "5" } })],
+  ])("hides the product when its only approved colourway is %s", async (_, transport) => {
+    const { request } = await sources(0, { transport });
+    expect((await listSeasonPage(request(), "deep-autumn")).cards).toEqual([]);
+    expect(await getSeasonProduct(request(), "deep-autumn", group)).toBeNull();
+  });
+
+  it("makes no request and shows nothing while usage is refused (kill switch or limits)", async () => {
+    const refuse: UsageGuard = { reserve: async () => false, pause: async () => {} };
+    const { send, request } = await sources(0, { usage: refuse });
+    expect((await listSeasonPage(request(), "deep-autumn")).cards).toEqual([]);
     expect(send).not.toHaveBeenCalled();
   });
 });

@@ -155,6 +155,25 @@ describe("shop catalogue (human-curated)", () => {
     expect(offerProblem({ ...offer, merchantId: "someone-else" }, variant)).toBe("merchant-not-approved");
     expect(offerProblem({ ...offer, selectedOptions: { Color: "Black" } }, variant)).toBe("substituted");
     expect(offerProblem({ ...offer, variantId: "fx-wool-coat--black" }, variant)).toBe("substituted");
+    expect(offerProblem({ ...offer, price: null }, variant)).toBe("no-price");
+    expect(offerProblem({ ...offer, price: { amountMinor: 0, currency: "USD" } }, variant)).toBe("no-price");
+    expect(offerProblem({ ...offer, price: { amountMinor: 10.5, currency: "USD" } }, variant)).toBe("no-price");
+    expect(offerProblem({ ...offer, price: { amountMinor: 1000, currency: "AUD" as "USD" } }, variant)).toBe("no-price");
+    // Synthetic offers never link anywhere.
+    expect(offerProblem({ ...offer, destination: "https://example.com/buy" }, variant)).toBe("synthetic-link");
+  });
+
+  it("shows live offers only when fetched for this request, with an HTTPS destination", () => {
+    const variant = allVariants.find((v) => v.id === "fx-wool-coat--camel")!;
+    const now = Date.parse("2026-12-14T12:00:00.000Z");
+    const live = { ...syntheticOffer(variant), synthetic: false, destination: "https://www.buy.trychannel3.com/x", fetchedAt: "2026-12-14T11:59:30.000Z" };
+    expect(offerProblem(live, variant, undefined, now)).toBeNull();
+    expect(offerProblem({ ...live, fetchedAt: "2026-12-14T11:58:59.000Z" }, variant, undefined, now)).toBe("stale");
+    expect(offerProblem({ ...live, fetchedAt: "2026-12-14T12:05:00.000Z" }, variant, undefined, now)).toBe("stale");
+    expect(offerProblem({ ...live, fetchedAt: "not a date" }, variant, undefined, now)).toBe("stale");
+    expect(offerProblem({ ...live, destination: null }, variant, undefined, now)).toBe("no-destination");
+    expect(offerProblem({ ...live, destination: "http://www.buy.trychannel3.com/x" }, variant, undefined, now)).toBe("no-destination");
+    expect(offerProblem({ ...live, destination: "javascript:alert(1)" }, variant, undefined, now)).toBe("no-destination");
   });
 
   it("never shows an offer the provider substituted for another colour", async () => {
