@@ -64,7 +64,9 @@ DNS and Worker details: `docs/DEPLOYMENT.md`, `docs/CLOUDFLARE.md`,
 2. **Owner actions:** check stored Workers Logs redaction in the
    dashboard; delete the 15 synthetic dev Convex records listed in the
    T14.6 scope document; stop the private T15.2 review server when no
-   longer needed; remaining real-device accessibility checks.
+   longer needed (it exits by itself 72 hours after starting); rotate or
+   revoke the development Channel3 key (owner's `.env.local` only) when T15
+   testing ends; remaining real-device accessibility checks.
 3. **T15.4b–g**: T15.4a merged (`1c80269`). Step b (Convex adapter) may
    start (T14.6 PR B released and verified 2026-12-14); step c can use
    synthetic responses. The uncommitted T15.1 prototype (adapter, request
