@@ -82,8 +82,8 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits) next | #35 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | T15.2 | Controlled Channel3 experiments (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
-| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | Checkpoint accepted 2026-12-14; draft PR for preview review | — |
-| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a in progress (synthetic data) | — |
+| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **Complete**, merged 2026-12-14 (bfc7099). Preview only; production shopping stays off. | #40 |
+| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a in review (synthetic data). Step b (Convex) planned after T14.6 PR B is merged, released and validated. | #41 |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
@@ -218,7 +218,7 @@ human-curated, automation-assisted catalogue:
 - Matcher improvements are tracked in `SHOP-MATCHING-BACKLOG.md` and must be
   validated on an independent holdout set.
 
-**T15.3 scope** (preview only, synthetic data): the curation gate in the
+**T15.3 scope** (complete, bfc7099; preview only, synthetic data): the curation gate in the
 catalogue, a local curation tool, the offer policy, the shop pages switched to
 approved colourways, and the WebKit product-page overflow fix. See
 `SHOP-ARCHITECTURE.md`.
