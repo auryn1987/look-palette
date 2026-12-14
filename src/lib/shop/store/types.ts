@@ -14,6 +14,7 @@
 
 import type { CurationDecision, CurationLedger } from "../curation";
 import type { ProviderId, ShopCategorySlug } from "../types";
+import { colourwayStorageProblems as sharedColourwayProblems } from "../../../../convex/shopModel";
 
 /** One provider colourway we have chosen to curate. Ids and our own classification only. */
 export interface CuratedColourway {
@@ -71,41 +72,12 @@ export class StoreError extends Error {
   }
 }
 
-const colourwayKeys = ["provider", "productId", "variantId", "category", "status", "addedBy", "addedAt"].sort().join(",");
-const decisionKeys = [
-  "variantId", "productId", "status", "seasons", "checks", "evidence", "reason", "note",
-  "suggestionsViewed", "reviewer", "reviewedAt", "synthetic",
-].sort().join(",");
-
 /**
- * Problems that stop a record being stored. Exact key sets keep
- * provider-derived fields (titles, images, colours, offers) out.
+ * Problems that stop a colourway being stored, under a retention policy.
+ * The rules themselves are shared with Convex (`convex/shopModel.ts`).
  */
 export function colourwayStorageProblems(colourway: CuratedColourway, policy: RetentionPolicy): string[] {
-  const problems: string[] = [];
-  if (Object.keys(colourway).sort().join(",") !== colourwayKeys) problems.push("Only owned colourway fields can be stored.");
-  if (!policy.storableProviders.includes(colourway.provider)) {
-    problems.push(`Records from ${colourway.provider} can't be stored until retention is permitted in writing.`);
-  }
-  if (!colourway.productId || !colourway.variantId) problems.push("Product and colourway ids are required.");
-  if (colourway.status !== "active" && colourway.status !== "retired") problems.push("Unknown status.");
-  if (!colourway.addedBy.trim() || Number.isNaN(Date.parse(colourway.addedAt))) problems.push("Who added it, and when, are required.");
-  return problems;
+  return sharedColourwayProblems(colourway, policy.storableProviders);
 }
 
-export function decisionStorageProblems(decision: CurationDecision): string[] {
-  if (!decision || Object.keys(decision).sort().join(",") !== decisionKeys ||
-      !decision.checks || Object.keys(decision.checks).sort().join(",") !== "colour,imagery") {
-    return ["Only owned decision fields can be stored."];
-  }
-  if (typeof decision.checks.imagery !== "boolean" || typeof decision.checks.colour !== "boolean" ||
-      typeof decision.suggestionsViewed !== "boolean" || typeof decision.synthetic !== "boolean" ||
-      typeof decision.reviewer !== "string" || typeof decision.reviewedAt !== "string" ||
-      typeof decision.note !== "string" || !Array.isArray(decision.seasons) ||
-      !decision.seasons.every((season) => typeof season === "string") ||
-      (decision.reason !== null && typeof decision.reason !== "string") ||
-      typeof decision.evidence !== "string" || !/^v1:[0-9a-f]{16}$/.test(decision.evidence)) {
-    return ["Invalid decision fields or evidence fingerprint."];
-  }
-  return [];
-}
+export { decisionStorageProblems, eventActorProblems, storedDecisionProblems } from "../../../../convex/shopModel";

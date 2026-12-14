@@ -67,7 +67,9 @@ per-deployment secret passed as an argument.
 | `FORM_AUTH_REQUIRED` | **Temporary rollout switch** for the two form mutations: `"true"` requires the secret and a client key. Any other value or unset: calls without a secret are still accepted (see residual exposure below). A wrong secret is always rejected |
 | `NEWSLETTER_BACKEND_ENABLED` | `"true"` allows the 13 newsletter functions. Checked after the secret and independently of it: holding the secret does not open them. While off they throw `ConvexError({ code: "newsletter-disabled" })` before reading or writing anything; the website answers 503 |
 
-The newsletter functions always require the secret. Every public function
+The newsletter functions and the 11 shop catalogue functions (`convex/shop.ts`,
+T15.4, authentication tested in `tests/shop-store-convex.test.ts`) always
+require the secret. Every public function
 is listed in `tests/forms-convex.test.ts`, which fails if a new one is added
 without being added to the authentication tests.
 
