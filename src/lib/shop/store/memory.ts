@@ -56,19 +56,42 @@ export function createMemoryStores(
     if (problems.length) throw new StoreError(`${colourway.variantId}: ${problems.join(" ")}`);
     colourways.set(colourway.variantId, clone(colourway));
   };
-  const putDecision = (decision: CurationDecision) => {
+  const validateDecision = (decision: CurationDecision) => {
+    const storageProblems = decisionStorageProblems(decision);
+    if (storageProblems.length) throw new StoreError(storageProblems.join(" "));
     const colourway = colourways.get(decision.variantId);
-    const problems = [...decisionStorageProblems(decision), ...decisionProblems(decision)];
+    const problems = decisionProblems(decision);
     if (!colourway) problems.push("Only catalogued colourways can be curated.");
     else if (colourway.productId !== decision.productId) problems.push("Decision is for another product.");
+    else if (decision.synthetic !== (colourway.provider === "fixtures")) problems.push("Decision source does not match the catalogue.");
     if (problems.length) throw new StoreError(`${decision.variantId}: ${problems.join(" ")}`);
-    decisions.set(decision.variantId, clone(decision));
+  };
+  const validateEvent = (event: CurationEvent) => {
+    if (!event || typeof event.by !== "string" || !event.by.trim() ||
+        typeof event.at !== "string" || Number.isNaN(Date.parse(event.at))) {
+      throw new StoreError("Invalid history reviewer or date.");
+    }
+    const keys = Object.keys(event).sort().join(",");
+    if (event.type === "decided") {
+      if (keys !== "at,by,decision,type,variantId" || event.decision?.variantId !== event.variantId) {
+        throw new StoreError("Invalid decision event.");
+      }
+      validateDecision(event.decision);
+    } else if (!colourways.has(event.variantId) || (event.type !== "cleared" && event.type !== "retired") || keys !== "at,by,type,variantId") {
+      throw new StoreError("Invalid history event.");
+    }
   };
 
   // Loading applies the same rules as writing, so a bad snapshot fails loudly.
   for (const colourway of initial.colourways) putColourway(colourway);
-  for (const decision of initial.decisions) putDecision(decision);
-  for (const event of initial.history) history.push(clone(event));
+  for (const decision of initial.decisions) {
+    validateDecision(decision);
+    decisions.set(decision.variantId, clone(decision));
+  }
+  for (const event of initial.history) {
+    validateEvent(event);
+    history.push(clone(event));
+  }
 
   const catalogue: CatalogueStore = {
     async listColourways(filter = {}) {
@@ -89,8 +112,10 @@ export function createMemoryStores(
       writable();
       const colourway = colourways.get(variantId);
       if (!colourway) throw new StoreError(`${variantId}: unknown colourway.`);
+      const event = { type: "retired", variantId, by, at } as const;
+      validateEvent(event);
       putColourway({ ...colourway, status: "retired" });
-      history.push({ type: "retired", variantId, by, at });
+      history.push(event);
     },
   };
 
@@ -104,13 +129,18 @@ export function createMemoryStores(
     },
     async recordDecision(decision, by, at) {
       writable();
-      putDecision(decision);
-      history.push({ type: "decided", variantId: decision.variantId, decision: clone(decision), by, at });
+      const event = { type: "decided", variantId: decision.variantId, decision, by, at } as const;
+      validateEvent(event);
+      decisions.set(decision.variantId, clone(decision));
+      history.push(clone(event));
     },
     async clearDecision(variantId, by, at) {
       writable();
-      if (!decisions.delete(variantId)) return;
-      history.push({ type: "cleared", variantId, by, at });
+      if (!decisions.has(variantId)) return;
+      const event = { type: "cleared", variantId, by, at } as const;
+      validateEvent(event);
+      decisions.delete(variantId);
+      history.push(event);
     },
     async history(variantId) {
       return history.filter((event) => !variantId || event.variantId === variantId).map(clone);

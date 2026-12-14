@@ -94,5 +94,18 @@ export function colourwayStorageProblems(colourway: CuratedColourway, policy: Re
 }
 
 export function decisionStorageProblems(decision: CurationDecision): string[] {
-  return Object.keys(decision).sort().join(",") === decisionKeys ? [] : ["Only owned decision fields can be stored."];
+  if (!decision || Object.keys(decision).sort().join(",") !== decisionKeys ||
+      !decision.checks || Object.keys(decision.checks).sort().join(",") !== "colour,imagery") {
+    return ["Only owned decision fields can be stored."];
+  }
+  if (typeof decision.checks.imagery !== "boolean" || typeof decision.checks.colour !== "boolean" ||
+      typeof decision.suggestionsViewed !== "boolean" || typeof decision.synthetic !== "boolean" ||
+      typeof decision.reviewer !== "string" || typeof decision.reviewedAt !== "string" ||
+      typeof decision.note !== "string" || !Array.isArray(decision.seasons) ||
+      !decision.seasons.every((season) => typeof season === "string") ||
+      (decision.reason !== null && typeof decision.reason !== "string") ||
+      typeof decision.evidence !== "string" || !/^v1:[0-9a-f]{16}$/.test(decision.evidence)) {
+    return ["Invalid decision fields or evidence fingerprint."];
+  }
+  return [];
 }

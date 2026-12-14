@@ -93,6 +93,54 @@ function storeContract(name: string, create: (snapshot?: StoreSnapshot, policy?:
       expect(second.snapshot()).toEqual(first.snapshot());
     });
 
+    it("applies the same retention and review rules to writes, current decisions and history", async () => {
+      const { catalogue, curation } = create();
+      await catalogue.saveColourway(colourway());
+      const valid = approve();
+      for (const decision of [
+        { ...valid, synthetic: false }, { ...valid, productId: "other" }, approve([]),
+        { ...valid, evidence: "#a1b2c3" }, { ...valid, price: 99 },
+        { ...valid, checks: { ...valid.checks, imageUrl: "https://example.test" } },
+      ]) {
+        await expect(curation.recordDecision(decision, "tester", at)).rejects.toThrow(StoreError);
+        const base = { version: 1 as const, colourways: [colourway()] };
+        expect(() => create({ ...base, decisions: [decision], history: [] })).toThrow(StoreError);
+        const event = { type: "decided" as const, variantId: camel.id, decision, by: "tester", at };
+        expect(() => create({ ...base, decisions: [], history: [event] })).toThrow(StoreError);
+      }
+      expect(await curation.history()).toEqual([]);
+      expect(await curation.listDecisions()).toEqual([]);
+    });
+
+    it("leaves current decisions and history intact when event validation fails", async () => {
+      const stores = create();
+      await stores.catalogue.saveColourway(colourway());
+      await stores.curation.recordDecision(approve(), "tester", at);
+      const before = stores.snapshot();
+      await expect(stores.curation.recordDecision(approve(["soft-autumn"]), "", at)).rejects.toThrow(StoreError);
+      await expect(stores.curation.clearDecision(camel.id, "tester", "invalid")).rejects.toThrow(StoreError);
+      await expect(stores.catalogue.retireColourway(camel.id, "", at)).rejects.toThrow(StoreError);
+      expect(stores.snapshot()).toEqual(before);
+    });
+
+    it("rejects malformed history without replaying cleared or retired decisions", async () => {
+      const first = create();
+      await first.catalogue.saveColourway(colourway());
+      await first.curation.recordDecision(approve(), "tester", at);
+      await first.curation.clearDecision(camel.id, "tester", at);
+      await first.catalogue.retireColourway(camel.id, "tester", at);
+      const snapshot = first.snapshot();
+      expect(create(snapshot).snapshot()).toEqual(snapshot);
+      const [recorded, cleared, retired] = snapshot.history;
+      for (const event of [
+        { ...recorded, variantId: "other" }, { ...cleared, variantId: "unknown" },
+        { ...retired, title: "Coat" }, { ...cleared, decision: approve() },
+        { ...recorded, at: "invalid" }, { ...recorded, by: "" },
+      ]) {
+        expect(() => create({ ...snapshot, history: [event] })).toThrow(StoreError);
+      }
+    });
+
     it("rejects a snapshot that breaks the rules", () => {
       expect(() => create({ version: 1, colourways: [colourway({ provider: "channel3" })], decisions: [], history: [] })).toThrow(StoreError);
     });
