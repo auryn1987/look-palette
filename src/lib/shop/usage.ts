@@ -2,10 +2,14 @@
  * Usage limits for a shopping provider (T15.4 steps C and D).
  *
  * Every provider request is reserved first, and a refused reservation means
- * "don't call": the colourway simply shows no offer. Step D replaces the
- * in-memory guard below with persistent counters (shared by every Worker
- * instance) and a kill switch; the provider only depends on `UsageGuard`.
+ * "don't call": the colourway simply shows no offer. The Convex guard
+ * (persistent counters shared by every Worker instance, a server-side kill
+ * switch, `convex/providerUsage.ts`) is the one for real traffic; the
+ * in-memory guard is for tests and synthetic local runs.
  */
+
+import type { FunctionArgs, FunctionReference, FunctionReturnType } from "convex/server";
+import { api } from "../../../convex/_generated/api";
 
 export interface UsageGuard {
   /** Reserves one request. `discovery` (paid search) needs remaining free credits. False: don't call. */
@@ -59,6 +63,39 @@ export function createMemoryUsageGuard(overrides: Partial<typeof pilotLimits> = 
       recent.push(now);
       requests++;
       return true;
+    },
+  };
+}
+
+/** Runs a Convex mutation with the server secret added. */
+export type ConvexUsageTransport = <M extends FunctionReference<"mutation">>(
+  ref: M,
+  args: Omit<FunctionArgs<M>, "serverSecret">,
+) => Promise<FunctionReturnType<M>>;
+
+/**
+ * Persistent limits in Convex. Fails closed: any error refuses the request.
+ * Website traffic only ever reserves free product-detail requests; paid
+ * search (`discovery`) is an operator action at curation time, never
+ * triggered by a page view, so this guard refuses it without asking Convex.
+ */
+export function createConvexUsageGuard(mutation: ConvexUsageTransport, provider: "channel3" = "channel3"): UsageGuard {
+  return {
+    async reserve(kind) {
+      if (kind !== "detail") return false;
+      try {
+        const result = await mutation(api.providerUsage.reserve, { provider, kind });
+        return result.ok === true;
+      } catch {
+        return false;
+      }
+    },
+    async pause(seconds) {
+      try {
+        await mutation(api.providerUsage.pause, { provider, seconds });
+      } catch {
+        // The request already failed; nothing more to do.
+      }
     },
   };
 }
