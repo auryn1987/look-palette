@@ -6,6 +6,7 @@ Every shop route 404s in production and anywhere not explicitly allowed. Nothing
 
 Related: `SHOP-COLOUR-MATCHING.md` (matching design),
 `SHOP-MATCHING-BACKLOG.md` (known weaknesses, validation rules),
+`T15-HANDOVER.md` (current state, open work, dependencies),
 `CHANNEL3-READINESS.md` (provider terms and open questions).
 
 ## 1. Product principles

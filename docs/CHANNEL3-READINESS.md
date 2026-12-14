@@ -11,6 +11,11 @@ pricing page at `trychannel3.com/pricing` returned 404, so pricing comes from
 
 Legend: ✅ explicitly stated · ⚠️ partly stated or inconsistent · ❓ not addressed.
 
+> **Update 2026-12-14 (T15.2):** the owner approved small, bounded, local
+> experiments with a dedicated development key. What the live API actually
+> did is recorded in §8. The written answers in §6 are still outstanding,
+> and §7 has been revised accordingly.
+
 ## 1. API surface
 
 | Topic | Finding | Source |
@@ -109,7 +114,39 @@ answers yet. Section 7 applies until they arrive.
 
 ## 7. Not to do until the answers are in writing
 
-- No API key, sign-up or request.
-- No storing of real product data, images or derived colours.
-- No image analysis.
-- No live affiliate links.
+Revised 2026-12-14. A development API key exists on the owner's machine only
+(`.env.local`, gitignored, owner-only permissions). It is not in Vercel,
+either Cloudflare Worker, GitHub, CI or any build.
+
+- **No API request without the owner's explicit, bounded approval** (each
+  T15.2 run had a fixed credit and request budget).
+- No storing of real product data, images or derived colours. The shop's
+  stores refuse `channel3` records (`src/lib/shop/store`); provider data from
+  experiments was kept in memory only.
+- No image downloads or image analysis.
+- No live affiliate links or clicks.
+- No Channel3 client, host, key or variable in `src/` (enforced by
+  `tests/shop-preview-safety.test.ts`) until the server-only provider step
+  (T15.4 step c) is approved.
+
+## 8. Observed API behaviour (T15.2, 2026-12-14)
+
+From a few dozen free product-detail requests and a handful of search
+credits, within the free allowance, against ordinary apparel. These are
+technical observations; the colour-accuracy evaluation that followed is kept
+private.
+
+| Topic | Observed |
+| --- | --- |
+| Colourway identity | Each colourway is **its own product id**. `variants.options[].values[].product_id` points at the sibling colourway. Product detail with `option_Color=<label>` returns that sibling's id and data, and fetching the sibling id directly returns identical colour data. |
+| Unknown option label | **Silently relaxed**: HTTP 200, a different colourway in `variants.selected`, with offers. Always compare `variants.selected` (and the returned id) with what was requested. |
+| Missing sibling | Some listed sibling colourways returned **404**. Treat as unavailable. |
+| `colors` | `[{hex, percentage}]` from the sticker image (else the cleaned main image), ordered by pixel share. It is per colourway because each colourway is its own product. A solid garment is often split into two or three same-hue shades (light and shadow), and on-model or group photos can contribute other garments' colours. A minority of colourways carried imagery (and so colours) of a different colourway; identity checks can't catch that, so a person must confirm imagery and colour. |
+| `structured_attributes.color` | Empty in every response observed. |
+| Per-option `available` | Almost always `null`, even on product detail. Use **offer-level** `availability` (`InStock` / `OutOfStock`). |
+| Offers | Product detail returned second-hand marketplace offers (`condition: used`) even when discovery search excluded those sites, and some colourways had *only* used offers. Filter by condition and an approved-merchant list at display time. |
+| Images | `url` and `cleaned_url` were on Channel3's CDN; `cleaned_url` and `sticker_url` were sometimes absent. `shot_type` and `alt_text` were present and useful; alt text that contradicts the colour name is a cheap warning sign for reviewers. |
+| Search | `filters.conditions: ["new"]`, `exclude_website_ids` (domains accepted) and `requires_sticker` worked. One credit per search. |
+
+How the shop uses this: `SHOP-ARCHITECTURE.md` ("Curation", "Storage") and
+`offers.ts`.
