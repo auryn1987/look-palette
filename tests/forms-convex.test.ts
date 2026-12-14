@@ -41,8 +41,9 @@ describe("every public Convex function", () => {
       .map(([name]) => `${file.replace(/^.*\/(\w+)\.ts$/, "$1")}:${name}`),
   );
 
-  // Shop functions: authentication tested in shop-store-convex.test.ts.
-  it("is one of the 26 known, authenticated functions", () => {
+  // Shop functions: authentication tested in shop-store-convex.test.ts and
+  // shop-usage.test.ts.
+  it("is one of the 29 known, authenticated functions", () => {
     expect(publicFunctions.sort()).toEqual(
       [
         "contact:submit",
@@ -75,6 +76,7 @@ describe("every public Convex function", () => {
           "retireColourway",
           "saveColourway",
         ].map((name) => `shop:${name}`),
+        ...["pause", "reserve", "status"].map((name) => `providerUsage:${name}`),
       ].sort(),
     );
   });

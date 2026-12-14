@@ -219,18 +219,30 @@ Both are provider-independent:
   reviewed catalogue (repo JSON or a Convex table), and only those ids are shown.
 - Display uses **product detail (free)** for fresh price, stock and links.
 
-### 5.3 Spending and quota limits
+### 5.3 Spending and quota limits (implemented, T15.4 step D)
 
-Channel3 documents no spend cap, so we enforce our own:
+Channel3 documents no spend cap, so we enforce our own in Convex
+(`convex/providerUsage.ts`, not yet deployed):
 
-- A credit ledger in Convex: atomic counters per UTC day and calendar month.
-- **Hard caps**: paid calls allowed only below, say, 100 credits a day and
-  900 a month (inside the free 1,000), unless the owner raises them.
-- **Daily request budget** for free detail calls, under Channel3's
-  10,000-a-day quota (e.g. stop at 8,000), with a fallback to "Prices
-  unavailable — check back soon" (no stale prices).
-- Alerts (email to the owner) at 50 % and 80 %. A kill switch env var
-  (`SHOP_LIVE=off`) returns the empty state everywhere.
+- **Reserve before every outbound request**, retries included; a refusal
+  means no request and the colourway shows no offer. Mutations are
+  serialisable, so concurrent Worker instances can't exceed a limit.
+- **Kill switch:** `SHOP_PROVIDER_ENABLED=true` on the Convex deployment
+  allows reservations; unset (the default) or any other value refuses all.
+- **Limits** (owner-approved pilot, T15.0): 8,000 requests per UTC day, 200
+  search credits per UTC month, 5 requests a second, 2 concurrent detail
+  requests (`channel3.ts`). `SHOP_DAILY_REQUEST_LIMIT` and
+  `SHOP_MONTHLY_CREDIT_LIMIT` override the first two but can never exceed
+  Channel3's 10,000-a-day quota or 1,000 free monthly credits (**zero paid
+  overage**); an invalid value refuses everything.
+- **Paid search** is reserved only with free credits remaining on the
+  account (checked by the operator) and is never triggered by a page view:
+  the website's guard refuses it without asking Convex.
+- **429:** `Retry-After` pauses every instance (at most an hour).
+- **Fails closed:** if Convex can't be reached, nothing is requested.
+- Records hold the provider, period and counts only. `providerUsage:status`
+  shows today's and this month's use against the limits; alerts are part of
+  monitoring in step G.
 
 ### 5.4 Caching (within the terms, pending written answers)
 

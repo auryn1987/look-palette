@@ -165,4 +165,14 @@ export default defineSchema({
     at: v.string(),
     decision: v.optional(shopDecisionValidator),
   }).index("by_variant", ["variantId"]),
+
+  // Shopping provider usage counters (T15.4 step D, convex/providerUsage.ts):
+  // requests per UTC day, search credits per UTC month, a per-second window
+  // and a Retry-After pause. Provider and period only, nothing about visitors.
+  providerUsage: defineTable({
+    key: v.string(),
+    count: v.number(),
+    windowStart: v.optional(v.number()),
+    until: v.optional(v.number()),
+  }).index("by_key", ["key"]),
 });
