@@ -202,7 +202,8 @@ export function createChannel3Provider(options: Channel3ProviderOptions): ShopPr
     let result = results.get(key);
     if (!result) {
       result = (async () => {
-        const curated = await catalogue.getColourway(id);
+        // A failed catalogue lookup hides this colourway rather than the page.
+        const curated = await catalogue.getColourway(id).catch(() => null);
         if (!curated || curated.provider !== "channel3" || curated.status !== "active" || curated.productId !== productId) return null;
         return request(id, productId);
       })();
@@ -220,7 +221,7 @@ export function createChannel3Provider(options: Channel3ProviderOptions): ShopPr
       const ids = requested(variantIds);
       const verified = (await Promise.all(ids.map((id) => colourway(id, productId)))).filter((c): c is VerifiedColourway => c !== null);
       if (verified.length === 0) return null;
-      const curated = await catalogue.getColourway(verified[0].variant.id);
+      const curated = await catalogue.getColourway(verified[0].variant.id).catch(() => null);
       if (!curated) return null;
       const product: Product = {
         provider: "channel3",

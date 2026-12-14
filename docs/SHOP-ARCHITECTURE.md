@@ -120,6 +120,17 @@ product and its offers within one page request.
   `Retry-After` pauses and at most 8 colourways a product. Requests carry
   the product id, country and currency only; never `x-user-id`.
 
+**Fresh offers** (`offers.ts`, T15.4 step E). An offer is shown only if it is
+for exactly that colourway, new, explicitly in stock, from an approved
+merchant, with a positive USD price, and (for live offers) was fetched in
+the current request (at most `OFFER_MAX_AGE_MS`, 60 seconds, old) with an
+HTTPS buy link from the provider. Offer pages are `force-dynamic` and the
+provider is created per request, so prices, stock and buy links are never
+cached; no other cache is added, since Channel3 requires a refresh before
+display. Anything else (sold out, used, unapproved, substituted, 404,
+provider failure, 429, usage refused) hides that colourway, and a product
+with no publishable colourway is left out.
+
 ### Card selection
 
 Colourways approved for the season are found from the curation ledger. Offers
@@ -233,8 +244,17 @@ Channel3 documents no spend cap, so we enforce our own in Convex
   search credits per UTC month, 5 requests a second, 2 concurrent detail
   requests (`channel3.ts`). `SHOP_DAILY_REQUEST_LIMIT` and
   `SHOP_MONTHLY_CREDIT_LIMIT` override the first two but can never exceed
-  Channel3's 10,000-a-day quota or 1,000 free monthly credits (**zero paid
-  overage**); an invalid value refuses everything.
+  Channel3's 10,000-a-day quota or 1,000 free monthly credits; an invalid
+  value refuses everything.
+- **What these counters can and can't promise.** They count only requests
+  made by Look Palette's own code through this guard. They keep *our
+  application's* use inside the free allowance, but they can't see other
+  use of the same Channel3 account (the owner's private tests, the
+  dashboard, another key or environment), so they **do not guarantee zero
+  paid overage for the account**. Account-wide protection (a spend cap or
+  billing limit at Channel3, or confirmation that the account can't be
+  charged, plus a separate key per environment) must be confirmed before
+  commercial activation (§6).
 - **Paid search** is reserved only with free credits remaining on the
   account (checked by the operator) and is never triggered by a page view:
   the website's guard refuses it without asking Convex.
@@ -302,12 +322,15 @@ billing.
 5. **Legal**: an affiliate disclosure page and clauses in the Terms (none
    exist today), privacy policy updates for retailer hand-off, and FTC-style
    disclosure next to every product link (component ready).
-6. **Live provider, spend caps, rate limits and kill switch** (§5),
-   implemented and tested.
+6. **Live provider, rate limits and kill switch** (§5): implemented and
+   tested with synthetic responses (T15.4 c–e); private staging validation
+   (step f) still to do.
 7. **Site entry points** (guides, homepage, results, header) and replacing
    the early-access wording.
-8. Persistent usage enforcement (credit and request caps) before any customer
-   traffic.
+8. **Account-wide spending protection** at Channel3 confirmed (spend cap or
+   billing limit, or written confirmation the account can't be charged), in
+   addition to the application's own usage limits (done, T15.4 step D), which
+   don't see other use of the account (§5.3).
 
 ## 7. Remaining v1.0 website work — read-only audit
 

@@ -13,6 +13,9 @@ import { getFixtureStores } from "@/lib/shop/fixture-store";
 import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
 import { getShopProvider } from "@/lib/shop/provider";
 
+// Offers (price, stock, buy link) are fetched for every request and never cached.
+export const dynamic = "force-dynamic";
+
 type Params = Promise<{ season: string; productId: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

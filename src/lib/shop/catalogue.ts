@@ -12,7 +12,7 @@
 
 import type { SeasonSlug } from "@/lib/seasons";
 import { type CurationLedger, approvedSeasons, isApprovedFor } from "./curation";
-import { publishableOffer } from "./offers";
+import { approvedMerchantIds, publishableOffer } from "./offers";
 import type { ShopProvider } from "./provider";
 import type { CatalogueStore, CuratedColourway, CurationStore } from "./store/types";
 import type { Offer, Product, ProductVariant, ShopCategorySlug } from "./types";
@@ -22,6 +22,8 @@ export interface ShopSources {
   provider: ShopProvider;
   catalogue: CatalogueStore;
   curation: CurationStore;
+  /** Merchants whose offers may be shown (`offers.ts`); defaults to `approvedMerchantIds`. */
+  approvedMerchants?: readonly string[];
 }
 
 export interface ShopCard {
@@ -73,7 +75,7 @@ async function approvedViews(
   if (approved.length === 0) return { product, views: [] };
   // Offers are fetched only for approved colourways: nothing else is shown.
   const offers = await sources.provider.getOffers(product.id, approved.map((variant) => variant.id));
-  return { product, views: approved.map((variant) => ({ variant, seasons: approvedSeasons(ledger, variant), offer: publishableOffer(offers, variant) })) };
+  return { product, views: approved.map((variant) => ({ variant, seasons: approvedSeasons(ledger, variant), offer: publishableOffer(offers, variant, sources.approvedMerchants ?? approvedMerchantIds) })) };
 }
 
 export interface SeasonPage {

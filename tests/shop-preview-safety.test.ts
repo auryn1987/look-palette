@@ -101,6 +101,12 @@ describe("Shop Your Palette stays a preview", () => {
     }
   });
 
+  it("renders pages with offers for every request, never from a cache", () => {
+    for (const page of ["src/app/shop/[season]/page.tsx", "src/app/shop/[season]/product/[productId]/page.tsx"]) {
+      expect(readFileSync(path.join(root, page), "utf8"), page).toMatch(/export const dynamic = "force-dynamic";/);
+    }
+  });
+
   it("does not activate the Channel3 provider: nothing imports it, and it reads no environment or user id", () => {
     for (const file of files(path.join(root, "src"))) {
       const relative = path.relative(root, file);
