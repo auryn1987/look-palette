@@ -11,7 +11,7 @@ export function OfferPanel({ offer, colourName }: { offer: Offer | null; colourN
   if (!offer) {
     return (
       <div className="surface rounded-3xl p-5">
-        <p className="font-semibold">No retailer currently lists this colour.</p>
+        <p className="font-semibold">No retailer currently lists this color.</p>
       </div>
     );
   }

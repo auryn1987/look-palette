@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { colorName } from "@/components/shop/format";
 import { GarmentImage } from "@/components/shop/garment-image";
 import { OfferPanel } from "@/components/shop/offer-panel";
 import { SeasonPick } from "@/components/shop/season-pick";
-import { describeColor } from "@/lib/color-description";
 import { isSeasonSlug, seasons } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { type VariantView, getSeasonProduct } from "@/lib/shop/catalogue";
@@ -101,7 +101,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
             <h1 className="mt-1 text-3xl font-semibold text-balance sm:text-4xl">{product.title}</h1>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-stone-800">
               <span>
-                Colour: <span className="font-semibold">{selected.variant.merchantColourName}</span>
+                Color: <span className="font-semibold">{selected.variant.merchantColourName}</span>
               </span>
               <SeasonPick seasonName={name} />
             </p>
@@ -109,7 +109,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
 
           <section aria-labelledby="colours-heading" className="space-y-3">
             <h2 id="colours-heading" className="text-lg font-semibold">
-              {name} colours
+              {name} colors
             </h2>
             <ul className="grid gap-1 sm:grid-cols-2">
               {approved.map((view) => (
@@ -118,21 +118,21 @@ export default async function ShopProductPage({ params, searchParams }: { params
             </ul>
             {approved.length < product.variants.length ? (
               <p className="text-sm text-stone-600">
-                Showing the colours we’ve picked for {name}.
+                Showing the colors we’ve picked for {name}.
               </p>
             ) : null}
           </section>
 
           <section aria-labelledby="why-heading" className="space-y-2">
             <h2 id="why-heading" className="text-lg font-semibold">
-              About this colour
+              About this color
             </h2>
             <ul className="flex flex-wrap gap-4 pt-1 text-sm text-stone-700">
               {shownColours.map((c) => (
                 <li key={c.hex} className="flex items-center gap-2">
                   <Swatch hex={c.hex} />
                   <span>
-                    {describeColor(c.hex)}
+                    {colorName(c.hex)}
                     {shownColours.length > 1 ? ` (${Math.round(c.coverage * 100)}%)` : ""}
                   </span>
                 </li>
@@ -156,7 +156,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
               </p>
             ) : null}
             <p className="text-xs leading-5 text-stone-600">
-              Colours can look a little different on screen and in different light.
+              Colors can look a little different on screen and in different light.
             </p>
           </section>
 

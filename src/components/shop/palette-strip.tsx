@@ -1,4 +1,6 @@
-import { describeColor } from "@/lib/color-description";
+import { colorName } from "./format";
+
+
 
 /** A season's reference swatches, named for people who cannot see them. */
 export function PaletteStrip({ title, colours }: { title: string; colours: readonly string[] }) {
@@ -11,9 +13,9 @@ export function PaletteStrip({ title, colours }: { title: string; colours: reado
             <span
               className="block size-7 rounded-full border border-black/15 sm:size-8"
               style={{ backgroundColor: hex }}
-              title={describeColor(hex)}
+              title={colorName(hex)}
             />
-            <span className="sr-only">{describeColor(hex)}</span>
+            <span className="sr-only">{colorName(hex)}</span>
           </li>
         ))}
       </ul>

@@ -162,7 +162,7 @@ export const fixtureProducts: Product[] = [
   ]),
 
   // Bottoms
-  product("wide-trouser", "Sample Wide-Leg Trousers", "bottoms", [
+  product("wide-trouser", "Sample Wide-Leg Pants", "bottoms", [
     "Black", "Charcoal", "Navy", "Camel", "Ivory", "Olive", "Chocolate", "Taupe", "Burgundy", "Warm Grey", "Cool Grey",
   ]),
   product("straight-jeans", "Sample Straight Jeans", "bottoms", [
