@@ -57,11 +57,13 @@ export interface ProductVariant {
 export interface ColourEvidence {
   colours: { hex: string; coverage: number; label?: string }[];
   /**
-   * Where the hex values came from. Only `curated` (a person compared the
-   * garment with reference swatches) and `merchant-hex` (the merchant's own
-   * swatch value) count as evidence. A colour name alone never does.
+   * Where the hex values came from: `curated` (a person compared the garment
+   * with reference swatches), `merchant-hex` (the merchant's own swatch
+   * value) or `provider` (measured by the shopping provider from its imagery,
+   * e.g. Channel3 `colors`; a person confirms it before approval). A colour
+   * name alone (`name-only`) never counts as evidence.
    */
-  source: "curated" | "merchant-hex" | "name-only";
+  source: "curated" | "merchant-hex" | "provider" | "name-only";
   /** ISO date of the review, so stale evidence can be re-checked. */
   reviewedAt: string;
 }

@@ -21,8 +21,10 @@ export interface ShopProvider {
   /**
    * A product by id. Which products are shown comes from our catalogue store
    * (curated colourway ids), never from provider search at page load.
+   * `variantIds` are the colourways the page needs (already approved for the
+   * season); a live provider fetches only those and may omit the rest.
    */
-  getProduct(productId: string): Promise<Product | null>;
+  getProduct(productId: string, variantIds?: string[]): Promise<Product | null>;
   /**
    * Current offers for the given variants of one product. Live: fetched at
    * display time (Channel3 product detail is free and its offers, prices and
