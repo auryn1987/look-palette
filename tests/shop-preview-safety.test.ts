@@ -93,11 +93,23 @@ describe("Shop Your Palette stays a preview", () => {
     expect(urls.some((url) => url.includes("/shop"))).toBe(false);
   });
 
-  it("has no live provider: no Channel3 hosts, keys or requests in the app", () => {
+  it("keeps Channel3 hosts and keys in the server-only provider module", () => {
     for (const file of files(path.join(root, "src"))) {
-      const source = readFileSync(file, "utf8");
-      expect(source, path.relative(root, file)).not.toMatch(/trychannel3|channel3\.ai|CHANNEL3_/i);
+      const relative = path.relative(root, file);
+      if (relative === "src/lib/shop/channel3.ts") continue;
+      expect(readFileSync(file, "utf8"), relative).not.toMatch(/trychannel3|channel3\.ai|CHANNEL3_/i);
     }
+  });
+
+  it("does not activate the Channel3 provider: nothing imports it, and it reads no environment or user id", () => {
+    for (const file of files(path.join(root, "src"))) {
+      const relative = path.relative(root, file);
+      if (relative === "src/lib/shop/channel3.ts") continue;
+      expect(readFileSync(file, "utf8"), relative).not.toMatch(/shop\/channel3["']|\.\/channel3["']/);
+    }
+    const provider = readFileSync(path.join(root, "src/lib/shop/channel3.ts"), "utf8");
+    expect(provider).not.toMatch(/process\.env|import\.meta\.env|x-user-id["']\s*:/i);
+    expect(provider).not.toMatch(/["']use client["']/);
   });
 
   it("keeps extended garment matching off: nothing outside the matcher and evaluation selects it", () => {

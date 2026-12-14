@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seasonSlugs } from "@/lib/seasons";
-import { getSeasonProduct, listSeasonCards } from "@/lib/shop/catalogue";
+import { getSeasonProduct, listSeasonCards, listSeasonPage } from "@/lib/shop/catalogue";
 import { shopCategorySlugs } from "@/lib/shop/categories";
 import { matchVariant } from "@/lib/shop/colour-match";
 import { type CurationDecision, isApprovedFor, reviewState } from "@/lib/shop/curation";
@@ -209,5 +209,59 @@ describe("shop catalogue (human-curated)", () => {
     expect(shopProductPath("warm-autumn", "fx-tote", "fx-tote--camel")).toBe(
       "/shop/warm-autumn/product/fx-tote?colour=fx-tote--camel",
     );
+  });
+});
+
+describe("provider requests from season pages", () => {
+  function spying() {
+    const calls: { productId: string; variantIds: string[] }[] = [];
+    const spy: ShopProvider = {
+      ...provider,
+      getProduct: (productId, variantIds) => {
+        calls.push({ productId, variantIds: variantIds ?? [] });
+        return provider.getProduct(productId, variantIds);
+      },
+    };
+    return { calls, sources: { ...sources, provider: spy } };
+  }
+
+  it("asks only for colourways a person approved for that season", async () => {
+    for (const season of seasonSlugs) {
+      const { calls, sources: s } = spying();
+      await listSeasonPage(s, season);
+      expect(calls.length, season).toBeGreaterThan(0);
+      for (const { productId, variantIds } of calls) {
+        expect(variantIds.length).toBeGreaterThan(0);
+        for (const id of variantIds) {
+          const decision = ledger.get(id);
+          expect(decision?.status, id).toBe("approved");
+          expect(decision?.seasons, id).toContain(season);
+          expect(decision?.productId).toBe(productId);
+        }
+      }
+    }
+  });
+
+  it("fetches at most one page of products, and pages cover every card once", async () => {
+    const full = (await listSeasonPage(sources, "warm-autumn", { pageSize: 48 })).cards.map((c) => c.product.id);
+    const { calls, sources: s } = spying();
+    const first = await listSeasonPage(s, "warm-autumn", { pageSize: 5 });
+    expect(calls).toHaveLength(5);
+    expect(first.pageCount).toBeGreaterThanOrEqual(Math.ceil(full.length / 5));
+    const paged: string[] = [];
+    for (let page = 1; page <= first.pageCount; page += 1) {
+      paged.push(...(await listSeasonPage(sources, "warm-autumn", { pageSize: 5, page })).cards.map((c) => c.product.id));
+    }
+    expect(paged.sort()).toEqual([...full].sort());
+    expect((await listSeasonPage(sources, "warm-autumn", { pageSize: 5, page: 999 })).page).toBe(first.pageCount);
+    expect((await listSeasonPage(sources, "warm-autumn", { pageSize: 1000 })).cards.length).toBeLessThanOrEqual(48);
+  });
+
+  it("shows the same first page as before for every season (no season exceeds one page)", async () => {
+    for (const season of seasonSlugs) {
+      const page = await listSeasonPage(sources, season);
+      expect(page.pageCount, season).toBe(1);
+      expect(await listSeasonCards(sources, season)).toEqual(page.cards);
+    }
   });
 });

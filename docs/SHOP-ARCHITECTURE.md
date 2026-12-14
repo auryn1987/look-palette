@@ -78,7 +78,7 @@ scripts/shop-curation/  local curation tool (npm run shop:curate)
 interface ShopProvider {
   id: "fixtures" | "channel3";
   synthetic: boolean;
-  getProduct(productId): Promise<Product | null>;    // product data by id only
+  getProduct(productId, variantIds?): Promise<Product | null>; // only the colourways a page needs
   getOffers(productId, variantIds): Promise<Offer[]>; // fresh at display time
 }
 ```
@@ -88,15 +88,37 @@ search at page load. Providers receive **only product and colourway ids**, never
 assessment answers or visitor data (tested with a spy provider). Matching
 happens on our side.
 
-How Channel3 would map onto it (confirmed by T15.2): each colourway is its
-own Channel3 product, so `ProductVariant.id` is that colourway's
-`product_id` and offers are fetched for it directly (free product detail).
-A response is used only if `variants.selected` equals the requested colour:
-Channel3 silently substitutes another colourway for an unknown option.
-Offer availability comes from each offer (the per-option flag is usually
-empty). `ColourEvidence` can start from Channel3's `colors`, but a person
-confirms it against the imagery before approval. Storing it needs written
-retention permission first.
+**Season pages ask the provider for as little as possible**
+(`catalogue.ts`). Eligibility comes from our records first: active curated
+colourways with a decision approving them for that season. Those products
+are paginated (`SEASON_PAGE_SIZE` 24, at most 48 a page), and only that
+page's approved colourways are requested. The live checks then still apply
+(stale colour evidence, offer policy). Page links in the UI come with step
+G; no preview season has more than one page.
+
+**Channel3 provider** (`channel3.ts`, T15.4 step C, synthetic responses
+only, **not activated**: nothing imports it or reads a key). Each colourway
+is its own Channel3 product (confirmed by T15.2), so `ProductVariant.id` is
+that colourway's `product_id`, and `Product.id` is one of the sibling ids
+that groups them. One free product-detail request per colourway gives the
+title, `colors`, sibling list and offers; the provider reuses it for the
+product and its offers within one page request.
+
+- Requests only colourways in our catalogue as active `channel3` records of
+  that product (none can be stored until retention is permitted).
+- Uses a response only if the returned id, the single selected colour and
+  its option entry agree and the colourway belongs to the product group
+  (Channel3 silently substitutes colourways). 404, errors, timeouts and bad
+  JSON hide that colourway only.
+- `colors` become `ColourEvidence` with source `provider`; a person confirms
+  imagery and colour before approval. Offer availability comes from each
+  offer (the per-option flag is usually empty); condition, price, merchant
+  domain and Channel3 buy link are parsed for `offers.ts`, which still
+  refuses unapproved merchants (all real ones today).
+- Every request is reserved through `UsageGuard` (`usage.ts`; in-memory for
+  now, persistent in step D), with bounded concurrency, a 3-second timeout,
+  `Retry-After` pauses and at most 8 colourways a product. Requests carry
+  the product id, country and currency only; never `x-user-id`.
 
 ### Card selection
 
@@ -174,7 +196,7 @@ Both are provider-independent:
 | Preview notice on every shop page | `ShopPreviewNotice` | e2e |
 | Fixtures are "Sample …", offers say "Sample", `destination` is always `null`, retailer button disabled | `fixtures.ts`, `provider.ts`, `OfferPanel` | unit + e2e |
 | No links leave the site; no external requests | — | e2e (guard) |
-| No Channel3 hosts, keys or env vars in `src/` | — | unit |
+| Channel3 hosts and key handling only in `channel3.ts`, which nothing imports and which reads no environment variable | — | unit |
 | Only human-approved colourways are customer-facing; the engine is not imported by shop pages or components | `catalogue.ts`, `curation.ts` | unit (incl. engine-recommended but unreviewed colourways stay hidden; source check) + e2e |
 | Offers only for exactly that colourway, in stock, new, approved merchant | `offers.ts` | unit (synthetic used, unapproved-merchant and unknown-stock edge cases) |
 
