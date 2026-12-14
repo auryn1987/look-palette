@@ -39,7 +39,14 @@ at Namecheap; registration unchanged; DNSSEC off).
   Analytics beacon (`static.cloudflareinsights.com/beacon.min.js`, posting to
   `/cdn-cgi/rum`) into HTML for any request with `Accept: text/html`. That
   breaks the analytics suspension, including on the self-assessment.
-- Email Routing: not enabled. Zaraz: not configured. Web Analytics: no site.
+- Email Routing: not enabled. Zaraz: not configured.
+- Web Analytics: a site for lookpalette.com exists (created 2026-12-06);
+  **automatic installation disabled by the owner on 2026-12-14** (T14.6 C6).
+  The Configuration Rule above stays the primary control (owner-confirmed
+  still enabled on 2026-12-14).
+- Network Error Logging: **off**, disabled by the owner on 2026-12-14 (an
+  earlier change on 2026-12-11 had not taken effect). Production sends no
+  `nel` or `report-to` header (observed 2026-12-14, T14.6 C7).
 
 **Worker `look-palette`:**
 
@@ -317,8 +324,11 @@ set before Phase 3.
 - Scrape Shield: Email Address Obfuscation **off**; Hotlink Protection off.
 - Security → Bots: Bot Fight Mode **off**. It injects a challenge script and
   can set `__cf_bm`.
-- Analytics & Logs → Web Analytics: no site for lookpalette.com; **no
-  automatic setup**. Zaraz: not enabled.
+- Analytics & Logs → Web Analytics: the lookpalette.com site's automatic
+  setup is **Disable** (owner, 2026-12-14, T14.6 C6). The "Disable RUM" Configuration Rule must stay either way.
+  Zaraz: not enabled.
+- Network Error Logging: **off** (owner decision O14). Verify with `curl -I`
+  that no `nel` or `report-to` header is sent (T14.6 C7).
 - AI Crawl Control / Bots → managed `robots.txt`: **off**. The site has no
   robots.txt today, and this migration does not change it.
 - Caching → Configuration: Always Online off; Browser Cache TTL "Respect

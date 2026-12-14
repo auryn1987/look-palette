@@ -23,6 +23,17 @@
 //                                    noindex (Cloudflare staging on workers.dev).
 //                                    On https://lookpalette.com the homepage
 //                                    must never send it.
+//   SMOKE_EXPECT_SECURITY_HEADERS=true
+//                                    Expect the Cloudflare security headers
+//                                    (worker/security-headers.mjs) on pages, API
+//                                    answers, 404s and static files, plus the
+//                                    report-only CSP where noindex is expected
+//                                    (staging) and no CSP at all elsewhere. Set
+//                                    for Cloudflare targets only: Vercel and
+//                                    `next start` don't send them.
+//   SMOKE_EXPECT_NO_NEL=true         Expect no Network Error Logging headers
+//                                    (`nel`, `report-to`). For lookpalette.com
+//                                    once NEL is off for the zone (T14.6 C7).
 //   SMOKE_EXPECT_CONSENT_UI=true     Expect the consent banner and the footer's
 //                                    "Privacy choices" control (staging, which
 //                                    is inert, and the browser-test build). By
@@ -37,6 +48,8 @@
 // Only GET requests are sent unless SMOKE_EXPECT_NO_BACKEND is set, so it is
 // safe to run against production.
 
+import { SECURITY_HEADERS } from "../worker/security-headers.mjs";
+
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/+$/, "");
 const expectNoBackend = process.env.SMOKE_EXPECT_NO_BACKEND === "true";
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
@@ -44,6 +57,8 @@ const expectShopPreview = process.env.SMOKE_EXPECT_SHOP_PREVIEW === "true";
 const expectNewsletterPreview = process.env.SMOKE_EXPECT_NEWSLETTER_PREVIEW === "true";
 const expectNoindex = process.env.SMOKE_EXPECT_NOINDEX === "true";
 const expectConsentUi = process.env.SMOKE_EXPECT_CONSENT_UI === "true";
+const expectSecurityHeaders = process.env.SMOKE_EXPECT_SECURITY_HEADERS === "true";
+const expectNoNel = process.env.SMOKE_EXPECT_NO_NEL === "true";
 const isLiveSite = new URL(baseUrl).host === "lookpalette.com";
 const shopRoutes = ["/shop", "/shop/warm-autumn", "/shop/warm-autumn/product/fx-wool-coat"];
 
@@ -263,8 +278,14 @@ await check("sitemap articles are live and indexable", async () => {
   }
 });
 
+// Cloudflare injects the Web Analytics (RUM) beacon only into responses to
+// requests that accept HTML, so ask the way a browser does.
+function requestPage(path) {
+  return request(path, { headers: { accept: "text/html,application/xhtml+xml" } });
+}
+
 await check("analytics absent from the server HTML of /", async () => {
-  const html = await (await request("/")).text();
+  const html = await (await requestPage("/")).text();
 
   for (const marker of analyticsMarkers) {
     if (html.includes(marker)) {
@@ -295,7 +316,7 @@ await check(
 
 // The self-assessment must never load analytics, even in production.
 await check("analytics scripts absent on the self-assessment", async () => {
-  const html = await (await request("/tools/seasonal-color-analysis/quiz")).text();
+  const html = await (await requestPage("/tools/seasonal-color-analysis/quiz")).text();
 
   for (const marker of analyticsMarkers) {
     if (html.includes(marker)) {
@@ -364,6 +385,48 @@ if (expectNoindex) {
 await check("prerender cache files are not served directly", async () => {
   expectStatus(await request("/_vinext/static-cache/index.html"), 404);
 });
+
+// Pages and API answers get these from the Worker, static files from the
+// assets' _headers file (T14.6).
+const headerTargets = [
+  ["page", "/"],
+  ["API answer", "/api/subscribe"],
+  ["404", "/smoke-test-route-that-does-not-exist"],
+  ["static file", "/favicon.svg"],
+];
+
+if (expectSecurityHeaders) {
+  for (const [label, route] of headerTargets) {
+    await check(`security headers: ${label} (${route})`, async () => {
+      const response = await request(route);
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+        if (response.headers.get(name) !== value) {
+          throw new Error(`${name} was ${response.headers.get(name)}`);
+        }
+      }
+      if (response.headers.get("content-security-policy")) {
+        throw new Error("an enforced Content-Security-Policy is sent");
+      }
+      // Report-only CSP: Worker responses on staging only.
+      const reportOnly = Boolean(response.headers.get("content-security-policy-report-only"));
+      const wanted = expectNoindex && label !== "static file";
+      if (reportOnly !== wanted) {
+        throw new Error(`report-only CSP ${reportOnly ? "present" : "missing"}`);
+      }
+    });
+  }
+}
+
+if (expectNoNel) {
+  for (const [label, route] of headerTargets) {
+    await check(`no Network Error Logging: ${label} (${route})`, async () => {
+      const response = await request(route);
+      for (const name of ["nel", "report-to"]) {
+        if (response.headers.has(name)) throw new Error(`${name} header present`);
+      }
+    });
+  }
+}
 
 if (expectNoBackend) {
   await check("POST /api/subscribe without Convex config -> 503", async () => {

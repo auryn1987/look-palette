@@ -1,8 +1,57 @@
 # Convex mutation security: review and proposal
 
-Status: **proposal, not implemented for the waitlist and contact form.**
-Implementing it requires a production Convex release and production
-environment changes, which need approval.
+Status (T14.6, 2026-12-14): **in progress.** PR A (website routes only, no
+Convex change) is implemented on `v1.5/privacy-backend-hardening`, not
+merged or deployed. PR B (Convex authentication and persistent rate limits)
+follows after PR A is released; it needs a production Convex release and
+production environment changes, each separately approved. T14.6 is not
+closed until production authentication is enforced and verified.
+
+## T14.6 PR A: what changed at the website routes
+
+`/api/subscribe` and `/api/contact` (shared rules in `convex/formModel.ts`):
+
+- **Uniform waitlist answer.** New and already-listed addresses get the same
+  status (200), body and message ("You're on the early access list."). The
+  response no longer contains `alreadySubscribed`. Every Convex call is
+  padded to at least 600 ms. The floor hides differences inside it (tested
+  with a 150 ms gap) but **does not remove timing differences**: network or
+  Convex latency above the floor still varies, and a determined client could
+  average many requests. The rate limit bounds how many it can make.
+- **Requests.** JSON content type and same-origin `Origin` (when present)
+  required; body capped (2 KB waitlist, 8 KB contact); unknown fields and
+  non-string values rejected with "Invalid request."; email trimmed,
+  lower-cased, at most 254 characters, no control characters; contact names
+  at most 50 characters with no line breaks, message 10–1,000 characters.
+- **Fixed sources.** `source` is stored as `home`, `footer`,
+  `seasonal-analysis-footer` or, for anything else, `other`. Campaign tags
+  (UTM) longer than 100 characters or containing unusual characters are
+  dropped, never a reason to reject the signup.
+- **Errors.** A rejection from Convex returns "Invalid request." (Convex's
+  own text is never passed on). Unexpected failures return a generic 500
+  message; the log line keeps the label, error name, Convex host and
+  environment, with messages passed through `redactForLog`.
+- **Rate limits** stay in memory per Worker isolate until PR B, now using
+  the central values in `FORM_RATE_LIMITS`. Requests without a client
+  address share one "unknown" bucket. Invalid requests count.
+
+**Residual exposure until PR B is in production (accepted for the
+migration):** the two Convex mutations are still public and
+unauthenticated. Anyone with the deployment URL can call
+`waitlist:subscribe` directly, and its result still says whether an address
+was already listed (`alreadySubscribed`), and can write rows without any
+rate limit. PR A closes enumeration only through the website.
+
+**Conversion events.** The waitlist form no longer sends the GA4
+`early_access_signup` or Meta `Lead` event (analytics are suspended, so
+nothing was being sent). With a uniform response the browser cannot tell a
+new signup from a repeat, so a browser-side event would count duplicates as
+conversions. If analytics are restored (docs/PRIVACY-REVIEW.md §6) and a
+signup conversion is wanted, it must be decided on the server (for example
+from the Convex result in PR B) without revealing it in the response, and
+this section updated.
+
+## Original proposal (2026-12)
 
 The newsletter functions (`convex/newsletter.ts`, T13, not deployed) already
 follow this design: every one requires `CONVEX_SERVER_SECRET` and fails

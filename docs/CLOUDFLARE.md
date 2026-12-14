@@ -154,7 +154,8 @@ Verified on staging unless noted.
 | Quiz hydration | questions render before `load` | header links hydrate before the quiz | fixed: `QuizExitScript` installs the full-page-load exits during parsing |
 | `export const runtime = "nodejs"` | honoured | ignored (all routes run on Workers) | none |
 | `/api/*` rate limit store | per function instance | per Worker isolate | equivalent (both best effort) |
-| Runtime logs | Vercel runtime logs | Workers Logs: console output only, request logs off | no request URLs or visitor details are stored |
+| Runtime logs | Vercel runtime logs | Workers Logs: console output only, request logs off, query strings redacted | no request URLs or visitor details are stored |
+| Security headers (T14.6) | HSTS only | HSTS plus `nosniff`, Referrer-Policy, `X-Frame-Options: DENY` and Permissions-Policy; staging adds a report-only CSP | none for visitors; Vercel (rollback only) is not changed |
 
 Same on both (verified): routes and status codes, trailing-slash 308s, 404
 pages, all 12 guides, sitemap (no shop), `robots.txt` absent (404 on both),
@@ -320,6 +321,18 @@ few KB a day. Each Worker version keeps these settings from the config;
 enabling traces or invocation logs in the dashboard would be overwritten on
 the next deploy.
 
+**Query strings (T14.6 C1, owner decision O13):** both Workers set
+`observability.redactQueryString: true` in `cloudflare.config.ts` (written to
+the deployed config as `redact_query_string`), so UTM tags, `?from=` and
+`?mode=` are removed from request URLs in log and trace metadata. It is in
+the repository because dashboard edits are overwritten by the next deploy.
+`tests/cloudflare-environment.test.ts` asserts it for both targets. It only
+takes effect when a Worker is deployed; the staging check (an error event
+for a URL with a query string, then the event's URL in Workers Logs) is part
+of the T14.6 staging verification. The app's own log lines never include
+URLs, form fields or request bodies, and error messages pass through
+`redactForLog` (emails and token-like strings removed) before logging.
+
 Not used, and not to be enabled without a decision: Logpush (Workers Trace
 Events, US$0.05 per million beyond 10 million), Tail Workers, Workers Builds
 (deploys run in GitHub Actions; connecting Builds as well would build twice)
@@ -328,6 +341,102 @@ and Workers Caching (bills cache hits, including static assets).
 Workers Builds connections and account Logpush jobs could not be read with
 the credentials available to the agent; the owner checks them in the
 dashboard (runbook Phase 0).
+
+## Security headers (T14.6)
+
+Values live in `worker/security-headers.mjs`, the single source for both
+places they are sent:
+
+| Response | Added by | Headers |
+|---|---|---|
+| Pages, API answers, 404s, redirects, errors | the Worker (`worker/response-policy.ts`) | `x-content-type-options: nosniff`, `referrer-policy: strict-origin-when-cross-origin`, `x-frame-options: DENY`, `permissions-policy` (camera, microphone, geolocation, payment, USB and Topics off) |
+| Static files (`/_next/static/*`, `public/`) | the assets' `_headers` file, which `scripts/cloudflare-build.mjs` appends after vinext's own caching rule | the same four |
+
+Cloudflare applies `_headers` only to assets served without the Worker and
+never to Worker responses, which is why both are needed.
+
+**Content-Security-Policy:** production sends **none** (enforced or
+report-only); enforcing one needs separate approval. Staging (any Worker
+whose `LOOK_PALETTE_ENV` is not `production`) sends
+`Content-Security-Policy-Report-Only` with a same-origin policy
+(`'unsafe-inline'` scripts, because prerendered pages cannot carry nonces).
+There is no report endpoint; `e2e/csp.spec.ts` collects violations in the
+browser (docs/TESTING.md). Before enforcing it, these must be allow-listed
+when they launch: consent-gated analytics (GA4, Clarity, Meta: `script-src`,
+`connect-src`, `img-src`), retailer product images and links for shopping,
+and anything the newsletter pages load from Brevo (today: none, the API is
+called from the server).
+
+The smoke test checks all of this on Cloudflare targets with
+`SMOKE_EXPECT_SECURITY_HEADERS=true` (CI's Worker jobs, staging and
+production deploys).
+
+## Network Error Logging (T14.6 C7)
+
+**Status (2026-12-14): off for lookpalette.com.** The owner disabled NEL in
+the dashboard on 2026-12-14 (owner-confirmed; the zone setting is not
+readable with the agent's token, whose permissions are not to be expanded).
+From about 00:30 UTC production sent no `nel` or `report-to` header on any
+URL checked (pages, API, 404, cached static files, both redirects). Staging
+on `workers.dev` still does: that is Cloudflare's zone. Production smoke
+runs check this (`SMOKE_EXPECT_NO_NEL`). Browsers that stored the old policy
+may send failure reports until it expires (at most 7 days, so by about
+2026-12-21); the Privacy Policy says so. Record of the investigation:
+
+The owner first turned NEL off on 2026-12-11 (decision O14), but
+lookpalette.com still sent
+`nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}` and a
+`report-to` header pointing at `a.nel.cloudflare.com`.
+
+Evidence:
+
+- Present on pages, the quiz, a 404, the `www` → apex redirect and a cached
+  static file (`cf-cache-status: HIT`). The static file never runs the
+  Worker, and the app sets neither header, so Cloudflare's edge adds them.
+- The staging Worker on `workers.dev` sends the same headers, but so does a
+  `workers.dev` Worker on an unrelated Cloudflare account. `workers.dev` is
+  Cloudflare's own zone, so staging says nothing about this account's or
+  zone's setting. It is **not** evidence of an account-wide setting.
+- Cloudflare's documentation describes NEL as a **per-zone** setting (a
+  dashboard toggle, or `PATCH /zones/{zone_id}/settings/nel`), plus a
+  product-level opt-out that only Cloudflare support can apply (the
+  `nel___enable` feature flag, which zone administrators cannot reverse).
+  It does not document a propagation delay or whether a `max_age: 0` policy
+  is sent when NEL is turned off.
+- The agent's credentials cannot read zone settings (authentication error),
+  so the zone setting itself is unverified.
+
+**Owner dashboard checks** (decision D9: screenshots, no new API token;
+change nothing else):
+
+1. **NEL.** Select the **lookpalette.com** zone (not the account home) and
+   open the "Network Error Logging" toggle. Cloudflare's documentation says
+   only that it is a zone "dashboard toggle" and does not give its menu
+   location. It has historically been on the zone's **Network** page
+   (unverified for the current dashboard); the dashboard search (⌘K)
+   should find it by name. Screenshot the
+   toggle with the zone name visible. If there is a second zone or a
+   similarly named setting elsewhere, screenshot that too.
+2. **Web Analytics (C6).** Account home → **Web Analytics**
+   (https://dash.cloudflare.com/?to=/:account/web-analytics) → the
+   lookpalette.com card → **Manage site** → automatic setup. Cloudflare's
+   options are "Enable, excluding visitor data in the EU", "Enable with JS
+   Snippet installation" and **Disable**. Screenshot the current value;
+   then, as approved for C6, choose **Disable**.
+3. **Configuration Rule (V1, keep).** Zone → Rules → Configuration Rules:
+   the rule for all incoming requests should show **Disable Real User
+   Monitoring (RUM)** and **Disable Zaraz** on. Cloudflare notes that
+   Configuration Rules take precedence over Web Analytics settings, so this
+   rule stays even after step 2.
+
+Leave Bot Fight Mode, managed rules, DDoS protection, Browser Integrity
+Check and infrastructure metrics as they are.
+
+Next steps after the screenshot: if the zone setting shows NEL off while
+the headers persist, ask Cloudflare support (or request the `nel___enable` opt-out).
+Once the headers are gone, set `SMOKE_EXPECT_NO_NEL=true` for production
+smoke runs, and remove the Privacy Policy's NEL sentence only after that,
+optionally after the 7-day `max_age` of stored policies.
 
 ## CI and deployments
 

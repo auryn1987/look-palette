@@ -102,6 +102,7 @@ jobs:
       - name: Smoke test (production target)
         env:
           SMOKE_EXPECT_NO_BACKEND: "true"
+          SMOKE_EXPECT_SECURITY_HEADERS: "true"
         # Run vite directly so $! is the server itself, and stop it before the
         # next build replaces its files.
         run: |
@@ -122,6 +123,7 @@ jobs:
         env:
           SMOKE_EXPECT_NO_BACKEND: "true"
           SMOKE_EXPECT_NOINDEX: "true"
+          SMOKE_EXPECT_SECURITY_HEADERS: "true"
           SMOKE_EXPECT_SHOP_PREVIEW: "true"
           SMOKE_EXPECT_NEWSLETTER_PREVIEW: "true"
           # Staging is inert: the banner is shown but no vendor ever loads.
