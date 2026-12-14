@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IllustrationNote } from "@/components/illustration-note";
 import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
 import { MarketingHero } from "@/components/marketing-hero";
@@ -97,6 +98,7 @@ export default function HomePage() {
             </a>
             .
           </p>
+          <IllustrationNote />
         </div>
         <SeasonPicker />
       </section>
