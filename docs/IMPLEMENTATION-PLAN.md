@@ -79,13 +79,13 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
-| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) on staging 2026-12-14, production approved subject to conditions | #35, #38 |
+| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) in production 2026-12-14 (d8e30de, Worker bf885323); enforcement (step 5) after the 20 December Vercel review | #35, #38 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | T15.0 | Seasonal shopping plan | **Complete** 2026-12-14. Defined the initial catalogue, review scope and spending limits. | — |
 | T15.1 | Synthetic Channel3 adapter prototype | **Complete** 2026-12-14. Local proof of exact colourway selection and bounded requests, not a live integration. | — |
 | T15.2 | Controlled real-world Channel3 validation (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
 | T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **Complete**, merged 2026-12-14 (bfc7099). Preview only; production shopping stays off. | #40 |
-| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a in review (synthetic data). Step b (Convex) planned after T14.6 PR B is merged, released and validated. | #41 |
+| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a **complete**, merged 2026-12-14 (1c80269, synthetic data). Step b (Convex) may start: T14.6 PR B released and verified 2026-12-14. | #41 |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
@@ -237,8 +237,8 @@ writing. Each step is its own small PR, preview only.
 
 | Step | Scope | Depends on |
 | --- | --- | --- |
-| a. Storage interfaces | Provider-independent `CatalogueStore` (curated colourway ids, category, provider) and `CurationStore` (decisions plus an append-only history). Each field is classed as **ours** (ids, decisions, notes) or **provider-derived** (titles, images, colours, offers); only "ours" may be persisted until permission arrives. File and in-memory adapters; the shop and curation tool move onto the interfaces. | — |
-| b. Convex adapter | Tables for colourways, decisions and history; server-only access using T14.6's server-authentication pattern. | **T14.6 PR B merged and released.** No changes to T14.6's files or ongoing work. |
+| a. Storage interfaces (**done**, `1c80269`) | Provider-independent `CatalogueStore` (curated colourway ids, category, provider) and `CurationStore` (decisions plus an append-only history). Each field is classed as **ours** (ids, decisions, notes) or **provider-derived** (titles, images, colours, offers); only "ours" may be persisted until permission arrives. File and in-memory adapters; the shop and curation tool move onto the interfaces. | — |
+| b. Convex adapter | Tables for colourways, decisions and history; server-only access using T14.6's server-authentication pattern. | T14.6 PR B merged and released (**met** 2026-12-14). No changes to T14.6's files or ongoing work. |
 | c. Server-only Channel3 provider | A `server-only` module: free product detail for approved colourway ids only; requested colour must equal `variants.selected` and the returned id; 404 → unavailable; offer policy (`offers.ts`); timeouts; no visitor identifiers sent. Tested with hand-written synthetic payloads in the documented shape. The "no Channel3 in `src/`" test narrows to that one module, and to the variable name only. | a |
 | d. Usage enforcement | Persistent daily request and monthly credit counters with hard caps that fail closed, a kill switch, and a check before every call. Search stays a curation-time action, never a page-load action. | b, c |
 | e. Fresh offer verification | Offers fetched at display time with a short cache (minutes); a failed or stale check hides the offer and, with it, the card. | c, d |
@@ -355,11 +355,22 @@ production Convex authentication is enforced and verified (PR B).
 **Open:**
 - Stored Workers Logs redaction (owner dashboard check); live-tail
   redaction is verified.
-- 7 synthetic records in dev Convex awaiting deletion in the dashboard (the
-  CLI cannot delete single documents without deploying a function).
-- Until PR B: the Convex form mutations stay public and unauthenticated
-  (direct calls can still enumerate the waitlist and write without limits).
-- PR B: authentication with an enforcement switch (enforced after the
+- 15 synthetic records in dev Convex awaiting deletion in the dashboard
+  (7 from PR A, 8 from PR B, IDs in the scope document; the CLI cannot
+  delete single documents without deploying a function).
+- Until PR B is enforced (step 5): the Convex form mutations accept calls
+  without the server secret. Since the PR B production Convex deploy they
+  return a uniform result (no enumeration) and are rate-limited.
+- PR B in production 2026-12-14: Convex (step 3) and Worker `bf885323`
+  from `d8e30de` (step 4, run `49230348017`; rollback `d08e2f11`). New
+  production `CONVEX_SERVER_SECRET` and `RATE_LIMIT_KEY_SECRET`; §3.3
+  amendment published; per-visitor limits active; newsletter gate closed.
+  Evidence and its limits: `docs/legal-review/T14.6-PROPOSED-SCOPE.md`,
+  "PR B production release".
+- Step 5 (closes T14.6): `FORM_AUTH_REQUIRED=true` on production Convex
+  after the 20 December Vercel review, with separate approval; then verify
+  forms still work and calls without the secret fail.
+- PR B design: authentication with an enforcement switch (enforced after the
   20 December Vercel review), separate HMAC client-key secret where
   practical, persistent rate limits, newsletter backend gate, exact
   production Convex scope for approval, §3.3 amendment published with it.

@@ -150,6 +150,9 @@ allowance (recovery above). Enforcement (step 5 below) ends this.
 
 ### Rollout (each step separately approved)
 
+Steps 1–4 done (production 2026-12-14, Worker `bf885323` from `d8e30de`);
+step 5 waits for the 20 December Vercel review.
+
 Convex rejects unknown arguments, and the new Worker code sends new ones,
 so **Convex always goes first**.
 
@@ -177,9 +180,10 @@ stored). Rolling back to it after step 5 means unsetting
 
 **Rollback:** enforcement: unset `FORM_AUTH_REQUIRED` (immediate). Worker:
 previous version; the pre-PR B Worker works with the PR B Convex functions
-(no secret, no client key; tested). Convex: redeploy the previous commit
-from a clean checkout (PR B does not change the schema), but **only after
-rolling the Worker back**: the pre-PR B functions reject the new
+(no secret, no client key; tested). Convex: redeploy the previously deployed
+functions from a clean checkout (for production, the pre-T13 function set,
+not the previous `main` commit; see the T14.6 scope document, "PR B
+production release"), but **only after rolling the Worker back**: the pre-PR B functions reject the new
 `serverSecret` and `clientKey` arguments. The PR B route code itself
 tolerates pre-PR B results when it sends neither (the Vercel case; tested).
 
