@@ -71,6 +71,7 @@ describe("Channel3 provider (synthetic responses)", () => {
     expect(product?.variants).toEqual([{
       id: group, productId: group, merchantColourName: "Rust", options: { Color: "Rust" },
       colour: { source: "provider", colours: [{ hex: "#9a4a2a", coverage: 0.7 }, { hex: "#5a5a5a", coverage: 0.2 }], reviewedAt: expect.any(String) },
+      image: null,
     }]);
     expect(await p.getOffers(group, [siblings.Rust])).toEqual([expect.objectContaining({
       variantId: group, merchantId: "sample-store.invalid", condition: "new", availability: "in-stock",
@@ -137,6 +138,14 @@ describe("Channel3 provider (synthetic responses)", () => {
     change(body.offers[0] as Record<string, unknown>);
     const p = await provider(async () => Response.json(body));
     expect((await p.getOffers(group, [siblings.Rust]))[0]).toMatchObject(expected);
+  });
+
+  it("keeps the first HTTPS provider image by URL only, with its alt text", async () => {
+    const images = [{ url: "http://cdn.invalid/a.jpg" }, { url: "not a url" }, { url: "https://cdn.invalid/b.jpg", alt_text: "Model wearing the cardigan" }];
+    const p = await provider(async () => Response.json({ ...detail("Rust"), images }));
+    expect((await p.getProduct(group, [siblings.Rust]))?.variants[0].image).toEqual({ url: "https://cdn.invalid/b.jpg", alt: "Model wearing the cardigan" });
+    const noAlt = await provider(async () => Response.json({ ...detail("Rust"), images: [{ url: "https://cdn.invalid/c.jpg" }] }));
+    expect((await noAlt.getProduct(group, [siblings.Rust]))?.variants[0].image?.alt).toBe("Synthetic Stitch Cardigan in Rust");
   });
 
   it("ignores malformed colours instead of guessing", async () => {

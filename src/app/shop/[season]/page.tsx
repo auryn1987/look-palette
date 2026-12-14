@@ -13,10 +13,10 @@ import { axisLevelNames, paletteAxes, paletteCharacteristics } from "@/lib/seaso
 import { getSeasonPalette } from "@/lib/seasons/palette";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { listSeasonCards } from "@/lib/shop/catalogue";
-import { getFixtureStores } from "@/lib/shop/fixture-store";
 import { isShopCategory, shopCategories } from "@/lib/shop/categories";
 import { shopSeasonPath } from "@/lib/shop/paths";
-import { type FixtureScenario, getShopProvider, isFixtureScenario } from "@/lib/shop/provider";
+import { type FixtureScenario, isFixtureScenario } from "@/lib/shop/provider";
+import { getShopSources } from "@/lib/shop/sources";
 import type { ShopCategorySlug } from "@/lib/shop/types";
 
 // Offers (price, stock, buy link) are fetched for every request and never cached.
@@ -113,9 +113,9 @@ async function ProductResults({
   categoryName: string;
   scenario: FixtureScenario;
 }) {
-  const provider = getShopProvider({ scenario });
-  const { catalogue, curation } = getFixtureStores();
-  const cards = await listSeasonCards({ provider, catalogue, curation }, season, category);
+  const sources = getShopSources({ scenario });
+  const { provider } = sources;
+  const cards = await listSeasonCards(sources, season, category);
   const { name } = seasons[season];
 
   if (cards.length === 0) {

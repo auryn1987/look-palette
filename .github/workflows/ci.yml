@@ -117,6 +117,8 @@ jobs:
         env:
           LOOK_PALETTE_ENV: preview
           LOOK_PALETTE_SHOP_PREVIEW: "1"
+          # Local test Worker only: the synthetic shop without the access cookie.
+          LOOK_PALETTE_SHOP_GATE: "off"
         run: npm run build:cloudflare
 
       - name: Smoke test (staging target)

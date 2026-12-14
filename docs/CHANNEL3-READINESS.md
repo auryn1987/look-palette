@@ -112,23 +112,43 @@ answers yet. Section 7 applies until they arrive.
    sufficient, and is there a required wording?
 10. **Take rate.** What take rate will apply to our account at launch?
 
-## 7. Not to do until the answers are in writing
+## 7. Permitted use and open permissions
 
-Revised 2026-12-14. A development API key exists on the owner's machine only
-(`.env.local`, gitignored, owner-only permissions). It is not in Vercel,
-either Cloudflare Worker, GitHub, CI or any build.
+Revised 2026-12-14 (owner direction, T15.4 step F). Two questions are kept
+apart:
 
-- **No API request without the owner's explicit, bounded approval** (each
-  T15.2 run had a fixed credit and request budget).
-- No storing of real product data, images or derived colours. The shop's
-  stores refuse `channel3` records (`src/lib/shop/store`); provider data from
-  experiments was kept in memory only.
-- No image downloads or image analysis.
-- No live affiliate links or clicks.
-- Channel3 code in `src/` only in the server-only provider (T15.4 step c,
-  approved 2026-12-14 with synthetic responses only); no host, key or
-  variable elsewhere (enforced by `tests/shop-preview-safety.test.ts`). The
-  provider stays disabled until private staging validation is approved.
+**Documented API use: permitted.** The Publisher Terms (effective 2 November
+2026, §§4–5) license publishers to build applications on the API and show
+its output to their end customers. Ordinary private integration testing is
+part of that and needs no further written permission; each live run still
+has an owner-approved budget. What the Terms and docs require: keys are
+never shared or given to end customers; product ids may be cached
+indefinitely, product details only briefly, prices, offers and buy links
+refreshed before display (caching guide); no storing or redistributing a
+significant portion of the catalogue, no model training (§7); commission
+disclosure near links (§9); no published benchmark results without consent
+(§7). The Terms say nothing about hotlinking images and allow showing
+output to end customers (§8); image URLs are not permanent.
+
+**Unresolved (the §6 questions): not done until answered in writing.**
+- No persistent storage of provider data or derived measurements beyond ids:
+  the persistent stores refuse `channel3` records. Live staging holds its
+  curation set (ids, our categories and decisions) only in a temporary
+  Worker secret, deleted after the test.
+- No downloading, processing or storing of product images. Images are shown
+  by their provider URL only.
+- No public affiliate links; links stay disabled even on access-controlled
+  staging.
+
+**Spending.** Channel3 offers no account spending cap or overage switch
+(pricing and billing FAQ); credits beyond the free 1,000 a month are billed
+as used. The application's limits (`SHOP-ARCHITECTURE.md` §5.3) cover only
+its own requests, so each live run also starts from the free credits
+remaining on the dashboard.
+
+The development key on the owner's machine (`.env.local`) is used for local
+discovery and review; staging has its own key. Neither is in Vercel,
+production, GitHub or CI.
 
 ## 8. Observed API behaviour (T15.2, 2026-12-14)
 

@@ -29,6 +29,10 @@ export const PUBLIC_ASSET_PATHS = [
 
 const isProduction = target === "production";
 const shopPreview = !isProduction && process.env.LOOK_PALETTE_SHOP_PREVIEW === "1";
+// CI's local preview Worker serves the synthetic shop to its smoke and browser
+// tests without the staging access cookie (worker/shop-access.ts). The staging
+// workflow always builds with the gate on; live mode ignores this switch.
+const shopGateOff = shopPreview && process.env.LOOK_PALETTE_SHOP_GATE === "off";
 
 export default defineConfig({
   worker: defineWorker({
@@ -78,6 +82,7 @@ export default defineConfig({
         ? { CONVEX_PROD_URL: bindings.secret() }
         : { CONVEX_PREVIEW_URL: bindings.secret() }),
       ...(shopPreview ? { LOOK_PALETTE_SHOP_PREVIEW: bindings.text("1") } : {}),
+      ...(shopGateOff ? { SHOP_ACCESS_GATE: bindings.text("off") } : {}),
     },
   }),
 });

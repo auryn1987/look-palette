@@ -21,6 +21,7 @@ const revealed = new Set();
 
 async function load() {
   data = await fetch("/api/state").then((r) => r.json());
+  if (data.live) document.title = "LIVE review (in memory) · Shop curation";
   render();
 }
 
@@ -98,11 +99,14 @@ function card(item) {
       "div",
       {},
       el("h2", {}, `${item.product}: ${item.colourName}`, el("span", { class: `state ${item.state}`, text: item.state })),
+      // Live mode: the provider's own photo, by URL only.
+      item.image ? el("img", { class: "photo", src: item.image.url, alt: item.image.alt, referrerpolicy: "no-referrer", loading: "lazy" }) : null,
       el("p", { class: "meta", text: `${item.category} · evidence: ${item.evidence.source} · offer: ${item.offer.merchant} (${item.offer.status})` }),
       evidence.length
         ? el("div", { class: "evidence", role: "img", "aria-label": "Colour evidence" }, evidence.map((c) => el("span", { style: `background:${c.hex};flex:${c.coverage}` })))
         : el("p", { class: "problems", text: "No measured colour: this colourway can't be approved." }),
       el("ul", { class: "colours" }, evidence.map((c) => el("li", { text: `${c.hex} · ${Math.round(c.coverage * 100)}% · ${c.name}` }))),
+      item.offer.others ? el("p", { class: "meta", text: `All offers: ${item.offer.others.join("; ")}` }) : null,
       item.problems.length ? el("p", { class: "problems", text: item.problems.join(" ") }) : null,
       d ? el("p", { class: "meta", text: `Last decision: ${d.status} by ${d.reviewer}, ${d.reviewedAt.slice(0, 10)}${d.suggestionsViewed ? " (suggestions viewed first)" : ""}` }) : null,
     ),

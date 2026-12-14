@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { colorName } from "@/components/shop/format";
-import { GarmentImage } from "@/components/shop/garment-image";
 import { OfferPanel } from "@/components/shop/offer-panel";
+import { VariantImage } from "@/components/shop/variant-image";
 import { SeasonPick } from "@/components/shop/season-pick";
 import { isSeasonSlug, seasons } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { type VariantView, getSeasonProduct } from "@/lib/shop/catalogue";
 import { shopCategories } from "@/lib/shop/categories";
-import { getFixtureStores } from "@/lib/shop/fixture-store";
 import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
-import { getShopProvider } from "@/lib/shop/provider";
+import { getShopSources } from "@/lib/shop/sources";
 
 // Offers (price, stock, buy link) are fetched for every request and never cached.
 export const dynamic = "force-dynamic";
@@ -39,8 +38,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
   if (!isSeasonSlug(season)) notFound();
 
   // Only colourways a person approved for this season, with a publishable offer.
-  const { catalogue, curation } = getFixtureStores();
-  const result = await getSeasonProduct({ provider: getShopProvider(), catalogue, curation }, season, decodeURIComponent(productId));
+  const result = await getSeasonProduct(getShopSources(), season, decodeURIComponent(productId));
   if (!result) notFound();
 
   const { product, approved } = result;
@@ -90,13 +88,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
       {/* grid-cols-1 (minmax(0, 1fr)) and min-w-0 stop the illustration widening the column in WebKit. */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="flex aspect-[4/3] min-w-0 items-center justify-center rounded-4xl bg-stone-100 p-6 sm:aspect-square sm:p-10 lg:sticky lg:top-28">
-          <GarmentImage
-            id={`detail-${selected.variant.id}`}
-            category={product.category}
-            colours={colours}
-            label={`Sample illustration of the ${product.title} in ${selected.variant.merchantColourName}`}
-            className="h-full w-full"
-          />
+          <VariantImage id={`detail-${selected.variant.id}`} product={product} variant={selected.variant} className="h-full w-full" />
         </div>
 
         <div className="min-w-0 space-y-6">

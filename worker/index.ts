@@ -4,6 +4,7 @@
 import handler from "vinext/server/fetch-handler";
 import { applyResponsePolicy } from "./response-policy";
 import { reconcileRequest } from "./scheduled";
+import { shopAccess } from "./shop-access";
 
 export * from "vinext/server/fetch-handler";
 
@@ -21,7 +22,8 @@ const vinext = handler as unknown as FetchHandler;
 
 const worker: Worker = {
   async fetch(request, env, ctx) {
-    const response = await vinext.fetch(request, env, ctx);
+    // Staging: the shop is only for holders of the access cookie.
+    const response = (await shopAccess(request, env)) ?? (await vinext.fetch(request, env, ctx));
     return applyResponsePolicy(request, response, env.LOOK_PALETTE_ENV);
   },
   // Newsletter reconciliation, once a Cron Trigger is configured (none yet).
