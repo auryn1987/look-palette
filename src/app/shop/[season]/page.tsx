@@ -13,6 +13,7 @@ import { axisLevelNames, paletteAxes, paletteCharacteristics } from "@/lib/seaso
 import { getSeasonPalette } from "@/lib/seasons/palette";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { listSeasonCards } from "@/lib/shop/catalogue";
+import { getCurationLedger } from "@/lib/shop/fixture-curation";
 import { isShopCategory, shopCategories } from "@/lib/shop/categories";
 import { shopSeasonPath } from "@/lib/shop/paths";
 import { type FixtureScenario, getShopProvider, isFixtureScenario } from "@/lib/shop/provider";
@@ -110,7 +111,7 @@ async function ProductResults({
   scenario: FixtureScenario;
 }) {
   const provider = getShopProvider({ scenario });
-  const cards = await listSeasonCards(provider, season, category);
+  const cards = await listSeasonCards(provider, getCurationLedger(), season, category);
   const { name } = seasons[season];
 
   if (cards.length === 0) {
@@ -120,7 +121,7 @@ async function ProductResults({
           No {categoryName.toLowerCase()} in {name} colours yet
         </p>
         <p className="mt-2 leading-7 text-stone-700">
-          We only show a product when one of its own colourways matches the palette, so some categories will be short.
+          We only show colourways that our team has reviewed and approved for this palette, so some categories will be short.
           Try another category or a related season.
         </p>
         {category ? (

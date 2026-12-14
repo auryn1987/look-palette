@@ -7,7 +7,8 @@
  * 1. Product identity      `Product`        what the garment is (no colour, no price)
  * 2. Colour variant        `ProductVariant` one purchasable colourway of it
  * 3. Actual colour         `ColourEvidence` the measured colours of that variant
- * 4. Seasonal suitability  `VariantMatch`   computed by us from 3, never stored by a provider
+ * 4. Seasonal suitability  `VariantMatch`   computed by us from 3: a suggestion for reviewers only
+ *                                           (publication needs a human `CurationDecision`, see curation.ts)
  * 5. Merchant offer        `Offer`          a retailer selling that variant
  * 6. Price and stock       `Offer.price` / `Offer.availability`, fetched fresh
  * 7. Affiliate destination `Offer.destination`, short-lived, fetched fresh
@@ -102,11 +103,17 @@ export interface ColourMatch {
 }
 
 export type Availability = "in-stock" | "out-of-stock" | "unknown";
+export type OfferCondition = "new" | "used" | "unknown";
 
 /** 5–7. A merchant selling one variant. Always fetched fresh before display. */
 export interface Offer {
   variantId: string;
+  /** Display name, e.g. "Sample Retailer A". */
   merchant: string;
+  /** Stable merchant key (a domain, live), checked against the approved-merchant list. */
+  merchantId: string;
+  /** Only `new` offers are ever shown: no second-hand listings. */
+  condition: OfferCondition;
   /** Minor units avoid floating-point prices. */
   price: { amountMinor: number; currency: "USD" } | null;
   availability: Availability;

@@ -44,6 +44,16 @@ function hash(text: string) {
 }
 
 /**
+ * Synthetic offers that must never be shown, to exercise the offer policy:
+ * a second-hand listing, a merchant that isn't approved and unverified stock.
+ */
+export const offerEdgeCases: Record<string, Partial<Offer>> = {
+  "fx-tote--chocolate": { condition: "used", merchant: "Sample Resale Marketplace", merchantId: "sample-resale-marketplace" },
+  "fx-silk-scarf--turquoise": { merchant: "Sample Unapproved Store", merchantId: "sample-unapproved-store" },
+  "fx-wrap-dress--emerald": { availability: "unknown" },
+};
+
+/**
  * A synthetic offer. Prices and stock are generated from the variant id so
  * that layouts can be reviewed; they are never real and the UI says so.
  * `destination` is always null: the preview never links to a retailer.
@@ -51,9 +61,12 @@ function hash(text: string) {
 export function syntheticOffer(variant: Pick<ProductVariant, "id" | "options">): Offer {
   const variantId = variant.id;
   const h = hash(variantId);
+  const letter = "ABC"[h % 3];
   return {
     variantId,
-    merchant: `Sample Retailer ${"ABC"[h % 3]}`,
+    merchant: `Sample Retailer ${letter}`,
+    merchantId: `sample-retailer-${letter.toLowerCase()}`,
+    condition: "new",
     price: { amountMinor: (29 + (h % 17) * 10) * 100, currency: "USD" },
     // Roughly one variant in seven is out of stock, to exercise fallbacks.
     availability: h % 7 === 0 ? "out-of-stock" : "in-stock",
@@ -61,6 +74,7 @@ export function syntheticOffer(variant: Pick<ProductVariant, "id" | "options">):
     destination: null,
     fetchedAt: "2026-12-05T00:00:00.000Z",
     synthetic: true,
+    ...offerEdgeCases[variantId],
   };
 }
 

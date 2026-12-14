@@ -1,6 +1,6 @@
 # Look Palette v1.0 implementation plan
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-14.
 
 ## Product direction
 
@@ -36,6 +36,32 @@ Architecture principles:
    endpoint stays disabled.
 7. **Quiz complexity is capped.** It must not compete with the shopping
    roadmap for effort. See the scope limits in `SEASONAL-ASSESSMENT-SPEC.md`.
+8. **Shopping is human-curated and automation-assisted** (decided
+   2026-12-14, T15.2). Channel3 provides discovery, imagery, colour evidence
+   and offers. Look Palette owns the seasonal method and the approval. The
+   matching engine suggests seasons to reviewers; only a person's approval
+   publishes a colourway.
+
+### Product and engineering philosophy
+
+Seasonal colour analysis and fashion suitability are fuzzy, subjective and
+imperfect. The aim is the best practical online seasonal colour analysis and
+shopping experience, not mathematically perfect classification. In-person
+analysis under controlled light can see things an online system can't, and
+Look Palette offers an accessible alternative built from:
+
+- deterministic algorithms, colour science and computer vision;
+- AI-assisted analysis and reasoning;
+- human judgement and curation;
+- empirical evaluation and continuous improvement.
+
+Automate wherever it adds real customer value, and use human review where
+uncertainty or accuracy demands it. Don't mistake numerical precision for
+real-world accuracy: evaluations must allow for noisy source data,
+subjective reference judgements and the overlap between neighbouring
+seasons. Make proportionate, evidence-based decisions rather than chase
+unattainable certainty. State limitations honestly without undermining
+useful recommendations. Improve accuracy, automation and scale step by step.
 
 ## Milestones
 
@@ -55,7 +81,8 @@ Architecture principles:
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
 | T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits) next | #35 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
-| Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
+| T15.2 | Controlled Channel3 experiments (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
+| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **In progress** (checkpoint 2026-12-14) | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
@@ -168,12 +195,37 @@ Earlier outline:
   never answers.
 - Optional client-side palette image download.
 
-### Next major capability: seasonal shopping
+### Seasonal shopping (T15)
 
-Seasonal product matching, curated recommendations and capsule wardrobes are
-the long-term differentiators. The Channel3 integration is planned next, but it
-is **independently gated** on permissions and approval. No shopping work
-starts as part of T3–T6.
+Seasonal shopping is the primary product. It stays **preview-only** (every
+`/shop` route 404s in production) until a separate launch approval.
+
+**Direction (owner, 2026-12-14, after T15.2).** The first release uses a
+human-curated, automation-assisted catalogue:
+
+- Channel3 is the initial provider (discovery, imagery, colour evidence,
+  offers).
+- Each colourway is identified by its own provider product id. Substituted
+  or unverifiable colourways are rejected.
+- Offers must be for exactly that colourway, verified in stock, new, and from
+  an approved merchant. No second-hand listings.
+- A person confirms the imagery and colour, then approves one or more seasons
+  (independently of the engine's suggestions) or rejects the colourway.
+- Unreviewed colourways never appear to customers.
+- Extended garment references stay off. No shade merging. No threshold
+  changes based on the small T15.2 sample.
+- Matcher improvements are tracked in `SHOP-MATCHING-BACKLOG.md` and must be
+  validated on an independent holdout set.
+
+**T15.3 scope** (preview only, synthetic data): the curation gate in the
+catalogue, a local curation tool, the offer policy, the shop pages switched to
+approved colourways, and the WebKit product-page overflow fix. See
+`SHOP-ARCHITECTURE.md`.
+
+**Still gated on approval:** further live API experiments, storing any
+Channel3 product data or derived measurements (pending written retention
+permission), a live provider, persistent usage enforcement (required before
+customer traffic), deployments and production activation.
 
 Before affiliate shopping launches, evaluate moving off the Vercel Hobby plan
 (it is non-commercial).

@@ -92,18 +92,27 @@ test.describe("shop: product variants", () => {
     await expect(card.getByText(/^Shown in /)).not.toContainText("Rust");
   });
 
-  test("a colour outside the palette is labelled and gets no retailer hand-off", async ({ page }) => {
-    await page.goto("/shop/cool-winter/product/fx-rust-stitch-cardigan?colour=fx-rust-stitch-cardigan--rust");
-    await expect(page.getByRole("note").filter({ hasText: "Rust is not in the Cool Winter palette." })).toBeVisible();
-    await expect(page.getByRole("button", { name: "View at retailer" })).toHaveCount(0);
-    await expect(page.getByText("We only link to retailers for colours in the Cool Winter palette.")).toBeVisible();
-    await page.getByRole("link", { name: /^See it in / }).click();
-    await expect(page.getByText(/Close palette match|In your palette/).first()).toBeVisible();
+  test("cards and product pages carry the human review badge", async ({ page }) => {
+    await page.goto("/shop/deep-autumn?category=knitwear");
+    await expect(page.locator("article").first().getByText("Reviewed for Deep Autumn")).toBeVisible();
+    await page.goto("/shop/warm-autumn/product/fx-wool-coat");
+    await expect(page.getByText("Reviewed for Warm Autumn").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Colours reviewed for Warm Autumn" })).toBeVisible();
   });
 
-  test("names-only and print variants are not recommended", async ({ page }) => {
-    await page.goto("/shop/soft-summer/product/fx-floral-midi?colour=fx-floral-midi--seasonal-sage");
-    await expect(page.getByRole("note").filter({ hasText: "We can’t yet say whether Seasonal Sage suits Soft Summer." })).toBeVisible();
+  test("an unapproved or unreviewed colour in the URL falls back to an approved colourway", async ({ page }) => {
+    // Rust is approved for the autumns, not Cool Winter.
+    await page.goto("/shop/cool-winter/product/fx-rust-stitch-cardigan?colour=fx-rust-stitch-cardigan--rust");
+    await expect(page.getByText(/^Colour:/)).not.toContainText("Rust");
+    const colours = page.locator("section", { has: page.getByRole("heading", { name: "Colours reviewed for Cool Winter" }) });
+    await expect(colours.getByRole("link", { name: "Rust", exact: true })).toHaveCount(0);
+    // Black is unreviewed on the wrap dress.
+    await page.goto("/shop/cool-winter/product/fx-wrap-dress?colour=fx-wrap-dress--black");
+    await expect(page.getByText(/^Colour:/)).not.toContainText("Black");
+  });
+
+  test("a product with no colourway approved for the season is a 404", async ({ page }) => {
+    expect((await page.goto("/shop/deep-autumn/product/fx-straight-jeans"))?.status()).toBe(404);
   });
 
   test("offers are clearly samples and the retailer button is disabled", async ({ page }) => {

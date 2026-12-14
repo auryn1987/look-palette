@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GarmentImage } from "@/components/shop/garment-image";
-import { MatchBadge } from "@/components/shop/match-badge";
 import { OfferPanel } from "@/components/shop/offer-panel";
+import { ReviewBadge } from "@/components/shop/review-badge";
 import { describeColor } from "@/lib/color-description";
 import { isSeasonSlug, seasons } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { type VariantView, getSeasonProduct } from "@/lib/shop/catalogue";
 import { shopCategories } from "@/lib/shop/categories";
+import { getCurationLedger } from "@/lib/shop/fixture-curation";
 import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
 import { getShopProvider } from "@/lib/shop/provider";
 
@@ -34,18 +35,17 @@ export default async function ShopProductPage({ params, searchParams }: { params
   const { colour } = await searchParams;
   if (!isSeasonSlug(season)) notFound();
 
-  const result = await getSeasonProduct(getShopProvider(), season, decodeURIComponent(productId));
+  // Only colourways a person approved for this season, with a publishable offer.
+  const result = await getSeasonProduct(getShopProvider(), getCurationLedger(), season, decodeURIComponent(productId));
   if (!result) notFound();
 
-  const { product, suitable, other } = result;
+  const { product, approved } = result;
   const { name } = seasons[season];
-  const all: VariantView[] = [...suitable, ...other];
-  // An explicitly chosen colour is honoured even if it is outside the
-  // palette, and then labelled as such. Otherwise show the closest match.
-  const selected = all.find((view) => view.variant.id === colour) ?? suitable[0] ?? all[0];
-  if (!selected) notFound();
-  const inPalette = selected.match.status === "recommended";
+  // An unknown, unreviewed or unapproved colour in the URL falls back to the first approved one.
+  const selected = approved.find((view) => view.variant.id === colour) ?? approved[0];
   const colours = selected.variant.colour?.colours ?? [];
+  const shownColours = colours.filter((c, index) => index === 0 || c.coverage >= 0.15);
+  const alsoFor = selected.seasons.filter((slug) => slug !== season);
   const category = shopCategories[product.category];
 
   const variantLink = (view: VariantView) => (
@@ -83,8 +83,9 @@ export default async function ShopProductPage({ params, searchParams }: { params
         </ol>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="flex aspect-[4/3] items-center justify-center rounded-4xl bg-stone-100 p-6 sm:aspect-square sm:p-10 lg:sticky lg:top-28">
+      {/* grid-cols-1 (minmax(0, 1fr)) and min-w-0 stop the illustration widening the column in WebKit. */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="flex aspect-[4/3] min-w-0 items-center justify-center rounded-4xl bg-stone-100 p-6 sm:aspect-square sm:p-10 lg:sticky lg:top-28">
           <GarmentImage
             id={`detail-${selected.variant.id}`}
             category={product.category}
@@ -94,7 +95,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <div>
             <p className="text-sm text-stone-600">{product.brand}</p>
             <h1 className="mt-1 text-3xl font-semibold text-balance sm:text-4xl">{product.title}</h1>
@@ -102,97 +103,67 @@ export default async function ShopProductPage({ params, searchParams }: { params
               <span>
                 Colour: <span className="font-semibold">{selected.variant.merchantColourName}</span>
               </span>
-              {inPalette ? <MatchBadge tier={selected.match.tier!} /> : null}
+              <ReviewBadge seasonName={name} />
             </p>
           </div>
 
-          {inPalette ? null : (
-            <div role="note" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-              <p className="font-semibold">
-                {selected.match.status === "needs-review"
-                  ? `We can’t yet say whether ${selected.variant.merchantColourName} suits ${name}.`
-                  : `${selected.variant.merchantColourName} is not in the ${name} palette.`}
-              </p>
-              <p className="mt-1">{selected.match.reasons[0]}</p>
-            </div>
-          )}
-
           <section aria-labelledby="colours-heading" className="space-y-3">
             <h2 id="colours-heading" className="text-lg font-semibold">
-              Colours in the {name} palette
+              Colours reviewed for {name}
             </h2>
-            {suitable.length > 0 ? (
-              <ul className="grid gap-1 sm:grid-cols-2">
-                {suitable.map((view) => (
-                  <li key={view.variant.id}>{variantLink(view)}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-stone-700">None of this product’s colours are in the {name} palette.</p>
-            )}
-            {other.length > 0 ? (
-              <details className="group">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4">
-                  {other.length} other {other.length === 1 ? "colour" : "colours"}, not recommended for {name}
-                </summary>
-                <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-                  {other.map((view) => (
-                    <li key={view.variant.id}>{variantLink(view)}</li>
-                  ))}
-                </ul>
-              </details>
+            <ul className="grid gap-1 sm:grid-cols-2">
+              {approved.map((view) => (
+                <li key={view.variant.id}>{variantLink(view)}</li>
+              ))}
+            </ul>
+            {approved.length < product.variants.length ? (
+              <p className="text-sm text-stone-600">
+                This product comes in other colours too. We only show the ones our team has approved for {name}.
+              </p>
             ) : null}
           </section>
 
-          {inPalette ? (
-            <section aria-labelledby="why-heading" className="space-y-2">
-              <h2 id="why-heading" className="text-lg font-semibold">
-                Why this colour
-              </h2>
-              <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-stone-700">
-                {selected.match.reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
+          <section aria-labelledby="why-heading" className="space-y-2">
+            <h2 id="why-heading" className="text-lg font-semibold">
+              About this colour
+            </h2>
+            <p className="text-sm leading-6 text-stone-700">
+              Our team compared this colourway with the {name} palette and approved it.
+            </p>
+            <ul className="flex flex-wrap gap-4 pt-1 text-sm text-stone-700">
+              {shownColours.map((c) => (
+                <li key={c.hex} className="flex items-center gap-2">
+                  <Swatch hex={c.hex} />
+                  <span>
+                    {describeColor(c.hex)}
+                    {shownColours.length > 1 ? ` (${Math.round(c.coverage * 100)}%)` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {alsoFor.length > 0 ? (
+              <p className="text-sm text-stone-700">
+                Also reviewed for{" "}
+                {alsoFor.map((slug, index) => (
+                  <span key={slug}>
+                    {index > 0 ? (index === alsoFor.length - 1 ? " and " : ", ") : ""}
+                    <Link
+                      className="underline underline-offset-4"
+                      href={shopProductPath(slug, product.id, selected.variant.id)}
+                    >
+                      {seasons[slug].name}
+                    </Link>
+                  </span>
                 ))}
-              </ul>
-              <ul className="flex flex-wrap gap-4 pt-1 text-sm text-stone-700">
-                {selected.match.colours
-                  .filter((c) => c.role !== "ignored" && c.nearest)
-                  .map((c) => (
-                    <li key={c.hex} className="flex items-center gap-2">
-                      <Swatch hex={c.hex} />
-                      <span aria-hidden="true">≈</span>
-                      <Swatch hex={c.nearest!.hex} />
-                      <span>
-                        {describeColor(c.hex)} ≈ palette {c.nearest!.name}
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-              <p className="text-xs leading-5 text-stone-600">
-                A colour guide, not a guarantee: screens, lighting and fabrics change how colours look.
+                .
               </p>
-            </section>
-          ) : null}
+            ) : null}
+            <p className="text-xs leading-5 text-stone-600">
+              A colour guide, not a guarantee: screens, lighting and fabrics change how colours look.
+            </p>
+          </section>
 
-          {inPalette ? (
-            <OfferPanel offer={selected.offer} colourName={selected.variant.merchantColourName} />
-          ) : (
-            // No retailer hand-off for a colour outside the palette: a buy
-            // button here would be a recommendation.
-            <div className="surface rounded-3xl p-5 text-sm leading-6 text-stone-700">
-              <p>We only link to retailers for colours in the {name} palette.</p>
-              {suitable[0] ? (
-                <Link
-                  className="button-outline mt-4"
-                  href={shopProductPath(season, product.id, suitable[0].variant.id)}
-                  replace
-                  scroll={false}
-                >
-                  See it in {suitable[0].variant.merchantColourName}
-                </Link>
-              ) : null}
-            </div>
-          )}
+          <OfferPanel offer={selected.offer} colourName={selected.variant.merchantColourName} />
         </div>
       </div>
     </div>

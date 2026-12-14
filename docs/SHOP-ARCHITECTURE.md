@@ -1,9 +1,11 @@
 # Shop Your Palette — architecture
 
-Status: **preview-only prototype with synthetic fixtures** (2026-12-05).
+Status: **preview-only prototype with synthetic fixtures** (2026-12-05;
+human-curated catalogue since T15.3, 2026-12-14).
 Every shop route 404s in production and anywhere not explicitly allowed. Nothing here is a launch.
 
 Related: `SHOP-COLOUR-MATCHING.md` (matching design),
+`SHOP-MATCHING-BACKLOG.md` (known weaknesses, validation rules),
 `CHANNEL3-READINESS.md` (provider terms and open questions).
 
 ## 1. Product principles
@@ -15,8 +17,9 @@ Related: `SHOP-COLOUR-MATCHING.md` (matching design),
 - Shopping is **independent of assessment answers**. Shop URLs carry a season,
   a category and product or variant ids only. Assessment answers stay in the
   visitor's browser and never reach the shop or a provider.
-- A product is shown **in a colourway that matches the season**, never because
-  its title or another colourway does.
+- A product is shown **in a colourway a person approved for the season**,
+  never because its title, another colourway or the matching engine says so.
+  The engine suggests seasons to reviewers; it never publishes.
 - Nothing is presented as real unless it is a fresh, real offer.
 
 ## 2. Routes
@@ -26,7 +29,7 @@ Related: `SHOP-COLOUR-MATCHING.md` (matching design),
 | `/shop` | "I know my season": all 12 seasons, grouped by family. Links to the assessment landing page for "Help me find my season". | Static |
 | `/shop/<season>` | One reusable route for all 12 seasons: palette summary and swatches, category navigation, product grid, related seasons and all 12. | Dynamic; header renders first, grid streams in a `<Suspense>` |
 | `/shop/<season>?category=<slug>` | Category view: `tops`, `knitwear`, `dresses`, `outerwear`, `bottoms`, `accessories`. Absent means all clothing. | same |
-| `/shop/<season>/product/<id>?colour=<variantId>` | Product detail: selected colourway, in-palette colours, other colours with reasons, why-this-colour, offer and retailer hand-off. | Dynamic |
+| `/shop/<season>/product/<id>?colour=<variantId>` | Product detail: the selected approved colourway, the other colourways approved for this season, its colours, the other seasons it was approved for, offer and retailer hand-off. Unapproved or unknown `colour` values fall back to the first approved colourway. A product with no approved, available colourway for the season is a 404. | Dynamic |
 
 Invalid seasons, categories and product ids return a **real 404**. Validation
 runs before streaming starts. A route-level `loading.tsx` was removed because
@@ -53,7 +56,10 @@ Today nothing links to `/shop`. At launch:
 src/lib/shop/
   types.ts          Product · ProductVariant · ColourEvidence · VariantMatch · Offer
   colour-match.ts   deterministic garment matching (no assessment imports)
-  catalogue.ts      joins products, matches and offers into cards and product views
+  curation.ts       human decisions: approval rules, stale-evidence check, engine suggestions (advisory)
+  fixture-curation.ts / .json   SYNTHETIC decisions for the fixtures (edited with the curation tool)
+  offers.ts         offer policy: exact colourway, in stock, new, approved merchant
+  catalogue.ts      joins products, curation decisions and offers into cards and product views
   provider.ts       ShopProvider interface, fixture provider, getShopProvider()
   fixtures.ts       SYNTHETIC products ("Sample …", "Sample Retailer A/B/C")
   categories.ts     clothing categories
@@ -61,6 +67,7 @@ src/lib/shop/
   access.ts         isShopPreviewEnabled(): false in production
 src/components/shop/  product card, garment illustration, navigation, offer panel, disclosure …
 src/app/shop/         layout (gate + noindex + preview notice), index, season, product, error
+scripts/shop-curation/  local curation tool (npm run shop:curate)
 ```
 
 ### Provider abstraction
@@ -79,19 +86,48 @@ Providers receive **only a category or a product id**, never a season,
 assessment answers or visitor data (tested with a spy provider). Matching
 happens on our side.
 
-How Channel3 would map onto it: `Product.id` = Channel3 `product_id`.
-`ProductVariant.options` = `{ Color: <option label> }`. `getOffers` calls
-`GET /v1/products/{id}?option_Color=…&country=US&currency=USD` (free) and
-checks `variants.selected`. `ColourEvidence` comes from **our** curated store,
-keyed by product id and colour label, not from Channel3's product-level
-`colors`.
+How Channel3 would map onto it (confirmed by T15.2): each colourway is its
+own Channel3 product, so `ProductVariant.id` is that colourway's
+`product_id` and offers are fetched for it directly (free product detail).
+A response is used only if `variants.selected` equals the requested colour:
+Channel3 silently substitutes another colourway for an unknown option.
+Offer availability comes from each offer (the per-option flag is usually
+empty). `ColourEvidence` can start from Channel3's `colors`, but a person
+confirms it against the imagery before approval. Storing it needs written
+retention permission first.
 
 ### Card selection
 
-Matching variants are found and sorted closest first. Offers are fetched only
-for those. The card shows the first one that is in stock. If none is in stock,
-the product is hidden. Cards are ordered close matches first, then by
-distance, then by id.
+Colourways approved for the season are found from the curation ledger. Offers
+are fetched only for those. The card shows the first approved colourway with a
+publishable offer (`offers.ts`); if none has one, the product is hidden.
+Cards are ordered by title, then id.
+
+### Curation (T15.3)
+
+The engine is accurate enough to suggest, not to decide (T15.2), so every
+customer-facing colourway needs a human decision (`curation.ts`):
+
+| Rule | Why |
+| --- | --- |
+| Approval needs at least one season, confirmed imagery and confirmed colour evidence | The reviewer, not the engine, vouches for the colourway |
+| Rejection needs a reason (wrong imagery, colour mismatch, print, ambiguous, not suitable, other) | Keeps the review queue honest and auditable |
+| A colourway known only by name can't be approved | There's no colour to confirm |
+| A decision stores a fingerprint of the colour evidence; if the evidence changes, the colourway drops out until re-reviewed | A provider may change images or colours |
+| Unreviewed, rejected, invalid and stale decisions all count as "not approved" | Fail closed |
+| The decision records whether engine suggestions were viewed first | Lets us audit how independent reviews are |
+
+**Curation tool:** `npm run shop:curate -- --reviewer=<name>` serves a local
+page (127.0.0.1 only, strict CSP, no external requests). It lists colourways
+by review state, shows the colour evidence, the offer status and a palette
+strip per season, and hides engine suggestions until asked. Approve, reject
+and clear write `src/lib/shop/fixture-curation.json` through the same rules
+the shop uses. It reuses the approach of the private T15.2 review tool rather
+than adding an admin system.
+
+**Synthetic only, for now.** The repository holds only synthetic decisions.
+Decisions about real products need written Channel3 retention permission and
+a private store (not git). The tool refuses anything that isn't a fixture.
 
 ## 4. Preview safety (implemented)
 
@@ -105,7 +141,8 @@ distance, then by id.
 | Fixtures are "Sample …", offers say "Sample", `destination` is always `null`, retailer button disabled | `fixtures.ts`, `provider.ts`, `OfferPanel` | unit + e2e |
 | No links leave the site; no external requests | — | e2e (guard) |
 | No Channel3 hosts, keys or env vars in `src/` | — | unit |
-| No retailer hand-off for a colour outside the palette | product page | e2e |
+| Only human-approved colourways are customer-facing; the engine is not imported by shop pages or components | `catalogue.ts`, `curation.ts` | unit (incl. engine-recommended but unreviewed colourways stay hidden; source check) + e2e |
+| Offers only for exactly that colourway, in stock, new, approved merchant | `offers.ts` | unit (synthetic used, unapproved-merchant and unknown-stock edge cases) |
 
 ## 5. Live integration design (proposal; not implemented)
 
@@ -190,10 +227,10 @@ billing.
    `CHANNEL3-READINESS.md` §6, especially derived data, image analysis,
    merchant rights, images and variant links.
 2. **Vercel Pro** (commercial use).
-3. **Extended garment reference set** per season, owner-reviewed (navy,
-   rust and olive are missed today).
-4. **Colour evidence workflow** for the curated catalogue (who reviews, how,
-   how often).
+3. **Curated catalogue of real products**: written retention permission
+   from Channel3, then a private decision store and the first reviewed
+   colourways (the workflow exists for synthetic data, T15.3).
+4. **Merchant approval list** for real retailers (`offers.ts`).
 5. **Legal**: an affiliate disclosure page and clauses in the Terms (none
    exist today), privacy policy updates for retailer hand-off, and FTC-style
    disclosure next to every product link (component ready).
@@ -201,7 +238,8 @@ billing.
    implemented and tested.
 7. **Site entry points** (guides, homepage, results, header) and replacing
    the early-access wording.
-8. Owner approval of matching thresholds after review on real garments.
+8. Persistent usage enforcement (credit and request caps) before any customer
+   traffic.
 
 ## 7. Remaining v1.0 website work — read-only audit
 
@@ -226,17 +264,14 @@ billing.
 8. **Newsletter provider with double opt-in** (audience acquisition), then **Blog/MDX**.
 9. Consent-gated analytics restoration (separate approval), so shop performance can be measured.
 
-## 8. Proposed next implementation milestone
+## 8. Next steps after T15.3
 
-**"Shop M2: curated catalogue and live-ready provider (preview only)"**, once
-Channel3 has answered Q1–Q6 in writing:
-
-- An owner-approved extended reference set per season, with matcher re-tuning
-  and tests.
-- A curated catalogue format with colour evidence and a review workflow;
-  first 50 real product ids.
-- A `server-only` Channel3 provider using free product detail only, with
-  variant selection verified through `variants.selected`.
-- A Convex credit and quota ledger, hard caps, a kill switch and alerts.
-- Previews only, never production. Production launch is a separate approval
-  after Vercel Pro and the legal changes.
+1. Owner review of the T15.3 checkpoint (preview only).
+2. Channel3's written answers on retention, then a private decision store and
+   a first set of real colourways reviewed with the curation tool.
+3. A `server-only` Channel3 provider using free product detail for approved
+   colourway ids only, with the offer policy above, plus persistent usage
+   caps and a kill switch.
+4. Matcher improvements from `SHOP-MATCHING-BACKLOG.md`, validated on a
+   holdout set, to make suggestions more useful to reviewers.
+5. Previews only. Production is a separate approval after the legal changes.
