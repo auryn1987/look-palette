@@ -2,6 +2,7 @@
  * Response headers the Cloudflare Worker adds or rewrites. Kept free of
  * Workers APIs so it can be unit-tested (`tests/cloudflare-worker.test.ts`).
  */
+import { SECURITY_HEADERS, STAGING_CSP_REPORT_ONLY } from "./security-headers.mjs";
 
 /** Vercel's default HSTS header on lookpalette.com, kept identical. */
 export const HSTS = "max-age=63072000";
@@ -29,10 +30,15 @@ export function applyResponsePolicy(
     headers.set("strict-transport-security", HSTS);
   }
 
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(name, value);
+  }
+
   // Only production may be indexed. Staging on workers.dev is public, and
   // anything without an explicit production setting fails closed.
   if (lookPaletteEnv !== "production") {
     headers.set("x-robots-tag", "noindex, nofollow");
+    headers.set("content-security-policy-report-only", STAGING_CSP_REPORT_ONLY);
   }
 
   return new Response(response.body, {

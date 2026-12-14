@@ -13,9 +13,12 @@
 //   `.env.local` holds CONVEX_PROD_URL. Build from CI or a clean checkout.
 // - After the build, no Convex URL may appear anywhere in the output. The
 //   Worker reads it from its secret at runtime.
+// - The security headers are added to the static assets' `_headers` file
+//   (the Worker adds them to its own responses).
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { staticAssetHeadersFile } from "../worker/security-headers.mjs";
 
 export const ALLOWED_TARGETS = ["production", "preview"];
 const DOTENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"];
@@ -95,6 +98,21 @@ export function findConvexUrls(outputDir, knownHosts = []) {
   return hits;
 }
 
+export const ASSETS_DIR = ".cloudflare/output/v1/workers/default/assets";
+
+/**
+ * Appends the security headers to the `_headers` file in the assets
+ * directory, keeping vinext's own rules (immutable caching for /_next/static).
+ */
+export function addStaticAssetHeaders(assetsDir = ASSETS_DIR) {
+  if (!existsSync(assetsDir)) throw new Error(`No static assets directory at ${assetsDir}.`);
+  const file = path.join(assetsDir, "_headers");
+  const existing = existsSync(file) ? readFileSync(file, "utf8") : "";
+  if (existing.includes(staticAssetHeadersFile())) return;
+  const separator = !existing ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
+  appendFileSync(file, separator + staticAssetHeadersFile());
+}
+
 function main() {
   const problems = checkBuildEnvironment(process.env);
   if (problems.length) {
@@ -108,6 +126,8 @@ function main() {
   if (build.status !== 0) {
     process.exit(build.status ?? 1);
   }
+
+  addStaticAssetHeaders();
 
   const hits = findConvexUrls(".cloudflare/output", convexHostsFrom(process.env));
   if (hits.length) {

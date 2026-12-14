@@ -188,14 +188,20 @@ describe("Cloudflare Worker configuration", () => {
     }
   });
 
-  it("keeps request logs and traces off", async () => {
+  it("keeps request logs and traces off, and query strings out of logs", async () => {
     for (const value of ["production", "preview"]) {
       const worker = (await loadConfig({ LOOK_PALETTE_ENV: value })) as unknown as {
-        observability: { enabled: boolean; logs: { invocationLogs: boolean }; traces?: unknown };
+        observability: {
+          enabled: boolean;
+          redactQueryString: boolean;
+          logs: { invocationLogs: boolean };
+          traces?: unknown;
+        };
         logpush?: unknown;
         tailConsumers?: unknown;
       };
       expect(worker.observability.logs.invocationLogs).toBe(false);
+      expect(worker.observability.redactQueryString).toBe(true);
       expect(worker.observability.traces).toBeUndefined();
       expect(worker.logpush).toBeUndefined();
       expect(worker.tailConsumers).toBeUndefined();

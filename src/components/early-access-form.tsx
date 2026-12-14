@@ -62,13 +62,6 @@ function getUtmParameters(): UtmParameters {
   }
 }
 
-declare global {
-  interface Window {
-    fbq?: (...args: unknown[]) => void;
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 export function EarlyAccessForm({
   buttonLabel = "Notify me",
   placeholder = "Enter your email",
@@ -102,11 +95,7 @@ export function EarlyAccessForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, source, ...getUtmParameters() }),
       });
-      const data = (await response.json()) as {
-        alreadySubscribed?: boolean;
-        message?: string;
-        error?: string;
-      };
+      const data = (await response.json()) as { message?: string; error?: string };
 
       if (!response.ok) {
         throw new Error(data.error ?? "Unable to join the list right now.");
@@ -115,14 +104,9 @@ export function EarlyAccessForm({
       setStatus("success");
       setMessage(data.message ?? "You are on the early access list.");
       setEmail("");
-
-      if (!data.alreadySubscribed && typeof window.gtag === "function") {
-        window.gtag("event", "early_access_signup");
-      }
-
-      if (!data.alreadySubscribed && typeof window.fbq === "function") {
-        window.fbq("track", "Lead");
-      }
+      // No conversion event: the response is identical for new and
+      // already-listed addresses (T14.6), so the browser cannot tell a new
+      // signup from a repeat. See docs/BACKEND-SECURITY.md before adding one.
     } catch (error) {
       setStatus("error");
       setMessage(

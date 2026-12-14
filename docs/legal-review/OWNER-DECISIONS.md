@@ -38,7 +38,7 @@ register.
 | O11 | **Legal review:** AI-assisted drafting now; targeted professional review before commercial launch, or earlier where needed | Professional review is not a blocker for publishing the current-website documents | Reflected |
 | O12 | **Personal name:** disclose the legal operator's identity wherever legally required, without unnecessary prominent display | Drafts give business name, sole-trader status, state and ABN; personal name added only if L4 advice says it is required | Reflected; L4 open (non-blocking, see `CHANGES-AND-PUBLICATION-BLOCKERS.md`) |
 | O13 | **Cloudflare privacy hardening** under T14.6: query-string redaction; sanitise application and Convex error messages; keep necessary error logging; update runbook and docs; keep invocation logging off; keep infrastructure metrics and security protections | `T14.6-PROPOSED-SCOPE.md` | **Approved, awaiting T14.6** |
-| O14 | **Disable Network Error Logging (NEL)**, preserving infrastructure metrics, DDoS protection, managed rules and Browser Integrity Check; verify headers afterwards; account for cached NEL policies; update the policy only after verification | Privacy Policy keeps the NEL sentence until verified | **Owner reports done (2026-12-11); production still sent NEL headers at 02:41 UTC** (pre-merge check B-8) |
+| O14 | **Disable Network Error Logging (NEL)**, preserving infrastructure metrics, DDoS protection, managed rules and Browser Integrity Check; verify headers afterwards; account for cached NEL policies; update the policy only after verification | Privacy Policy keeps the NEL sentence until verified | **Done (owner-confirmed 2026-12-14)**; headers verified absent in production 2026-12-14 (T14.6 C7); the 2026-12-11 change had not taken effect |
 | O15 | **Delete the 26 existing contact records** (25 confirmed spam + 1 completed owner test) manually, after pre-checks; waitlist and other tables untouched; counts only recorded | Procedure §9 | **Done (owner-confirmed)**: 26 deleted; waitlist untouched |
 
 ## 2. Facts verified in official public records
@@ -151,9 +151,9 @@ No retention or deletion practice is implemented yet (§6).
 | I1 | First monthly privacy review, including the O15 deletion (procedure §2, §9) | Owner, Convex dashboard | **Done (owner-confirmed)** |
 | I2 | One-line notice and policy link at the waitlist and contact forms | Implementation PR (T14.5) | In the PR |
 | I3 | Replace the legacy legal page sources with the approved text | Implementation PR (T14.5) | In the PR |
-| I4 | O14: disable NEL; verify headers | Owner reports done; **headers still present on 2026-12-13**; owner to re-check the dashboard; carried to T14.6 C7 | No (policy text matches observed behaviour) |
+| I4 | O14: disable NEL; verify headers | Owner disabled NEL again on 2026-12-14 (owner-confirmed); production headers verified absent the same day (T14.6 C7); Privacy Policy wording updated in T14.6 PR A (option B) | No |
 | I5 | O13/T14.6: query-string redaction, sanitised error logs, docs | T14.6 engineering task | No (policy wording is accurate now) |
-| I6 | T14.6: verify the Disable RUM rule; disable RUM auto-install as a secondary safeguard | T14.6 / owner dashboard | No, but V1 must be closed (B-5) |
+| I6 | T14.6: verify the Disable RUM rule; disable RUM auto-install as a secondary safeguard | **Done**: rule still enabled and Web Analytics automatic installation disabled (owner-confirmed 2026-12-14); no beacon or RUM requests observed (T14.6 C5, C6) | No |
 | I7 | O6: retire Vercel after the 20 December review | Owner | No (row stays until then) |
 | I8 | O1: register LOOK PALETTE | **Done**: on ABN Lookup from 11 Dec 2026 (verified 2026-12-13) | Closed (B-7) |
 | I9 | O7: read-only investigation of historical analytics data | Owner | No |

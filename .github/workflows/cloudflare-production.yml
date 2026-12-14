@@ -74,4 +74,8 @@ jobs:
 
       - name: Smoke test production
         if: vars.CLOUDFLARE_PRODUCTION_URL != ''
+        env:
+          SMOKE_EXPECT_SECURITY_HEADERS: "true"
+          # NEL is off for the lookpalette.com zone (T14.6 C7, 2026-12-14).
+          SMOKE_EXPECT_NO_NEL: "true"
         run: npm run smoke -- "${{ vars.CLOUDFLARE_PRODUCTION_URL }}"

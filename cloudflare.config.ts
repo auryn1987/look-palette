@@ -51,8 +51,10 @@ export default defineConfig({
     // deploys unless the account is on Workers Paid.
     limits: { cpuMs: 300 },
     // Request logs are off; console errors (Convex failures) are kept.
-    // Traces are off (the default). See docs/CLOUDFLARE.md, Observability.
-    observability: { enabled: true, logs: { invocationLogs: false } },
+    // Traces are off (the default). Query strings (UTM tags, ?from=, ?mode=)
+    // are removed from request URLs in log and trace metadata (T14.6 C1).
+    // See docs/CLOUDFLARE.md, Observability.
+    observability: { enabled: true, redactQueryString: true, logs: { invocationLogs: false } },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

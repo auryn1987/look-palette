@@ -174,8 +174,45 @@ staging Worker: `SMOKE_EXPECT_NOINDEX=true SMOKE_EXPECT_CONSENT_UI=true npm run 
   build, so compare the two rather than expecting a clean run.
 - `tests/cloudflare-environment.test.ts`, `tests/cloudflare-worker.test.ts`
   and `tests/client-ip.test.ts` cover environment resolution, Convex
-  isolation, shop gating, the Worker config, the build guard and the Worker's
-  response headers.
+  isolation, shop gating, the Worker config (including query-string
+  redaction), the build guard, the Worker's response headers and the
+  static assets' `_headers` file.
+- Add `SMOKE_EXPECT_SECURITY_HEADERS=true` to any smoke run against a
+  Cloudflare target (local Worker, staging, production). Add
+  `SMOKE_EXPECT_NO_NEL=true` for lookpalette.com (NEL is off for the zone
+  since 2026-12-14; the production deploy workflow sets it). Not for
+  `workers.dev`, where Cloudflare's own zone sends NEL headers.
+
+### Staging report-only CSP (T14.6)
+
+`e2e/csp.spec.ts` loads the main pages, runs the quick assessment to a
+result and samples an image in the colour picker, and fails on any
+`securitypolicyviolation` event. A control test injects a third-party image
+to prove violations are detected. It runs only where the report-only header
+is sent (a staging-target Worker) and skips everywhere else:
+
+```bash
+LOOK_PALETTE_ENV=preview LOOK_PALETTE_SHOP_PREVIEW=1 npm run build:cloudflare
+node_modules/.bin/vite preview --port 3201 --strictPort &
+E2E_BASE_URL=http://localhost:3201 npx playwright test e2e/csp.spec.ts
+```
+
+Re-run it against the deployed staging Worker before any decision to
+enforce a CSP in production.
+
+### Form routes (T14.6)
+
+`tests/forms.test.ts` covers `/api/subscribe` and `/api/contact` with Convex
+mocked: identical answers for new and already-listed addresses (status,
+body, cache header), the 600 ms response floor, concurrent identical
+submissions, content type and same-origin checks, malformed, oversized and
+unexpected bodies, email and field validation, source and UTM handling,
+generic errors that never echo Convex or library messages, redacted error
+logs, and the in-memory per-client limits (enforcement, recovery, the shared
+bucket for requests without a client address, invalid requests counted).
+`tests/api-isolation.test.ts` still covers which Convex deployment each
+environment may reach. Convex-side authentication and persistent limits are
+tested with PR B.
 
 ### Notes
 

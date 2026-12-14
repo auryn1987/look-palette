@@ -1,7 +1,7 @@
 import { ConvexHttpClient } from "convex/browser";
 import type { FunctionReference, FunctionReturnType } from "convex/server";
-import { ConvexError } from "convex/values";
 import { type AppEnvironment, getAppEnvironment, getHostingPlatform } from "@/lib/app-environment";
+import { redactForLog } from "@/lib/newsletter/security";
 
 type Env = Record<string, string | undefined>;
 
@@ -81,25 +81,6 @@ export function isConvexConfigured(env: Env = process.env) {
   return Boolean(target.url);
 }
 
-export function getConvexErrorMessage(error: unknown, fallback: string) {
-  if (error instanceof ConvexError) {
-    return typeof error.data === "string" ? error.data : fallback;
-  }
-
-  if (error instanceof Error) {
-    const cause =
-      error.cause instanceof Error && error.cause.message
-        ? error.cause.message
-        : undefined;
-    const message = [error.message, cause].filter(Boolean).join(": ");
-    if (message) {
-      return message;
-    }
-  }
-
-  return fallback;
-}
-
 export function logConvexError(label: string, error: unknown) {
   const url = getConvexUrl();
   let host = "unset";
@@ -110,12 +91,13 @@ export function logConvexError(label: string, error: unknown) {
     host = "invalid";
   }
 
+  // Messages from libraries and the runtime can echo input (T14.6 C2).
   console.error(label, {
     name: error instanceof Error ? error.name : typeof error,
-    message: error instanceof Error ? error.message : String(error),
+    message: redactForLog(error instanceof Error ? error.message : String(error)),
     cause:
       error instanceof Error && error.cause instanceof Error
-        ? error.cause.message
+        ? redactForLog(error.cause.message)
         : undefined,
     convexHost: host,
     environment: getAppEnvironment(),

@@ -91,9 +91,13 @@ technical details, such as the address of the page involved.
 
 Our hosting provider, Cloudflare, processes this information as part of
 running and protecting its network (see section 7), and gives us
-aggregate traffic and security statistics. Cloudflare also currently asks
-some browsers to report to Cloudflare when a connection to our website
-fails ("network error logging"); successful visits are not reported.
+aggregate traffic and security statistics. Until 14 December 2026,
+Cloudflare also asked some browsers to report to Cloudflare when a
+connection to our website failed ("network error logging"); successful
+visits were not reported. We have turned this off. A browser that received
+the earlier instruction may keep sending these failure reports until the
+instruction expires, at most seven days after that browser's last visit
+before we turned it off.
 
 ### 3.4 What we do not collect
 
