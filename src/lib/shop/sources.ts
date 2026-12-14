@@ -12,9 +12,10 @@
  * - `CHANNEL3_API_KEY` (a separate development key);
  * - a Convex URL and `CONVEX_SERVER_SECRET` for the usage limits and kill
  *   switch (`convex/providerUsage.ts`), which every request reserves first;
- * - `SHOP_LIVE_CATALOGUE`: the temporary curation set (product and colourway
- *   ids, our categories, people's decisions, approved merchant domains; no
- *   provider titles, images, colours or offers). It is loaded into memory
+ * - `SHOP_LIVE_CATALOGUE`: the temporary curation set in compact form
+ *   (`live-catalogue.ts`: product and colourway ids, our categories, people's
+ *   decisions, approved merchant domains; no provider titles, images, colours
+ *   or offers). It is loaded into memory
  *   only: the persistent stores still refuse provider records.
  * If `SHOP_LIVE_PROVIDER` is set but anything else is missing or invalid, the
  * shop shows no products rather than falling back to samples.
@@ -26,19 +27,12 @@ import { isShopPreviewEnabled } from "./access";
 import type { ShopSources } from "./catalogue";
 import { channel3Transport, createChannel3Provider } from "./channel3";
 import { getFixtureStores } from "./fixture-store";
+import { expandLiveCatalogue } from "./live-catalogue";
 import { type FixtureScenario, createFixtureProvider } from "./provider";
 import { createMemoryStores } from "./store/memory";
 import { createConvexUsageGuard } from "./usage";
 
 type Env = Record<string, string | undefined>;
-
-export interface LiveCatalogue {
-  version: 1;
-  colourways: unknown[];
-  decisions: unknown[];
-  /** Merchant domains approved for this test (`offers.ts` merchant ids). */
-  merchants: string[];
-}
 
 export type ShopMode = "fixtures" | "live" | "live-misconfigured";
 
@@ -58,11 +52,11 @@ const empty = () => createMemoryStores(undefined, { readOnly: true });
 
 function liveStores(raw: string | undefined) {
   try {
-    const parsed = JSON.parse(raw ?? "") as LiveCatalogue;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.merchants) || !parsed.merchants.every((m) => typeof m === "string")) return null;
+    const parsed = expandLiveCatalogue(JSON.parse(raw ?? ""));
+    if (!parsed) return null;
     // The same rules as every store; only channel3 records, in memory only.
     const stores = createMemoryStores(
-      { version: 1, colourways: parsed.colourways as never, decisions: parsed.decisions as never, history: [] },
+      { version: 1, colourways: parsed.colourways, decisions: parsed.decisions, history: [] },
       { policy: { storableProviders: ["channel3"] }, readOnly: true },
     );
     return { stores, merchants: parsed.merchants };

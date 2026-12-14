@@ -79,7 +79,7 @@ describe("live shop mode (src/lib/shop/sources.ts)", () => {
     CHANNEL3_API_KEY: "k".repeat(32),
     CONVEX_SERVER_SECRET: "s".repeat(40),
     CONVEX_PREVIEW_URL: "https://dev-example.convex.cloud",
-    SHOP_LIVE_CATALOGUE: JSON.stringify({ version: 1, colourways: [], decisions: [], merchants: [] }),
+    SHOP_LIVE_CATALOGUE: JSON.stringify({ version: 2, items: [], merchants: [] }),
   };
 
   it("uses fixtures unless the live provider is asked for", () => {
@@ -97,16 +97,27 @@ describe("live shop mode (src/lib/shop/sources.ts)", () => {
     }
   });
 
-  it("shows no products, never samples, when the live set is invalid or holds non-provider records", async () => {
+  const at = "2026-12-14T00:00:00.000Z";
+  const evidence = "v1:0123456789abcdef";
+  const item = (overrides: Record<number, unknown> = {}) => {
+    const base: unknown[] = ["p1", "p1", "tops", "owner", at, "approved", ["warm-autumn"], true, true, evidence, null, "", false, "owner", at];
+    for (const [index, value] of Object.entries(overrides)) base[Number(index)] = value;
+    return base;
+  };
+
+  it("shows no products, never samples, when the live set is invalid or breaks the store rules", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     for (const SHOP_LIVE_CATALOGUE of [
       "not json",
-      JSON.stringify({ version: 2, colourways: [], decisions: [], merchants: [] }),
-      JSON.stringify({ version: 1, colourways: [{ provider: "fixtures", productId: "p", variantId: "v", category: "tops", status: "active", addedBy: "x", addedAt: "2026-12-14T00:00:00Z" }], decisions: [], merchants: [] }),
-      JSON.stringify({ version: 1, colourways: [{ provider: "channel3", productId: "p", variantId: "v", category: "tops", status: "active", addedBy: "x", addedAt: "2026-12-14T00:00:00Z", title: "Coat" }], decisions: [], merchants: [] }),
+      JSON.stringify({ version: 1, colourways: [], decisions: [], merchants: [] }),
+      JSON.stringify({ version: 2, merchants: [], items: [item().slice(0, 14)] }),
+      JSON.stringify({ version: 2, merchants: [], items: [item({ 6: [] })] }), // approval without seasons
+      JSON.stringify({ version: 2, merchants: [], items: [item({ 9: "#a1b2c3" })] }), // not a fingerprint
+      JSON.stringify({ version: 2, merchants: [], items: [item({ 2: "shoes" })] }), // unknown category
+      JSON.stringify({ version: 2, merchants: [1], items: [] }),
     ]) {
       const sources = getShopSources({}, { ...live, SHOP_LIVE_CATALOGUE });
-      expect(sources.mode).toBe("live-misconfigured");
+      expect(sources.mode, SHOP_LIVE_CATALOGUE).toBe("live-misconfigured");
       expect(await sources.catalogue.listColourways()).toEqual([]);
       expect(sources.provider.synthetic).toBe(true);
       expect(await sources.provider.getProduct("fx-wool-coat")).toBeNull();
@@ -114,14 +125,25 @@ describe("live shop mode (src/lib/shop/sources.ts)", () => {
     expect(error).toHaveBeenCalled();
   });
 
-  it("loads a valid live set into read-only memory stores with its merchant list", async () => {
-    const colourway = { provider: "channel3", productId: "p1", variantId: "p1", category: "tops", status: "active", addedBy: "owner", addedAt: "2026-12-14T00:00:00.000Z" };
-    const sources = getShopSources({}, { ...live, SHOP_LIVE_CATALOGUE: JSON.stringify({ version: 1, colourways: [colourway], decisions: [], merchants: ["shop.example"] }) });
+  it("expands a valid compact set into read-only memory stores with its merchant list", async () => {
+    const sources = getShopSources({}, { ...live, SHOP_LIVE_CATALOGUE: JSON.stringify({ version: 2, merchants: ["shop.example"], items: [item()] }) });
     expect(sources.mode).toBe("live");
     expect(sources.provider.id).toBe("channel3");
     expect(sources.approvedMerchants).toEqual(["shop.example"]);
+    const colourway = { provider: "channel3", productId: "p1", variantId: "p1", category: "tops", status: "active", addedBy: "owner", addedAt: at };
     expect(await sources.catalogue.listColourways()).toEqual([colourway]);
+    expect(await sources.curation.getDecision("p1")).toMatchObject({ status: "approved", seasons: ["warm-autumn"], synthetic: false, evidence });
     await expect(sources.catalogue.saveColourway(colourway as never)).rejects.toThrow(/read-only/);
+  });
+
+  it("round-trips through the compact form, keeping only owned fields and dropping unreviewed colourways", async () => {
+    const { compactLiveCatalogue, expandLiveCatalogue } = await import("@/lib/shop/live-catalogue");
+    const expanded = expandLiveCatalogue({ version: 2, merchants: ["m"], items: [item(), item({ 0: "p2", 1: "p2", 5: "rejected", 6: [], 7: false, 8: false, 10: "ambiguous", 11: "Reads near-black" })] })!;
+    const unreviewed = { ...expanded.colourways[0], variantId: "p3", productId: "p3" };
+    const compact = compactLiveCatalogue([...expanded.colourways, unreviewed], expanded.decisions, ["m"]);
+    expect(compact.items).toHaveLength(2);
+    expect(expandLiveCatalogue(JSON.parse(JSON.stringify(compact)))).toEqual(expanded);
+    expect(JSON.stringify(compact)).not.toMatch(/https?:|#[0-9a-f]{6}|price|title/i);
   });
 });
 

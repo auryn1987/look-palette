@@ -248,8 +248,9 @@ Never production, never public.
   (usage limits and kill switch on dev Convex), and `SHOP_LIVE_CATALOGUE`.
   Missing or invalid: no products, never samples. Otherwise the shop uses
   fixtures.
-- **`SHOP_LIVE_CATALOGUE`** is the temporary curation set: `{ version: 1,
-  colourways, decisions, merchants }` with ids, our categories, people's
+- **`SHOP_LIVE_CATALOGUE`** is the temporary curation set in compact form
+  (`live-catalogue.ts`, version 2: one array per reviewed colourway, since a
+  Worker secret is limited to about 5 kB): ids, our categories, people's
   decisions and the merchant domains approved for the test. It is loaded
   into read-only memory stores per request; the persistent stores still
   refuse provider records. Deleted after the test.
