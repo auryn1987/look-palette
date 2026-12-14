@@ -5,8 +5,7 @@
  * tool (which writes the snapshot back to disk).
  */
 
-import { type CurationDecision, createLedger, decisionProblems } from "../curation";
-import { isShopCategory } from "../categories";
+import { type CurationDecision, createLedger } from "../curation";
 import {
   type CatalogueStore,
   type CuratedColourway,
@@ -17,6 +16,8 @@ import {
   colourwayStorageProblems,
   decisionStorageProblems,
   defaultRetentionPolicy,
+  eventActorProblems,
+  storedDecisionProblems,
 } from "./types";
 
 export interface StoreSnapshot {
@@ -52,25 +53,18 @@ export function createMemoryStores(
   };
   const putColourway = (colourway: CuratedColourway) => {
     const problems = colourwayStorageProblems(colourway, policy);
-    if (!isShopCategory(colourway.category)) problems.push("Unknown category.");
     if (problems.length) throw new StoreError(`${colourway.variantId}: ${problems.join(" ")}`);
     colourways.set(colourway.variantId, clone(colourway));
   };
   const validateDecision = (decision: CurationDecision) => {
     const storageProblems = decisionStorageProblems(decision);
     if (storageProblems.length) throw new StoreError(storageProblems.join(" "));
-    const colourway = colourways.get(decision.variantId);
-    const problems = decisionProblems(decision);
-    if (!colourway) problems.push("Only catalogued colourways can be curated.");
-    else if (colourway.productId !== decision.productId) problems.push("Decision is for another product.");
-    else if (decision.synthetic !== (colourway.provider === "fixtures")) problems.push("Decision source does not match the catalogue.");
+    const problems = storedDecisionProblems(decision, colourways.get(decision.variantId) ?? null);
     if (problems.length) throw new StoreError(`${decision.variantId}: ${problems.join(" ")}`);
   };
   const validateEvent = (event: CurationEvent) => {
-    if (!event || typeof event.by !== "string" || !event.by.trim() ||
-        typeof event.at !== "string" || Number.isNaN(Date.parse(event.at))) {
-      throw new StoreError("Invalid history reviewer or date.");
-    }
+    const actor = event ? eventActorProblems(event.by, event.at) : ["Invalid history event."];
+    if (actor.length) throw new StoreError(actor.join(" "));
     const keys = Object.keys(event).sort().join(",");
     if (event.type === "decided") {
       if (keys !== "at,by,decision,type,variantId" || event.decision?.variantId !== event.variantId) {

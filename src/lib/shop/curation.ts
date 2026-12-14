@@ -9,6 +9,7 @@
  */
 
 import { type SeasonSlug, isSeasonSlug, seasonSlugs } from "@/lib/seasons";
+import { decisionRuleProblems } from "../../../convex/shopModel";
 import { matchVariant } from "./colour-match";
 import type { ColourEvidence, MatchStatus, MatchTier, ProductVariant } from "./types";
 
@@ -77,23 +78,7 @@ function hasUsableEvidence(evidence: ColourEvidence | null) {
 
 /** Problems with a decision, as plain sentences. An empty list means it is valid. */
 export function decisionProblems(decision: CurationDecision, variant?: ProductVariant): string[] {
-  const problems: string[] = [];
-  if (!decision.reviewer.trim()) problems.push("A reviewer is required.");
-  if (Number.isNaN(Date.parse(decision.reviewedAt))) problems.push("The review date is invalid.");
-  if (new Set(decision.seasons).size !== decision.seasons.length) problems.push("Seasons are repeated.");
-  if (decision.seasons.some((season) => !isSeasonSlug(season))) problems.push("Unknown season.");
-
-  if (decision.status === "approved") {
-    if (decision.seasons.length === 0) problems.push("Approval needs at least one season.");
-    if (!decision.checks.imagery) problems.push("Approval needs the imagery to be confirmed.");
-    if (!decision.checks.colour) problems.push("Approval needs the colour evidence to be confirmed.");
-    if (decision.reason) problems.push("An approval has no rejection reason.");
-  } else if (decision.status === "rejected") {
-    if (decision.seasons.length > 0) problems.push("A rejection has no seasons.");
-    if (!decision.reason || !(decision.reason in rejectionReasons)) problems.push("A rejection needs a reason.");
-  } else {
-    problems.push("Unknown status.");
-  }
+  const problems = decisionRuleProblems(decision);
 
   if (variant) {
     if (decision.variantId !== variant.id || decision.productId !== variant.productId) problems.push("Decision is for another colourway.");

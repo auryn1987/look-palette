@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { newsletterSeasons } from "./newsletterModel";
+import { shopColourwayFields, shopDecisionValidator } from "./shopValidators";
 
 export const seasonValidator = v.union(
   ...newsletterSeasons.map((season) => v.literal(season)),
@@ -147,4 +148,21 @@ export default defineSchema({
   })
     .index("by_key", ["key"])
     .index("by_window_start", ["windowStart"]),
+
+  // Curated shop catalogue (T15.4, convex/shop.ts). Owned data only: ids,
+  // our category and people's decisions, never provider titles, images,
+  // colours or offers. Separate from the form and newsletter tables.
+  shopColourways: defineTable(shopColourwayFields)
+    .index("by_variant", ["variantId"])
+    .index("by_status_category", ["status", "category"]),
+  /** The current decision per colourway (at most one). */
+  shopDecisions: defineTable(shopDecisionValidator).index("by_variant", ["variantId"]),
+  /** Append-only history of decisions, clears and retirements. */
+  shopCurationEvents: defineTable({
+    type: v.union(v.literal("decided"), v.literal("cleared"), v.literal("retired")),
+    variantId: v.string(),
+    by: v.string(),
+    at: v.string(),
+    decision: v.optional(shopDecisionValidator),
+  }).index("by_variant", ["variantId"]),
 });

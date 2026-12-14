@@ -15,6 +15,9 @@ import type * as newsletter from "../newsletter.js";
 import type * as newsletterModel from "../newsletterModel.js";
 import type * as rateLimits from "../rateLimits.js";
 import type * as serverAuth from "../serverAuth.js";
+import type * as shop from "../shop.js";
+import type * as shopModel from "../shopModel.js";
+import type * as shopValidators from "../shopValidators.js";
 import type * as validation from "../validation.js";
 import type * as waitlist from "../waitlist.js";
 
@@ -32,6 +35,9 @@ declare const fullApi: ApiFromModules<{
   newsletterModel: typeof newsletterModel;
   rateLimits: typeof rateLimits;
   serverAuth: typeof serverAuth;
+  shop: typeof shop;
+  shopModel: typeof shopModel;
+  shopValidators: typeof shopValidators;
   validation: typeof validation;
   waitlist: typeof waitlist;
 }>;
