@@ -40,14 +40,18 @@ const BUY_LINK_HOSTS = ["buy.trychannel3.com", "www.buy.trychannel3.com"];
 /** Sends one GET for a path under the API base. */
 export type Channel3Transport = (path: string, signal: AbortSignal) => Promise<Response>;
 
-/** The live transport. Only the API key header is added; redirects are refused. */
+/**
+ * The live transport. Only the API key header is added. Redirects are not
+ * followed (`manual`: a 3xx is "unavailable"); Workers reject
+ * the "error" redirect mode without the fetch_redirect_error compatibility flag.
+ */
 export function channel3Transport(apiKey: string, fetchImpl: typeof fetch = fetch): Channel3Transport {
   return (path, signal) =>
     fetchImpl(`${CHANNEL3_API_BASE}${path}`, {
       method: "GET",
       headers: { accept: "application/json", "x-api-key": apiKey },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal,
     });
 }

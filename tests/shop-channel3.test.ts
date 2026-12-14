@@ -213,6 +213,18 @@ describe("Channel3 provider (synthetic responses)", () => {
     expect(capped).toHaveBeenCalledTimes(1);
   });
 
+  it("treats a redirect as unavailable instead of following it", async () => {
+    const p = await provider(async () => new Response(null, { status: 302, headers: { location: "https://elsewhere.invalid/" } }));
+    expect(await p.getProduct(group, [siblings.Rust])).toBeNull();
+  });
+
+  it("uses only fetch options the Workers runtime accepts", async () => {
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync(new URL("../src/lib/shop/channel3.ts", import.meta.url), "utf8");
+    // workerd: "Invalid redirect value. Use 'follow' or 'manual'" unless fetch_redirect_error is enabled.
+    expect(source).not.toMatch(/redirect:\s*["']error["']/);
+  });
+
   it("caps the colourways requested for one product", async () => {
     const send = vi.fn(synthetic);
     const stores = await catalogueWith(curated(siblings.Rust), curated(siblings.Black), curated(siblings.Charcoal));
@@ -221,12 +233,12 @@ describe("Channel3 provider (synthetic responses)", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
-  it("live transport sends only the API key header, refuses redirects and never sends a user id", async () => {
+  it("live transport sends only the API key header, doesn't follow redirects and never sends a user id", async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 404 }));
     await channel3Transport("synthetic-key", fetchImpl as unknown as typeof fetch)("/v1/products/x?country=US&currency=USD", new AbortController().signal);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.trychannel3.com/v1/products/x?country=US&currency=USD");
-    expect(init).toMatchObject({ method: "GET", redirect: "error", cache: "no-store", headers: { accept: "application/json", "x-api-key": "synthetic-key" } });
+    expect(init).toMatchObject({ method: "GET", redirect: "manual", cache: "no-store", headers: { accept: "application/json", "x-api-key": "synthetic-key" } });
     expect(Object.keys(init.headers as object).sort()).toEqual(["accept", "x-api-key"]);
   });
 });
