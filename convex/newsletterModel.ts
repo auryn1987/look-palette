@@ -9,6 +9,12 @@
  * automatically at all.
  */
 
+/**
+ * `ConvexError` data code for "NEWSLETTER_BACKEND_ENABLED is off"
+ * (convex/serverAuth.ts); the website answers 503, as when unconfigured.
+ */
+export const NEWSLETTER_DISABLED = "newsletter-disabled";
+
 /** The 12 seasons, in the same order as `src/lib/seasons`. */
 export const newsletterSeasons = [
   "light-spring",

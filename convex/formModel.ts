@@ -1,7 +1,8 @@
 /*
  * Rules for the shopping-updates waitlist and the contact form, shared by the
- * website routes (src/app/api/{subscribe,contact}) and, from T14.6 PR B, the
- * Convex functions. No Convex imports, so both sides can use it.
+ * website routes (src/app/api/{subscribe,contact}) and the Convex functions
+ * (convex/{waitlist,contact}.ts), which check again for direct callers. No
+ * Convex imports, so both sides can use it.
  *
  * Every error message here depends only on the input, never on stored data.
  */
@@ -25,8 +26,8 @@ export const FIELD_LIMITS = {
 } as const;
 
 /**
- * Rate limits (T14.6, owner-approved initial values). The routes apply the
- * per-client limits in memory until the Convex limiter replaces them (PR B).
+ * Rate limits (T14.6, owner-approved initial values), counted in Convex
+ * (convex/rateLimits.ts) by the form mutations. Change them here only.
  */
 export const FORM_RATE_LIMITS = {
   waitlistPerClient: { max: 5, windowMs: 15 * 60 * 1000 },

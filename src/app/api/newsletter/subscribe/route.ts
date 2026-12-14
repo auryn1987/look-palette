@@ -1,5 +1,6 @@
 import { type NextRequest, after } from "next/server";
 import { ConvexError } from "convex/values";
+import { NEWSLETTER_DISABLED } from "../../../../../convex/newsletterModel";
 import { getClientIp } from "@/lib/client-ip";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { SIGNUP_ACCEPTED, TOO_MANY, UNAVAILABLE, isAcceptableBrowserRequest, json, notFound } from "@/lib/newsletter/http";
@@ -36,6 +37,10 @@ export async function POST(request: NextRequest) {
       if (result.followUp) after(result.followUp);
       return json({ message: SIGNUP_ACCEPTED }, 202);
     } catch (error) {
+      // The backend gate (NEWSLETTER_BACKEND_ENABLED) is off: nothing was written.
+      if (error instanceof ConvexError && error.data?.code === NEWSLETTER_DISABLED) {
+        return json({ error: UNAVAILABLE }, 503);
+      }
       if (error instanceof ConvexError) return json({ error: "Invalid request." }, 400);
       console.error("Newsletter signup failed:", redactForLog(error instanceof Error ? error.message : String(error)));
       return json({ error: UNAVAILABLE }, 503);

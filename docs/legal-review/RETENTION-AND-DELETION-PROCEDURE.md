@@ -25,6 +25,7 @@ repository.
 | Related email in `hey@lookpalette.com` | Same period as the contact enquiry it belongs to | Approved policy; operating (owner-confirmed) |
 | Shopping launch waitlist | At most 24 months from sign-up, or 90 days after the shopping launch announcement, whichever comes first | Approved policy; operating (owner-confirmed) (no record is older than 24 months; no announcement sent) |
 | Future newsletter subscribers | Separate retention policy required before activation | Not applicable (newsletter disabled) |
+| Form rate-limit records (`rateLimits`: keyed IP identifiers, contact-message fingerprints, counters; T14.6 PR B) | Deleted automatically within about 3 hours of last use (hourly Convex job, 2-hour window) | Automatic; not part of the manual review. From the PR B production release |
 
 **Exceptions (approved):** information may be kept longer where a law
 requires it, for a necessary consent record (for example evidence that

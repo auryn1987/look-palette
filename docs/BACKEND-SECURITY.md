@@ -1,11 +1,12 @@
-# Convex mutation security: review and proposal
+# Convex mutation security
 
-Status (T14.6, 2026-12-14): **in progress.** PR A (website routes only, no
-Convex change) is implemented on `v1.5/privacy-backend-hardening`, not
-merged or deployed. PR B (Convex authentication and persistent rate limits)
-follows after PR A is released; it needs a production Convex release and
-production environment changes, each separately approved. T14.6 is not
-closed until production authentication is enforced and verified.
+Status (T14.6, 2026-12-14): PR A (website routes) is **in production**
+(`d7e0a85`). PR B (Convex authentication, persistent rate limits, newsletter
+backend gate) is **implemented, not deployed**: it needs a dev Convex deploy
+and staging check, then a production Convex release, secrets and a Worker
+release, each separately approved, and finally enforcement after the
+20 December Vercel review. T14.6 is not closed until production
+authentication is enforced and verified.
 
 ## T14.6 PR A: what changed at the website routes
 
@@ -31,9 +32,8 @@ closed until production authentication is enforced and verified.
   own text is never passed on). Unexpected failures return a generic 500
   message; the log line keeps the label, error name, Convex host and
   environment, with messages passed through `redactForLog`.
-- **Rate limits** stay in memory per Worker isolate until PR B, now using
-  the central values in `FORM_RATE_LIMITS`. Requests without a client
-  address share one "unknown" bucket. Invalid requests count.
+- **Rate limits** stayed in memory per Worker isolate (central values in
+  `FORM_RATE_LIMITS`); PR B moves them to Convex (below).
 
 **Residual exposure until PR B is in production (accepted for the
 migration):** the two Convex mutations are still public and
@@ -51,13 +51,149 @@ signup conversion is wanted, it must be decided on the server (for example
 from the Convex result in PR B) without revealing it in the response, and
 this section updated.
 
+## T14.6 PR B: Convex authentication and persistent limits
+
+### Server-to-server authentication (`convex/serverAuth.ts`)
+
+Public Convex functions are the only kind `ConvexHttpClient` can call
+(internal functions are not exposed, and admin keys are deployment
+credentials, not application credentials), so each public function checks a
+per-deployment secret passed as an argument.
+
+| Convex environment variable | Meaning |
+|---|---|
+| `CONVEX_SERVER_SECRET` | The secret (≥ 32 characters, constant-time comparison). Without it every check fails closed |
+| `CONVEX_SERVER_SECRET_PREVIOUS` | Optional; also accepted during a rotation, then unset |
+| `FORM_AUTH_REQUIRED` | **Temporary rollout switch** for the two form mutations: `"true"` requires the secret and a client key. Any other value or unset: calls without a secret are still accepted (see residual exposure below). A wrong secret is always rejected |
+| `NEWSLETTER_BACKEND_ENABLED` | `"true"` allows the 13 newsletter functions. Checked after the secret and independently of it: holding the secret does not open them. While off they throw `ConvexError({ code: "newsletter-disabled" })` before reading or writing anything; the website answers 503 |
+
+The newsletter functions always require the secret. Every public function
+is listed in `tests/forms-convex.test.ts`, which fails if a new one is added
+without being added to the authentication tests.
+
+The Worker sends `CONVEX_SERVER_SECRET` (a Worker secret, the same value as
+its Convex deployment's) only from the server; it never reaches the browser,
+a URL or a log line (tested). Each environment has its own value, so the
+staging secret is rejected by production.
+
+### Client keys (pseudonymous, separate secret)
+
+The per-client limit is keyed by `clientKey`: an HMAC-SHA-256 of the client
+IP (IPv6 by its /64 prefix) computed in the Worker with
+`RATE_LIMIT_KEY_SECRET`, a **second Worker-only secret**, never set on Convex.
+So the database that stores the keys does not hold the key that made them,
+and a leaked server secret does not let anyone test guessed IPs against the
+stored keys. The key is **pseudonymous, not anonymous**: whoever holds
+`RATE_LIMIT_KEY_SECRET` can test a guessed IP. Rotating it resets every
+per-client window.
+
+The IP comes only from the platform's own header (Cloudflare
+`cf-connecting-ip`, Vercel `x-forwarded-for`), never from another header a
+client could set (`src/lib/client-ip.ts`). Requests without one share the
+key for "unknown": one bucket with the normal per-client limit (tested).
+
+### Rate limits (`convex/rateLimits.ts`, values in `FORM_RATE_LIMITS`)
+
+| Form | Per client | Overall |
+|---|---|---|
+| Waitlist | 5 per 15 minutes | 200 per hour |
+| Contact | 3 per 15 minutes | 50 per hour |
+
+- Fixed-window counters in the `rateLimits` table, shared by every Worker
+  instance and caller. Convex mutations are serialisable, so concurrent
+  requests cannot both take the last slot (tested).
+- The per-client limit is checked first; a blocked client does not use up
+  the overall allowance.
+- **Invalid calls count.** The mutation counts, then validates
+  (`convex/formModel.ts`, the same rules as the route) and returns
+  `{ outcome: "invalid" }` instead of throwing, because a thrown error would
+  undo the count. Requests the website route rejects never reach Convex and
+  write nothing, so they are not counted.
+- A limit hit returns `{ outcome: "rate-limited" }`; the route answers 429.
+- Calls without a client key (only possible while `FORM_AUTH_REQUIRED` is
+  off: the pre-PR B Worker, the Vercel rollback site) get the overall limit
+  only.
+- **Deliberate exhaustion of the overall limit.** Someone with many IP
+  addresses (40+ for the waitlist, 17+ for contact, at the per-client limit)
+  can use up the hourly allowance, so real visitors get "Too many requests"
+  until the window ends. Nothing is stored or exposed. **Recovery:** automatic
+  within an hour; sooner by deleting the `waitlist:global` or
+  `contact:global` row in the Convex dashboard. Raising the limits is a code
+  change in `FORM_RATE_LIMITS` and a Convex deploy. Cloudflare's own
+  protections still apply in front of the Worker.
+
+### Uniform results and duplicates
+
+- `waitlist:subscribe` returns `{ outcome: "accepted" }` for new and
+  already-listed addresses (direct-call enumeration closed); one row per
+  address, also under concurrent calls.
+- `contact:submit` stores an identical email and message only once in 10
+  minutes; the repeat is answered the same. The fingerprint is a SHA-256 of
+  email and message, kept as a `rateLimits` key (`contact:message:<hash>`).
+
+### Retention
+
+Rows in `rateLimits` (client keys, contact fingerprints, overall counters)
+are deleted by the hourly cron (`convex/crons.ts` → `rateLimits:purgeExpired`)
+once their window started more than 2 hours ago, so a key is gone within
+about 3 hours of its last use. The purge continues in further batches if
+more than 500 rows are due. No raw IP is stored (tested). This job deletes
+only expired `rateLimits` rows.
+
+### Residual exposure while `FORM_AUTH_REQUIRED` is off
+
+After PR B is deployed, and until enforcement: anyone with the deployment
+URL can still call the two form mutations **without** a secret. Such calls
+get uniform results (no enumeration), validation and the overall hourly
+limits, but no per-client limit, so one caller can use up the overall
+allowance (recovery above). Enforcement (step 5 below) ends this.
+
+### Rollout (each step separately approved)
+
+Convex rejects unknown arguments, and the new Worker code sends new ones,
+so **Convex always goes first**.
+
+1. **Dev Convex** (`woozy-starling-17`): deploy PR B. It already has
+   `CONVEX_SERVER_SECRET`; `NEWSLETTER_BACKEND_ENABLED` stays unset.
+2. **Staging Worker**: set `CONVEX_SERVER_SECRET` (dev value) and a new
+   `RATE_LIMIT_KEY_SECRET`; deploy. Verify forms, 429s, duplicate handling,
+   newsletter 503, then set `FORM_AUTH_REQUIRED=true` on dev Convex and
+   verify a direct unauthenticated call fails while the forms still work.
+3. **Production Convex** (`proper-albatross-541`): set a new
+   `CONVEX_SERVER_SECRET`; deploy PR B (scope in
+   `docs/legal-review/T14.6-PROPOSED-SCOPE.md`). The live Worker
+   (`d7e0a85`) keeps working: it sends no secret, results it ignores.
+4. **Production Worker**: set `CONVEX_SERVER_SECRET` and a new
+   `RATE_LIMIT_KEY_SECRET`; deploy PR B (publishes the §3.3 amendment).
+5. **Enforce**: `FORM_AUTH_REQUIRED=true` on production Convex, after the
+   20 December Vercel review (owner decision D3). Verify every public
+   mutation rejects missing and wrong secrets.
+
+The Vercel rollback site builds `main` but has neither secret (no secret
+on Vercel, D3). It keeps working until step 5, with the overall limits
+only; after step 5 its forms are refused ("Invalid request.", nothing
+stored). Rolling back to it after step 5 means unsetting
+`FORM_AUTH_REQUIRED` first.
+
+**Rollback:** enforcement: unset `FORM_AUTH_REQUIRED` (immediate). Worker:
+previous version; the pre-PR B Worker works with the PR B Convex functions
+(no secret, no client key; tested). Convex: redeploy the previous commit
+from a clean checkout (PR B does not change the schema), but **only after
+rolling the Worker back**: the pre-PR B functions reject the new
+`serverSecret` and `clientKey` arguments. The PR B route code itself
+tolerates pre-PR B results when it sends neither (the Vercel case; tested).
+
 ## Original proposal (2026-12)
+
+Kept for the record; superseded by the PR B section above where they
+differ (no rate-limiter component; the existing `rateLimits` table is
+reused; the client key uses a separate secret).
 
 The newsletter functions (`convex/newsletter.ts`, T13, not deployed) already
 follow this design: every one requires `CONVEX_SERVER_SECRET` and fails
 closed, and rate limits live in Convex (`rateLimits`). See docs/NEWSLETTER.md.
 
-## Current exposure
+## Exposure before T14.6
 
 | Function | Type | Called by | Protection |
 |---|---|---|---|

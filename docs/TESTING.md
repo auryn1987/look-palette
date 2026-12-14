@@ -200,19 +200,33 @@ E2E_BASE_URL=http://localhost:3201 npx playwright test e2e/csp.spec.ts
 Re-run it against the deployed staging Worker before any decision to
 enforce a CSP in production.
 
-### Form routes (T14.6)
+### Form routes and Convex form functions (T14.6)
 
-`tests/forms.test.ts` covers `/api/subscribe` and `/api/contact` with Convex
-mocked: identical answers for new and already-listed addresses (status,
-body, cache header), the 600 ms response floor, concurrent identical
-submissions, content type and same-origin checks, malformed, oversized and
-unexpected bodies, email and field validation, source and UTM handling,
-generic errors that never echo Convex or library messages, redacted error
-logs, and the in-memory per-client limits (enforcement, recovery, the shared
-bucket for requests without a client address, invalid requests counted).
-`tests/api-isolation.test.ts` still covers which Convex deployment each
-environment may reach. Convex-side authentication and persistent limits are
-tested with PR B.
+`tests/forms.test.ts` runs `/api/subscribe` and `/api/contact` end to end
+against the Convex functions (`convex-test`), with single Convex answers
+mocked where a test needs them: identical answers for new and
+already-listed addresses (status, body, cache header, one row), the 600 ms
+response floor, concurrent identical submissions, content type and
+same-origin checks, malformed, oversized and unexpected bodies, email and
+field validation, source and UTM handling, generic errors that never echo
+Convex or library messages, redacted error logs, the Convex rate limits
+through the routes (per client, shared across instances, recovery, the
+shared bucket for requests without a client address, route-rejected
+requests not counted), duplicate contact messages, no IP stored, the
+rollout states (no Worker secrets, pre-PR B Convex, enforcement) and no
+secret in responses or logs.
+
+`tests/forms-convex.test.ts` calls the Convex functions directly, as a
+caller skipping the website would: the list of all public functions (fails
+when a new one appears), form authentication before and after
+`FORM_AUTH_REQUIRED`, failing closed without a deployment secret, secret
+rotation, the newsletter gate with the form secret, uniform waitlist
+results, Convex-side validation, per-client and overall limits with invalid
+calls counted, contact duplicates and fingerprints, and the purge.
+`tests/newsletter/convex-newsletter.test.ts` checks that all 13 newsletter
+functions refuse while `NEWSLETTER_BACKEND_ENABLED` is off, even with the
+right secret, and write nothing. `tests/api-isolation.test.ts` still covers
+which Convex deployment each environment may reach.
 
 ### Notes
 
