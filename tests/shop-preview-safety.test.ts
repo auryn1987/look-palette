@@ -112,6 +112,18 @@ describe("Shop Your Palette stays a preview", () => {
     expect(matcher).toMatch(/options\.references \?\? "display"/);
   });
 
+  it("keeps the matching engine out of customer-facing pages: only human curation publishes", () => {
+    for (const dir of ["src/app/shop", "src/components/shop"]) {
+      for (const file of files(path.join(root, dir))) {
+        const source = readFileSync(file, "utf8");
+        expect(source, path.relative(root, file)).not.toMatch(/colour-match|matchVariant|suitableVariants|seasonSuggestions/);
+      }
+    }
+    const catalogue = readFileSync(path.join(root, "src/lib/shop/catalogue.ts"), "utf8");
+    expect(catalogue).not.toMatch(/from "\.\/colour-match"/);
+    expect(catalogue).toMatch(/isApprovedFor/);
+  });
+
   it("labels every fixture as synthetic and never gives it a retailer link", () => {
     for (const product of fixtureProducts) {
       expect(product.synthetic).toBe(true);
@@ -121,7 +133,7 @@ describe("Shop Your Palette stays a preview", () => {
         const offer = syntheticOffer(variant);
         expect(offer.synthetic).toBe(true);
         expect(offer.destination).toBeNull();
-        expect(offer.merchant).toMatch(/^Sample Retailer /);
+        expect(offer.merchant).toMatch(/^Sample (Retailer|Resale|Unapproved)/);
       }
     }
   });

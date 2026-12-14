@@ -16,11 +16,11 @@ const phone = { width: 390, height: 844 };
 test.describe("shop: entry and navigation", () => {
   test("/shop lets visitors who know their season go straight in, without the quiz", async ({ page }) => {
     await page.goto("/shop");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clothes in your seasonal colours");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clothes in your seasonal colors");
     for (const [slug, name] of paletteSlugs) {
       await expect(page.getByRole("link", { name: `Shop ${name}` })).toHaveAttribute("href", `/shop/${slug}`);
     }
-    await expect(page.getByRole("link", { name: /Find it with the free colour assessment/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /Find it with the free color assessment/ })).toHaveAttribute(
       "href",
       "/tools/seasonal-color-analysis",
     );
@@ -31,7 +31,7 @@ test.describe("shop: entry and navigation", () => {
       const response = await page.goto(`/shop/${slug}`);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-      await expect(page.getByRole("heading", { level: 2, name: `Clothing in ${name} colours` })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: `Clothing in ${name} colors` })).toBeVisible();
       await expect(page.locator("article").first()).toBeVisible();
     });
   }
@@ -46,11 +46,11 @@ test.describe("shop: entry and navigation", () => {
   test("category links filter products and mark the current category", async ({ page }) => {
     await page.goto("/shop/warm-autumn");
     const categories = page.getByRole("navigation", { name: "Clothing categories" });
-    await expect(categories.getByRole("link", { name: "All clothing" })).toHaveAttribute("aria-current", "page");
+    await expect(categories.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "page");
 
     await categories.getByRole("link", { name: "Knitwear" }).click();
     await expect(page).toHaveURL(/\/shop\/warm-autumn\?category=knitwear$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Knitwear in Warm Autumn colours" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Knitwear in Warm Autumn colors" })).toBeVisible();
     await expect(categories.getByRole("link", { name: "Knitwear" })).toHaveAttribute("aria-current", "page");
     // The current chip is dark, so its text must be white (axe reports this as "incomplete", not a violation).
     await expect(categories.getByRole("link", { name: "Knitwear" })).toHaveCSS("color", "rgb(255, 255, 255)");
@@ -67,6 +67,19 @@ test.describe("shop: entry and navigation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cool Winter");
   });
 
+  test("related seasons are listed once each and never include the current season", async ({ page }) => {
+    for (const [slug, name] of paletteSlugs) {
+      await page.goto(`/shop/${slug}`);
+      const related = await page
+        .getByRole("navigation", { name: "Other seasons" })
+        .locator("> ul > li")
+        .allInnerTexts();
+      expect(related.length, slug).toBeGreaterThanOrEqual(2);
+      expect(new Set(related).size, `${slug}: ${related.join(", ")}`).toBe(related.length);
+      expect(related, slug).not.toContain(name);
+    }
+  });
+
   test("unknown seasons, categories and products are 404s", async ({ page }) => {
     expect((await page.goto("/shop/autumn"))?.status()).toBe(404);
     expect((await page.goto("/shop/warm-autumn?category=shoes"))?.status()).toBe(404);
@@ -81,7 +94,7 @@ test.describe("shop: product variants", () => {
     const shownIn = (await card.getByText(/^Shown in /).innerText()).replace(/^Shown in /, "").replace(/\s*\(.*\)$/, "");
     await card.getByRole("heading", { level: 3 }).getByRole("link").click();
     await expect(page).toHaveURL(/\/shop\/deep-autumn\/product\/fx-[a-z-]+\?colour=/);
-    await expect(page.getByText(/^Colour:/)).toContainText(shownIn);
+    await expect(page.getByText(/^Color:/)).toContainText(shownIn);
     await expect(page.getByRole("link", { name: shownIn, exact: true })).toHaveAttribute("aria-current", "true");
   });
 
@@ -92,18 +105,27 @@ test.describe("shop: product variants", () => {
     await expect(card.getByText(/^Shown in /)).not.toContainText("Rust");
   });
 
-  test("a colour outside the palette is labelled and gets no retailer hand-off", async ({ page }) => {
-    await page.goto("/shop/cool-winter/product/fx-rust-stitch-cardigan?colour=fx-rust-stitch-cardigan--rust");
-    await expect(page.getByRole("note").filter({ hasText: "Rust is not in the Cool Winter palette." })).toBeVisible();
-    await expect(page.getByRole("button", { name: "View at retailer" })).toHaveCount(0);
-    await expect(page.getByText("We only link to retailers for colours in the Cool Winter palette.")).toBeVisible();
-    await page.getByRole("link", { name: /^See it in / }).click();
-    await expect(page.getByText(/Close palette match|In your palette/).first()).toBeVisible();
+  test("product pages label the colourway as a pick for the season, in plain language", async ({ page }) => {
+    await page.goto("/shop/warm-autumn/product/fx-wool-coat");
+    await expect(page.getByText("Warm Autumn pick")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Warm Autumn colors" })).toBeVisible();
+    await expect(page.getByText(/^Also a good fit for/)).toBeVisible();
+    await expect(page.getByText(/approved|reviewed/i)).toHaveCount(0);
   });
 
-  test("names-only and print variants are not recommended", async ({ page }) => {
-    await page.goto("/shop/soft-summer/product/fx-floral-midi?colour=fx-floral-midi--seasonal-sage");
-    await expect(page.getByRole("note").filter({ hasText: "We can’t yet say whether Seasonal Sage suits Soft Summer." })).toBeVisible();
+  test("an unapproved or unreviewed colour in the URL falls back to an approved colourway", async ({ page }) => {
+    // Rust is approved for the autumns, not Cool Winter.
+    await page.goto("/shop/cool-winter/product/fx-rust-stitch-cardigan?colour=fx-rust-stitch-cardigan--rust");
+    await expect(page.getByText(/^Color:/)).not.toContainText("Rust");
+    const colours = page.locator("section", { has: page.getByRole("heading", { name: "Cool Winter colors" }) });
+    await expect(colours.getByRole("link", { name: "Rust", exact: true })).toHaveCount(0);
+    // Black is unreviewed on the wrap dress.
+    await page.goto("/shop/cool-winter/product/fx-wrap-dress?colour=fx-wrap-dress--black");
+    await expect(page.getByText(/^Color:/)).not.toContainText("Black");
+  });
+
+  test("a product with no colourway approved for the season is a 404", async ({ page }) => {
+    expect((await page.goto("/shop/deep-autumn/product/fx-straight-jeans"))?.status()).toBe(404);
   });
 
   test("offers are clearly samples and the retailer button is disabled", async ({ page }) => {
@@ -129,7 +151,7 @@ test.describe("shop: product variants", () => {
 test.describe("shop: states", () => {
   test("empty state", async ({ page }) => {
     await page.goto("/shop/soft-summer?category=tops&state=empty");
-    await expect(page.getByText("No tops in Soft Summer colours yet")).toBeVisible();
+    await expect(page.getByText("No tops in Soft Summer colors yet")).toBeVisible();
     await page.getByRole("link", { name: "See all Soft Summer clothing" }).click();
     await expect(page).toHaveURL(/\/shop\/soft-summer$/);
   });
@@ -156,10 +178,37 @@ test.describe("shop: mobile and accessibility", () => {
     expect(scrolls).toBe(true);
   });
 
+  test("on a phone the category row scrolls inside its own box, not the page", async ({ page }) => {
+    await page.setViewportSize(phone);
+    await page.goto("/shop/deep-winter");
+    const nav = page.getByRole("navigation", { name: "Clothing categories" });
+    await nav.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+    const box = await nav.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, scrolled: el.scrollLeft > 0 };
+    });
+    expect(box.scrolled).toBe(true);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(phone.width);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("404 pages have no horizontal overflow on small phones", async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ["/shop/autumn", "/shop/warm-autumn/product/fx-nope"]) {
+        expect((await page.goto(path))?.status()).toBe(404);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${width} ${path}`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
   test("touch targets for navigation are at least 44px tall", async ({ page }) => {
     await page.setViewportSize(phone);
     await page.goto("/shop/light-summer");
-    for (const name of ["All clothing", "Tops", "Light Spring"]) {
+    for (const name of ["All", "Tops", "Light Spring"]) {
       const box = await page.getByRole("link", { name, exact: true }).first().boundingBox();
       expect(box!.height, name).toBeGreaterThanOrEqual(44);
     }

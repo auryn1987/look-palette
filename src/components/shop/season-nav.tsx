@@ -15,11 +15,14 @@ export function SeasonNav({ season, category }: { season: SeasonSlug; category?:
   const chip =
     "inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-stone-800 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
+  // A sister season can also be a wheel neighbor: list each season once, never the current one.
+  const related = [...new Set(relatedSeasons(season))].filter((slug) => slug !== season);
+
   return (
     <nav id="other-seasons" aria-label="Other seasons" className="space-y-3 border-t border-line pt-8">
       <p className="text-sm font-semibold text-stone-700">Not quite right? Try a related season:</p>
       <ul className="flex flex-wrap gap-2">
-        {relatedSeasons(season).map((slug) => (
+        {related.map((slug) => (
           <li key={slug}>
             <Link className={chip} href={shopSeasonPath(slug, category)}>
               {seasons[slug].name}

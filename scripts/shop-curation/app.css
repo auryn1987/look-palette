@@ -1,0 +1,27 @@
+:root { font-family: system-ui, sans-serif; --line: #d9d6d0; --muted: #6b665e; }
+body { margin: 0; background: #faf8f5; color: #1f1d1a; }
+header { position: sticky; top: 0; z-index: 2; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--line); }
+h1 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.note, .meta { color: var(--muted); font-size: .85rem; margin: 0 0 .5rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: .9rem; }
+main { display: grid; gap: 1rem; padding: 1rem 1.5rem; }
+.card { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.4fr); gap: 1.25rem; padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.card h2 { margin: 0; font-size: 1rem; }
+.state { display: inline-block; margin-left: .4rem; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; background: #eee; }
+.state.approved { background: #dcefdc; } .state.rejected { background: #f6dcdc; } .state.needs-re-review { background: #fbe7c6; }
+.evidence { display: flex; height: 120px; margin: .5rem 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.evidence span { min-width: 4px; }
+ul.colours { margin: 0; padding-left: 1rem; font-size: .85rem; }
+fieldset { margin: 0 0 .6rem; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; }
+legend { font-size: .8rem; color: var(--muted); }
+.season { display: grid; grid-template-columns: 10rem 1fr 7rem; align-items: center; gap: .5rem; padding: .1rem 0; font-size: .875rem; }
+.strip { display: flex; height: 14px; overflow: hidden; border-radius: 3px; }
+.strip span { flex: 1; }
+.suggestion { font-size: .75rem; color: var(--muted); }
+.suggestion.yes { color: #2f6b2f; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 1rem; margin: .3rem 0; font-size: .875rem; }
+textarea { box-sizing: border-box; width: 100%; min-height: 2.5rem; font: inherit; font-size: .875rem; }
+button { padding: .4rem .8rem; font: inherit; color: #fff; background: #1f1d1a; border: 1px solid #1f1d1a; border-radius: 6px; cursor: pointer; }
+button.quiet { color: #1f1d1a; background: #fff; }
+.problems { color: #9b2c2c; font-size: .85rem; }
+.saved { color: #2f6b2f; font-size: .85rem; }

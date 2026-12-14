@@ -7,7 +7,7 @@ export const shopCategories: Record<ShopCategorySlug, { name: string; descriptio
   knitwear: { name: "Knitwear", description: "Sweaters and cardigans" },
   dresses: { name: "Dresses", description: "Day and occasion dresses" },
   outerwear: { name: "Outerwear", description: "Coats and jackets" },
-  bottoms: { name: "Bottoms", description: "Trousers, jeans and skirts" },
+  bottoms: { name: "Bottoms", description: "Pants, jeans and skirts" },
   accessories: { name: "Accessories", description: "Scarves and bags" },
 };
 

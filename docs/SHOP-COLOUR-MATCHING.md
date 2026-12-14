@@ -1,6 +1,11 @@
 # Shop Your Palette — garment colour matching
 
 Status: prototype design, 2026-12-05. Code: `src/lib/shop/colour-match.ts`.
+
+> **Since T15.3 (2026-12-14) the engine only suggests seasons to a human
+> reviewer.** It no longer decides what the shop shows: a person's approval
+> does (`SHOP-ARCHITECTURE.md`, "Curation"). Known weaknesses and the rules
+> for evaluating changes are in `SHOP-MATCHING-BACKLOG.md`.
 Tests: `tests/shop-colour-match.test.ts`, `tests/shop-catalogue.test.ts`.
 
 This document explains how Look Palette decides whether a **specific colour

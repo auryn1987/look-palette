@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Shop curation (local)</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Shop curation</h1>
+    <p class="note">Local tool. Only colourways approved here appear in the shop. Engine suggestions are advisory, so choose seasons from the colour first.</p>
+    <div class="bar">
+      <label>Show
+        <select id="filter">
+          <option value="unreviewed">Unreviewed</option>
+          <option value="needs-re-review">Needs re-review</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="all">All</option>
+        </select>
+      </label>
+      <label>Search <input id="search" type="search" placeholder="Product or colour"></label>
+      <span id="counts" aria-live="polite"></span>
+    </div>
+  </header>
+  <main id="items"></main>
+</body>
+</html>

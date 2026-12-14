@@ -1,19 +1,18 @@
 import Link from "next/link";
-import { describeColor } from "@/lib/color-description";
-import type { SeasonSlug } from "@/lib/seasons";
+import { type SeasonSlug, seasons } from "@/lib/seasons";
 import type { ShopCard } from "@/lib/shop/catalogue";
 import { shopProductPath } from "@/lib/shop/paths";
-import { formatPrice } from "./format";
+import { colorName, formatPrice } from "./format";
 import { GarmentImage } from "./garment-image";
-import { MatchBadge } from "./match-badge";
 
 /**
- * One product, shown in one specific in-palette colourway. The whole card is
+ * One product, shown in one specific colourway picked for this season. The
+ * season page already says which palette this is, so the card carries no badge. The whole card is
  * clickable, but only the title is a link, so screen readers hear one link
  * per product with a meaningful name.
  */
 export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSlug }) {
-  const { product, variant, match, offer, otherSuitableCount } = card;
+  const { product, variant, offer, otherApprovedCount } = card;
   const colours = variant.colour?.colours ?? [];
   const main = colours[0]?.hex;
 
@@ -29,7 +28,6 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
         />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <MatchBadge tier={match.tier!} />
         <h3 className="text-base font-semibold leading-snug text-stone-950">
           <Link
             href={shopProductPath(season, product.id, variant.id)}
@@ -45,13 +43,12 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
           ) : null}
           <span>
             Shown in <span className="font-medium">{variant.merchantColourName}</span>
-            {main ? <span className="sr-only"> ({describeColor(main)})</span> : null}
+            {main ? <span className="sr-only"> ({colorName(main)})</span> : null}
           </span>
         </p>
-        <p className="text-sm leading-6 text-stone-600">{match.reasons[0]}</p>
-        {otherSuitableCount > 0 ? (
+        {otherApprovedCount > 0 ? (
           <p className="text-sm text-stone-600">
-            +{otherSuitableCount} more {otherSuitableCount === 1 ? "colour" : "colours"} in your palette
+            +{otherApprovedCount} more {otherApprovedCount === 1 ? "color" : "colors"} in {seasons[season].name}
           </p>
         ) : null}
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-dashed border-line pt-3 text-sm">

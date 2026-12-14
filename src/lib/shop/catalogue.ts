@@ -1,106 +1,83 @@
 /**
- * Joins products, seasonal matches and current offers for the shop pages.
+ * Joins products, human curation decisions and current offers for the shop
+ * pages.
  *
- * A card shows one specific variant: the closest-matching colourway that has
- * an in-stock offer. A product appears only if one of its own variants
- * matches; the title and the other variants play no part.
+ * A colourway is shown for a season only if a person approved it for that
+ * season (`curation.ts`) and it has a publishable offer (`offers.ts`). The
+ * matching engine plays no part here: its suggestions are for reviewers only.
+ * A card shows one specific approved colourway; the product title and its
+ * other colourways never count.
  */
 
 import type { SeasonSlug } from "@/lib/seasons";
 import { shopCategorySlugs } from "./categories";
-import { matchVariant, suitableVariants } from "./colour-match";
+import { type CurationLedger, approvedSeasons, isApprovedFor } from "./curation";
+import { publishableOffer } from "./offers";
 import type { ShopProvider } from "./provider";
-import type { Offer, Product, ProductVariant, ShopCategorySlug, VariantMatch } from "./types";
+import type { Offer, Product, ProductVariant, ShopCategorySlug } from "./types";
 
 export interface ShopCard {
   product: Product;
   variant: ProductVariant;
-  match: VariantMatch;
   offer: Offer;
-  /** Other in-palette colourways of the same product that are in stock. */
-  otherSuitableCount: number;
+  /** Other colourways of the same product approved for this season and available. */
+  otherApprovedCount: number;
 }
 
-/**
- * The offer for exactly this variant, or null. An offer whose confirmed
- * selection differs (the provider substituted another colour or size) is
- * treated as no offer, so a card never shows one colour and sells another.
- */
-export function offerForVariant(offers: Offer[], variant: ProductVariant): Offer | null {
-  const sameOptions = (a: Record<string, string>, b: Record<string, string>) =>
-    Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([key, value]) => b[key] === value);
-  return offers.find((offer) => offer.variantId === variant.id && sameOptions(offer.selectedOptions, variant.options)) ?? null;
+export interface VariantView {
+  variant: ProductVariant;
+  /** Every season a person approved this colourway for. */
+  seasons: SeasonSlug[];
+  offer: Offer | null;
 }
 
-function inStock(offers: Offer[], variant: ProductVariant) {
-  const offer = offerForVariant(offers, variant);
-  return offer?.availability === "in-stock" ? offer : null;
+async function approvedViews(provider: ShopProvider, ledger: CurationLedger, season: SeasonSlug, product: Product): Promise<VariantView[]> {
+  const approved = product.variants.filter((variant) => isApprovedFor(ledger, variant, season));
+  if (approved.length === 0) return [];
+  // Offers are fetched only for approved colourways: nothing else is shown.
+  const offers = await provider.getOffers(product.id, approved.map((variant) => variant.id));
+  return approved.map((variant) => ({ variant, seasons: approvedSeasons(ledger, variant), offer: publishableOffer(offers, variant) }));
 }
 
-async function cardFor(provider: ShopProvider, season: SeasonSlug, product: Product): Promise<ShopCard | null> {
-  const suitable = suitableVariants(season, product.variants);
-  if (suitable.length === 0) return null;
-  // Offers are fetched only for in-palette variants: nothing else is shown.
-  const offers = await provider.getOffers(product.id, suitable.map(({ variant }) => variant.id));
-  const available = suitable.filter(({ variant }) => inStock(offers, variant));
-  if (available.length === 0) return null;
-  const [{ variant, match }] = available;
-  return { product, variant, match, offer: inStock(offers, variant)!, otherSuitableCount: available.length - 1 };
-}
-
-/** Cards for a season, closest matches first. `category` omitted means every category. */
+/** Cards for a season, ordered by title then id. `category` omitted means every category. */
 export async function listSeasonCards(
   provider: ShopProvider,
+  ledger: CurationLedger,
   season: SeasonSlug,
   category?: ShopCategorySlug,
 ): Promise<ShopCard[]> {
   const categories = category ? [category] : shopCategorySlugs;
   const products = (await Promise.all(categories.map((slug) => provider.listProducts(slug)))).flat();
-  const cards = (await Promise.all(products.map((product) => cardFor(provider, season, product)))).filter(
-    (card): card is ShopCard => card !== null,
+  const cards = await Promise.all(
+    products.map(async (product): Promise<ShopCard | null> => {
+      const available = (await approvedViews(provider, ledger, season, product)).filter((view) => view.offer);
+      if (available.length === 0) return null;
+      const [{ variant, offer }] = available;
+      return { product, variant, offer: offer!, otherApprovedCount: available.length - 1 };
+    }),
   );
-  const tierRank = { close: 0, good: 1 } as const;
-  return cards.sort(
-    (x, y) =>
-      tierRank[x.match.tier!] - tierRank[y.match.tier!] ||
-      x.match.distance! - y.match.distance! ||
-      x.product.id.localeCompare(y.product.id),
-  );
-}
-
-export interface VariantView {
-  variant: ProductVariant;
-  match: VariantMatch;
-  offer: Offer | null;
+  return cards
+    .filter((card): card is ShopCard => card !== null)
+    .sort((x, y) => x.product.title.localeCompare(y.product.title) || x.product.id.localeCompare(y.product.id));
 }
 
 export interface SeasonProduct {
   product: Product;
-  /** In-palette variants, closest first. */
-  suitable: VariantView[];
-  /** Every other variant, with the reason it is not recommended. */
-  other: VariantView[];
+  /** Colourways approved for this season with a publishable offer. Never empty. */
+  approved: (VariantView & { offer: Offer })[];
 }
 
+/** A product as shown for one season, or null if none of its colourways is approved and available for it. */
 export async function getSeasonProduct(
   provider: ShopProvider,
+  ledger: CurationLedger,
   season: SeasonSlug,
   productId: string,
 ): Promise<SeasonProduct | null> {
   const product = await provider.getProduct(productId);
   if (!product) return null;
-  const offers = await provider.getOffers(product.id, product.variants.map((variant) => variant.id));
-  const offerFor = (variant: ProductVariant) => offerForVariant(offers, variant);
-
-  const suitable = suitableVariants(season, product.variants).map(({ variant, match }) => ({
-    variant,
-    match,
-    offer: offerFor(variant),
-  }));
-  const suitableIds = new Set(suitable.map(({ variant }) => variant.id));
-  const other = product.variants
-    .filter((variant) => !suitableIds.has(variant.id))
-    .map((variant) => ({ variant, match: matchVariant(season, variant), offer: offerFor(variant) }));
-
-  return { product, suitable, other };
+  const approved = (await approvedViews(provider, ledger, season, product)).filter(
+    (view): view is VariantView & { offer: Offer } => view.offer !== null,
+  );
+  return approved.length > 0 ? { product, approved } : null;
 }
