@@ -25,7 +25,7 @@ export const paletteDetails = {
 				'The Clear Spring skin palette is bright, golden, and luminous with undertones that balance between neutral and warm. Shades range from fair peach ivory to warm golden beige, honey, and cocoa, always with a touch of yellow warmth. Skin often appears light for the person’s ethnicity, creating natural contrast with vivid eyes and features. This clarity and warmth give the complexion its signature radiant, sunlit glow.',
 			metal: ['shiny-yellow-gold', 'platinum', 'clear-silver', 'white-gold'],
 			metalDescription:
-				'Shiny yellow gold, platinum, clear silver, or white gold. Bright metals match their clarity; avoid antiqued or muted finishes.',
+				'Shiny yellow gold, platinum, clear silver, or white gold. Clear silver means a bright, polished finish. Look for crisp reflections rather than an antiqued finish.',
 			gemstones: ['aquamarine', 'peridot', 'citrine', 'emerald', 'blue-topaz', 'pink-tourmaline'],
 			gemstonesDescription:
 				'Aquamarine, peridot, citrine, emerald, blue topaz, or pink tourmaline. Warm, fresh, and bright stones with golden undertones. Springs shine with clear, lively colors rather than heavy or dark stones.',
@@ -127,7 +127,7 @@ export const paletteDetails = {
 				'Golden blonde, honey blonde, butterscotch blonde, caramel, warm chestnut, golden brown, light copper, and rich auburn. Aim for golden warmth without too much contrast. Stay away from cool, ashy, or too dark shades like ash blonde, platinum blonde, muted brown or jet black.',
 			eyes: ['warm-blue', 'warm-green', 'golden-hazel', 'light-golden-brown'],
 			eyesDescription:
-				'Warm blue, warm green, golden hazel, light amber, or light golden brown. Clear and warm without grey undertones.',
+				'Warm blue, warm green, golden hazel, or light golden brown. In a blue eye, a warmer hue can appear as a small golden ring near the pupil.',
 			bestColors: [
 				'#fd8d19', // Bright golden orange
 				'#edab53', // Warm golden amber
@@ -441,7 +441,7 @@ export const paletteDetails = {
 				'lepidolite'
 			],
 			gemstonesDescription:
-				'Rhodonite, labradorite, rosy spinel, smoky quartz, soft violet blue, or lepidolite. Cool, soft, and delicate stones with blue or pink undertones. Summers glow in calm, misty, and blended gems instead of bright or deep ones.',
+				'Rhodonite, labradorite, rosy spinel, brown smoky quartz, soft iolite (a muted violet-blue), or lepidolite. Cool, soft, and delicate stones with blue or pink undertones. Summers glow in calm, misty, and blended gems instead of bright or deep ones.',
 			hair: [
 				'ash-blonde',
 				'platinum-ash-blonde',
@@ -456,7 +456,7 @@ export const paletteDetails = {
 				'Ash blonde, platinum ash blonde, medium ash brown, cool brown, dark ash brown, mushroom brown, dusty rose brown, and soft slate grey. Keep blends soft and natural, avoiding high contrast. Best to avoid warm, golden or brassy tones.',
 			eyes: ['grey-blue', 'grey-green', 'cool-hazel', 'muted-brown'],
 			eyesDescription:
-				'Grey-blue, grey-green, cool hazel, or muted brown. Often a blended, misty look with low contrast in the iris.',
+				'Grey-blue, grey-green, cool hazel, or muted brown. Look for softly blended colors. In hazel eyes, a cooler outer rim can surround a golden center.',
 			bestColors: [
 				'#bb4a67', // Muted berry rose
 				'#b06d7d', // Dusty rose
@@ -602,7 +602,7 @@ export const paletteDetails = {
 				'Yellow gold, bronze, copper, or brass. Rich golden metals highlight warmth; silver looks too cold.',
 			gemstones: ['amber', 'carnelian', 'tiger-eye', 'sunstone', 'jasper', 'citrine'],
 			gemstonesDescription:
-				'Amber, cernelian, tiger eye, sunstone, jasper, or citrine. Warm, earthy, and rich stones with golden, bronze, or deep undertones. Autumns glow in natural, spicy, and muted gemstones.',
+				'Amber, carnelian, tiger eye, sunstone, jasper, or citrine. Warm, earthy, and rich stones with golden, bronze, or deep undertones. Autumns glow in natural, spicy, and muted gemstones.',
 			hair: [
 				'deep-golden-blonde',
 				'golden-chestnut',
@@ -689,7 +689,7 @@ export const paletteDetails = {
 				'Antique gold, bronze, copper, or gunmetal. Deeper, darker metals balance their intensity; avoid icy silver.',
 			gemstones: ['garnet', 'deep-ruby', 'dark-topaz', 'malachite', 'bloodstone', 'obsidian'],
 			gemstonesDescription:
-				'Garnet, deep ruby, dark topaz, malachite, bloodstone, or obsidian. Warm, deep, and rich stones with red, brown, or black undertones. Winters glow in intense, saturated gemstones instead of muted or blended ones.',
+				'Garnet, deep ruby, dark topaz, malachite, bloodstone, or obsidian. Warm, deep, and rich stones with red, brown, or black undertones. For Deep Autumn, look for depth in the rich reds, forest greens, and dark browns.',
 			hairDescription:
 				'Medium blonde, golden dark blonde, medium golden brown, deep brown, dark chestnut, ebony, dark auburn, and rich mahogany. Keep richness and depth without going too cool or ashy.',
 			eyes: ['dark-brown', 'dark-green', 'dark-hazel', 'dark-espresso'],
@@ -778,7 +778,7 @@ export const paletteDetails = {
 				'Dark ash brown, dark chocolate, deep espresso, ebony, deep mahogany, jet black, blue-black, and deep plum. Maintain high depth and contrast. Avoid warm colors.',
 			eyes: ['dark-brown', 'deep-brown', 'dark-hazel', 'dark-green'],
 			eyesDescription:
-				'Dark brown, deep brown, dark hazel, or dark green with cool undertones. Intense and high-contrast.',
+				'Dark brown, deep brown, dark hazel, or dark green with cool undertones. Dark brown and deep brown overlap in shade. Reflections can make the same brown look lighter.',
 			bestColors: [
 				'#c9193f', // Vivid crimson
 				'#d64058', // Bright ruby red
@@ -942,10 +942,10 @@ export const paletteDetails = {
 				'jet-black'
 			],
 			hairDescription:
-				'Platinum blonde, champagne blonde, ash brown, dark golden brown, bitter chocolate, blue-black, ebony, jet-black. Keep colors crisp and clear. Avoid warm colors.',
+				'Platinum blonde, champagne blonde, ash brown, dark golden brown, bitter chocolate, blue-black, ebony, jet-black. Keep the overall contrast crisp and clear. In dark golden brown, look for a deep brown base with subtle golden highlights.',
 			eyes: ['bright-cyan', 'emerald-green', 'grey-blue', 'cool-hazel'],
 			eyesDescription:
-				'Bright cyan, emerald green, grey blue, or cool hazel with strong contrast. Very clear and striking.',
+				'Bright cyan (clear blue-green), emerald green, grey blue, or cool hazel with strong contrast. In hazel eyes, compare the cooler outer rim with the warmer center.',
 			bestColors: [
 				'#ec2837', // Bright scarlet red
 				'#ef5880', // Hot pink

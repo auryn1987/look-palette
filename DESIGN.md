@@ -167,6 +167,31 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
   desktop.
 - Images show a neutral tint (`bg-stone-100`) while loading.
 
+### Educational image generation and release (T14.7)
+
+- Start with the existing label, the guide description and neighbouring
+  examples. Match warmth, depth and clarity in every season sharing the file.
+  Use soft daylight, neutral white balance and a quiet background. Leave
+  skin texture, individual strands and believable reflections visible.
+- For eyes, show one iris with lids and a small catchlight. Avoid a luminous
+  ring or a contact-lens effect. For hair, show roots and lengths with
+  natural texture and minimal makeup. Distinguish dye ideas from natural
+  features. Vary apparent age, skin tone, texture, cut and pose over time.
+- Use simple, complete jewellery with a legible finish and stones whose
+  colour and shape can be checked against a reference. Keep retailer
+  photography separate. Identify AI illustrations near the portraits and
+  guide examples. Never present them as customer results.
+- Keep a square sRGB master at least 1024px wide and export AVIF. Compare
+  colour, texture and compression with the master at the 375px and 1440px
+  layouts. Check both square and 4:3 portrait crops, including the face and
+  hair at the 35% vertical position. Check the visible name and alt text
+  together. Decorative card images keep empty alt text beside named links.
+- Record source, creator or generator, date, brief, reference permissions,
+  edits, reviewer, file hash and all affected paths when available. Retain
+  unknown provenance as unknown. Confirm rights before reuse. Review shared
+  files and portrait copies explicitly. Verify deployed bytes on ordinary
+  and cached requests. Responsive variants remain future maintenance.
+
 ## Palette page order
 Same order at every size:
 1. Page header (`artwork`): season name and a 25–35 word introduction to the

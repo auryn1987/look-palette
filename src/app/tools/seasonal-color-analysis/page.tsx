@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IllustrationNote } from "@/components/illustration-note";
 import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
 import { PageHeader } from "@/components/page-header";
@@ -110,6 +111,7 @@ export default function SeasonalColorAnalysisPage() {
             The 12-season system groups palettes by warmth, depth and clarity. Pick
             yours to explore its colors and characteristics.
           </p>
+          <IllustrationNote />
         </div>
         <SeasonPicker />
       </section>
