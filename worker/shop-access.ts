@@ -7,6 +7,10 @@
  * is set by `/_shop-access?key=<SHOP_ACCESS_TOKEN>` (a Worker secret of at
  * least 32 characters) and holds a hash of the token, not the token. Without
  * the secret, `/shop` is always 404. Production never serves the shop.
+ *
+ * `SHOP_ACCESS_GATE=off` (a build-time variable, cloudflare.config.ts) opens
+ * the synthetic preview shop for CI's local Worker tests. It never opens a
+ * live-mode shop, and the staging workflow always builds with the gate on.
  */
 
 export const SHOP_ACCESS_PATH = "/_shop-access";
@@ -36,6 +40,10 @@ export async function shopAccess(request: Request, env: Record<string, unknown>)
   if (url.pathname !== SHOP_ACCESS_PATH && !isShopPath(url.pathname)) return null;
   // Production: shop pages 404 on their own; the access path doesn't exist.
   if (env.LOOK_PALETTE_ENV === "production") return url.pathname === SHOP_ACCESS_PATH ? notFound() : null;
+
+  if (env.SHOP_ACCESS_GATE === "off" && env.LOOK_PALETTE_ENV === "preview" && !env.SHOP_LIVE_PROVIDER && url.pathname !== SHOP_ACCESS_PATH) {
+    return null;
+  }
 
   const token = typeof env.SHOP_ACCESS_TOKEN === "string" ? env.SHOP_ACCESS_TOKEN : "";
   if (token.length < 32) return notFound();

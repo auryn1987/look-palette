@@ -49,6 +49,8 @@ jobs:
           LOOK_PALETTE_ENV: preview
           # Manual runs only; a push to main never builds the shop in.
           LOOK_PALETTE_SHOP_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.shop_preview && '1' || '' }}
+          # The deployed staging shop is always behind the access cookie.
+          LOOK_PALETTE_SHOP_GATE: "on"
         run: npm run build:cloudflare
 
       # Before the token is used: the output must be exactly the look-palette-staging

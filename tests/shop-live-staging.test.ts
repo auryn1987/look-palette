@@ -49,6 +49,22 @@ describe("staging shop access gate (worker/shop-access.ts)", () => {
     expect((await shopAccess(get("/shop", old), { ...staging, SHOP_ACCESS_TOKEN: "u".repeat(40) }))?.status).toBe(404);
   });
 
+  it("opens only the synthetic preview shop when built with the gate off (CI's local Worker)", async () => {
+    const ci = { LOOK_PALETTE_ENV: "preview", SHOP_ACCESS_GATE: "off" };
+    expect(await shopAccess(get("/shop/warm-autumn"), ci)).toBeNull();
+    // Never a live shop, never the cookie path, never production.
+    expect((await shopAccess(get("/shop"), { ...ci, SHOP_LIVE_PROVIDER: "channel3" }))?.status).toBe(404);
+    expect((await shopAccess(get(`${SHOP_ACCESS_PATH}?key=x`), ci))?.status).toBe(404);
+    expect(await shopAccess(get("/shop"), { ...ci, LOOK_PALETTE_ENV: "production" })).toBeNull();
+  });
+
+  it("is always on in the deployed staging build", async () => {
+    const { readFileSync } = await import("node:fs");
+    const workflow = readFileSync(new URL("../.github/workflows/cloudflare-staging.yml", import.meta.url), "utf8");
+    expect(workflow).toMatch(/LOOK_PALETTE_SHOP_GATE: "on"/);
+    expect(workflow).not.toMatch(/LOOK_PALETTE_SHOP_GATE: "off"/);
+  });
+
   it("does nothing in production, where the shop pages 404 themselves", async () => {
     expect(await shopAccess(get("/shop"), { LOOK_PALETTE_ENV: "production", SHOP_ACCESS_TOKEN: TOKEN })).toBeNull();
     expect((await shopAccess(get(`${SHOP_ACCESS_PATH}?key=${TOKEN}`), { LOOK_PALETTE_ENV: "production", SHOP_ACCESS_TOKEN: TOKEN }))?.status).toBe(404);
