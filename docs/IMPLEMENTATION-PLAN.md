@@ -81,9 +81,11 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
 | T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) on staging 2026-12-14, production approved subject to conditions | #35, #38 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
-| T15.2 | Controlled Channel3 experiments (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
-| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | Checkpoint accepted 2026-12-14; draft PR for preview review | — |
-| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Planned; synthetic first | — |
+| T15.0 | Seasonal shopping plan | **Complete** 2026-12-14. Defined the initial catalogue, review scope and spending limits. | — |
+| T15.1 | Synthetic Channel3 adapter prototype | **Complete** 2026-12-14. Local proof of exact colourway selection and bounded requests, not a live integration. | — |
+| T15.2 | Controlled real-world Channel3 validation (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
+| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **Complete**, merged 2026-12-14 (bfc7099). Preview only; production shopping stays off. | #40 |
+| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a in review (synthetic data). Step b (Convex) planned after T14.6 PR B is merged, released and validated. | #41 |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
@@ -218,7 +220,7 @@ human-curated, automation-assisted catalogue:
 - Matcher improvements are tracked in `SHOP-MATCHING-BACKLOG.md` and must be
   validated on an independent holdout set.
 
-**T15.3 scope** (preview only, synthetic data): the curation gate in the
+**T15.3 scope** (complete, bfc7099; preview only, synthetic data): the curation gate in the
 catalogue, a local curation tool, the offer policy, the shop pages switched to
 approved colourways, and the WebKit product-page overflow fix. See
 `SHOP-ARCHITECTURE.md`.
@@ -243,10 +245,10 @@ writing. Each step is its own small PR, preview only.
 | f. Private staging validation | Shop flag and Channel3 key on the **staging Worker only**, a small approved set of colourways, and a checklist (identity, offers, caps, kill switch, 404s in production). | Channel3 permission; owner approval for live calls |
 | g. Commercial readiness | Merchant approval list, affiliate disclosure page and Terms, entry points (header, guides, results), monitoring, rollback, then a separate production approval. | f; legal track |
 
- storing any
-Channel3 product data or derived measurements (pending written retention
-permission), a live provider, persistent usage enforcement (required before
-customer traffic), deployments and production activation.
+For step c, filter by active catalogue membership and seasonal approval, then
+paginate the eligible products with a hard page-size limit before requesting
+details. Recheck evidence and offers before display. Use synthetic responses
+until live staging is authorised.
 
 Before affiliate shopping launches, evaluate moving off the Vercel Hobby plan
 (it is non-commercial).

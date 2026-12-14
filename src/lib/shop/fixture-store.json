@@ -1,0 +1,4502 @@
+{
+  "version": 1,
+  "colourways": [
+    {
+      "provider": "fixtures",
+      "productId": "fx-breton-top",
+      "variantId": "fx-breton-top--black-ivory-stripe",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-breton-top",
+      "variantId": "fx-breton-top--navy-white-stripe",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-breton-top",
+      "variantId": "fx-breton-top--rust-ivory-stripe",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--butter",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--cocoa",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--mint",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--plum",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--powder-pink",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--pumpkin",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--sky",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--soft-white",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--taupe",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-cotton-cardigan",
+      "variantId": "fx-cotton-cardigan--turquoise",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--black",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--coral",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--emerald",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--fuchsia",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--golden-yellow",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--ivory",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--lavender",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--navy",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--optic-white",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--peach",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--powder-pink",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--rust",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--sage",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--sky",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--soft-white",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-crew-tee",
+      "variantId": "fx-crew-tee--teal",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-floral-midi",
+      "variantId": "fx-floral-midi--dusty-rose",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-floral-midi",
+      "variantId": "fx-floral-midi--forest",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-floral-midi",
+      "variantId": "fx-floral-midi--mixed-floral",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-floral-midi",
+      "variantId": "fx-floral-midi--seasonal-sage",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--burgundy",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--camel",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--chocolate",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--cool-grey",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--forest",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--lilac",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--moss",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--mustard",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--navy",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--oatmeal",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--olive",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--royal-blue",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--true-red",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-merino-crew",
+      "variantId": "fx-merino-crew--warm-grey",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--charcoal",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--cornflower",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--mint",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--optic-white",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--pine",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--sand",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--seafoam",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-oxford-shirt",
+      "variantId": "fx-oxford-shirt--sky",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--butter",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--cobalt",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--dusty-rose",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--emerald",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--lavender",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--mustard",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--plum",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--sage",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--teal",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-pleated-skirt",
+      "variantId": "fx-pleated-skirt--terracotta",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--black",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--cobalt",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--lilac",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--moss",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--pine",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--pumpkin",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--seafoam",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-puffer",
+      "variantId": "fx-puffer--tangerine",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-rust-stitch-cardigan",
+      "variantId": "fx-rust-stitch-cardigan--black",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-rust-stitch-cardigan",
+      "variantId": "fx-rust-stitch-cardigan--charcoal",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-rust-stitch-cardigan",
+      "variantId": "fx-rust-stitch-cardigan--heather-grey",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-rust-stitch-cardigan",
+      "variantId": "fx-rust-stitch-cardigan--icy-pink",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-rust-stitch-cardigan",
+      "variantId": "fx-rust-stitch-cardigan--rust",
+      "category": "knitwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--brick",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--ivory",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--navy",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--olive",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--peach",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--periwinkle",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--sage",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--sky",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-shirt-dress",
+      "variantId": "fx-shirt-dress--stone",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--burgundy",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--butter",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--camel",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--cobalt",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--dusty-rose",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--forest",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--icy-pink",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--ivory",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--mauve",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--periwinkle",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--raspberry",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-blouse",
+      "variantId": "fx-silk-blouse--slate-blue",
+      "category": "tops",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--coral",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--golden-yellow",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--ivory-with-black-edge",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--kelly-green",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--mauve",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--periwinkle",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--raspberry",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--rust",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--teal",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--turquoise",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-silk-scarf",
+      "variantId": "fx-silk-scarf--watermelon",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-straight-jeans",
+      "variantId": "fx-straight-jeans--black",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-straight-jeans",
+      "variantId": "fx-straight-jeans--denim",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-straight-jeans",
+      "variantId": "fx-straight-jeans--ivory",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-straight-jeans",
+      "variantId": "fx-straight-jeans--optic-white",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-straight-jeans",
+      "variantId": "fx-straight-jeans--soft-white",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--black",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--burgundy",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--camel",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--chocolate",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--cocoa",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--navy",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--sand",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-tote",
+      "variantId": "fx-tote--taupe",
+      "category": "accessories",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--black",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--navy",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--olive",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--sand",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--slate-blue",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--stone",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-trench",
+      "variantId": "fx-trench--taupe",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--black",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--burgundy",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--camel",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--charcoal",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--chocolate",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--cool-grey",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--ivory",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--navy",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--olive",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--taupe",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wide-trouser",
+      "variantId": "fx-wide-trouser--warm-grey",
+      "category": "bottoms",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--black",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--burgundy",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--camel",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--charcoal",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--chocolate",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--cocoa",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--cool-grey",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--navy",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--oatmeal",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wool-coat",
+      "variantId": "fx-wool-coat--warm-grey",
+      "category": "outerwear",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--aubergine",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--black",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--coral",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--emerald",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--fuchsia",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--mauve",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--royal-blue",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--teal",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--terracotta",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    },
+    {
+      "provider": "fixtures",
+      "productId": "fx-wrap-dress",
+      "variantId": "fx-wrap-dress--true-red",
+      "category": "dresses",
+      "status": "active",
+      "addedBy": "synthetic-seed",
+      "addedAt": "2026-12-14T00:00:00.000Z"
+    }
+  ],
+  "decisions": [
+    {
+      "variantId": "fx-breton-top--black-ivory-stripe",
+      "productId": "fx-breton-top",
+      "status": "rejected",
+      "seasons": [],
+      "checks": {
+        "imagery": false,
+        "colour": false
+      },
+      "evidence": "v1:dc76a15296a65fa5",
+      "reason": "ambiguous",
+      "note": "Ivory reads warm against black; unclear which season it serves.",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-breton-top--navy-white-stripe",
+      "productId": "fx-breton-top",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:aaa9e75637095a69",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-breton-top--rust-ivory-stripe",
+      "productId": "fx-breton-top",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0eadb16a1c7dd995",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--butter",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0138a1cea0de9b39",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--cocoa",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:5c74cabb33a07d1c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--mint",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:811bad8206206955",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--plum",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:819cf9894717e01e",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--powder-pink",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b644d8655a4176c6",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--pumpkin",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a72515f80a1bebc3",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--sky",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a0c7b1ae4d413cf5",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--taupe",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:963c4307ce42ba70",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-cotton-cardigan--turquoise",
+      "productId": "fx-cotton-cardigan",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:16cb42794e51742a",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--black",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--coral",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:816065fea244a879",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--emerald",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "clear-winter",
+        "clear-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:219ec79623669195",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--fuchsia",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2de5146c8eb54f57",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--golden-yellow",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8b88227cdcd7784b",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--ivory",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "soft-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8d43ce0e5739c01d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--lavender",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:760c8e18ddcdcfe7",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--navy",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--optic-white",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:ea5071edbda87de2",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--peach",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af57906201d01069",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--powder-pink",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b644d8655a4176c6",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--rust",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:75ab7a06dc1c5399",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--sage",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:abefa3de45f9ea75",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-crew-tee--teal",
+      "productId": "fx-crew-tee",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:63ef24664dc603b1",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-floral-midi--dusty-rose",
+      "productId": "fx-floral-midi",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:5b293d9cc15680bf",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-floral-midi--forest",
+      "productId": "fx-floral-midi",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:58dd9e2fb1bf0528",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-floral-midi--mixed-floral",
+      "productId": "fx-floral-midi",
+      "status": "rejected",
+      "seasons": [],
+      "checks": {
+        "imagery": false,
+        "colour": false
+      },
+      "evidence": "v1:42184eb5aaf61fa6",
+      "reason": "print-or-multicolour",
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-floral-midi--seasonal-sage",
+      "productId": "fx-floral-midi",
+      "status": "rejected",
+      "seasons": [],
+      "checks": {
+        "imagery": false,
+        "colour": false
+      },
+      "evidence": "v1:a78da2634039c6b2",
+      "reason": "colour-mismatch",
+      "note": "Only a colour name; no measured colour to confirm.",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--burgundy",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2bf26ae790b76d04",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--camel",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:aac5dab5645db626",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--chocolate",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a457dabce05d3b9f",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--cool-grey",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:992b23a5240191ae",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--forest",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:58dd9e2fb1bf0528",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--lilac",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3ff37cb52b10f8fa",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--moss",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:7622f138945f81c7",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--mustard",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:892e07666e95cced",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--navy",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer",
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--oatmeal",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a7bcf6c9ca80564e",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--olive",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b26f17ec55f9ec87",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--royal-blue",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:4f7510df225df864",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--true-red",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter",
+        "clear-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:f620f7f3f993240c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-merino-crew--warm-grey",
+      "productId": "fx-merino-crew",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3fa0e06cfeae2a53",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-oxford-shirt--cornflower",
+      "productId": "fx-oxford-shirt",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:c9e697dc15ef57f7",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-oxford-shirt--optic-white",
+      "productId": "fx-oxford-shirt",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:ea5071edbda87de2",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-oxford-shirt--pine",
+      "productId": "fx-oxford-shirt",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:111ef1226167316d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-oxford-shirt--sand",
+      "productId": "fx-oxford-shirt",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:9590711c98c3e9af",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-oxford-shirt--seafoam",
+      "productId": "fx-oxford-shirt",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:c00daa51cf2e544e",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-oxford-shirt--sky",
+      "productId": "fx-oxford-shirt",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a0c7b1ae4d413cf5",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--butter",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0138a1cea0de9b39",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--cobalt",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8edd64972920850c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--dusty-rose",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:5b293d9cc15680bf",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--emerald",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "clear-winter",
+        "clear-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:219ec79623669195",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--lavender",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:760c8e18ddcdcfe7",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--mustard",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:892e07666e95cced",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--plum",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:819cf9894717e01e",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--sage",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:abefa3de45f9ea75",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--teal",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:63ef24664dc603b1",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-pleated-skirt--terracotta",
+      "productId": "fx-pleated-skirt",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:e99961974defa834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--black",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--cobalt",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8edd64972920850c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--lilac",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3ff37cb52b10f8fa",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--moss",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:7622f138945f81c7",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--pine",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:111ef1226167316d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--pumpkin",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a72515f80a1bebc3",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--seafoam",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:c00daa51cf2e544e",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-puffer--tangerine",
+      "productId": "fx-puffer",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:48278570903e0aa7",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-rust-stitch-cardigan--black",
+      "productId": "fx-rust-stitch-cardigan",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-rust-stitch-cardigan--charcoal",
+      "productId": "fx-rust-stitch-cardigan",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0adfeafd13fc4666",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-rust-stitch-cardigan--heather-grey",
+      "productId": "fx-rust-stitch-cardigan",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:dffafd722125cc75",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-rust-stitch-cardigan--icy-pink",
+      "productId": "fx-rust-stitch-cardigan",
+      "status": "approved",
+      "seasons": [
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:4f8baa49e481dca2",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-rust-stitch-cardigan--rust",
+      "productId": "fx-rust-stitch-cardigan",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:75ab7a06dc1c5399",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--brick",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:26c5b412bef7961d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--ivory",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8d43ce0e5739c01d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--navy",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--olive",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b26f17ec55f9ec87",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--peach",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af57906201d01069",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--periwinkle",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:9e88ddcec4298395",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--sage",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:abefa3de45f9ea75",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--sky",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a0c7b1ae4d413cf5",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-shirt-dress--stone",
+      "productId": "fx-shirt-dress",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:4dad159155136416",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--burgundy",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2bf26ae790b76d04",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--butter",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "light-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0138a1cea0de9b39",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--camel",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:aac5dab5645db626",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--cobalt",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8edd64972920850c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--dusty-rose",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:5b293d9cc15680bf",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--forest",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:58dd9e2fb1bf0528",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--icy-pink",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:4f8baa49e481dca2",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--mauve",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:98d4a033d1ce26f8",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--periwinkle",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:9e88ddcec4298395",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-blouse--slate-blue",
+      "productId": "fx-silk-blouse",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3d7efff4ced7184b",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--coral",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:816065fea244a879",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--golden-yellow",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8b88227cdcd7784b",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--ivory-with-black-edge",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:e6509f5d76f833fa",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--kelly-green",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "clear-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b23f95d274adb131",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--mauve",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:98d4a033d1ce26f8",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--periwinkle",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "light-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:9e88ddcec4298395",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--raspberry",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:403d375e0c655ab1",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--rust",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:75ab7a06dc1c5399",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--teal",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:63ef24664dc603b1",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--turquoise",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:16cb42794e51742a",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-silk-scarf--watermelon",
+      "productId": "fx-silk-scarf",
+      "status": "approved",
+      "seasons": [
+        "clear-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b344383047cfd8eb",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-straight-jeans--black",
+      "productId": "fx-straight-jeans",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-straight-jeans--denim",
+      "productId": "fx-straight-jeans",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:22c52459a1828d46",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-straight-jeans--ivory",
+      "productId": "fx-straight-jeans",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8d43ce0e5739c01d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-straight-jeans--optic-white",
+      "productId": "fx-straight-jeans",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:ea5071edbda87de2",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-straight-jeans--soft-white",
+      "productId": "fx-straight-jeans",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:ff517b4addf03a05",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--black",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--burgundy",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2bf26ae790b76d04",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--camel",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:aac5dab5645db626",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--chocolate",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a457dabce05d3b9f",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--cocoa",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:5c74cabb33a07d1c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--navy",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--sand",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:9590711c98c3e9af",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-tote--taupe",
+      "productId": "fx-tote",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:963c4307ce42ba70",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--black",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--navy",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--olive",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b26f17ec55f9ec87",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--sand",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:9590711c98c3e9af",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--slate-blue",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3d7efff4ced7184b",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--stone",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:4dad159155136416",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-trench--taupe",
+      "productId": "fx-trench",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:963c4307ce42ba70",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--black",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--burgundy",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2bf26ae790b76d04",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--camel",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:aac5dab5645db626",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--charcoal",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0adfeafd13fc4666",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--chocolate",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a457dabce05d3b9f",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--cool-grey",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:992b23a5240191ae",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--ivory",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8d43ce0e5739c01d",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--navy",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--olive",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:b26f17ec55f9ec87",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--taupe",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:963c4307ce42ba70",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wide-trouser--warm-grey",
+      "productId": "fx-wide-trouser",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3fa0e06cfeae2a53",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--black",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:af8bdcc3e51f9ea0",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--burgundy",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2bf26ae790b76d04",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--camel",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "warm-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:aac5dab5645db626",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--charcoal",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "soft-summer",
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:0adfeafd13fc4666",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--chocolate",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a457dabce05d3b9f",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--cocoa",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn",
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:5c74cabb33a07d1c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--cool-grey",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "light-summer",
+        "cool-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:992b23a5240191ae",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--navy",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "cool-summer",
+        "deep-winter",
+        "cool-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:8e0412c32f600834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--oatmeal",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "light-spring",
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:a7bcf6c9ca80564e",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wool-coat--warm-grey",
+      "productId": "fx-wool-coat",
+      "status": "approved",
+      "seasons": [
+        "soft-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:3fa0e06cfeae2a53",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--aubergine",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn",
+        "deep-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:87574540d4c8163b",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--coral",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "clear-spring",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:816065fea244a879",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--emerald",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "deep-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:219ec79623669195",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--fuchsia",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:2de5146c8eb54f57",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--mauve",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "soft-summer"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:98d4a033d1ce26f8",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--royal-blue",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:4f7510df225df864",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--teal",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "deep-autumn"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:63ef24664dc603b1",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--terracotta",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "warm-autumn",
+        "warm-spring"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:e99961974defa834",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    },
+    {
+      "variantId": "fx-wrap-dress--true-red",
+      "productId": "fx-wrap-dress",
+      "status": "approved",
+      "seasons": [
+        "cool-winter",
+        "clear-winter"
+      ],
+      "checks": {
+        "imagery": true,
+        "colour": true
+      },
+      "evidence": "v1:f620f7f3f993240c",
+      "reason": null,
+      "note": "",
+      "suggestionsViewed": false,
+      "reviewer": "synthetic-seed",
+      "reviewedAt": "2026-12-14T00:00:00.000Z",
+      "synthetic": true
+    }
+  ],
+  "history": []
+}

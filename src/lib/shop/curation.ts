@@ -52,13 +52,23 @@ export function createLedger(decisions: readonly CurationDecision[]): CurationLe
   return { get: (variantId) => byId.get(variantId) ?? null };
 }
 
-/** A stable fingerprint of colour evidence, so an approval goes stale if the evidence changes. */
+function fnv1a(text: string, seed: number) {
+  let value = seed;
+  for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
+  return (value >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * A stable fingerprint of colour evidence, so an approval goes stale if the
+ * evidence changes. It is a hash, so a stored decision never contains the
+ * provider's colour measurements themselves.
+ */
 export function evidenceKey(evidence: ColourEvidence | null): string {
-  if (!evidence || evidence.colours.length === 0) return `${evidence?.source ?? "none"}:`;
-  const colours = [...evidence.colours]
+  const colours = [...(evidence?.colours ?? [])]
     .sort((x, y) => y.coverage - x.coverage || x.hex.localeCompare(y.hex))
     .map((c) => `${c.hex.toLowerCase()}@${Math.round(c.coverage * 1000) / 1000}`);
-  return `${evidence.source}:${colours.join("|")}`;
+  const text = `${evidence?.source ?? "none"}:${colours.join("|")}`;
+  return `v1:${fnv1a(text, 2166136261)}${fnv1a(text, 0x811c9dc5 ^ 0x5bd1e995)}`;
 }
 
 function hasUsableEvidence(evidence: ColourEvidence | null) {

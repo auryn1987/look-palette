@@ -9,7 +9,9 @@ import {
   reviewState,
   seasonSuggestions,
 } from "@/lib/shop/curation";
-import { fixtureCurationDecisions } from "@/lib/shop/fixture-curation";
+import { fixtureSnapshot } from "@/lib/shop/fixture-store";
+
+const fixtureCurationDecisions = fixtureSnapshot.decisions;
 import { fixtureProducts } from "@/lib/shop/fixtures";
 import type { ProductVariant } from "@/lib/shop/types";
 
@@ -63,7 +65,9 @@ describe("curation decisions", () => {
     const a = { colours: [{ hex: "#AABBCC", coverage: 0.3 }, { hex: "#112233", coverage: 0.7 }], source: "curated" as const, reviewedAt: "x" };
     const b = { colours: [{ hex: "#112233", coverage: 0.7 }, { hex: "#aabbcc", coverage: 0.3 }], source: "curated" as const, reviewedAt: "y" };
     expect(evidenceKey(a)).toBe(evidenceKey(b));
-    expect(evidenceKey(null)).toBe("none:");
+    expect(evidenceKey(null)).toMatch(/^v1:[0-9a-f]{16}$/);
+    expect(evidenceKey(a)).not.toMatch(/#|aabbcc|112233/i);
+    expect(evidenceKey({ ...a, colours: [{ hex: "#aabbcd", coverage: 0.3 }, a.colours[1]] })).not.toBe(evidenceKey(a));
   });
 
   it("reports unreviewed, approved and rejected states", () => {
