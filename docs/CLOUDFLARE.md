@@ -327,9 +327,10 @@ the deployed config as `redact_query_string`), so UTM tags, `?from=` and
 `?mode=` are removed from request URLs in log and trace metadata. It is in
 the repository because dashboard edits are overwritten by the next deploy.
 `tests/cloudflare-environment.test.ts` asserts it for both targets. It only
-takes effect when a Worker is deployed; the staging check (an error event
-for a URL with a query string, then the event's URL in Workers Logs) is part
-of the T14.6 staging verification. The app's own log lines never include
+takes effect when a Worker is deployed. On staging (2026-12-14) a live
+`wrangler tail` showed request URLs without their query strings; the stored
+Workers Logs view (dashboard) was not checked by the agent, whose token
+cannot read it. The app's own log lines never include
 URLs, form fields or request bodies, and error messages pass through
 `redactForLog` (emails and token-like strings removed) before logging.
 

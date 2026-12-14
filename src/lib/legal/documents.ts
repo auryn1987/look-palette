@@ -28,7 +28,7 @@ const meta: Record<LegalSlug, Omit<LegalDocument, "slug" | "blocks">> = {
     title: "Privacy Policy",
     description:
       "What information Look Palette collects, why, who helps us handle it, and the choices you have.",
-    lastUpdated: "2026-12-13",
+    lastUpdated: "2026-12-14",
   },
   "terms-of-use": {
     title: "Terms of Use",
