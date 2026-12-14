@@ -54,6 +54,7 @@ const { getSeasonPalette } = await load("src/lib/seasons/palette.ts");
 const { describeColor } = await load("src/lib/color-description.ts");
 const { shopCategories } = await load("src/lib/shop/categories.ts");
 const { createMemoryStores } = await load("src/lib/shop/store/memory.ts");
+const { compactLiveCatalogue } = await load("src/lib/shop/live-catalogue.ts");
 
 const { approvedMerchantIds } = await load("src/lib/shop/offers.ts");
 let variants = new Map(fixtureProducts.flatMap((p) => p.variants.map((v) => [v.id, { product: p, variant: v }])));
@@ -183,7 +184,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/state") return json(res, 200, await view());
     if (LIVE && req.method === "GET" && url.pathname === "/api/export") {
       const { colourways, decisions } = stores.snapshot();
-      return json(res, 200, { version: 1, colourways, decisions, merchants });
+      return json(res, 200, compactLiveCatalogue(colourways, decisions, merchants));
     }
 
     if (req.method === "POST" && url.pathname === "/api/decision") {
