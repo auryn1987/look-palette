@@ -20,17 +20,17 @@ export default function ShopIndexPage() {
     <div className="shell py-10 sm:py-14">
       <p className="eyebrow text-accent">Shop your palette</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold text-balance sm:text-5xl">
-        Clothes in your seasonal colours
+        Clothes in your seasonal colors
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-stone-700">
-        Choose your season to see clothing in colours from its palette. Each product is shown in the colourway that
-        suits the season, never just any colour it comes in.
+        Choose your season to see clothing in colors from its palette. Each product is shown in the colorway that
+        suits the season, never just any color it comes in.
       </p>
       <p className="mt-4 text-stone-700">
         Not sure of your season?{" "}
         <span className="text-ink">
           <Link className="font-semibold underline underline-offset-4" href="/tools/seasonal-color-analysis">
-            Find it with the free colour assessment
+            Find it with the free color assessment
           </Link>
         </span>
         .

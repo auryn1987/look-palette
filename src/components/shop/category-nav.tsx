@@ -7,7 +7,7 @@ import type { ShopCategorySlug } from "@/lib/shop/types";
 /** Category links. Scrolls sideways on small screens instead of wrapping into a wall. */
 export function CategoryNav({ season, category }: { season: SeasonSlug; category?: ShopCategorySlug }) {
   const items: { slug?: ShopCategorySlug; name: string }[] = [
-    { name: "All clothing" },
+    { name: "All" },
     ...shopCategorySlugs.map((slug) => ({ slug, name: shopCategories[slug].name })),
   ];
 

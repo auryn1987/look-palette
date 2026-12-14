@@ -13,6 +13,7 @@ import { axisLevelNames, paletteAxes, paletteCharacteristics } from "@/lib/seaso
 import { getSeasonPalette } from "@/lib/seasons/palette";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { listSeasonCards } from "@/lib/shop/catalogue";
+import { getCurationLedger } from "@/lib/shop/fixture-curation";
 import { isShopCategory, shopCategories } from "@/lib/shop/categories";
 import { shopSeasonPath } from "@/lib/shop/paths";
 import { type FixtureScenario, getShopProvider, isFixtureScenario } from "@/lib/shop/provider";
@@ -76,7 +77,7 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
           </p>
         </div>
         <div className="space-y-3">
-          <PaletteStrip title="Palette colours" colours={palette.bestColors} />
+          <PaletteStrip title="Palette colors" colours={palette.bestColors} />
           <PaletteStrip title="Palette neutrals" colours={palette.bestNeutrals} />
         </div>
       </header>
@@ -85,7 +86,7 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
 
       <section aria-labelledby="results-heading" className="space-y-4">
         <h2 id="results-heading" className="text-2xl font-semibold">
-          {categoryName} in {name} colours
+          {categoryName} in {name} colors
         </h2>
         {/* Validation happens above, before streaming starts, so bad URLs are real 404s. */}
         <Suspense fallback={<ProductGridSkeleton />}>
@@ -110,17 +111,17 @@ async function ProductResults({
   scenario: FixtureScenario;
 }) {
   const provider = getShopProvider({ scenario });
-  const cards = await listSeasonCards(provider, season, category);
+  const cards = await listSeasonCards(provider, getCurationLedger(), season, category);
   const { name } = seasons[season];
 
   if (cards.length === 0) {
     return (
       <div className="surface rounded-3xl p-6 sm:p-8">
         <p className="text-lg font-semibold">
-          No {categoryName.toLowerCase()} in {name} colours yet
+          No {categoryName.toLowerCase()} in {name} colors yet
         </p>
         <p className="mt-2 leading-7 text-stone-700">
-          We only show a product when one of its own colourways matches the palette, so some categories will be short.
+          We hand-pick colors for each palette, so some categories are still filling up.
           Try another category or a related season.
         </p>
         {category ? (

@@ -36,8 +36,12 @@ const writeRoutes = [
 
 type Guard = { externalRequests: string[] };
 
-/** WebKit's report of a same-origin RSC prefetch it cancelled on navigation. */
-const webkitCancelledPrefetch = /^Fetch API cannot load (https?:\/\/[^\s?]+)\?_rsc=[\w-]+ due to access control checks\.$/;
+/**
+ * WebKit's report of a same-origin RSC prefetch it cancelled on navigation.
+ * Links that already carry a query (`/shop/x?category=tops`) get `&_rsc=`.
+ */
+export const webkitCancelledPrefetch =
+  /^Fetch API cannot load (https?:\/\/[^\s?]+)\?(?:[^\s?#]*&)?_rsc=[\w-]+ due to access control checks\.$/;
 
 /**
  * Every test runs behind a guard that:

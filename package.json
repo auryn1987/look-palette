@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "swatches:sheet": "playwright test -c scripts/swatch-sheet.config.ts",
     "shop:evaluate": "SHOP_EVAL_REPORT=1 vitest run tests/shop-evaluation.test.ts",
+    "shop:curate": "node scripts/shop-curation/server.mjs",
     "build:e2e": "LOOK_PALETTE_E2E_MOCK_ANALYTICS=1 LOOK_PALETTE_SHOP_PREVIEW=1 next build",
     "dev:cloudflare": "vite dev --port 3001",
     "build:cloudflare": "node scripts/cloudflare-build.mjs",
