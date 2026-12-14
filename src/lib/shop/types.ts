@@ -49,6 +49,12 @@ export interface ProductVariant {
   options: Record<string, string>;
   /** Set when colours were reviewed; `null` means not yet known. */
   colour: ColourEvidence | null;
+  /**
+   * A provider-hosted photo of this colourway, shown by URL only (never
+   * downloaded, processed or stored) and fetched fresh with the product.
+   * Fixtures have none and show an illustration instead.
+   */
+  image?: { url: string; alt: string } | null;
 }
 
 /**

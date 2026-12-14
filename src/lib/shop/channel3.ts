@@ -88,6 +88,21 @@ function parseColours(value: unknown, fetchedAt: string): ColourEvidence | null 
   return { colours, source: "provider", reviewedAt: fetchedAt };
 }
 
+/** The first HTTPS product image, by URL only: never downloaded or processed. */
+function parseImage(value: unknown, fallbackAlt: string): ProductVariant["image"] {
+  if (!Array.isArray(value)) return null;
+  for (const entry of value) {
+    if (!record(entry)) continue;
+    try {
+      const url = new URL(text(entry.url));
+      if (url.protocol === "https:") return { url: url.toString(), alt: text(entry.alt_text).slice(0, 200) || fallbackAlt };
+    } catch {
+      // Not a usable URL; try the next image.
+    }
+  }
+  return null;
+}
+
 function merchantId(domain: string) {
   return domain.toLowerCase().replace(/^www\./, "");
 }
@@ -148,6 +163,7 @@ export function parseColourwayDetail(data: unknown, id: string, productId: strin
     merchantColourName: label,
     options: { Color: label },
     colour: parseColours(data.colors, fetchedAt),
+    image: parseImage(data.images, `${text(data.title)} in ${label}`),
   };
   const offers = (Array.isArray(data.offers) ? data.offers : [])
     .map((offer: unknown) => parseOffer(offer, variant, fetchedAt))

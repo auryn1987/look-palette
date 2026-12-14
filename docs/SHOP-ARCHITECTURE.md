@@ -230,6 +230,40 @@ Both are provider-independent:
   reviewed catalogue (repo JSON or a Convex table), and only those ids are shown.
 - Display uses **product detail (free)** for fresh price, stock and links.
 
+### 5.2a Live staging (T15.4 step F)
+
+Access-controlled validation with real Channel3 data on the staging Worker.
+Never production, never public.
+
+- **Access.** `worker/shop-access.ts`: `/shop` answers 404 on staging unless
+  the visitor holds the access cookie, set by
+  `/_shop-access?key=<SHOP_ACCESS_TOKEN>` (8 hours, HttpOnly, scoped to
+  `/shop`; it holds a hash of the token). Without the secret, always 404.
+  Smoke tests keep seeing 404.
+- **Build.** The `Cloudflare staging` workflow builds the shop in only on a
+  manual run with `shop_preview` ticked; pushes to `main` never do.
+- **Live mode** (`src/lib/shop/sources.ts`) needs all of: a Cloudflare
+  preview build with the shop, `SHOP_LIVE_PROVIDER=channel3`,
+  `CHANNEL3_API_KEY` (staging's own key), the Convex URL and server secret
+  (usage limits and kill switch on dev Convex), and `SHOP_LIVE_CATALOGUE`.
+  Missing or invalid: no products, never samples. Otherwise the shop uses
+  fixtures.
+- **`SHOP_LIVE_CATALOGUE`** is the temporary curation set: `{ version: 1,
+  colourways, decisions, merchants }` with ids, our categories, people's
+  decisions and the merchant domains approved for the test. It is loaded
+  into read-only memory stores per request; the persistent stores still
+  refuse provider records. Deleted after the test.
+- **Review.** `scripts/shop-curation/server.mjs --live` fetches candidate
+  colourways once through the provider (every request reserved against the
+  limits), shows provider images by URL, records decisions in memory only
+  and exports the set (`GET /api/export`) straight into the Worker secret.
+  Candidates come from `scripts/channel3-discover.mjs` (one credit a run,
+  only with free credits remaining). Neither writes provider data to disk.
+- **Images** are the provider's URL in a plain `<img>` (`VariantImage`,
+  no-referrer, lazy): never downloaded, resized or stored.
+- **Retailer links** stay disabled: `OfferPanel` links only with
+  `linksEnabled`, which no page sets before launch (tested).
+
 ### 5.3 Spending and quota limits (implemented, T15.4 step D)
 
 Channel3 documents no spend cap, so we enforce our own in Convex

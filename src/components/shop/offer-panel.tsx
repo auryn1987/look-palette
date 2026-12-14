@@ -3,11 +3,12 @@ import { AffiliateDisclosure } from "./affiliate-disclosure";
 import { availabilityLabels, formatPrice } from "./format";
 
 /**
- * Retailer hand-off for one variant. Live, `destination` will be a fresh
- * affiliate URL opened in a new tab with rel="sponsored noopener". In the
- * preview there is never a link: the button is disabled and says why.
+ * Retailer hand-off for one variant. At launch, `destination` is a fresh
+ * affiliate URL opened in a new tab with rel="sponsored noopener". Until a
+ * launch is approved (T15.4 step G) no page enables links: the preview never
+ * has one, and live staging shows the offer with the button disabled.
  */
-export function OfferPanel({ offer, colourName }: { offer: Offer | null; colourName: string }) {
+export function OfferPanel({ offer, colourName, linksEnabled = false }: { offer: Offer | null; colourName: string; linksEnabled?: boolean }) {
   if (!offer) {
     return (
       <div className="surface rounded-3xl p-5">
@@ -16,7 +17,7 @@ export function OfferPanel({ offer, colourName }: { offer: Offer | null; colourN
     );
   }
 
-  const live = Boolean(offer.destination) && !offer.synthetic;
+  const live = linksEnabled && Boolean(offer.destination) && !offer.synthetic;
 
   return (
     <section aria-labelledby="offer-heading" className="surface space-y-4 rounded-3xl p-5 sm:p-6">
@@ -49,7 +50,7 @@ export function OfferPanel({ offer, colourName }: { offer: Offer | null; colourN
             View at retailer
           </button>
           <p id="offer-disabled" className="mt-2 text-sm text-stone-600">
-            Retailer links are turned off in this preview.
+            {offer.synthetic ? "Retailer links are turned off in this preview." : "Retailer links are turned off during testing."}
           </p>
         </div>
       )}

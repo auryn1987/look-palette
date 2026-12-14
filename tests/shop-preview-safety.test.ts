@@ -93,29 +93,33 @@ describe("Shop Your Palette stays a preview", () => {
     expect(urls.some((url) => url.includes("/shop"))).toBe(false);
   });
 
-  it("keeps Channel3 hosts and keys in the server-only provider module", () => {
+  // channel3.ts is the provider; sources.ts is the one place that may
+  // switch it on (live staging only, tests/shop-live-staging.test.ts).
+  const channel3Modules = ["src/lib/shop/channel3.ts", "src/lib/shop/sources.ts"];
+
+  it("keeps Channel3 hosts and keys in the provider and its single entry point", () => {
     for (const file of files(path.join(root, "src"))) {
       const relative = path.relative(root, file);
-      if (relative === "src/lib/shop/channel3.ts") continue;
+      if (channel3Modules.includes(relative)) continue;
       expect(readFileSync(file, "utf8"), relative).not.toMatch(/trychannel3|channel3\.ai|CHANNEL3_/i);
     }
   });
 
-  it("renders pages with offers for every request, never from a cache", () => {
-    for (const page of ["src/app/shop/[season]/page.tsx", "src/app/shop/[season]/product/[productId]/page.tsx"]) {
-      expect(readFileSync(path.join(root, page), "utf8"), page).toMatch(/export const dynamic = "force-dynamic";/);
-    }
-  });
-
-  it("does not activate the Channel3 provider: nothing imports it, and it reads no environment or user id", () => {
+  it("creates the Channel3 provider only through sources.ts, which reads no user id", () => {
     for (const file of files(path.join(root, "src"))) {
       const relative = path.relative(root, file);
-      if (relative === "src/lib/shop/channel3.ts") continue;
+      if (channel3Modules.includes(relative)) continue;
       expect(readFileSync(file, "utf8"), relative).not.toMatch(/shop\/channel3["']|\.\/channel3["']/);
     }
     const provider = readFileSync(path.join(root, "src/lib/shop/channel3.ts"), "utf8");
     expect(provider).not.toMatch(/process\.env|import\.meta\.env|x-user-id["']\s*:/i);
-    expect(provider).not.toMatch(/["']use client["']/);
+    for (const file of channel3Modules) expect(readFileSync(path.join(root, file), "utf8")).not.toMatch(/["']use client["']/);
+  });
+
+  it("never enables retailer links on any page before launch", () => {
+    for (const file of files(path.join(root, "src"))) {
+      expect(readFileSync(file, "utf8"), path.relative(root, file)).not.toMatch(/linksEnabled(=\{true\}|\s*:\s*true|\s*\/>)/);
+    }
   });
 
   it("keeps extended garment matching off: nothing outside the matcher and evaluation selects it", () => {

@@ -3,7 +3,7 @@ import { type SeasonSlug, seasons } from "@/lib/seasons";
 import type { ShopCard } from "@/lib/shop/catalogue";
 import { shopProductPath } from "@/lib/shop/paths";
 import { colorName, formatPrice } from "./format";
-import { GarmentImage } from "./garment-image";
+import { VariantImage } from "./variant-image";
 
 /**
  * One product, shown in one specific colourway picked for this season. The
@@ -19,11 +19,10 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
   return (
     <article className="surface group relative flex h-full flex-col overflow-hidden rounded-3xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
       <div className="flex aspect-square items-center justify-center bg-stone-100 p-6">
-        <GarmentImage
+        <VariantImage
           id={variant.id}
-          category={product.category}
-          colours={colours}
-          label={`Sample illustration of the ${product.title} in ${variant.merchantColourName}`}
+          product={product}
+          variant={variant}
           className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
