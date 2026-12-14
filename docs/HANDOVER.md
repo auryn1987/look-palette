@@ -1,4 +1,4 @@
-# Development handover (2026-12-14)
+# Current state and working rules
 
 A starting point for whoever continues development. It lists where things
 stand and links the documents that hold the detail. The repository is
@@ -48,42 +48,27 @@ DNS and Worker details: `docs/DEPLOYMENT.md`, `docs/CLOUDFLARE.md`,
 |---|---|---|
 | T0–T14.8 | Complete and in production, except T14.6 | `docs/IMPLEMENTATION-PLAN.md` |
 | T14.6 PR A | In production (`d7e0a85`, Worker `61e434d3`) | `docs/legal-review/T14.6-PROPOSED-SCOPE.md` |
-| T14.6 PR B | Merged `d8e30de`; **production Convex deployed and verified; production Worker release not started** | Same file, "PR B production release" |
-| T14.7 | In production (`1b72a28`, Worker `d08e2f11`, the live version) | `docs/IMPLEMENTATION-PLAN.md` |
+| T14.6 PR B | In production 2026-12-14: Convex and Worker `bf885323` (`d8e30de`, the live version; rollback `d08e2f11`). Enforcement (step 5) pending | Same file, "PR B production release" |
+| T14.7 | In production since 2026-12-14 (`1b72a28`) | `docs/IMPLEMENTATION-PLAN.md` |
 | T15.3 | Merged `bfc7099`, preview only (`/shop` 404s in production) | `docs/SHOP-ARCHITECTURE.md`, `docs/SHOP-MATCHING-BACKLOG.md` |
 | T15.4a | Open PR #41 (storage interfaces, synthetic data) | `docs/IMPLEMENTATION-PLAN.md`, "T15.4 plan" |
 
 ## Outstanding, in order
 
-1. **T14.6 PR B, rollout step 4** (owner approval given 2026-12-14 for
-   steps 3–4; step 3 is done). Production Convex runs PR B while the live
-   Worker does not, so only the global form limits apply and the §3.3
-   Privacy Policy amendment is not yet published. Either finish step 4
-   promptly or roll production Convex back; the scope document gives both
-   paths. Before step 4:
-   - the production `CONVEX_SERVER_SECRET` must be **regenerated** (no copy
-     of the current value was kept): set the new value on production Convex,
-     then the same value plus a new `RATE_LIMIT_KEY_SECRET` on the
-     production Worker;
-   - if the release is not on 2026-12-14, change the Privacy Policy
-     "Last updated" date (`src/lib/legal/documents.ts`) to the release date
-     in a small PR first;
-   - then the `cloudflare-production` workflow from `main` (owner
-     approves), production verification without customer writes, and a
-     closeout docs PR.
-2. **T14.6 step 5** after the 20 December Vercel review:
+1. **T14.6 step 5** after the 20 December Vercel review:
    `FORM_AUTH_REQUIRED=true` on production Convex and verification that
-   every public mutation rejects missing and wrong secrets. T14.6 closes
-   then. `NEWSLETTER_BACKEND_ENABLED` stays unset until newsletter launch
+   website forms still work and every public mutation rejects missing and
+   wrong secrets (the step 4 evidence could not show this; see the scope
+   document). T14.6 closes then. `NEWSLETTER_BACKEND_ENABLED` stays unset until newsletter launch
    (`docs/NEWSLETTER.md` §11).
-3. **Owner actions:** check stored Workers Logs redaction in the
+2. **Owner actions:** check stored Workers Logs redaction in the
    dashboard; delete the 15 synthetic dev Convex records listed in the
    T14.6 scope document.
-4. **T15.4a (#41)**: review and merge when approved. T15.4b (Convex
-   adapter) waits for T14.6 PR B to be released and validated in
-   production. No live provider calls, provider data storage or shop
+3. **T15.4a (#41)**: owner approved the merge once validation, a sync
+   with `main` and CI pass. T15.4b (Convex adapter) may start now that
+   T14.6 PR B is released and verified (2026-12-14). No live provider calls, provider data storage or shop
    activation without approval (`docs/CHANNEL3-READINESS.md`).
-5. Vercel retirement decision (20 December review), analytics (suspended),
+4. Vercel retirement decision (20 December review), analytics (suspended),
    newsletter launch gates, real-device Safari checks
    (`docs/IMPLEMENTATION-PLAN.md`, open follow-ups).
 

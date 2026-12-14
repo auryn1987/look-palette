@@ -150,6 +150,9 @@ allowance (recovery above). Enforcement (step 5 below) ends this.
 
 ### Rollout (each step separately approved)
 
+Steps 1–4 done (production 2026-12-14, Worker `bf885323` from `d8e30de`);
+step 5 waits for the 20 December Vercel review.
+
 Convex rejects unknown arguments, and the new Worker code sends new ones,
 so **Convex always goes first**.
 

@@ -79,7 +79,7 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
-| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) merged 2026-12-14 (d8e30de); production Convex deployed, production Worker release pending (see T14.6 section) | #35, #38 |
+| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) in production 2026-12-14 (d8e30de, Worker bf885323); enforcement (step 5) after the 20 December Vercel review | #35, #38 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | T15.2 | Controlled Channel3 experiments (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
 | T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **Merged** 2026-12-14 (bfc7099), preview only; production `/shop` still 404 | #40 |
@@ -353,15 +353,21 @@ production Convex authentication is enforced and verified (PR B).
 **Open:**
 - Stored Workers Logs redaction (owner dashboard check); live-tail
   redaction is verified.
-- 7 synthetic records in dev Convex awaiting deletion in the dashboard (the
-  CLI cannot delete single documents without deploying a function).
+- 15 synthetic records in dev Convex awaiting deletion in the dashboard
+  (7 from PR A, 8 from PR B, IDs in the scope document; the CLI cannot
+  delete single documents without deploying a function).
 - Until PR B is enforced (step 5): the Convex form mutations accept calls
   without the server secret. Since the PR B production Convex deploy they
   return a uniform result (no enumeration) and are rate-limited.
-- PR B status (2026-12-14): merged as `d8e30de`; production Convex deployed
-  and verified compatible with the live Worker; production Worker release
-  (step 4) not started. Exact state, interim gap and next steps:
-  `docs/legal-review/T14.6-PROPOSED-SCOPE.md`, "PR B production release".
+- PR B in production 2026-12-14: Convex (step 3) and Worker `bf885323`
+  from `d8e30de` (step 4, run `49230348017`; rollback `d08e2f11`). New
+  production `CONVEX_SERVER_SECRET` and `RATE_LIMIT_KEY_SECRET`; §3.3
+  amendment published; per-visitor limits active; newsletter gate closed.
+  Evidence and its limits: `docs/legal-review/T14.6-PROPOSED-SCOPE.md`,
+  "PR B production release".
+- Step 5 (closes T14.6): `FORM_AUTH_REQUIRED=true` on production Convex
+  after the 20 December Vercel review, with separate approval; then verify
+  forms still work and calls without the secret fail.
 - PR B design: authentication with an enforcement switch (enforced after the
   20 December Vercel review), separate HMAC client-key secret where
   practical, persistent rate limits, newsletter backend gate, exact
