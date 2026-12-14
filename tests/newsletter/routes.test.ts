@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NEWSLETTER_CONSENT } from "../../convex/newsletterModel";
 import { resetSharedMockProvider, resolveNewsletterProvider } from "@/lib/newsletter/provider";
-import { type AnyCall, SECRET, type TestBackend, newBackend, subscriberByEmail } from "./helpers";
+import { type AnyCall, KEY_SECRET, SECRET, type TestBackend, newBackend, subscriberByEmail } from "./helpers";
 
 const backend = vi.hoisted(() => ({ current: null as unknown as TestBackend }));
 const deferred = vi.hoisted(() => ({ tasks: [] as Array<() => Promise<void>> }));
@@ -58,6 +58,7 @@ beforeEach(() => {
   backend.current = newBackend();
   vi.stubEnv("CONVEX_URL", "https://dev-example.convex.cloud");
   vi.stubEnv("CONVEX_SERVER_SECRET", SECRET);
+  vi.stubEnv("RATE_LIMIT_KEY_SECRET", KEY_SECRET);
   vi.stubEnv("NEWSLETTER_WEBHOOK_TOKEN", WEBHOOK_TOKEN);
   vi.stubEnv("NEWSLETTER_RECONCILE_TOKEN", RECONCILE_TOKEN);
   vi.spyOn(console, "info").mockImplementation(() => {});
@@ -135,9 +136,21 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(response.status).toBe(400);
   });
 
-  it("fails closed (503) without a Convex server secret", async () => {
+  it("fails closed (503) without a Convex server secret or client-key secret", async () => {
     vi.stubEnv("CONVEX_SERVER_SECRET", "");
     expect((await subscribe(post("/api/newsletter/subscribe", signup()))).status).toBe(503);
+    vi.stubEnv("CONVEX_SERVER_SECRET", SECRET);
+    vi.stubEnv("RATE_LIMIT_KEY_SECRET", "");
+    expect((await subscribe(post("/api/newsletter/subscribe", signup()))).status).toBe(503);
+  });
+
+  it("answers 503 and writes nothing when the Convex backend gate is off, even with both secrets", async () => {
+    delete process.env.NEWSLETTER_BACKEND_ENABLED;
+    const response = await subscribe(post("/api/newsletter/subscribe", signup()));
+    expect(response.status).toBe(503);
+    expect(await backend.current.run((ctx) => ctx.db.query("subscribers").collect())).toEqual([]);
+    expect(await backend.current.run((ctx) => ctx.db.query("rateLimits").collect())).toEqual([]);
+    expect(deferred.tasks).toHaveLength(0);
   });
 
   it("returns 503, not details, when the backend fails", async () => {

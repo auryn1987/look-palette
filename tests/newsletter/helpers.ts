@@ -5,13 +5,18 @@ import { createMockProvider } from "@/lib/newsletter/provider";
 import type { NewsletterDeps } from "@/lib/newsletter/service";
 
 export const SECRET = "test-server-secret-0123456789abcdef0123456789";
+export const KEY_SECRET = "test-client-key-secret-0123456789abcdef0123";
 export const CLIENT_KEY = "a".repeat(64);
 export const TOKEN_HASH = "b".repeat(64);
 
 const modules = import.meta.glob(["../../convex/**/*.{js,ts}", "!../../convex/**/*.d.ts"]);
 
+/** A backend with the newsletter switched on (NEWSLETTER_BACKEND_ENABLED). */
 export function newBackend() {
   process.env.CONVEX_SERVER_SECRET = SECRET;
+  process.env.NEWSLETTER_BACKEND_ENABLED = "true";
+  delete process.env.CONVEX_SERVER_SECRET_PREVIOUS;
+  delete process.env.FORM_AUTH_REQUIRED;
   return convexTest(schema, modules);
 }
 
@@ -44,6 +49,7 @@ export function serviceDeps(t: TestBackend) {
   const provider = createMockProvider();
   const deps: NewsletterDeps = {
     serverSecret: SECRET,
+    clientKeySecret: KEY_SECRET,
     provider,
     backend: {
       // convex-test's typings use rest arguments; the calls are identical.

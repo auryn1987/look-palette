@@ -1,12 +1,12 @@
 // @vitest-environment edge-runtime
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NEWSLETTER_CONSENT } from "../../convex/newsletterModel";
+import { rateLimitSubject } from "@/lib/client-ip";
 import { sha256Hex } from "@/lib/newsletter/security";
 import {
   handleWebhookEvents,
   managePreferences,
   parseBrevoWebhook,
-  rateLimitSubject,
   reconcileAddress,
   retryPendingProviderWork,
   signUp,

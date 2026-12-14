@@ -122,6 +122,8 @@ Never commit values. Secrets persist across deploys; plain variables come from
 | `CONVEX_PREVIEW_URL` | staging | secret | URL of the dev deployment `woozy-starling-17` (region `ap-southeast-2`) |
 | `CONVEX_PROD_URL` | production | secret | production Convex URL; the owner stores it as the `cloudflare-production` environment secret, and the first production deploy passes it to the Worker |
 | `LOOK_PALETTE_SHOP_PREVIEW` | staging, optional | text (from config) | `1` only for a build with `LOOK_PALETTE_SHOP_PREVIEW=1` |
+| `CONVEX_SERVER_SECRET` | both, from the T14.6 PR B rollout | secret | the same value as that environment's Convex deployment; different per environment (`docs/BACKEND-SECURITY.md`) |
+| `RATE_LIMIT_KEY_SECRET` | both, from the T14.6 PR B rollout | secret | Worker only (never on Convex or Vercel); key for the form and newsletter client keys; different per environment |
 
 The dev deployment's URL includes its region (Convex dashboard → deployment
 settings → URL); the form without the region returns 404.
@@ -153,7 +155,7 @@ Verified on staging unless noted.
 | `www` → apex | 308 (Vercel domain) | zone redirect rule (308), see runbook | none |
 | Quiz hydration | questions render before `load` | header links hydrate before the quiz | fixed: `QuizExitScript` installs the full-page-load exits during parsing |
 | `export const runtime = "nodejs"` | honoured | ignored (all routes run on Workers) | none |
-| `/api/*` rate limit store | per function instance | per Worker isolate | equivalent (both best effort) |
+| `/api/*` rate limit store | per function instance | per Worker isolate | equivalent (both best effort). T14.6 PR B moves the form limits to Convex, shared by both |
 | Runtime logs | Vercel runtime logs | Workers Logs: console output only, request logs off, query strings redacted | no request URLs or visitor details are stored |
 | Security headers (T14.6) | HSTS only | HSTS plus `nosniff`, Referrer-Policy, `X-Frame-Options: DENY` and Permissions-Policy; staging adds a report-only CSP | none for visitors; Vercel (rollback only) is not changed |
 

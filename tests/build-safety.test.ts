@@ -45,4 +45,16 @@ describe("build safety", () => {
       expect(workflow, file).not.toMatch(/CONVEX_DEPLOY_KEY|convex deploy/);
     }
   });
+
+  it("keeps the server secrets out of client code (T14.6)", () => {
+    const files = readdirSync(path.join(root, "src"), { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => ({ file, source: readFileSync(path.join(root, "src", file), "utf8") }));
+    for (const { file, source } of files) {
+      expect(source, file).not.toMatch(/NEXT_PUBLIC_\w*(SECRET|KEY)/);
+      if (/^["']use client["']/.test(source)) {
+        expect(source, file).not.toMatch(/@\/lib\/(convex-server|client-ip)|SERVER_SECRET|RATE_LIMIT_KEY_SECRET/);
+      }
+    }
+  });
 });

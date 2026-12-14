@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
-import { type MutationCtx, type QueryCtx, internalMutation, mutation, query } from "./_generated/server";
+import { type MutationCtx, type QueryCtx, mutation, query } from "./_generated/server";
 import {
   NEWSLETTER_CONSENT,
   type ProviderObservation,
@@ -11,73 +11,26 @@ import {
   reconcile,
   recentRequests,
 } from "./newsletterModel";
+import { consume } from "./rateLimits";
 import { seasonValidator } from "./schema";
+import { requireNewsletter } from "./serverAuth";
 import { normalizeEmail } from "./validation";
 
 /*
  * Newsletter subscriber functions. They are public Convex functions (the only
  * kind ConvexHttpClient can call), so every one requires the per-deployment
- * server secret, which only the website server holds. See
+ * server secret, which only the website server holds, and the
+ * NEWSLETTER_BACKEND_ENABLED gate (convex/serverAuth.ts). See
  * docs/BACKEND-SECURITY.md and docs/NEWSLETTER.md.
  */
 
 const serverSecret = v.string();
-
-function timingSafeEqual(a: string, b: string) {
-  let diff = a.length ^ b.length;
-  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
-    diff |= (a.charCodeAt(index) || 0) ^ (b.charCodeAt(index) || 0);
-  }
-  return diff === 0;
-}
-
-/** Fails closed when the deployment has no secret configured. */
-export function requireServer(secret: string) {
-  const expected = process.env.CONVEX_SERVER_SECRET;
-  if (!expected || expected.length < 32 || !timingSafeEqual(secret, expected)) {
-    throw new ConvexError("Unauthorized.");
-  }
-}
 
 export const RATE_LIMITS = {
   signupPerClient: { max: 5, windowMs: 15 * 60 * 1000 },
   signupGlobal: { max: 200, windowMs: 60 * 60 * 1000 },
   preferencesPerClient: { max: 20, windowMs: 15 * 60 * 1000 },
 } as const;
-
-/** Rate-limit rows older than this are deleted (longest window above, plus margin). */
-export const RATE_LIMIT_RETENTION_MS = 2 * 60 * 60 * 1000;
-
-/** Fixed-window counter. Returns false when the limit is already reached. */
-async function consume(
-  ctx: MutationCtx,
-  key: string,
-  { max, windowMs }: { max: number; windowMs: number },
-  now: number,
-) {
-  const existing = await ctx.db
-    .query("rateLimits")
-    .withIndex("by_key", (q) => q.eq("key", key))
-    .unique();
-
-  if (!existing || now - existing.windowStart >= windowMs) {
-    if (existing) {
-      await ctx.db.patch(existing._id, { windowStart: now, count: 1 });
-    } else {
-      await ctx.db.insert("rateLimits", { key, windowStart: now, count: 1 });
-    }
-    return true;
-  }
-
-  if (existing.count >= max) return false;
-  await ctx.db.patch(existing._id, { count: existing.count + 1 });
-  return true;
-}
-
-function requireClientKey(clientKey: string) {
-  // A hex HMAC of the client IP, computed by the website server.
-  if (!/^[a-f0-9]{64}$/.test(clientKey)) throw new ConvexError("Invalid request.");
-}
 
 function requireTokenHash(tokenHash: string) {
   if (!/^[a-f0-9]{64}$/.test(tokenHash)) throw new ConvexError("Invalid request.");
@@ -154,8 +107,7 @@ export const requestSignup = mutation({
     consentTextVersion: v.string(),
   },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
-    requireClientKey(args.clientKey);
+    requireNewsletter(args.serverSecret, args.clientKey);
     const email = normalizeEmail(args.email);
     if (email.length > 254) throw new ConvexError("Invalid email format.");
     if (!isSignupSource(args.source)) throw new ConvexError("Invalid signup source.");
@@ -261,7 +213,7 @@ export const recordConfirmationRequest = mutation({
     delivered: v.boolean(),
   },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || subscriber.status !== "pending") return;
     if (args.delivered) {
@@ -313,7 +265,7 @@ const observationValidator = v.union(
 export const providerReadTicket = query({
   args: { serverSecret, email: v.string() },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const subscriber = await byEmail(ctx, normalizeEmail(args.email));
     return subscriber ? { statusVersion: subscriber.statusVersion ?? 0 } : null;
   },
@@ -333,7 +285,7 @@ export const applyProviderObservation = mutation({
     observation: observationValidator,
   },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const email = normalizeEmail(args.email);
     const subscriber = await byEmail(ctx, email);
     if (!subscriber) return { change: "unknown" as const };
@@ -414,7 +366,7 @@ export const applyProviderObservation = mutation({
 export const issuePreferenceToken = mutation({
   args: { serverSecret, subscriberId: v.string(), preferenceTokenHash: v.string() },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     requireTokenHash(args.preferenceTokenHash);
     const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || subscriber.status !== "subscribed") return null;
@@ -431,7 +383,7 @@ export const issuePreferenceToken = mutation({
 export const recordAttributesSynced = mutation({
   args: { serverSecret, subscriberId: v.string(), preferenceTokenHash: v.string() },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const subscriber = await bySubscriberId(ctx, args.subscriberId);
     // Only if no newer token was issued meanwhile.
     if (!subscriber || subscriber.preferenceTokenHash !== args.preferenceTokenHash) return;
@@ -443,7 +395,7 @@ export const recordAttributesSynced = mutation({
 export const recordProviderUnsubscribed = mutation({
   args: { serverSecret, subscriberId: v.string() },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || !subscriber.providerUnsubscribePending) return;
     await ctx.db.patch(subscriber._id, { providerUnsubscribePending: undefined, updatedAt: Date.now() });
@@ -454,7 +406,7 @@ export const recordProviderUnsubscribed = mutation({
 export const recordSeasonSynced = mutation({
   args: { serverSecret, subscriberId: v.string(), season: seasonValidator },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const subscriber = await bySubscriberId(ctx, args.subscriberId);
     if (!subscriber || !subscriber.providerSeasonPending || subscriber.season !== args.season) return;
     await ctx.db.patch(subscriber._id, { providerSeasonPending: undefined, updatedAt: Date.now() });
@@ -477,7 +429,7 @@ export const pendingProviderWork = query({
     confirmationGraceMs: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const limit = Math.min(Math.max(args.limit ?? 50, 1), 100);
     const sweepSize = Math.min(Math.max(args.sweep ?? 0, 0), 100);
     const graceMs = Math.max(args.confirmationGraceMs ?? CONFIRMATION_RETRY_GRACE_MS, 0);
@@ -539,7 +491,7 @@ export const pendingProviderWork = query({
 export const preferencesByToken = query({
   args: { serverSecret, tokenHash: v.string() },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     requireTokenHash(args.tokenHash);
     const subscriber = await byTokenHash(ctx, args.tokenHash);
     if (!subscriber) return null;
@@ -559,8 +511,7 @@ export const preferencesByToken = query({
 export const updateSeasonByToken = mutation({
   args: { serverSecret, clientKey: v.string(), tokenHash: v.string(), season: seasonValidator },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
-    requireClientKey(args.clientKey);
+    requireNewsletter(args.serverSecret, args.clientKey);
     requireTokenHash(args.tokenHash);
     const now = Date.now();
     if (!(await consume(ctx, `prefs:client:${args.clientKey}`, RATE_LIMITS.preferencesPerClient, now))) {
@@ -590,8 +541,7 @@ export const updateSeasonByToken = mutation({
 export const unsubscribeByToken = mutation({
   args: { serverSecret, clientKey: v.string(), tokenHash: v.string() },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
-    requireClientKey(args.clientKey);
+    requireNewsletter(args.serverSecret, args.clientKey);
     requireTokenHash(args.tokenHash);
     const now = Date.now();
     if (!(await consume(ctx, `prefs:client:${args.clientKey}`, RATE_LIMITS.preferencesPerClient, now))) {
@@ -626,7 +576,7 @@ export const linkAppAccount = mutation({
     emailVerified: v.literal(true),
   },
   handler: async (ctx, args) => {
-    requireServer(args.serverSecret);
+    requireNewsletter(args.serverSecret);
     const email = normalizeEmail(args.email);
     const appAccountId = args.appAccountId.trim();
     if (!appAccountId || appAccountId.length > 128) throw new ConvexError("Invalid account id.");
@@ -651,19 +601,5 @@ export const linkAppAccount = mutation({
       source: "app",
     });
     return { outcome: "linked" as const, subscriberId: subscriber.subscriberId };
-  },
-});
-
-/** Deletes rate-limit rows whose window ended long ago (hourly, convex/crons.ts). */
-export const purgeExpiredRateLimits = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const cutoff = Date.now() - RATE_LIMIT_RETENTION_MS;
-    const expired = await ctx.db
-      .query("rateLimits")
-      .withIndex("by_window_start", (q) => q.lt("windowStart", cutoff))
-      .take(500);
-    for (const row of expired) await ctx.db.delete(row._id);
-    return expired.length;
   },
 });
