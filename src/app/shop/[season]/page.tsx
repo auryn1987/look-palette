@@ -13,7 +13,7 @@ import { axisLevelNames, paletteAxes, paletteCharacteristics } from "@/lib/seaso
 import { getSeasonPalette } from "@/lib/seasons/palette";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { listSeasonCards } from "@/lib/shop/catalogue";
-import { getCurationLedger } from "@/lib/shop/fixture-curation";
+import { getFixtureStores } from "@/lib/shop/fixture-store";
 import { isShopCategory, shopCategories } from "@/lib/shop/categories";
 import { shopSeasonPath } from "@/lib/shop/paths";
 import { type FixtureScenario, getShopProvider, isFixtureScenario } from "@/lib/shop/provider";
@@ -111,7 +111,8 @@ async function ProductResults({
   scenario: FixtureScenario;
 }) {
   const provider = getShopProvider({ scenario });
-  const cards = await listSeasonCards(provider, getCurationLedger(), season, category);
+  const { catalogue, curation } = getFixtureStores();
+  const cards = await listSeasonCards({ provider, catalogue, curation }, season, category);
   const { name } = seasons[season];
 
   if (cards.length === 0) {

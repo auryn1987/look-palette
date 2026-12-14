@@ -83,7 +83,7 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | T15.2 | Controlled Channel3 experiments (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
 | T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | Checkpoint accepted 2026-12-14; draft PR for preview review | — |
-| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Planned; synthetic first | — |
+| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a in progress (synthetic data) | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
