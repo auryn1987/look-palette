@@ -15,12 +15,13 @@
  */
 
 import type { SeasonSlug } from "@/lib/seasons";
+import type { ShopCategorySlug, ShopProviderId } from "../../../convex/shopModel";
 
-export const shopCategorySlugs = ["tops", "knitwear", "dresses", "outerwear", "bottoms", "accessories"] as const;
-export type ShopCategorySlug = (typeof shopCategorySlugs)[number];
+export { shopCategorySlugs } from "../../../convex/shopModel";
+export type { ShopCategorySlug };
 
 /** Which catalogue a record came from. Fixtures are synthetic and never real offers. */
-export type ProviderId = "fixtures" | "channel3";
+export type ProviderId = ShopProviderId;
 
 /** 1. What the garment is. Deliberately carries no colour, price or link. */
 export interface Product {

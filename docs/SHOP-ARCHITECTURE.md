@@ -131,7 +131,7 @@ than adding an admin system.
 Decisions about real products need written Channel3 retention permission and
 a private store (not git). The tool refuses anything that isn't a fixture.
 
-### Storage (T15.4 step A)
+### Storage (T15.4 steps A and B)
 
 `CatalogueStore` holds the colourways we curate (provider, product and
 colourway ids, our category, active or retired). `CurationStore` holds the
@@ -145,10 +145,23 @@ Both are provider-independent:
 - **Retention policy.** Records from a provider are refused unless the policy
   lists it. Today only `fixtures` is storable; `channel3` needs written
   permission first.
+- **Shared rules.** `convex/shopModel.ts` holds the field, retention and
+  review rules; the website's stores and Convex apply the same functions to
+  writes, current decisions, history and imported snapshots.
 - **Adapters.** `memory.ts` (with JSON snapshots) serves tests, the bundled
   synthetic catalogue (read-only: Workers have no filesystem) and the curation
-  tool. A Convex adapter (step B) must pass the same contract tests
-  (`tests/shop-store.test.ts`) and waits for T14.6 PR B.
+  tool. `convex.ts` (step B) persists to Convex (`convex/shop.ts`: tables
+  `shopColourways`, `shopDecisions`, `shopCurationEvents`, separate from the
+  form and newsletter tables). Both pass the same contract
+  (`tests/shop-store-contract.ts`).
+- **Convex access.** Every shop function requires `CONVEX_SERVER_SECRET` from
+  the start (no rollout switch), so only server code can read or write the
+  catalogue. Convex alone decides which providers are storable
+  (`STORABLE_PROVIDERS`, `fixtures` only; changing it is a code change with
+  owner approval). `importSnapshot` loads a snapshot into an empty deployment
+  with the same rules, all or nothing; `exportSnapshot` returns one.
+- **Not yet wired in.** The shop preview still reads the bundled synthetic
+  store. Nothing is deployed to any Convex deployment without approval.
 
 ## 4. Preview safety (implemented)
 
