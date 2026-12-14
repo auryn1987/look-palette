@@ -4,10 +4,12 @@
 //   npm run shop:curate -- [--reviewer=name] [--port=4316]
 //
 // - Serves on 127.0.0.1 only, with no external requests and a strict CSP.
-// - Synthetic fixtures only. Decisions are written to
-//   src/lib/shop/fixture-curation.json, which the shop pages read. Decisions
-//   about real provider products need confirmed retention permission and a
-//   private store first (docs/SHOP-ARCHITECTURE.md), so they are refused here.
+// - Synthetic fixtures only. Changes go through the shop's catalogue and
+//   curation stores (src/lib/shop/store), with their retention policy and
+//   append-only history, and are saved to the snapshot
+//   src/lib/shop/fixture-store.json, which the shop pages read. Real provider
+//   records need written retention permission and a private store first
+//   (docs/SHOP-ARCHITECTURE.md), and the store refuses them.
 // - The rules come from src/lib/shop/curation.ts, the same code the shop
 //   uses, so the tool can't record a decision the shop would reject.
 
@@ -19,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
-const STORE = join(ROOT, "src/lib/shop/fixture-curation.json");
+const STORE = join(ROOT, "src/lib/shop/fixture-store.json");
 const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const PORT = Number(arg("port", "4316"));
 const REVIEWER = arg("reviewer", "owner").trim().slice(0, 60) || "owner";
@@ -35,21 +37,22 @@ const { seasonSlugs, seasons } = await load("src/lib/seasons/index.ts");
 const { getSeasonPalette } = await load("src/lib/seasons/palette.ts");
 const { describeColor } = await load("src/lib/color-description.ts");
 const { shopCategories } = await load("src/lib/shop/categories.ts");
+const { createMemoryStores } = await load("src/lib/shop/store/memory.ts");
 
 const variants = new Map(fixtureProducts.flatMap((p) => p.variants.map((v) => [v.id, { product: p, variant: v }])));
-let decisions = JSON.parse(readFileSync(STORE, "utf8"));
+const stores = createMemoryStores(JSON.parse(readFileSync(STORE, "utf8")));
 
 function save() {
-  decisions.sort((x, y) => x.variantId.localeCompare(y.variantId));
   const tmp = `${STORE}.${randomUUID()}.tmp`;
-  writeFileSync(tmp, JSON.stringify(decisions, null, 2) + "\n");
+  writeFileSync(tmp, JSON.stringify(stores.snapshot(), null, 2) + "\n");
   renameSync(tmp, STORE);
 }
 
 const offerLabels = { "not-in-stock": "not in stock", "not-new": "not new", "merchant-not-approved": "merchant not approved", substituted: "substituted colourway" };
 
-function view() {
-  const ledger = curation.createLedger(decisions);
+async function view() {
+  const ledger = await stores.curation.ledger();
+  const catalogued = new Set((await stores.catalogue.listColourways()).map((c) => c.variantId));
   return {
     reviewer: REVIEWER,
     rejectionReasons: curation.rejectionReasons,
@@ -57,7 +60,7 @@ function view() {
       const p = getSeasonPalette(s);
       return { slug: s, name: seasons[s].name, family: seasons[s].family, swatches: [...p.bestColors, ...p.bestNeutrals] };
     }),
-    items: [...variants.values()].map(({ product, variant }) => {
+    items: [...variants.values()].filter(({ variant }) => catalogued.has(variant.id)).map(({ product, variant }) => {
       const offer = syntheticOffer(variant);
       const problem = offerProblem(offer, variant);
       const decision = ledger.get(variant.id);
@@ -113,12 +116,14 @@ const server = http.createServer(async (req, res) => {
       const [file, type] = assets[url.pathname];
       return send(res, 200, type, readFileSync(join(HERE, file)));
     }
-    if (req.method === "GET" && url.pathname === "/api/state") return json(res, 200, view());
+    if (req.method === "GET" && url.pathname === "/api/state") return json(res, 200, await view());
 
     if (req.method === "POST" && url.pathname === "/api/decision") {
       const body = await readBody(req);
       const entry = variants.get(body.variantId);
-      if (!entry) return json(res, 400, { problems: ["Only synthetic fixture colourways can be curated here."] });
+      if (!entry || !(await stores.catalogue.getColourway(body.variantId))) {
+        return json(res, 400, { problems: ["Only catalogued synthetic fixture colourways can be curated here."] });
+      }
       const input =
         body.action === "approve"
           ? { action: "approve", seasons: Array.isArray(body.seasons) ? body.seasons.map(String) : [], checks: { imagery: body.checks?.imagery === true, colour: body.checks?.colour === true }, note: body.note, suggestionsViewed: body.suggestionsViewed === true }
@@ -126,16 +131,17 @@ const server = http.createServer(async (req, res) => {
             ? { action: "reject", reason: String(body.reason ?? ""), note: body.note, suggestionsViewed: body.suggestionsViewed === true }
             : null;
       if (!input) return json(res, 400, { problems: ["Unknown action."] });
-      const { decision, problems } = curation.buildDecision(entry.variant, input, { reviewer: REVIEWER, reviewedAt: new Date().toISOString(), synthetic: true });
+      const now = new Date().toISOString();
+      const { decision, problems } = curation.buildDecision(entry.variant, input, { reviewer: REVIEWER, reviewedAt: now, synthetic: true });
       if (problems.length) return json(res, 422, { problems });
-      decisions = [...decisions.filter((d) => d.variantId !== decision.variantId), decision];
+      await stores.curation.recordDecision(decision, REVIEWER, now);
       save();
       return json(res, 200, { ok: true });
     }
     if (req.method === "DELETE" && url.pathname === "/api/decision") {
       const body = await readBody(req);
       if (!variants.has(body.variantId)) return json(res, 400, { problems: ["Unknown colourway."] });
-      decisions = decisions.filter((d) => d.variantId !== body.variantId);
+      await stores.curation.clearDecision(body.variantId, REVIEWER, new Date().toISOString());
       save();
       return json(res, 200, { ok: true });
     }

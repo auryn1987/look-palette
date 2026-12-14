@@ -51,7 +51,7 @@ DNS and Worker details: `docs/DEPLOYMENT.md`, `docs/CLOUDFLARE.md`,
 | T14.6 PR B | In production 2026-12-14: Convex and Worker `bf885323` (`d8e30de`, the live version; rollback `d08e2f11`). Enforcement (step 5) pending | Same file, "PR B production release" |
 | T14.7 | In production since 2026-12-14 (`1b72a28`) | `docs/IMPLEMENTATION-PLAN.md` |
 | T15.3 | Merged `bfc7099`, preview only (`/shop` 404s in production) | `docs/SHOP-ARCHITECTURE.md`, `docs/SHOP-MATCHING-BACKLOG.md` |
-| T15.4a | Open PR #41 (storage interfaces, synthetic data) | `docs/IMPLEMENTATION-PLAN.md`, "T15.4 plan" |
+| T15.4a | Merged `1c80269` (#41, storage interfaces, synthetic data); preview only | `docs/IMPLEMENTATION-PLAN.md`, "T15.4 plan" |
 
 ## Outstanding, in order
 
@@ -59,15 +59,18 @@ DNS and Worker details: `docs/DEPLOYMENT.md`, `docs/CLOUDFLARE.md`,
    `FORM_AUTH_REQUIRED=true` on production Convex and verification that
    website forms still work and every public mutation rejects missing and
    wrong secrets (the step 4 evidence could not show this; see the scope
-   document). T14.6 closes then. `NEWSLETTER_BACKEND_ENABLED` stays unset until newsletter launch
-   (`docs/NEWSLETTER.md` §11).
+   document). T14.6 closes then. `NEWSLETTER_BACKEND_ENABLED` stays unset
+   until newsletter launch (`docs/NEWSLETTER.md` §11).
 2. **Owner actions:** check stored Workers Logs redaction in the
    dashboard; delete the 15 synthetic dev Convex records listed in the
-   T14.6 scope document.
-3. **T15.4a (#41)**: owner approved the merge once validation, a sync
-   with `main` and CI pass. T15.4b (Convex adapter) may start now that
-   T14.6 PR B is released and verified (2026-12-14). No live provider calls, provider data storage or shop
-   activation without approval (`docs/CHANNEL3-READINESS.md`).
+   T14.6 scope document; stop the private T15.2 review server when no
+   longer needed; remaining real-device accessibility checks.
+3. **T15.4b–g**: T15.4a merged (`1c80269`). Step b (Convex adapter) may
+   start (T14.6 PR B released and verified 2026-12-14); step c can use
+   synthetic responses. The uncommitted T15.1 prototype (adapter, request
+   budget, tests) in the `t15/seasonal-shopping` worktree is the starting
+   point for c and d. No live provider calls, provider data storage or
+   shop activation without approval (`docs/CHANNEL3-READINESS.md`).
 4. Vercel retirement decision (20 December review), analytics (suspended),
    newsletter launch gates, real-device Safari checks
    (`docs/IMPLEMENTATION-PLAN.md`, open follow-ups).

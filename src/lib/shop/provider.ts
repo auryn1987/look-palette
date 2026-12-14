@@ -6,20 +6,22 @@
  * fixture provider exists. There is no Channel3 client, API key or network
  * request in this codebase yet; see docs/SHOP-ARCHITECTURE.md.
  *
- * Providers receive only a category or product id. They never receive the
+ * Providers receive only product and colourway ids. They never receive the
  * visitor's season, assessment answers or anything else about the visitor:
  * seasonal matching happens on our side, after the products arrive.
  */
 
 import { fixtureProducts } from "./fixtures";
-import type { Offer, Product, ProductVariant, ProviderId, ShopCategorySlug } from "./types";
+import type { Offer, Product, ProductVariant, ProviderId } from "./types";
 
 export interface ShopProvider {
   readonly id: ProviderId;
   /** True when records are development fixtures that must be labelled as such. */
   readonly synthetic: boolean;
-  /** Curated products in a category. Live: a fixed list of curated product ids, not open search. */
-  listProducts(category: ShopCategorySlug): Promise<Product[]>;
+  /**
+   * A product by id. Which products are shown comes from our catalogue store
+   * (curated colourway ids), never from provider search at page load.
+   */
   getProduct(productId: string): Promise<Product | null>;
   /**
    * Current offers for the given variants of one product. Live: fetched at
@@ -86,13 +88,9 @@ export function createFixtureProvider(scenario: FixtureScenario = "normal"): Sho
   return {
     id: "fixtures",
     synthetic: true,
-    async listProducts(category) {
-      fail();
-      if (scenario === "empty") return [];
-      return fixtureProducts.filter((product) => product.category === category);
-    },
     async getProduct(productId) {
       fail();
+      if (scenario === "empty") return null;
       return fixtureProducts.find((product) => product.id === productId) ?? null;
     },
     async getOffers(productId, variantIds) {

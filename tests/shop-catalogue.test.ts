@@ -3,22 +3,30 @@ import { seasonSlugs } from "@/lib/seasons";
 import { getSeasonProduct, listSeasonCards } from "@/lib/shop/catalogue";
 import { shopCategorySlugs } from "@/lib/shop/categories";
 import { matchVariant } from "@/lib/shop/colour-match";
-import { type CurationDecision, createLedger, isApprovedFor, reviewState } from "@/lib/shop/curation";
-import { fixtureCurationDecisions, getCurationLedger } from "@/lib/shop/fixture-curation";
+import { type CurationDecision, isApprovedFor, reviewState } from "@/lib/shop/curation";
+import { fixtureSnapshot, getFixtureStores } from "@/lib/shop/fixture-store";
 import { edgeCaseProductIds, fixtureProducts } from "@/lib/shop/fixtures";
 import { offerProblem } from "@/lib/shop/offers";
 import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
 import { type ShopProvider, createFixtureProvider, offerEdgeCases, syntheticOffer } from "@/lib/shop/provider";
+import { type StoreSnapshot, createMemoryStores } from "@/lib/shop/store/memory";
 
 const provider = createFixtureProvider();
-const ledger = getCurationLedger();
+const sources = { provider, ...getFixtureStores() };
+const ledger = await sources.curation.ledger();
+const fixtureCurationDecisions = fixtureSnapshot.decisions;
+/** Sources whose stores hold a modified copy of the fixture snapshot. */
+const withSnapshot = (change: (snapshot: StoreSnapshot) => StoreSnapshot) => ({
+  provider,
+  ...createMemoryStores(change(structuredClone(fixtureSnapshot))),
+});
 const allVariants = fixtureProducts.flatMap((p) => p.variants);
 
 describe("shop catalogue (human-curated)", () => {
   it("every card shows a colourway a person approved for that season, with a publishable offer for exactly it", async () => {
     for (const season of seasonSlugs) {
       for (const category of shopCategorySlugs) {
-        for (const card of await listSeasonCards(provider, ledger, season, category)) {
+        for (const card of await listSeasonCards(sources, season, category)) {
           expect(card.product.category).toBe(category);
           expect(card.product.variants).toContain(card.variant);
           expect(isApprovedFor(ledger, card.variant, season), `${season} ${card.variant.id}`).toBe(true);
@@ -30,7 +38,7 @@ describe("shop catalogue (human-curated)", () => {
 
   it("has approved products for every season", async () => {
     for (const season of seasonSlugs) {
-      expect((await listSeasonCards(provider, ledger, season)).length, season).toBeGreaterThanOrEqual(5);
+      expect((await listSeasonCards(sources, season)).length, season).toBeGreaterThanOrEqual(5);
     }
   });
 
@@ -41,9 +49,9 @@ describe("shop catalogue (human-curated)", () => {
     );
     expect(engineFavoured.length).toBeGreaterThan(0);
     for (const { variant, season } of engineFavoured) {
-      const cards = await listSeasonCards(provider, ledger, season);
+      const cards = await listSeasonCards(sources, season);
       expect(cards.map((c) => c.variant.id)).not.toContain(variant.id);
-      const detail = await getSeasonProduct(provider, ledger, season, variant.productId);
+      const detail = await getSeasonProduct(sources, season, variant.productId);
       expect(detail?.approved.map((v) => v.variant.id) ?? []).not.toContain(variant.id);
     }
   });
@@ -60,7 +68,7 @@ describe("shop catalogue (human-curated)", () => {
     const shown = await Promise.all(
       overruled.map(async ({ id, season }) => {
         const variant = allVariants.find((v) => v.id === id)!;
-        const detail = await getSeasonProduct(provider, ledger, season, variant.productId);
+        const detail = await getSeasonProduct(sources, season, variant.productId);
         return detail?.approved.some((v) => v.variant.id === id) ?? false;
       }),
     );
@@ -71,34 +79,56 @@ describe("shop catalogue (human-curated)", () => {
     const rejected = fixtureCurationDecisions.filter((d) => d.status === "rejected");
     expect(rejected.length).toBeGreaterThan(0);
     for (const season of seasonSlugs) {
-      const ids = (await listSeasonCards(provider, ledger, season)).map((c) => c.variant.id);
+      const ids = (await listSeasonCards(sources, season)).map((c) => c.variant.id);
       for (const decision of rejected) expect(ids).not.toContain(decision.variantId);
     }
   });
 
   it("hides an approval whose colour evidence changed after review", async () => {
     const decision = fixtureCurationDecisions.find((d) => d.variantId === "fx-wool-coat--camel")!;
-    const stale: CurationDecision = { ...decision, evidence: "curated:#000000@1" };
-    const staleLedger = createLedger([...fixtureCurationDecisions.filter((d) => d !== decision), stale]);
+    const stale: CurationDecision = { ...decision, evidence: "v1:0000000000000000" };
+    const staleSources = withSnapshot((s) => ({ ...s, decisions: s.decisions.map((d) => (d.variantId === stale.variantId ? stale : d)) }));
     const variant = allVariants.find((v) => v.id === decision.variantId)!;
-    expect(reviewState(staleLedger, variant)).toBe("needs-re-review");
-    const detail = await getSeasonProduct(provider, staleLedger, "warm-autumn", "fx-wool-coat");
+    expect(reviewState(await staleSources.curation.ledger(), variant)).toBe("needs-re-review");
+    const detail = await getSeasonProduct(staleSources, "warm-autumn", "fx-wool-coat");
     expect(detail?.approved.map((v) => v.variant.id) ?? []).not.toContain(variant.id);
   });
 
-  it("shows nothing at all with an empty ledger", async () => {
-    const empty = createLedger([]);
-    for (const season of seasonSlugs) expect(await listSeasonCards(provider, empty, season)).toEqual([]);
-    expect(await getSeasonProduct(provider, empty, "warm-autumn", "fx-wool-coat")).toBeNull();
+  it("shows nothing at all without curation decisions", async () => {
+    const empty = withSnapshot((s) => ({ ...s, decisions: [] }));
+    for (const season of seasonSlugs) expect(await listSeasonCards(empty, season)).toEqual([]);
+    expect(await getSeasonProduct(empty, "warm-autumn", "fx-wool-coat")).toBeNull();
+  });
+
+  it("shows only colourways in our catalogue: retired or uncatalogued colourways never appear", async () => {
+    const id = "fx-wool-coat--camel";
+    expect((await getSeasonProduct(sources, "warm-autumn", "fx-wool-coat"))?.approved.map((v) => v.variant.id)).toContain(id);
+    const retired = withSnapshot((s) => ({ ...s, colourways: s.colourways.map((c) => (c.variantId === id ? { ...c, status: "retired" } : c)) }));
+    const uncatalogued = withSnapshot((s) => ({
+      ...s,
+      colourways: s.colourways.filter((c) => c.variantId !== id),
+      decisions: s.decisions.filter((d) => d.variantId !== id),
+    }));
+    for (const changed of [retired, uncatalogued]) {
+      const cards = await listSeasonCards(changed, "warm-autumn");
+      expect(cards.map((c) => c.variant.id)).not.toContain(id);
+      expect((await getSeasonProduct(changed, "warm-autumn", "fx-wool-coat"))?.approved.map((v) => v.variant.id) ?? []).not.toContain(id);
+    }
+  });
+
+  it("catalogue categories agree with the products", () => {
+    for (const c of fixtureSnapshot.colourways) {
+      expect(fixtureProducts.find((p) => p.id === c.productId)?.category, c.variantId).toBe(c.category);
+    }
   });
 
   it("never recommends a colourway because the product title names a colour", async () => {
     const product = fixtureProducts.find((p) => p.id === edgeCaseProductIds.titleMentionsColour)!;
     expect(product.title).toMatch(/Rust/);
-    const card = (await listSeasonCards(provider, ledger, "cool-winter", "knitwear")).find((c) => c.product.id === product.id);
+    const card = (await listSeasonCards(sources, "cool-winter", "knitwear")).find((c) => c.product.id === product.id);
     expect(card?.variant.merchantColourName).toBeDefined();
     expect(card?.variant.merchantColourName).not.toBe("Rust");
-    const detail = await getSeasonProduct(provider, ledger, "cool-winter", product.id);
+    const detail = await getSeasonProduct(sources, "cool-winter", product.id);
     expect(detail!.approved.map((v) => v.variant.merchantColourName)).not.toContain("Rust");
   });
 
@@ -110,7 +140,7 @@ describe("shop catalogue (human-curated)", () => {
     expect(blocked.length).toBeGreaterThan(3);
     for (const id of Object.keys(offerEdgeCases)) expect(reviewState(ledger, allVariants.find((v) => v.id === id)!)).toBe("approved");
     for (const season of seasonSlugs) {
-      const ids = (await listSeasonCards(provider, ledger, season)).map((c) => c.variant.id);
+      const ids = (await listSeasonCards(sources, season)).map((c) => c.variant.id);
       for (const id of blocked) expect(ids, `${season} ${id}`).not.toContain(id);
     }
   });
@@ -138,40 +168,39 @@ describe("shop catalogue (human-curated)", () => {
         return offers.map((offer) => ({ ...offer, selectedOptions: { ...product.variants[0].options } }));
       },
     };
-    for (const card of await listSeasonCards(substituting, ledger, "deep-autumn")) {
+    for (const card of await listSeasonCards({ ...sources, provider: substituting }, "deep-autumn")) {
       expect(card.variant.id).toBe(card.product.variants[0].id);
       expect(card.offer.selectedOptions).toEqual(card.variant.options);
     }
   });
 
   it("orders cards deterministically", async () => {
-    const first = await listSeasonCards(provider, ledger, "deep-autumn");
-    const second = await listSeasonCards(provider, ledger, "deep-autumn");
+    const first = await listSeasonCards(sources, "deep-autumn");
+    const second = await listSeasonCards(sources, "deep-autumn");
     expect(first.map((c) => c.product.id)).toEqual(second.map((c) => c.product.id));
     expect(first.map((c) => c.product.title)).toEqual([...first.map((c) => c.product.title)].sort((x, y) => x.localeCompare(y)));
   });
 
-  it("only asks the provider for categories and product ids, never the season", async () => {
+  it("only asks the provider for product and colourway ids, never the season", async () => {
     const calls: unknown[][] = [];
     const spy: ShopProvider = {
       id: "fixtures",
       synthetic: true,
-      listProducts: async (...args) => (calls.push(args), provider.listProducts(...args)),
       getProduct: async (...args) => (calls.push(args), provider.getProduct(...args)),
       getOffers: async (...args) => (calls.push(args), provider.getOffers(...args)),
     };
-    await listSeasonCards(spy, ledger, "soft-autumn");
-    await getSeasonProduct(spy, ledger, "soft-autumn", "fx-wool-coat");
+    await listSeasonCards({ ...sources, provider: spy }, "soft-autumn");
+    await getSeasonProduct({ ...sources, provider: spy }, "soft-autumn", "fx-wool-coat");
     expect(JSON.stringify(calls)).not.toMatch(/autumn|spring|summer|winter/);
   });
 
   it("supports preview-only empty and error states", async () => {
-    expect(await listSeasonCards(createFixtureProvider("empty"), ledger, "warm-autumn")).toEqual([]);
-    await expect(listSeasonCards(createFixtureProvider("error"), ledger, "warm-autumn")).rejects.toThrow(/Simulated/);
+    expect(await listSeasonCards({ ...sources, provider: createFixtureProvider("empty") }, "warm-autumn")).toEqual([]);
+    await expect(listSeasonCards({ ...sources, provider: createFixtureProvider("error") }, "warm-autumn")).rejects.toThrow(/Simulated/);
   });
 
   it("returns null for an unknown product", async () => {
-    expect(await getSeasonProduct(provider, ledger, "warm-autumn", "fx-nope")).toBeNull();
+    expect(await getSeasonProduct(sources, "warm-autumn", "fx-nope")).toBeNull();
   });
 
   it("builds URLs from season, category and ids only", () => {

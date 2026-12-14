@@ -9,7 +9,7 @@ import { isSeasonSlug, seasons } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { type VariantView, getSeasonProduct } from "@/lib/shop/catalogue";
 import { shopCategories } from "@/lib/shop/categories";
-import { getCurationLedger } from "@/lib/shop/fixture-curation";
+import { getFixtureStores } from "@/lib/shop/fixture-store";
 import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
 import { getShopProvider } from "@/lib/shop/provider";
 
@@ -36,7 +36,8 @@ export default async function ShopProductPage({ params, searchParams }: { params
   if (!isSeasonSlug(season)) notFound();
 
   // Only colourways a person approved for this season, with a publishable offer.
-  const result = await getSeasonProduct(getShopProvider(), getCurationLedger(), season, decodeURIComponent(productId));
+  const { catalogue, curation } = getFixtureStores();
+  const result = await getSeasonProduct({ provider: getShopProvider(), catalogue, curation }, season, decodeURIComponent(productId));
   if (!result) notFound();
 
   const { product, approved } = result;

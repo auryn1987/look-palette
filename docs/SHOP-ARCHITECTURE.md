@@ -57,7 +57,9 @@ src/lib/shop/
   types.ts          Product · ProductVariant · ColourEvidence · VariantMatch · Offer
   colour-match.ts   deterministic garment matching (no assessment imports)
   curation.ts       human decisions: approval rules, stale-evidence check, engine suggestions (advisory)
-  fixture-curation.ts / .json   SYNTHETIC decisions for the fixtures (edited with the curation tool)
+  store/types.ts    CatalogueStore · CurationStore interfaces, retention policy, owned-field checks
+  store/memory.ts   in-memory adapter with JSON snapshots (tests, synthetic data, curation tool)
+  fixture-store.ts / .json   SYNTHETIC catalogue + decisions snapshot, read-only in the app
   offers.ts         offer policy: exact colourway, in stock, new, approved merchant
   catalogue.ts      joins products, curation decisions and offers into cards and product views
   provider.ts       ShopProvider interface, fixture provider, getShopProvider()
@@ -76,13 +78,13 @@ scripts/shop-curation/  local curation tool (npm run shop:curate)
 interface ShopProvider {
   id: "fixtures" | "channel3";
   synthetic: boolean;
-  listProducts(category): Promise<Product[]>;      // curated ids, not open search
-  getProduct(productId): Promise<Product | null>;
+  getProduct(productId): Promise<Product | null>;    // product data by id only
   getOffers(productId, variantIds): Promise<Offer[]>; // fresh at display time
 }
 ```
 
-Providers receive **only a category or a product id**, never a season,
+Which products appear comes from **our catalogue store**, never provider
+search at page load. Providers receive **only product and colourway ids**, never a season,
 assessment answers or visitor data (tested with a spy provider). Matching
 happens on our side.
 
@@ -121,13 +123,32 @@ customer-facing colourway needs a human decision (`curation.ts`):
 page (127.0.0.1 only, strict CSP, no external requests). It lists colourways
 by review state, shows the colour evidence, the offer status and a palette
 strip per season, and hides engine suggestions until asked. Approve, reject
-and clear write `src/lib/shop/fixture-curation.json` through the same rules
-the shop uses. It reuses the approach of the private T15.2 review tool rather
+and clear go through the curation store (same rules as the shop, with an
+append-only history) and save the snapshot `src/lib/shop/fixture-store.json`. It reuses the approach of the private T15.2 review tool rather
 than adding an admin system.
 
 **Synthetic only, for now.** The repository holds only synthetic decisions.
 Decisions about real products need written Channel3 retention permission and
 a private store (not git). The tool refuses anything that isn't a fixture.
+
+### Storage (T15.4 step A)
+
+`CatalogueStore` holds the colourways we curate (provider, product and
+colourway ids, our category, active or retired). `CurationStore` holds the
+current decisions plus an append-only history (decided, cleared, retired).
+Both are provider-independent:
+
+- **Only owned data is stored.** Exact field sets are enforced, so titles,
+  images, colours, offers and prices can't be saved; they come from the
+  provider at request time. A decision's colour-evidence fingerprint is a
+  hash, not the measurements.
+- **Retention policy.** Records from a provider are refused unless the policy
+  lists it. Today only `fixtures` is storable; `channel3` needs written
+  permission first.
+- **Adapters.** `memory.ts` (with JSON snapshots) serves tests, the bundled
+  synthetic catalogue (read-only: Workers have no filesystem) and the curation
+  tool. A Convex adapter (step B) must pass the same contract tests
+  (`tests/shop-store.test.ts`) and waits for T14.6 PR B.
 
 ## 4. Preview safety (implemented)
 
