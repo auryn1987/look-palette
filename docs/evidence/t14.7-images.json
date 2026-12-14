@@ -1,0 +1,658 @@
+{
+  "commit": "1b72a287e769d6bc69418acf9723c769ca896ea3",
+  "stagingVersion": "c512e526-fab9-46dd-9b10-34d3cce84d62",
+  "productionVersion": "d08e2f11-981d-464d-a358-fbc8eeeaca1c",
+  "verified": "2026-12-14 14:37 AEDT",
+  "runs": {
+    "PR checks": 49204331481,
+    "Main checks": 49205338909,
+    "Staging": 49205362666,
+    "Production": 49206316413
+  },
+  "stagingSmoke": 57,
+  "productionSmoke": 61,
+  "stagingBrowsers": {
+    "passed": 378,
+    "skipped": 111
+  },
+  "method": "GET on canonical paths without query parameters, repeated GET and If-None-Match using the pre-release production ETag. All image hashes verified against the approved bytes. Firefox used simulated desktop and mobile viewports.",
+  "assets": {
+    "public/eyes/bright-amber.avif": {
+      "label": "Bright Amber",
+      "pages": [
+        "/palettes/clear-spring"
+      ],
+      "bytes": 136169,
+      "sha256": "bdf0e3302f3b328536efa2e967034e4172423aaa5109ac4ddf3f69f801d96e27",
+      "previousETag": "\"1c97c5c393c11de2187295a6052d0b39\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"7ee55b59862ea9eaef56290f9c77254a\"",
+        "sha256": "bdf0e3302f3b328536efa2e967034e4172423aaa5109ac4ddf3f69f801d96e27"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"7ee55b59862ea9eaef56290f9c77254a\"",
+          "sha256": "bdf0e3302f3b328536efa2e967034e4172423aaa5109ac4ddf3f69f801d96e27"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"7ee55b59862ea9eaef56290f9c77254a\"",
+          "sha256": "bdf0e3302f3b328536efa2e967034e4172423aaa5109ac4ddf3f69f801d96e27"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"7ee55b59862ea9eaef56290f9c77254a\"",
+          "sha256": "bdf0e3302f3b328536efa2e967034e4172423aaa5109ac4ddf3f69f801d96e27"
+        }
+      }
+    },
+    "public/eyes/bright-cyan.avif": {
+      "label": "Bright Cyan",
+      "pages": [
+        "/palettes/clear-winter"
+      ],
+      "bytes": 115196,
+      "sha256": "72616ab044ad91044ce8f6cdf691a25f28506c1b1091eea0073626bc7d1a7a79",
+      "previousETag": "\"3f423d56540a8c1550cb326866d7c461\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"ab8eacb0c91d33b5999a45a48d8eb18b\"",
+        "sha256": "72616ab044ad91044ce8f6cdf691a25f28506c1b1091eea0073626bc7d1a7a79"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"ab8eacb0c91d33b5999a45a48d8eb18b\"",
+          "sha256": "72616ab044ad91044ce8f6cdf691a25f28506c1b1091eea0073626bc7d1a7a79"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"ab8eacb0c91d33b5999a45a48d8eb18b\"",
+          "sha256": "72616ab044ad91044ce8f6cdf691a25f28506c1b1091eea0073626bc7d1a7a79"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"ab8eacb0c91d33b5999a45a48d8eb18b\"",
+          "sha256": "72616ab044ad91044ce8f6cdf691a25f28506c1b1091eea0073626bc7d1a7a79"
+        }
+      }
+    },
+    "public/eyes/bright-green.avif": {
+      "label": "Bright Green",
+      "pages": [
+        "/palettes/clear-spring"
+      ],
+      "bytes": 136585,
+      "sha256": "aea1e889130c794119860e00e56842e58e5b1f3083c64e290e1cfb88c74c6855",
+      "previousETag": "\"d1a40d6665c973a0816a0a142488c390\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"036b300f2a677d2557fe740ab8e40bcd\"",
+        "sha256": "aea1e889130c794119860e00e56842e58e5b1f3083c64e290e1cfb88c74c6855"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"036b300f2a677d2557fe740ab8e40bcd\"",
+          "sha256": "aea1e889130c794119860e00e56842e58e5b1f3083c64e290e1cfb88c74c6855"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"036b300f2a677d2557fe740ab8e40bcd\"",
+          "sha256": "aea1e889130c794119860e00e56842e58e5b1f3083c64e290e1cfb88c74c6855"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"036b300f2a677d2557fe740ab8e40bcd\"",
+          "sha256": "aea1e889130c794119860e00e56842e58e5b1f3083c64e290e1cfb88c74c6855"
+        }
+      }
+    },
+    "public/eyes/brown.avif": {
+      "label": "Brown",
+      "pages": [
+        "/palettes/clear-spring"
+      ],
+      "bytes": 118866,
+      "sha256": "47f408f776154fc26b8245e5f2463626f3939532f468d5c2b1e6965cae3a7114",
+      "previousETag": "\"8be6cdbe3ff1204b5c571a08a7786cba\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"dd580ad2519bce88a5640b187a753743\"",
+        "sha256": "47f408f776154fc26b8245e5f2463626f3939532f468d5c2b1e6965cae3a7114"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"dd580ad2519bce88a5640b187a753743\"",
+          "sha256": "47f408f776154fc26b8245e5f2463626f3939532f468d5c2b1e6965cae3a7114"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"dd580ad2519bce88a5640b187a753743\"",
+          "sha256": "47f408f776154fc26b8245e5f2463626f3939532f468d5c2b1e6965cae3a7114"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"dd580ad2519bce88a5640b187a753743\"",
+          "sha256": "47f408f776154fc26b8245e5f2463626f3939532f468d5c2b1e6965cae3a7114"
+        }
+      }
+    },
+    "public/eyes/cool-green.avif": {
+      "label": "Cool Green",
+      "pages": [
+        "/palettes/cool-summer"
+      ],
+      "bytes": 113022,
+      "sha256": "6f4de297b4daf75ad7ef0f2644c5f319876f62a501f435bd0fe44683c4770ed8",
+      "previousETag": "\"c8c22dfbbeb74d68cc8a1825a8c4ef8f\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"88b5e66fd2af032d7712f47813019b0e\"",
+        "sha256": "6f4de297b4daf75ad7ef0f2644c5f319876f62a501f435bd0fe44683c4770ed8"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"88b5e66fd2af032d7712f47813019b0e\"",
+          "sha256": "6f4de297b4daf75ad7ef0f2644c5f319876f62a501f435bd0fe44683c4770ed8"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"88b5e66fd2af032d7712f47813019b0e\"",
+          "sha256": "6f4de297b4daf75ad7ef0f2644c5f319876f62a501f435bd0fe44683c4770ed8"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"88b5e66fd2af032d7712f47813019b0e\"",
+          "sha256": "6f4de297b4daf75ad7ef0f2644c5f319876f62a501f435bd0fe44683c4770ed8"
+        }
+      }
+    },
+    "public/eyes/dark-brown.avif": {
+      "label": "Dark Brown",
+      "pages": [
+        "/palettes/deep-autumn",
+        "/palettes/deep-winter"
+      ],
+      "bytes": 147172,
+      "sha256": "2ce32ca68e238af2320206b91c543eb674c61b788934ab0f8e7904ff9fb8f06a",
+      "previousETag": "\"5d4b4be8b3260c6db0b9542f288271de\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"9b0fb206bb1e00c28f052ce9f664f04d\"",
+        "sha256": "2ce32ca68e238af2320206b91c543eb674c61b788934ab0f8e7904ff9fb8f06a"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"9b0fb206bb1e00c28f052ce9f664f04d\"",
+          "sha256": "2ce32ca68e238af2320206b91c543eb674c61b788934ab0f8e7904ff9fb8f06a"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"9b0fb206bb1e00c28f052ce9f664f04d\"",
+          "sha256": "2ce32ca68e238af2320206b91c543eb674c61b788934ab0f8e7904ff9fb8f06a"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"9b0fb206bb1e00c28f052ce9f664f04d\"",
+          "sha256": "2ce32ca68e238af2320206b91c543eb674c61b788934ab0f8e7904ff9fb8f06a"
+        }
+      }
+    },
+    "public/eyes/light-blue.avif": {
+      "label": "Light Blue",
+      "pages": [
+        "/palettes/light-spring",
+        "/palettes/light-summer"
+      ],
+      "bytes": 127252,
+      "sha256": "cd2ef9b30228ff412ffb3058670438ca7d06bc07a2de8e3bedb7c56fc9961d7e",
+      "previousETag": "\"0cc44b69115137e791c92c60ab1c3de1\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"f1bdbc1f7e354fe46ff3798813bd8c23\"",
+        "sha256": "cd2ef9b30228ff412ffb3058670438ca7d06bc07a2de8e3bedb7c56fc9961d7e"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"f1bdbc1f7e354fe46ff3798813bd8c23\"",
+          "sha256": "cd2ef9b30228ff412ffb3058670438ca7d06bc07a2de8e3bedb7c56fc9961d7e"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"f1bdbc1f7e354fe46ff3798813bd8c23\"",
+          "sha256": "cd2ef9b30228ff412ffb3058670438ca7d06bc07a2de8e3bedb7c56fc9961d7e"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"f1bdbc1f7e354fe46ff3798813bd8c23\"",
+          "sha256": "cd2ef9b30228ff412ffb3058670438ca7d06bc07a2de8e3bedb7c56fc9961d7e"
+        }
+      }
+    },
+    "public/hair/blue-black.avif": {
+      "label": "Blue Black",
+      "pages": [
+        "/palettes/deep-winter",
+        "/palettes/cool-winter",
+        "/palettes/clear-winter"
+      ],
+      "bytes": 82802,
+      "sha256": "e4b00452620532880f5ff4fe0e73f06d94de94b3fff2417be5a695f956079768",
+      "previousETag": "\"268f8e09023403a3d2ba1b990b671d49\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"500e0de9e53e1815f140c9c81b962336\"",
+        "sha256": "e4b00452620532880f5ff4fe0e73f06d94de94b3fff2417be5a695f956079768"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"500e0de9e53e1815f140c9c81b962336\"",
+          "sha256": "e4b00452620532880f5ff4fe0e73f06d94de94b3fff2417be5a695f956079768"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"500e0de9e53e1815f140c9c81b962336\"",
+          "sha256": "e4b00452620532880f5ff4fe0e73f06d94de94b3fff2417be5a695f956079768"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"500e0de9e53e1815f140c9c81b962336\"",
+          "sha256": "e4b00452620532880f5ff4fe0e73f06d94de94b3fff2417be5a695f956079768"
+        }
+      }
+    },
+    "public/hair/cool-light-brown.avif": {
+      "label": "Cool Light Brown",
+      "pages": [
+        "/palettes/cool-summer"
+      ],
+      "bytes": 137658,
+      "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2",
+      "previousETag": "\"5e550b851998a424edb6df85e329b6ad\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+        "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+          "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+          "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+          "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+        }
+      }
+    },
+    "public/hair/muted-cool-auburn.avif": {
+      "label": "Muted Cool Auburn",
+      "pages": [
+        "/palettes/cool-summer"
+      ],
+      "bytes": 106598,
+      "sha256": "3fd69b719a4bedbc69242a9f84e8db81ebd74802cd29c41e20b88fe53b62ed31",
+      "previousETag": "\"582b1a4a01fdd91af32560d4b0d41c0b\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"53d3eac5c66f6b4f0ec0d367cc204573\"",
+        "sha256": "3fd69b719a4bedbc69242a9f84e8db81ebd74802cd29c41e20b88fe53b62ed31"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"53d3eac5c66f6b4f0ec0d367cc204573\"",
+          "sha256": "3fd69b719a4bedbc69242a9f84e8db81ebd74802cd29c41e20b88fe53b62ed31"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"53d3eac5c66f6b4f0ec0d367cc204573\"",
+          "sha256": "3fd69b719a4bedbc69242a9f84e8db81ebd74802cd29c41e20b88fe53b62ed31"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"53d3eac5c66f6b4f0ec0d367cc204573\"",
+          "sha256": "3fd69b719a4bedbc69242a9f84e8db81ebd74802cd29c41e20b88fe53b62ed31"
+        }
+      }
+    },
+    "public/hair/snow-white.avif": {
+      "label": "Snow White",
+      "pages": [
+        "/palettes/cool-summer"
+      ],
+      "bytes": 73432,
+      "sha256": "30de1069bd435d225adfa810b942bd4c4802a038c4652be75e2fd2e798ac8226",
+      "previousETag": "\"e97a0507651e969a0417e05e8cc4ceb1\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"286831b8271b3dac650bf9db487e39ff\"",
+        "sha256": "30de1069bd435d225adfa810b942bd4c4802a038c4652be75e2fd2e798ac8226"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"286831b8271b3dac650bf9db487e39ff\"",
+          "sha256": "30de1069bd435d225adfa810b942bd4c4802a038c4652be75e2fd2e798ac8226"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"286831b8271b3dac650bf9db487e39ff\"",
+          "sha256": "30de1069bd435d225adfa810b942bd4c4802a038c4652be75e2fd2e798ac8226"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"286831b8271b3dac650bf9db487e39ff\"",
+          "sha256": "30de1069bd435d225adfa810b942bd4c4802a038c4652be75e2fd2e798ac8226"
+        }
+      }
+    },
+    "public/metal/brushed-silver.avif": {
+      "label": "Brushed Silver",
+      "pages": [
+        "/palettes/soft-summer"
+      ],
+      "bytes": 70496,
+      "sha256": "13178fc75da0a7aa75f1e6c7af5a71956dc2ea5aadff6b62d167253b7ae4da4b",
+      "previousETag": "\"d9e81ac5cb132bb3e12f72c5be05c5bb\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"3ce84b7eb400f303a39b6c8fd20c2cc1\"",
+        "sha256": "13178fc75da0a7aa75f1e6c7af5a71956dc2ea5aadff6b62d167253b7ae4da4b"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"3ce84b7eb400f303a39b6c8fd20c2cc1\"",
+          "sha256": "13178fc75da0a7aa75f1e6c7af5a71956dc2ea5aadff6b62d167253b7ae4da4b"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"3ce84b7eb400f303a39b6c8fd20c2cc1\"",
+          "sha256": "13178fc75da0a7aa75f1e6c7af5a71956dc2ea5aadff6b62d167253b7ae4da4b"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"3ce84b7eb400f303a39b6c8fd20c2cc1\"",
+          "sha256": "13178fc75da0a7aa75f1e6c7af5a71956dc2ea5aadff6b62d167253b7ae4da4b"
+        }
+      }
+    },
+    "public/metal/light-yellow-gold.avif": {
+      "label": "Light Yellow Gold",
+      "pages": [
+        "/palettes/light-spring"
+      ],
+      "bytes": 62107,
+      "sha256": "9a87ec8a9e6b8e844bc1d9891f133c5ddc08d3ab8e4fa94b1a62d16c6025b9d7",
+      "previousETag": "\"e13d56f11c10906810476d017b7807be\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"7d8e0f78732ccdb74753e2e25ee423a9\"",
+        "sha256": "9a87ec8a9e6b8e844bc1d9891f133c5ddc08d3ab8e4fa94b1a62d16c6025b9d7"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "MISS",
+          "pop": "MEL",
+          "etag": "\"7d8e0f78732ccdb74753e2e25ee423a9\"",
+          "sha256": "9a87ec8a9e6b8e844bc1d9891f133c5ddc08d3ab8e4fa94b1a62d16c6025b9d7"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"7d8e0f78732ccdb74753e2e25ee423a9\"",
+          "sha256": "9a87ec8a9e6b8e844bc1d9891f133c5ddc08d3ab8e4fa94b1a62d16c6025b9d7"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"7d8e0f78732ccdb74753e2e25ee423a9\"",
+          "sha256": "9a87ec8a9e6b8e844bc1d9891f133c5ddc08d3ab8e4fa94b1a62d16c6025b9d7"
+        }
+      }
+    },
+    "public/metal/white-gold.avif": {
+      "label": "White Gold",
+      "pages": [
+        "/palettes/clear-spring",
+        "/palettes/light-spring",
+        "/palettes/light-summer",
+        "/palettes/cool-summer",
+        "/palettes/soft-summer",
+        "/palettes/deep-winter",
+        "/palettes/cool-winter",
+        "/palettes/clear-winter"
+      ],
+      "bytes": 52867,
+      "sha256": "da4e4d9282d42e03154fc62a75087f978020a9b542bad6961d29fdc437a7d241",
+      "previousETag": "\"8efe0593a7ffd4ad43cd82a067a6162c\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"c318fcefeb6fa8e1ce59c580ed30e142\"",
+        "sha256": "da4e4d9282d42e03154fc62a75087f978020a9b542bad6961d29fdc437a7d241"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"c318fcefeb6fa8e1ce59c580ed30e142\"",
+          "sha256": "da4e4d9282d42e03154fc62a75087f978020a9b542bad6961d29fdc437a7d241"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"c318fcefeb6fa8e1ce59c580ed30e142\"",
+          "sha256": "da4e4d9282d42e03154fc62a75087f978020a9b542bad6961d29fdc437a7d241"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"c318fcefeb6fa8e1ce59c580ed30e142\"",
+          "sha256": "da4e4d9282d42e03154fc62a75087f978020a9b542bad6961d29fdc437a7d241"
+        }
+      }
+    },
+    "public/gemstones/light-sapphire.avif": {
+      "label": "Light Sapphire",
+      "pages": [
+        "/palettes/cool-summer"
+      ],
+      "bytes": 68618,
+      "sha256": "a751bc89aa7a9d5e82bd6f2fdb6e9baba53fb6f7979176b101a56f23b8745a45",
+      "previousETag": "\"754540c50c0e4004702da88ecb1e1a36\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"2653a0881412c21949932ccd7bbce201\"",
+        "sha256": "a751bc89aa7a9d5e82bd6f2fdb6e9baba53fb6f7979176b101a56f23b8745a45"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"2653a0881412c21949932ccd7bbce201\"",
+          "sha256": "a751bc89aa7a9d5e82bd6f2fdb6e9baba53fb6f7979176b101a56f23b8745a45"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"2653a0881412c21949932ccd7bbce201\"",
+          "sha256": "a751bc89aa7a9d5e82bd6f2fdb6e9baba53fb6f7979176b101a56f23b8745a45"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"2653a0881412c21949932ccd7bbce201\"",
+          "sha256": "a751bc89aa7a9d5e82bd6f2fdb6e9baba53fb6f7979176b101a56f23b8745a45"
+        }
+      }
+    },
+    "public/models/model-summer-cool.avif": {
+      "label": "Cool Summer",
+      "pages": [
+        "/",
+        "/palettes",
+        "/tools/seasonal-color-analysis"
+      ],
+      "bytes": 137658,
+      "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2",
+      "previousETag": "\"5e550b851998a424edb6df85e329b6ad\"",
+      "staging": {
+        "status": 200,
+        "cache": "HIT",
+        "pop": "MEL",
+        "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+        "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+      },
+      "production": {
+        "first": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+          "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+        },
+        "second": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+          "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+        },
+        "revalidate": {
+          "status": 200,
+          "cache": "HIT",
+          "pop": "MEL",
+          "etag": "\"359c059ba7223512a1e6f2baa1caf052\"",
+          "sha256": "4d45977b81c8dd67bf2ae5736b5fbff0f253a6e7b9895f9083ef2aa105eab8c2"
+        }
+      }
+    }
+  }
+}
