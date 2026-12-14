@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GarmentImage } from "@/components/shop/garment-image";
 import { OfferPanel } from "@/components/shop/offer-panel";
-import { ReviewBadge } from "@/components/shop/review-badge";
+import { SeasonPick } from "@/components/shop/season-pick";
 import { describeColor } from "@/lib/color-description";
 import { isSeasonSlug, seasons } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
@@ -103,13 +103,13 @@ export default async function ShopProductPage({ params, searchParams }: { params
               <span>
                 Colour: <span className="font-semibold">{selected.variant.merchantColourName}</span>
               </span>
-              <ReviewBadge seasonName={name} />
+              <SeasonPick seasonName={name} />
             </p>
           </div>
 
           <section aria-labelledby="colours-heading" className="space-y-3">
             <h2 id="colours-heading" className="text-lg font-semibold">
-              Colours reviewed for {name}
+              {name} colours
             </h2>
             <ul className="grid gap-1 sm:grid-cols-2">
               {approved.map((view) => (
@@ -118,7 +118,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
             </ul>
             {approved.length < product.variants.length ? (
               <p className="text-sm text-stone-600">
-                This product comes in other colours too. We only show the ones our team has approved for {name}.
+                Showing the colours we’ve picked for {name}.
               </p>
             ) : null}
           </section>
@@ -127,9 +127,6 @@ export default async function ShopProductPage({ params, searchParams }: { params
             <h2 id="why-heading" className="text-lg font-semibold">
               About this colour
             </h2>
-            <p className="text-sm leading-6 text-stone-700">
-              Our team compared this colourway with the {name} palette and approved it.
-            </p>
             <ul className="flex flex-wrap gap-4 pt-1 text-sm text-stone-700">
               {shownColours.map((c) => (
                 <li key={c.hex} className="flex items-center gap-2">
@@ -143,7 +140,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
             </ul>
             {alsoFor.length > 0 ? (
               <p className="text-sm text-stone-700">
-                Also reviewed for{" "}
+                Also a good fit for{" "}
                 {alsoFor.map((slug, index) => (
                   <span key={slug}>
                     {index > 0 ? (index === alsoFor.length - 1 ? " and " : ", ") : ""}
@@ -159,7 +156,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
               </p>
             ) : null}
             <p className="text-xs leading-5 text-stone-600">
-              A colour guide, not a guarantee: screens, lighting and fabrics change how colours look.
+              Colours can look a little different on screen and in different light.
             </p>
           </section>
 

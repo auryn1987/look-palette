@@ -82,7 +82,8 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits) next | #35 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | T15.2 | Controlled Channel3 experiments (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
-| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **In progress** (checkpoint 2026-12-14) | — |
+| T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | Checkpoint accepted 2026-12-14; draft PR for preview review | — |
+| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Planned; synthetic first | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
@@ -222,7 +223,27 @@ catalogue, a local curation tool, the offer policy, the shop pages switched to
 approved colourways, and the WebKit product-page overflow fix. See
 `SHOP-ARCHITECTURE.md`.
 
-**Still gated on approval:** further live API experiments, storing any
+Human curation is the initial quality control, not a permanent rejection of
+automation: as the matcher improves (backlog), it can take on more of the
+work.
+
+### T15.4 plan: from curated preview to a working commercial shop
+
+Built and tested with **synthetic data** while Channel3's written answers are
+pending. No real Channel3 data is stored until retention is permitted in
+writing. Each step is its own small PR, preview only.
+
+| Step | Scope | Depends on |
+| --- | --- | --- |
+| a. Storage interfaces | Provider-independent `CatalogueStore` (curated colourway ids, category, provider) and `CurationStore` (decisions plus an append-only history). Each field is classed as **ours** (ids, decisions, notes) or **provider-derived** (titles, images, colours, offers); only "ours" may be persisted until permission arrives. File and in-memory adapters; the shop and curation tool move onto the interfaces. | — |
+| b. Convex adapter | Tables for colourways, decisions and history; server-only access using T14.6's server-authentication pattern. | **T14.6 PR B merged and released.** No changes to T14.6's files or ongoing work. |
+| c. Server-only Channel3 provider | A `server-only` module: free product detail for approved colourway ids only; requested colour must equal `variants.selected` and the returned id; 404 → unavailable; offer policy (`offers.ts`); timeouts; no visitor identifiers sent. Tested with hand-written synthetic payloads in the documented shape. The "no Channel3 in `src/`" test narrows to that one module, and to the variable name only. | a |
+| d. Usage enforcement | Persistent daily request and monthly credit counters with hard caps that fail closed, a kill switch, and a check before every call. Search stays a curation-time action, never a page-load action. | b, c |
+| e. Fresh offer verification | Offers fetched at display time with a short cache (minutes); a failed or stale check hides the offer and, with it, the card. | c, d |
+| f. Private staging validation | Shop flag and Channel3 key on the **staging Worker only**, a small approved set of colourways, and a checklist (identity, offers, caps, kill switch, 404s in production). | Channel3 permission; owner approval for live calls |
+| g. Commercial readiness | Merchant approval list, affiliate disclosure page and Terms, entry points (header, guides, results), monitoring, rollback, then a separate production approval. | f; legal track |
+
+ storing any
 Channel3 product data or derived measurements (pending written retention
 permission), a live provider, persistent usage enforcement (required before
 customer traffic), deployments and production activation.

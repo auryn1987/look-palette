@@ -121,7 +121,7 @@ async function ProductResults({
           No {categoryName.toLowerCase()} in {name} colours yet
         </p>
         <p className="mt-2 leading-7 text-stone-700">
-          We only show colourways that our team has reviewed and approved for this palette, so some categories will be short.
+          We hand-pick colours for each palette, so some categories are still filling up.
           Try another category or a related season.
         </p>
         {category ? (

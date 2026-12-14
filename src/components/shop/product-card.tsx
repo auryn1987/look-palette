@@ -5,10 +5,10 @@ import type { ShopCard } from "@/lib/shop/catalogue";
 import { shopProductPath } from "@/lib/shop/paths";
 import { formatPrice } from "./format";
 import { GarmentImage } from "./garment-image";
-import { ReviewBadge } from "./review-badge";
 
 /**
- * One product, shown in one specific colourway that a person approved for this season. The whole card is
+ * One product, shown in one specific colourway picked for this season. The
+ * season page already says which palette this is, so the card carries no badge. The whole card is
  * clickable, but only the title is a link, so screen readers hear one link
  * per product with a meaningful name.
  */
@@ -29,7 +29,6 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
         />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <ReviewBadge seasonName={seasons[season].name} />
         <h3 className="text-base font-semibold leading-snug text-stone-950">
           <Link
             href={shopProductPath(season, product.id, variant.id)}
@@ -50,7 +49,7 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
         </p>
         {otherApprovedCount > 0 ? (
           <p className="text-sm text-stone-600">
-            +{otherApprovedCount} more {otherApprovedCount === 1 ? "colour" : "colours"} for {seasons[season].name}
+            +{otherApprovedCount} more {otherApprovedCount === 1 ? "colour" : "colours"} in {seasons[season].name}
           </p>
         ) : null}
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-dashed border-line pt-3 text-sm">

@@ -92,19 +92,19 @@ test.describe("shop: product variants", () => {
     await expect(card.getByText(/^Shown in /)).not.toContainText("Rust");
   });
 
-  test("cards and product pages carry the human review badge", async ({ page }) => {
-    await page.goto("/shop/deep-autumn?category=knitwear");
-    await expect(page.locator("article").first().getByText("Reviewed for Deep Autumn")).toBeVisible();
+  test("product pages label the colourway as a pick for the season, in plain language", async ({ page }) => {
     await page.goto("/shop/warm-autumn/product/fx-wool-coat");
-    await expect(page.getByText("Reviewed for Warm Autumn").first()).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Colours reviewed for Warm Autumn" })).toBeVisible();
+    await expect(page.getByText("Warm Autumn pick")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Warm Autumn colours" })).toBeVisible();
+    await expect(page.getByText(/^Also a good fit for/)).toBeVisible();
+    await expect(page.getByText(/approved|reviewed/i)).toHaveCount(0);
   });
 
   test("an unapproved or unreviewed colour in the URL falls back to an approved colourway", async ({ page }) => {
     // Rust is approved for the autumns, not Cool Winter.
     await page.goto("/shop/cool-winter/product/fx-rust-stitch-cardigan?colour=fx-rust-stitch-cardigan--rust");
     await expect(page.getByText(/^Colour:/)).not.toContainText("Rust");
-    const colours = page.locator("section", { has: page.getByRole("heading", { name: "Colours reviewed for Cool Winter" }) });
+    const colours = page.locator("section", { has: page.getByRole("heading", { name: "Cool Winter colours" }) });
     await expect(colours.getByRole("link", { name: "Rust", exact: true })).toHaveCount(0);
     // Black is unreviewed on the wrap dress.
     await page.goto("/shop/cool-winter/product/fx-wrap-dress?colour=fx-wrap-dress--black");
