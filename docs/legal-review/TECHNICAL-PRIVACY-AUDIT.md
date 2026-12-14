@@ -203,10 +203,13 @@ See `COOKIE-AND-STORAGE-INVENTORY.md`. No cookies were observed for ordinary vis
 ### 3.11 Rate-limiting records
 
 - Waitlist and contact: in-memory only, per Worker isolate (above). No
-  record persists.
+  record persists. **T14.6 PR B (not yet deployed)** moves them to Convex
+  `rateLimits` (HMAC-keyed IP with a Worker-only key, contact-message
+  fingerprints), deleted by the same hourly job; see
+  `docs/BACKEND-SECURITY.md`.
 - Newsletter (disabled; dev only): Convex `rateLimits` with HMAC-keyed IP
   (IPv6 /64), deleted hourly two hours after the window
-  (`convex/crons.ts`, `convex/newsletter.ts` `purgeExpiredRateLimits`).
+  (`convex/crons.ts`, `convex/rateLimits.ts` `purgeExpired`).
   Not deployed to production.
 
 ### 3.12 Webhooks and third-party integrations

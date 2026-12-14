@@ -76,12 +76,19 @@ each time your browser requests a page, such as your **IP address**,
 anything after the "?" in it) and the **page that referred you**. This is
 needed to deliver the website and protect it from abuse.
 
-When you submit the shopping-list or contact form, our website code uses
-your IP address briefly, in memory, to limit how many times the forms can
-be submitted in a short period. Your IP address is not saved with your
-sign-up or message, and our code does not write it to our database or our
-error logs. Our hosting and security providers process IP addresses as
-part of delivering and protecting the website, under their own practices.
+When you submit the shopping-list or contact form, our website uses your
+IP address to limit how many times the forms can be submitted in a short
+period, to prevent abuse. To do this, it creates a coded identifier from
+your IP address using a secret key. The identifier does not show your IP
+address, but it can still relate to you, so we treat it as personal
+information. We store it in our database only with a count and a time,
+separately from your sign-up or message, and it is deleted automatically
+within about three hours. To avoid storing the same contact message
+twice, we also keep a coded fingerprint of each message for the same
+short period. Your IP address itself is not saved with your sign-up or
+message, and our code does not write it to our database or our error
+logs. Our hosting and security providers process IP addresses as part of
+delivering and protecting the website, under their own practices.
 
 We do not log every page request. When something goes wrong in our
 website code, we record a technical error message to help us fix it. These

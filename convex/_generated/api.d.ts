@@ -10,8 +10,11 @@
 
 import type * as contact from "../contact.js";
 import type * as crons from "../crons.js";
+import type * as formModel from "../formModel.js";
 import type * as newsletter from "../newsletter.js";
 import type * as newsletterModel from "../newsletterModel.js";
+import type * as rateLimits from "../rateLimits.js";
+import type * as serverAuth from "../serverAuth.js";
 import type * as validation from "../validation.js";
 import type * as waitlist from "../waitlist.js";
 
@@ -24,8 +27,11 @@ import type {
 declare const fullApi: ApiFromModules<{
   contact: typeof contact;
   crons: typeof crons;
+  formModel: typeof formModel;
   newsletter: typeof newsletter;
   newsletterModel: typeof newsletterModel;
+  rateLimits: typeof rateLimits;
+  serverAuth: typeof serverAuth;
   validation: typeof validation;
   waitlist: typeof waitlist;
 }>;

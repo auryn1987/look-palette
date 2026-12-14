@@ -79,7 +79,7 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
-| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits) next | #35 |
+| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) on staging 2026-12-14, production approved subject to conditions | #35, #38 |
 | T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | T15.0 | Seasonal shopping plan | **Complete** 2026-12-14. Defined the initial catalogue, review scope and spending limits. | — |
 | T15.1 | Synthetic Channel3 adapter prototype | **Complete** 2026-12-14. Local proof of exact colourway selection and bounded requests, not a live integration. | — |

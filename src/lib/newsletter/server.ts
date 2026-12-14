@@ -1,4 +1,4 @@
-import { getConvexServerSecret, isConvexConfigured, runMutation, runQuery } from "@/lib/convex-server";
+import { getConvexServerSecret, getRateLimitKeySecret, isConvexConfigured, runMutation, runQuery } from "@/lib/convex-server";
 import { resolveNewsletterProvider } from "./provider";
 import type { NewsletterDeps } from "./service";
 
@@ -8,12 +8,14 @@ import type { NewsletterDeps } from "./service";
  */
 export function getNewsletterDeps(): NewsletterDeps | null {
   const serverSecret = getConvexServerSecret();
+  const clientKeySecret = getRateLimitKeySecret();
   const { provider, environment, reason, testRecipients } = resolveNewsletterProvider();
 
-  if (!isConvexConfigured() || !serverSecret || !provider) {
+  if (!isConvexConfigured() || !serverSecret || !clientKeySecret || !provider) {
     console.warn("Newsletter is not configured:", {
       environment,
       convexServerSecret: Boolean(serverSecret),
+      rateLimitKeySecret: Boolean(clientKeySecret),
       provider: provider?.name ?? null,
       reason,
     });
@@ -22,6 +24,7 @@ export function getNewsletterDeps(): NewsletterDeps | null {
 
   return {
     serverSecret,
+    clientKeySecret,
     provider,
     backend: { mutation: runMutation, query: runQuery },
     ...(testRecipients ? { testRecipients } : {}),

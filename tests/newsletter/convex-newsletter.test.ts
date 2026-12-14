@@ -1,8 +1,10 @@
 // @vitest-environment edge-runtime
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ConvexError } from "convex/values";
 import { api, internal } from "../../convex/_generated/api";
-import { CONFIRMATION_RESEND_LIMIT, type ProviderObservation, newsletterSeasons } from "../../convex/newsletterModel";
-import { CONFIRMATION_RETRY_GRACE_MS, RATE_LIMITS, RATE_LIMIT_RETENTION_MS } from "../../convex/newsletter";
+import { CONFIRMATION_RESEND_LIMIT, NEWSLETTER_DISABLED, type ProviderObservation, newsletterSeasons } from "../../convex/newsletterModel";
+import { CONFIRMATION_RETRY_GRACE_MS, RATE_LIMITS } from "../../convex/newsletter";
+import { RATE_LIMIT_RETENTION_MS } from "../../convex/rateLimits";
 import {
   CLIENT_KEY,
   SECRET,
@@ -90,8 +92,48 @@ describe("server secret", () => {
 
   it("protects every public newsletter function", async () => {
     const t = newBackend();
-    const bad = { serverSecret: "x".repeat(40) };
-    const calls = [
+    for (const call of everyFunction(t, "x".repeat(40))) await expect(call()).rejects.toThrow(/Unauthorized/);
+  });
+
+  it("accepts CONVEX_SERVER_SECRET_PREVIOUS during a rotation", async () => {
+    const t = newBackend();
+    process.env.CONVEX_SERVER_SECRET = "n".repeat(40);
+    process.env.CONVEX_SERVER_SECRET_PREVIOUS = SECRET;
+    expect((await t.mutation(api.newsletter.requestSignup, signupArgs())).outcome).toBe("accepted");
+    delete process.env.CONVEX_SERVER_SECRET_PREVIOUS;
+    await expect(t.mutation(api.newsletter.requestSignup, signupArgs())).rejects.toThrow(/Unauthorized/);
+  });
+});
+
+describe("NEWSLETTER_BACKEND_ENABLED gate", () => {
+  it.each([undefined, "", "1", "false", "TRUE"])("with %s, the right secret opens no newsletter function and nothing is written", async (value) => {
+    const t = newBackend();
+    if (value === undefined) delete process.env.NEWSLETTER_BACKEND_ENABLED;
+    else process.env.NEWSLETTER_BACKEND_ENABLED = value;
+
+    const calls = everyFunction(t, SECRET);
+    expect(calls).toHaveLength(13);
+    for (const call of calls) {
+      await expect(call()).rejects.toSatisfy(
+        (error: unknown) => error instanceof ConvexError && (error.data as { code?: string }).code === NEWSLETTER_DISABLED,
+      );
+    }
+    const tables = ["subscribers", "subscriberEvents", "rateLimits"] as const;
+    for (const table of tables) expect(await t.run((ctx) => ctx.db.query(table).collect())).toEqual([]);
+  });
+
+  it("still checks the secret first", async () => {
+    const t = newBackend();
+    delete process.env.NEWSLETTER_BACKEND_ENABLED;
+    await expect(t.mutation(api.newsletter.requestSignup, signupArgs({ serverSecret: "wrong" }))).rejects.toThrow(/Unauthorized/);
+  });
+});
+
+/** One call to each of the 13 public newsletter functions, with this secret. */
+function everyFunction(t: TestBackend, serverSecret: string) {
+  const bad = { serverSecret };
+  return [
+      () => t.mutation(api.newsletter.requestSignup, signupArgs({ serverSecret })),
       () => t.query(api.newsletter.preferencesByToken, { ...bad, tokenHash: TOKEN_HASH }),
       () => t.query(api.newsletter.pendingProviderWork, bad),
       () => t.query(api.newsletter.providerReadTicket, { ...bad, email: "a@b.co" }),
@@ -110,10 +152,9 @@ describe("server secret", () => {
       () => t.mutation(api.newsletter.updateSeasonByToken, { ...bad, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH, season: "unknown" }),
       () => t.mutation(api.newsletter.unsubscribeByToken, { ...bad, clientKey: CLIENT_KEY, tokenHash: TOKEN_HASH }),
       () => t.mutation(api.newsletter.linkAppAccount, { ...bad, email: "a@b.co", appAccountId: "acct", emailVerified: true }),
-    ];
-    for (const call of calls) await expect(call()).rejects.toThrow(/Unauthorized/);
-  });
-});
+      () => t.mutation(api.newsletter.recordSeasonSynced, { ...bad, subscriberId: "sub_x", season: "unknown" }),
+  ];
+}
 
 describe("signup", () => {
   it.each([...newsletterSeasons, "unknown" as const])("accepts season %s and records consent", async (season) => {
@@ -251,9 +292,9 @@ describe("signup", () => {
     await t.mutation(api.newsletter.requestSignup, signupArgs());
     expect(await t.run((ctx) => ctx.db.query("rateLimits").collect())).toHaveLength(2);
 
-    expect(await t.mutation(internal.newsletter.purgeExpiredRateLimits, {})).toBe(0);
+    expect(await t.mutation(internal.rateLimits.purgeExpired, {})).toBe(0);
     vi.advanceTimersByTime(RATE_LIMIT_RETENTION_MS + 1);
-    expect(await t.mutation(internal.newsletter.purgeExpiredRateLimits, {})).toBe(2);
+    expect(await t.mutation(internal.rateLimits.purgeExpired, {})).toBe(2);
     expect(await t.run((ctx) => ctx.db.query("rateLimits").collect())).toEqual([]);
   });
 

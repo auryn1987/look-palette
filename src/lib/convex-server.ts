@@ -1,6 +1,7 @@
 import { ConvexHttpClient } from "convex/browser";
 import type { FunctionReference, FunctionReturnType } from "convex/server";
 import { type AppEnvironment, getAppEnvironment, getHostingPlatform } from "@/lib/app-environment";
+import { clientKey, getClientIp } from "@/lib/client-ip";
 import { redactForLog } from "@/lib/newsletter/security";
 
 type Env = Record<string, string | undefined>;
@@ -148,11 +149,32 @@ export async function runQuery<Query extends FunctionReference<"query">>(
 }
 
 /**
- * The secret that newsletter Convex functions require (docs/BACKEND-SECURITY.md).
+ * The secret Convex checks on every newsletter function and, once
+ * FORM_AUTH_REQUIRED is set, on the form mutations (convex/serverAuth.ts).
  * Each Convex deployment has its own value, and each environment holds only
  * its own, so a misconfigured preview cannot write to production.
  */
 export function getConvexServerSecret(env: Env = process.env) {
   const secret = env.CONVEX_SERVER_SECRET?.trim();
   return secret && secret.length >= 32 ? secret : null;
+}
+
+/** The Worker-only key for client keys (`clientKey` in src/lib/client-ip.ts). */
+export function getRateLimitKeySecret(env: Env = process.env) {
+  const secret = env.RATE_LIMIT_KEY_SECRET?.trim();
+  return secret && secret.length >= 32 ? secret : null;
+}
+
+/**
+ * What the form routes add to their Convex call: the server secret and the
+ * client key, each only when its secret is configured. Until both are (and
+ * while FORM_AUTH_REQUIRED is off) Convex applies only its global limits.
+ */
+export async function formCredentials(headers: Headers, env: Env = process.env) {
+  const serverSecret = getConvexServerSecret(env);
+  const keySecret = getRateLimitKeySecret(env);
+  return {
+    ...(serverSecret ? { serverSecret } : {}),
+    ...(keySecret ? { clientKey: await clientKey(keySecret, getClientIp(headers, env)) } : {}),
+  };
 }

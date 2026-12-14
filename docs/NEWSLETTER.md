@@ -287,9 +287,17 @@ resolved. There is no delivery engine: campaigns are sent from Brevo.
     is not inlined into any bundle.
   - It travels only as a function argument over HTTPS. Convex logs function
     names, not arguments.
-  - It is also the HMAC key for client IPs. If it leaks, rotate it on the
-    Convex deployment and the Worker together; this also resets rate-limit
-    keys.
+  - Client IPs are keyed with a separate Worker-only secret,
+    `RATE_LIMIT_KEY_SECRET` (T14.6 PR B), also required by the newsletter
+    routes. If `CONVEX_SERVER_SECRET` leaks, rotate it on the Convex
+    deployment and the Worker together (`CONVEX_SERVER_SECRET_PREVIOUS`
+    bridges the switch).
+- **Backend gate (T14.6 PR B):** every newsletter Convex function also
+  requires `NEWSLETTER_BACKEND_ENABLED=true` on the deployment, checked after
+  the secret. The form mutations use the same secret, so this keeps the
+  newsletter shut on a deployment that has the secret for the forms. While
+  off, the functions refuse before reading or writing; the website answers
+  503. Set it only at the newsletter launch (§7).
 - **Webhook:** `Authorization: Bearer NEWSLETTER_WEBHOOK_TOKEN` (≥ 32
   characters, constant-time). Brevo does not sign payloads, so the body is a
   hint only: state is read back from the Brevo API with our key. A leaked
@@ -765,7 +773,7 @@ launch blocker (§11 gate 3). Options if Brevo does rewrite them:
 |---|---|
 | Production signup or sending | `newsletterLaunched = false`. In production every newsletter page, form and API route returns 404 before reading the body; the palette-guide section and quiz link render only when enabled. Smoke checks this on the production target in CI and after every production deploy |
 | Brevo contacts | Production reads only `BREVO_API_KEY`, which the production Worker doesn't have. Every route 404s first |
-| Production Convex | Not deployed by merge, CI or Vercel (manual `npx convex deploy` only). **Note:** once merged, the next approved production Convex deploy (for any feature) carries the newsletter schema (empty tables), functions and the hourly rate-limit purge. All newsletter functions fail closed without `CONVEX_SERVER_SECRET`, which production doesn't have. Name this in that deploy's approval |
+| Production Convex | Not deployed by merge, CI or Vercel (manual `npx convex deploy` only). **Note:** once merged, the next approved production Convex deploy (for any feature) carries the newsletter schema (empty tables), functions and the hourly rate-limit purge. All newsletter functions fail closed without `CONVEX_SERVER_SECRET`, which production doesn't have, and (T14.6 PR B) without `NEWSLETTER_BACKEND_ENABLED=true`, which stays unset until launch. Name this in that deploy's approval |
 | Production reconciliation | The production Worker gets no Cron Trigger (config and test). `scheduled()` does nothing without the reconcile token, and the route 404s |
 | Production credentials | None needed |
 | Unfinished functionality exposed | Not in production. Previews (Cloudflare staging, Vercel preview deployments) show the newsletter pages; without `CONVEX_SERVER_SECRET` their API answers 503 and writes nothing. The production Worker's only secret is `CONVEX_PROD_URL` (checked 2026-12-10) |
@@ -816,8 +824,8 @@ explicit owner approval; no newsletter activation or campaign without it.
 | Production DOI template (tag `optin`, from `hey@lookpalette.com`, link `{{ params.DOIurl }}`) | **Open** (test template 1 exists) |
 | Production webhook with its own bearer token, created by `scripts/brevo-setup.mjs`; the staging webhook deleted first | **Open** |
 | Production scheduled reconciliation: Cron Trigger `*/15 * * * *` on the production Worker plus `NEWSLETTER_RECONCILE_TOKEN`; verify one scheduled run completes a real retry (not verified on staging) | **Open** |
-| Production Convex: `CONVEX_SERVER_SECRET`, then the schema and functions (additive; starts the hourly rate-limit purge) | **Open** |
-| Production Worker secrets: `NEWSLETTER_PROVIDER` unset (production defaults to Brevo), `BREVO_API_KEY`, `BREVO_NEWSLETTER_LIST_ID`, `BREVO_DOI_TEMPLATE_ID`, `NEWSLETTER_CONFIRMED_URL`, `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN`, `CONVEX_SERVER_SECRET` | **Open** |
+| Production Convex: `CONVEX_SERVER_SECRET`, then the schema and functions (additive; starts the hourly rate-limit purge). From T14.6 PR B the secret and functions arrive with the form hardening; launch then needs `NEWSLETTER_BACKEND_ENABLED=true` | **Open** |
+| Production Worker secrets: `NEWSLETTER_PROVIDER` unset (production defaults to Brevo), `BREVO_API_KEY`, `BREVO_NEWSLETTER_LIST_ID`, `BREVO_DOI_TEMPLATE_ID`, `NEWSLETTER_CONFIRMED_URL`, `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN`, `CONVEX_SERVER_SECRET` and `RATE_LIMIT_KEY_SECRET` (the last two set by T14.6 PR B) | **Open** |
 | Confirmation and preferences URL handling: `NEWSLETTER_CONFIRMED_URL` = `https://lookpalette.com/newsletter/confirmed`; preferences links per gate 3 | **Open** |
 | Privacy policy: newsletter purpose, data held (email, season, consent records), processor Brevo and its location, withdrawal, retention. Legal review. (No draft exists yet) | **Open** |
 | Consent and unsubscribe: consent wording version `2026-12-09.1` reviewed; Brevo's `{{ unsubscribe }}` and the company postal address in every campaign footer; preferences link per gate 3 | **Open** |

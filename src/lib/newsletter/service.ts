@@ -8,7 +8,8 @@ import {
   isSignupSource,
 } from "../../../convex/newsletterModel";
 import type { NewsletterProvider } from "./provider";
-import { hmacHex, isWellFormedToken, randomToken, redactForLog, sha256Hex } from "./security";
+import { clientKey } from "@/lib/client-ip";
+import { isWellFormedToken, randomToken, redactForLog, sha256Hex } from "./security";
 
 /** How the website server reaches Convex. Tests pass convex-test here. */
 export interface NewsletterBackend {
@@ -19,8 +20,10 @@ export interface NewsletterBackend {
 export interface NewsletterDeps {
   backend: NewsletterBackend;
   provider: NewsletterProvider;
-  /** Per-deployment `CONVEX_SERVER_SECRET`, also the key for hashing client IPs. */
+  /** Per-deployment `CONVEX_SERVER_SECRET`. */
   serverSecret: string;
+  /** `RATE_LIMIT_KEY_SECRET`, the key for hashing client IPs (`clientKey`). */
+  clientKeySecret: string;
   /**
    * Set outside production when the real provider is used: the only
    * addresses this environment may touch (see `resolveNewsletterProvider`).
@@ -64,30 +67,6 @@ export function parseSignup(body: unknown): { ok: true; value: SignupInput } | {
   return { ok: true, value: { email: normalized, season, source, consentTextVersion } };
 }
 
-/**
- * The rate-limit key for a client: an HMAC of its IP, never the IP itself.
- * IPv6 addresses are keyed by their /64 prefix, since one connection usually
- * controls a whole /64 and could otherwise rotate past any per-address limit.
- */
-export function clientKey(serverSecret: string, clientIp: string) {
-  return hmacHex(serverSecret, `client:${rateLimitSubject(clientIp)}`);
-}
-
-export function rateLimitSubject(ip: string) {
-  const address = ip.trim().toLowerCase();
-  if (!address.includes(":")) return address;
-  const [head, tail = ""] = address.split("::");
-  const left = head ? head.split(":") : [];
-  const right = tail ? tail.split(":") : [];
-  const groups = address.includes("::")
-    ? [...left, ...Array(Math.max(8 - left.length - right.length, 0)).fill("0"), ...right]
-    : left;
-  return `${groups
-    .slice(0, 4)
-    .map((group) => group.replace(/^0+(?=.)/, "") || "0")
-    .join(":")}::/64`;
-}
-
 export type SignupResult =
   | { kind: "accepted"; followUp?: () => Promise<void> }
   | { kind: "rate-limited" }
@@ -106,7 +85,7 @@ export async function signUp(deps: NewsletterDeps, input: SignupInput, clientIp:
   if (!isAllowedRecipient(deps, input.email)) return { kind: "not-a-test-recipient" };
   const result = await deps.backend.mutation(api.newsletter.requestSignup, {
     serverSecret: deps.serverSecret,
-    clientKey: await clientKey(deps.serverSecret, clientIp),
+    clientKey: await clientKey(deps.clientKeySecret, clientIp),
     email: input.email,
     season: input.season,
     source: input.source,
@@ -379,7 +358,7 @@ export async function managePreferences(
   clientIp: string,
 ): Promise<PreferencesResult> {
   const tokenHash = await sha256Hex(token);
-  const key = await clientKey(deps.serverSecret, clientIp);
+  const key = await clientKey(deps.clientKeySecret, clientIp);
 
   if (request.action === "view") {
     const found = await deps.backend.query(api.newsletter.preferencesByToken, {
