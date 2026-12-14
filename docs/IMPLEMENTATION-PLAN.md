@@ -53,6 +53,7 @@ Architecture principles:
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
+| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits) next | #35 |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -253,6 +254,40 @@ Open follow-ups (not T14 blockers):
   also outstanding.
 - Newsletter launch gates (`docs/NEWSLETTER.md` §11) all remain open.
 
+## T14.6 privacy and backend hardening
+
+**In progress.** Scope, decisions and evidence:
+`docs/legal-review/T14.6-PROPOSED-SCOPE.md`. T14.6 closes only once
+production Convex authentication is enforced and verified (PR B).
+
+**PR A (website routes): complete.** Squash-merged as `d7e0a85` (#35, head
+`4c5ad03`).
+
+- Staging 2026-12-14: Worker version `511ec427` (`38ad1c1`), deployed by the
+  normal workflow with a temporary branch rule, since removed.
+- Production 2026-12-14: owner-approved run `49194015502`, Worker version
+  `61e434d3` (rollback: the previous version, `22e4bce`). Workflow smoke and
+  an independent smoke run passed with the security-header and NEL checks.
+  Browser probes on desktop and mobile: no off-site, RUM or beacon
+  requests, no cookies, no page errors. Privacy Policy NEL wording (option B)
+  published, "Last updated" 14 December 2026.
+- Production Convex unchanged: waitlist 189, contact 1, functions
+  `contact:submit` and `waitlist:subscribe` only, no environment variables.
+  Convex was not deployed. Vercel's Git integration built `d7e0a85` as the
+  rollback deployment, as for every push to `main`; it serves no traffic.
+
+**Open:**
+- Stored Workers Logs redaction (owner dashboard check); live-tail
+  redaction is verified.
+- 7 synthetic records in dev Convex awaiting deletion in the dashboard (the
+  CLI cannot delete single documents without deploying a function).
+- Until PR B: the Convex form mutations stay public and unauthenticated
+  (direct calls can still enumerate the waitlist and write without limits).
+- PR B: authentication with an enforcement switch (enforced after the
+  20 December Vercel review), separate HMAC client-key secret where
+  practical, persistent rate limits, newsletter backend gate, exact
+  production Convex scope for approval, §3.3 amendment published with it.
+
 ## T14.8 accessibility and customer journey
 
 **Complete.** Merged as `22e4bce` (#33) after the independent review
@@ -367,12 +402,8 @@ Cloudflare configuration; Convex was not deployed and Vercel is
 unchanged. The claims in the policy match this behaviour (B-6 closed).
 
 **Open after T14.5:**
-- NEL headers are still returned in production (and on the staging
-  `workers.dev` Worker) although the owner reports NEL disabled. The
-  policy discloses NEL accurately. The cause is not established;
-  investigation is T14.6 item C7.
-- Backend and Cloudflare hardening: T14.6
-  (`docs/legal-review/T14.6-PROPOSED-SCOPE.md`), not started.
+- NEL: resolved in T14.6 (C7, 2026-12-14).
+- Backend and Cloudflare hardening: T14.6, in progress (see above).
 - Professional legal review before commercial launch (Privacy Act
   applicability, operator identification, Terms §11–§12) and the
   commercial-launch checklist (`docs/legal-review/COMMERCIAL-LAUNCH-LEGAL-CHECKLIST.md`).
