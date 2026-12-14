@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IllustrationNote } from "@/components/illustration-note";
 import { PageHeader } from "@/components/page-header";
 import { SeasonCard } from "@/components/season-card";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
@@ -15,10 +16,13 @@ export default function PalettesPage() {
       <PageHeader
         title="Seasonal Color Palettes"
         description={
-          <p>
-            The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity
-            into more useful palette families.
-          </p>
+          <>
+            <p>
+              The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity
+              into more useful palette families.
+            </p>
+            <IllustrationNote />
+          </>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Palette Guides" }]}
       />

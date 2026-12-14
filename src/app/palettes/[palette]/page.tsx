@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IllustrationNote } from "@/components/illustration-note";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -69,6 +70,7 @@ function ResourceGrid({
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId} className="text-2xl font-semibold">{title}</h2>
+      {folder === "hair" && <IllustrationNote />}
       <p className="measure mt-2 leading-7 text-stone-600">{description}</p>
       <ul className={`mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4 ${desktopColumns}`}>
         {items.map((item) => (
@@ -198,7 +200,7 @@ export default async function PaletteDetailPage({
 
         <ResourceGrid
           title="Hair"
-          description={detail.hairDescription}
+          description={`These examples include natural shades and hair dye ideas. Use your natural hair color for the self-assessment. ${detail.hairDescription}`}
           folder="hair"
           items={detail.hair}
         />
