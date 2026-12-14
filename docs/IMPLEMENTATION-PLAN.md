@@ -53,7 +53,8 @@ Architecture principles:
 | T14 | Responsive layout and design consistency (incl. T14.1 desktop refinement, T14.2 legal layout and copy) | **Complete**, in production 2026-12-11 (82205e1) | #27, #28, #29 |
 | T14.5 | Legal and privacy remediation | **Complete**, in production 2026-12-13 (062d728) | #31 |
 | T14.8 | Accessibility and customer journey refinements | **Complete**, in production 2026-12-13 (22e4bce) | #33 |
-| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) implemented, awaiting staging | #35 |
+| T14.6 | Privacy and backend hardening | **In progress.** PR A in production 2026-12-14 (d7e0a85); PR B (Convex authentication, persistent rate limits, newsletter backend gate) on staging 2026-12-14, production approved subject to conditions | #35, #38 |
+| T14.7 | Selective educational imagery | **Complete**, in production 2026-12-14 (1b72a28) | #37 |
 | Next | Seasonal product matching (Channel3) | Gated on separate approval | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
@@ -334,6 +335,34 @@ T14.7 and T15 are separate tasks.
 - See TESTING.md for the regression checks and real-device limitations.
   Keep the image refresh, legal and backend workstreams independent.
   Shop and newsletter launch work and blog redesign remain deferred.
+
+## T14.7 selective educational imagery
+
+**Complete.** Owner-approved [PR #37](https://github.com/auryn1987/look-palette/pull/37)
+merged as `1b72a28` on top of `e0ae79b`, retaining T14.6 PR A. The
+15 approved gallery images include the final Muted Cool Auburn. The Cool
+Summer portrait uses the same bytes as Cool Light Brown. The other 251
+public images are unchanged. The release also adds AI disclosure, clarifies
+educational examples and records generation guidance in DESIGN.md.
+Responsive variants remain deferred. The owner accepted the file sizes.
+
+- Required checks passed on the PR ([49204331481](https://github.com/auryn1987/look-palette/actions/runs/49204331481)) and main
+  ([49205338909](https://github.com/auryn1987/look-palette/actions/runs/49205338909)). Local validation included 583 unit and policy
+  tests, 468 Chromium passes, 77 focused cross-browser passes and 196
+  WebKit layouts. Local browser runs had retries disabled.
+- Staging run [49205362666](https://github.com/auryn1987/look-palette/actions/runs/49205362666), Worker `c512e526-fab9-46dd-9b10-34d3cce84d62`,
+  passed 57 smoke checks. Staging Chromium passed 378 with
+  111 configuration skips and retries disabled.
+- Production run [49206316413](https://github.com/auryn1987/look-palette/actions/runs/49206316413), Worker `d08e2f11-981d-464d-a358-fbc8eeeaca1c`,
+  passed 61 smoke checks. Previous production commit was `d7e0a85`.
+- Verified 2026-12-14 14:37 AEDT. On both deployments, Firefox checked the
+  disclosure on 12 guides and three portrait grids at 375px and 1440px,
+  covering 58 image placements. The square phone and index crops and
+  desktop 4:3 picker crops retained the face and hair.
+- All 16 production AVIF URLs matched the approved SHA-256 values on
+  ordinary GETs, repeated Melbourne edge hits and requests carrying the
+  pre-release ETags. Each old validator received HTTP 200 with the new
+  bytes. See [delivery evidence](evidence/t14.7-images.json).
 
 ## Legal remediation task (separate from T14)
 
