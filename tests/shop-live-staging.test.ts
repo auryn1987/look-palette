@@ -124,3 +124,15 @@ describe("live shop mode (src/lib/shop/sources.ts)", () => {
     await expect(sources.catalogue.saveColourway(colourway as never)).rejects.toThrow(/read-only/);
   });
 });
+
+describe("shop notice", () => {
+  it("says private test with live data in live mode, sample data otherwise", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { ShopPreviewNotice } = await import("@/components/shop/preview-notice");
+    expect(renderToStaticMarkup(createElement(ShopPreviewNotice))).toContain("made-up sample");
+    const live = renderToStaticMarkup(createElement(ShopPreviewNotice, { live: true }));
+    expect(live).toContain("Private test");
+    expect(live).not.toContain("sample");
+  });
+});
