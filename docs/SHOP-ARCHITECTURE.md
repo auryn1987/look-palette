@@ -131,6 +131,17 @@ display. Anything else (sold out, used, unapproved, substituted, 404,
 provider failure, 429, usage refused) hides that colourway, and a product
 with no publishable colourway is left out.
 
+**Display names** (`display.ts`, T15.4 step G). Visitors see the retailer's
+own name ("Cole Haan", not `colehaan.com`) and the retailer's color label in
+natural capitalization ("INSIGNIA BLUE" → "Insignia Blue"; mixed-case labels
+are kept). Both are display only: `merchantId`, `merchantColourName` and the
+option selection stay exactly as the provider sent them, since they identify
+the colourway. A merchant needs a listed name before it can be approved.
+The shop shows no generated description of a garment's measured colors:
+measurements are a curation aid, and names like "light gray with a hint of
+yellow" read as technical and are sometimes wrong. The product page says
+why a color was picked instead.
+
 ### Card selection
 
 Colourways approved for the season are found from the curation ledger. Offers

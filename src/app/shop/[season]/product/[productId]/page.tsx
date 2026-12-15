@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { colorName } from "@/components/shop/format";
 import { OfferPanel } from "@/components/shop/offer-panel";
 import { VariantImage } from "@/components/shop/variant-image";
 import { SeasonPick } from "@/components/shop/season-pick";
 import { isSeasonSlug, seasons } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { type VariantView, getSeasonProduct } from "@/lib/shop/catalogue";
+import { colourLabel } from "@/lib/shop/display";
 import { shopCategories } from "@/lib/shop/categories";
 import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
 import { getShopSources } from "@/lib/shop/sources";
@@ -45,8 +45,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
   const { name } = seasons[season];
   // An unknown, unreviewed or unapproved colour in the URL falls back to the first approved one.
   const selected = approved.find((view) => view.variant.id === colour) ?? approved[0];
-  const colours = selected.variant.colour?.colours ?? [];
-  const shownColours = colours.filter((c, index) => index === 0 || c.coverage >= 0.15);
+  const selectedLabel = colourLabel(selected.variant.merchantColourName);
   const alsoFor = selected.seasons.filter((slug) => slug !== season);
   const category = shopCategories[product.category];
 
@@ -59,7 +58,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
       className="flex min-h-11 items-center gap-3 rounded-2xl border border-transparent px-3 py-2 text-sm hover:border-line aria-[current=true]:border-ink aria-[current=true]:bg-white focus-visible:outline-2 focus-visible:outline-ink"
     >
       <Swatch hex={view.variant.colour?.colours[0]?.hex} />
-      <span className="font-medium">{view.variant.merchantColourName}</span>
+      <span className="font-medium">{colourLabel(view.variant.merchantColourName)}</span>
     </Link>
   );
 
@@ -97,7 +96,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
             <h1 className="mt-1 text-3xl font-semibold text-balance sm:text-4xl">{product.title}</h1>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-stone-800">
               <span>
-                Color: <span className="font-semibold">{selected.variant.merchantColourName}</span>
+                Color: <span className="font-semibold">{selectedLabel}</span>
               </span>
               <SeasonPick seasonName={name} />
             </p>
@@ -123,17 +122,10 @@ export default async function ShopProductPage({ params, searchParams }: { params
             <h2 id="why-heading" className="text-lg font-semibold">
               About this color
             </h2>
-            <ul className="flex flex-wrap gap-4 pt-1 text-sm text-stone-700">
-              {shownColours.map((c) => (
-                <li key={c.hex} className="flex items-center gap-2">
-                  <Swatch hex={c.hex} />
-                  <span>
-                    {colorName(c.hex)}
-                    {shownColours.length > 1 ? ` (${Math.round(c.coverage * 100)}%)` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {/* No generated color description: measured colors are a curation aid, and their names read as technical or wrong. */}
+            <p className="text-sm text-stone-700">
+              We picked {selectedLabel} for {name} by comparing it with the {name} palette.
+            </p>
             {alsoFor.length > 0 ? (
               <p className="text-sm text-stone-700">
                 Also a good fit for{" "}
@@ -156,7 +148,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
             </p>
           </section>
 
-          <OfferPanel offer={selected.offer} colourName={selected.variant.merchantColourName} />
+          <OfferPanel offer={selected.offer} colourName={selectedLabel} />
         </div>
       </div>
     </div>
