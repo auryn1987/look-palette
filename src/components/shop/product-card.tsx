@@ -2,7 +2,8 @@ import Link from "next/link";
 import { type SeasonSlug, seasons } from "@/lib/seasons";
 import type { ShopCard } from "@/lib/shop/catalogue";
 import { shopProductPath } from "@/lib/shop/paths";
-import { colorName, formatPrice } from "./format";
+import { colourLabel } from "@/lib/shop/display";
+import { formatPrice } from "./format";
 import { VariantImage } from "./variant-image";
 
 /**
@@ -33,7 +34,7 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
             className="after:absolute after:inset-0 focus-visible:outline-none"
           >
             {product.title}
-            <span className="sr-only">, {variant.merchantColourName}</span>
+            <span className="sr-only">, {colourLabel(variant.merchantColourName)}</span>
           </Link>
         </h3>
         <p className="flex items-center gap-2 text-sm text-stone-700">
@@ -41,8 +42,7 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
             <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/20" style={{ backgroundColor: main }} />
           ) : null}
           <span>
-            Shown in <span className="font-medium">{variant.merchantColourName}</span>
-            {main ? <span className="sr-only"> ({colorName(main)})</span> : null}
+            Shown in <span className="font-medium">{colourLabel(variant.merchantColourName)}</span>
           </span>
         </p>
         {otherApprovedCount > 0 ? (

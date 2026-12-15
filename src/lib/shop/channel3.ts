@@ -29,6 +29,7 @@
  * must not be shared across requests.
  */
 
+import { colourLabel, merchantDisplayName } from "./display";
 import type { ShopProvider } from "./provider";
 import type { CatalogueStore } from "./store/types";
 import type { ColourEvidence, Offer, Product, ProductVariant } from "./types";
@@ -131,7 +132,7 @@ function parseOffer(value: unknown, variant: ProductVariant, fetchedAt: string):
   }
   return {
     variantId: variant.id,
-    merchant: domain,
+    merchant: merchantDisplayName(merchantId(domain)),
     merchantId: merchantId(domain),
     condition: value.condition === "new" ? "new" : value.condition === "used" ? "used" : "unknown",
     price,
@@ -167,7 +168,7 @@ export function parseColourwayDetail(data: unknown, id: string, productId: strin
     merchantColourName: label,
     options: { Color: label },
     colour: parseColours(data.colors, fetchedAt),
-    image: parseImage(data.images, `${text(data.title)} in ${label}`),
+    image: parseImage(data.images, `${text(data.title)} in ${colourLabel(label)}`),
   };
   const offers = (Array.isArray(data.offers) ? data.offers : [])
     .map((offer: unknown) => parseOffer(offer, variant, fetchedAt))

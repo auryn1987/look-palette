@@ -1,3 +1,4 @@
+import { colourLabel } from "@/lib/shop/display";
 import type { Product, ProductVariant } from "@/lib/shop/types";
 import { GarmentImage } from "./garment-image";
 
@@ -25,7 +26,7 @@ export function VariantImage({ id, product, variant, className = "" }: { id: str
       id={id}
       category={product.category}
       colours={variant.colour?.colours ?? []}
-      label={`Sample illustration of the ${product.title} in ${variant.merchantColourName}`}
+      label={`Sample illustration of the ${product.title} in ${colourLabel(variant.merchantColourName)}`}
       className={className}
     />
   );

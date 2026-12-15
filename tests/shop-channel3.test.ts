@@ -74,7 +74,7 @@ describe("Channel3 provider (synthetic responses)", () => {
       image: null,
     }]);
     expect(await p.getOffers(group, [siblings.Rust])).toEqual([expect.objectContaining({
-      variantId: group, merchantId: "sample-store.invalid", condition: "new", availability: "in-stock",
+      variantId: group, merchant: "Sample Store", merchantId: "sample-store.invalid", condition: "new", availability: "in-stock",
       price: { amountMinor: 6295, currency: "USD" }, selectedOptions: { Color: "Rust" },
       destination: "https://www.buy.trychannel3.com/syn", synthetic: false,
     })]);
