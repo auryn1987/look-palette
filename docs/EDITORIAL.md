@@ -31,11 +31,31 @@ An AI assistant may research, outline and draft from the brief. The draft
 is committed as `status: draft` in a pull request; it appears only on
 staging (`BLOG.md`, "Drafts and publishing").
 
-House style: American English; plain, warm and practical; short
-paragraphs; no hype. Seasonal color analysis is a styling framework built
-on fuzzy, subjective judgments: say "tends to", "often", "a useful
-starting point", never "proven", "science-based" or "guaranteed". Readers
-are free to wear what they like.
+House style (owner direction, 2026-12-15): practical, approachable,
+fashion-focused and informative; American English; short paragraphs; no
+hype. Seasonal color analysis is a styling framework built on fuzzy,
+subjective judgments: say "tends to", "often", "a useful starting point",
+never "proven", "science-based" or "guaranteed". Readers are free to wear
+what they like.
+
+Avoid:
+
+- **Long introductions.** Answer the reader's question in the first
+  paragraph or two.
+- **Generic advice** that would fit any style site. Use real examples:
+  named palette colors (from the guides), garments, fabrics, outfits.
+- **Absolute color rules** ("never wear black"). Say what tends to work
+  and why.
+- **Repetitive AI patterns:** stock openers and closers, "whether you're
+  … or …", "it's not just X, it's Y", rule-of-three lists everywhere,
+  "elevate", "unlock", "navigate", "game-changer", a summary that repeats
+  the article.
+- **SEO padding:** repeating the main phrase, keyword-stuffed headings,
+  filler FAQs. Write for the reader; one clear title and description are
+  enough.
+
+Link internally where it helps the reader (a guide, a related article, a
+tool), in the sentence where it's relevant.
 
 ## 3. Review checklist
 
