@@ -59,7 +59,8 @@ test.describe("homepage and navigation", () => {
     await expect(upcoming).toContainText("It isn't available yet.");
     await expect(upcoming).toContainText("Optional");
     await expect(main).not.toContainText(/early access/i);
-    await expect(page.locator('a[href^="/shop"]')).toHaveCount(0);
+    // The header's "Shop" item exists only in preview builds; page content never links there yet.
+    await expect(main.locator('a[href^="/shop"]')).toHaveCount(0);
   });
 
   const headerLinks = [

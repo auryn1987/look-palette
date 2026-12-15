@@ -5,6 +5,7 @@ import "./globals.css";
 import { ConsentManager } from "@/components/consent/consent-manager";
 import { DocumentRouteLog } from "@/components/document-route-log";
 import { SiteFooter } from "@/components/site-footer";
+import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { SiteHeader } from "@/components/site-header";
 import { getConsentMode } from "@/lib/app-environment";
 import { siteUrl } from "@/lib/site-url";
@@ -75,7 +76,7 @@ export default function RootLayout({
           <a href="#main" className="skip-link">
             Skip to content
           </a>
-          <SiteHeader />
+          <SiteHeader shopLink={isShopPreviewEnabled()} />
           <main id="main" tabIndex={-1} className="flex-1 scroll-mt-24 outline-none">
             {children}
           </main>

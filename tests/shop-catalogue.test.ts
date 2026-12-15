@@ -7,7 +7,7 @@ import { type CurationDecision, isApprovedFor, reviewState } from "@/lib/shop/cu
 import { fixtureSnapshot, getFixtureStores } from "@/lib/shop/fixture-store";
 import { edgeCaseProductIds, fixtureProducts } from "@/lib/shop/fixtures";
 import { offerProblem } from "@/lib/shop/offers";
-import { shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
+import { parseShopPage, shopProductPath, shopSeasonPath } from "@/lib/shop/paths";
 import { type ShopProvider, createFixtureProvider, offerEdgeCases, syntheticOffer } from "@/lib/shop/provider";
 import { type StoreSnapshot, createMemoryStores } from "@/lib/shop/store/memory";
 
@@ -228,6 +228,16 @@ describe("shop catalogue (human-curated)", () => {
     expect(shopProductPath("warm-autumn", "fx-tote", "fx-tote--camel")).toBe(
       "/shop/warm-autumn/product/fx-tote?colour=fx-tote--camel",
     );
+    expect(shopSeasonPath("warm-autumn", undefined, 1)).toBe("/shop/warm-autumn");
+    expect(shopSeasonPath("warm-autumn", undefined, 2)).toBe("/shop/warm-autumn?page=2");
+    expect(shopSeasonPath("warm-autumn", "knitwear", 3)).toBe("/shop/warm-autumn?category=knitwear&page=3");
+  });
+
+  it("accepts only plain page numbers from 1 to 999", () => {
+    expect(parseShopPage(undefined)).toBe(1);
+    expect(parseShopPage("2")).toBe(2);
+    expect(parseShopPage("999")).toBe(999);
+    for (const bad of ["0", "01", "1000", "-1", "1.5", "two", "", " 2", ["1", "2"]]) expect(parseShopPage(bad)).toBeNull();
   });
 });
 

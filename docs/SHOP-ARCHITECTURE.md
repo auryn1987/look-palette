@@ -142,6 +142,18 @@ measurements are a curation aid, and names like "light gray with a hint of
 yellow" read as technical and are sometimes wrong. The product page says
 why a color was picked instead.
 
+**Entry points and pages** (T15.4 step G). Where the shop is enabled,
+the header has a "Shop" item, each palette guide ends with a "Shop
+{season}" panel, and each assessment result has a quiet "Shop {season}
+colors" link (`shop-links.tsx`). The layout and pages decide with
+`isShopPreviewEnabled()` on the server and pass a boolean to components
+that default to off, so production renders none of them
+(`tests/public-content.test.ts`, smoke "no page links to the shop"). Shop
+URLs still carry only the season. Season pages are paginated
+(`?page=2`, 24 products a page, 1–999 written plainly, anything else 404s;
+a page past the last shows the last). Each page fetches offers only for
+its own products.
+
 ### Card selection
 
 Colourways approved for the season are found from the curation ledger. Offers

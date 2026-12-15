@@ -59,11 +59,14 @@ export function SeasonQuiz({
   header,
   summaries,
   newsletterLink = false,
+  shopLink = false,
 }: {
   /** The page header, shown until the quiz starts. */
   header?: ReactNode;
   summaries: Record<SeasonSlug, SeasonSummary>;
   newsletterLink?: boolean;
+  /** Show "Shop {season} colors" on results (preview builds only until launch). */
+  shopLink?: boolean;
 }) {
   const searchParams = useSearchParams();
   const requestedMode = searchParams.get("mode");
@@ -302,6 +305,7 @@ export function SeasonQuiz({
             exitHref={exitHref}
             answered={state.path.length}
             newsletterLink={newsletterLink}
+            shopLink={shopLink}
           />
         ) : null}
 

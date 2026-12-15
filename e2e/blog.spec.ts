@@ -153,12 +153,13 @@ test.describe("blog article", () => {
     await expect(page).toHaveURL("/palettes/deep-winter");
   });
 
-  test("never links to the hidden shop", async ({ page }) => {
+  test("never links to the hidden shop from its content", async ({ page }) => {
     for (const path of ["/blog", guide]) {
       await page.goto(path);
       // Let prefetches finish: WebKit reports cancelled ones as page errors.
       await page.waitForLoadState("networkidle");
-      await expect(page.locator('a[href^="/shop"]'), path).toHaveCount(0);
+      // The header's "Shop" item exists only where the shop is enabled (smoke covers production).
+      await expect(page.getByRole("main").locator('a[href^="/shop"]'), path).toHaveCount(0);
     }
   });
 });

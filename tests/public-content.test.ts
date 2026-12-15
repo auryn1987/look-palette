@@ -111,7 +111,36 @@ describe("public content", () => {
   });
 });
 
+// Entry points into the shop (src/components/shop/shop-links.tsx) appear only
+// behind `isShopPreviewEnabled()`, decided on the server: the layout and pages
+// check it and pass a boolean down to components that default to off.
+const shopEntryUsers: Record<string, RegExp> = {
+  "src/app/layout.tsx": /<SiteHeader shopLink=\{isShopPreviewEnabled\(\)\} \/>/,
+  "src/app/palettes/[palette]/page.tsx": /\{isShopPreviewEnabled\(\) \? <ShopPalettePanel /,
+  "src/app/tools/seasonal-color-analysis/quiz/page.tsx": /shopLink=\{isShopPreviewEnabled\(\)\}/,
+  "src/components/site-header.tsx": /shopLink = false/,
+  "src/components/season-quiz/season-quiz.tsx": /shopLink = false/,
+  "src/components/season-quiz/result-step.tsx": /shopLink = false/,
+};
+
 describe("hidden shop prototype", () => {
+  it("offers shop entry points only from gated files", () => {
+    const users = publicFiles.filter(
+      (file) =>
+        !shopFiles.test(file) &&
+        /shop\/shop-links["']|ShopPalettePanel|ShopSeasonLink|shopNavLink/.test(readFileSync(path.join(root, file), "utf8")),
+    );
+    expect(users.sort()).toEqual([
+      "src/app/palettes/[palette]/page.tsx",
+      "src/components/season-quiz/result-step.tsx",
+      "src/components/site-header.tsx",
+    ]);
+    for (const [file, gate] of Object.entries(shopEntryUsers)) {
+      expect(readFileSync(path.join(root, file), "utf8"), file).toMatch(gate);
+    }
+  });
+
+
   it("is not linked from any public page outside the prototype", () => {
     const matches = publicFiles.filter(
       (file) =>

@@ -1,4 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
+import { canonical, quick } from "../tests/assessment/fixtures";
+import { answerUntilResult } from "./quiz";
 import { expect, paletteSlugs, test } from "./test";
 
 // Shop Your Palette: preview-only prototype with synthetic fixtures. These
@@ -84,6 +86,30 @@ test.describe("shop: entry and navigation", () => {
     expect((await page.goto("/shop/autumn"))?.status()).toBe(404);
     expect((await page.goto("/shop/warm-autumn?category=shoes"))?.status()).toBe(404);
     expect((await page.goto("/shop/warm-autumn/product/fx-does-not-exist"))?.status()).toBe(404);
+    for (const bad of ["0", "abc", "01", "1000"]) {
+      expect((await page.goto(`/shop/warm-autumn?page=${bad}`))?.status(), bad).toBe(404);
+    }
+  });
+
+  test("a page past the last shows the last page, without page links for a single page", async ({ page }) => {
+    expect((await page.goto("/shop/warm-autumn?page=9"))?.status()).toBe(200);
+    await expect(page.locator("article").first()).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Product pages" })).toHaveCount(0);
+  });
+
+  test("the header, palette guides and assessment results lead into the shop (preview builds)", async ({ page }) => {
+    await page.goto("/palettes/warm-autumn");
+    await expect(page.getByRole("banner").getByRole("link", { name: "Shop", exact: true }).first()).toHaveAttribute("href", "/shop");
+    const panel = page.getByRole("region", { name: "Clothes in Warm Autumn colors" });
+    await panel.getByRole("link", { name: "Shop Warm Autumn" }).click();
+    await expect(page).toHaveURL("/shop/warm-autumn");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Warm Autumn");
+  });
+
+  test("an assessment result links to its season's shop with nothing from the answers", async ({ page }) => {
+    await page.goto("/tools/seasonal-color-analysis/quiz?mode=quick");
+    await answerUntilResult(page, quick(canonical["soft-summer"]));
+    await expect(page.getByRole("link", { name: "Shop Soft Summer colors" })).toHaveAttribute("href", "/shop/soft-summer");
   });
 });
 
