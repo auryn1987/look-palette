@@ -86,7 +86,7 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T15.2 | Controlled real-world Channel3 validation (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
 | T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **Complete**, merged 2026-12-14 (bfc7099). Preview only; production shopping stays off. | #40 |
 | T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | **Complete** 2026-12-15 (#41–#54; production shopping off). Live staging validation passed; closeout of the temporary staging configuration follows the owner's mobile review. See `T15-COMPLETION-REPORT.md`. | #41–#54 |
-| T16 | Content, capsules and newsletter readiness: editorial workflow, SEO and internal linking, editorial seasonal capsules, first content batch, newsletter readiness (no activation), maintenance | **Proposed** (`T16-PLAN.md`) | — |
+| T16 | Content, capsules and newsletter readiness: editorial workflow, SEO and internal linking, editorial seasonal capsules, first content batch, newsletter readiness (no activation), maintenance | **Approved** 2026-12-15 (`T16-PLAN.md`); product-backed capsules moved to T17 | #56 |
 | T17 | Final launch readiness: production catalogue, initial catalogue creation, usage alerts, production configuration, legal publication, launch copy, SEO, launch checklist, then a separate production approval | **Planned** (`T15-COMPLETION-REPORT.md` §5) | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without

@@ -1,9 +1,30 @@
 # T16 Content, capsules and newsletter readiness: implementation plan
 
-Status: **proposed** 2026-12-15, for owner approval. Each step is its own
+Status: **approved** 2026-12-15 with the owner's decisions in §0. Each step is its own
 small PR. No newsletter activation, analytics activation, legal
 publication or production shopping without separate approval. No design or
 matching research milestones.
+
+## 0. Owner decisions (2026-12-15)
+
+- **Cadence (flexible targets, not quotas):** 1–2 educational articles a
+  week to start; a seasonal capsule collection monthly; a newsletter
+  monthly; editorial content repurposed for social media; a quarterly
+  content review.
+- **AI-assisted editorial policy:** transparent use of AI-assisted research,
+  writing, imagery and analysis, with editorial review. One concise general
+  disclosure in the editorial policy, not a disclaimer on every article;
+  specific disclosures where materially relevant (e.g. AI-generated
+  imagery, AI-assisted product assessments).
+- **Product philosophy:** seasonal colour analysis works with fuzzy,
+  subjective data; the aim is useful practical guidance, not certainty.
+- **Newsletter:** monthly; a compliant fresh opt-in proposal for waitlist
+  members (never automatic subscription); evidence for the open checklist
+  decisions before asking for approval; no activation.
+- **Capsules:** editorial capsules in T16; live product-backed capsules move
+  to T17 with the production catalogue.
+- **Approach:** reuse existing infrastructure; proportionate PRs; produce
+  useful content rather than tools to produce content.
 
 ## 1. What exists today (reviewed 2026-12-15)
 
@@ -43,7 +64,13 @@ matching research milestones.
   internal links, palette references, alt text, title and description
   lengths. Owner corrections are made in the PR.
 - **Publication:** set `publishedAt`, merge, production release.
-- **Disclosure of AI assistance:** owner decision (§5).
+- **Editorial policy and AI disclosure:** a short public "How we write"
+  statement (general AI-assistance disclosure, editorial review, the
+  practical-guidance philosophy), linked from the blog. Proposed as a draft
+  for owner approval before publication, since it is a public statement.
+  Specific disclosures are added inside an article only where material.
+- **Social repurposing:** each brief lists 2–3 social snippets (a key point,
+  a palette visual, a link). Written by hand from the article; no tooling.
 
 Acceptance: an article can be produced end to end by following the
 document alone.
@@ -94,11 +121,22 @@ and render tests.
 
 ### T16.4 First content batch
 
-Owner picks 4–6 topics from a proposed list. Examples: finding your season
-without a professional, neutrals by season, the 12 seasons compared, one
-capsule per season family. Each is drafted as `status: draft` via T16.1 and
-published on owner approval. Sources required for any factual claim beyond
-the framework itself.
+Owner topics, adjusted against existing content (the published beginner's
+guide already covers the four families, the 12 seasons, sister seasons and
+a paragraph each on warmth, lightness and chroma; each palette guide
+describes its season):
+
+| # | Working title | Adjustment |
+| --- | --- | --- |
+| 1 | Similar Seasons Compared: How to Choose Between Neighboring Palettes | Reframed from "The 12 Seasonal Color Palettes Explained", which the beginner's guide and the palette guides already cover. Focuses on telling close seasons apart (e.g. Soft Summer vs Soft Autumn), linking to both guides |
+| 2 | How to Shop for Your Seasonal Color Palette | General advice (lighting, swatches, why labels like "sage" vary); no shop links until launch |
+| 3 | How to Build a Capsule Wardrobe Using Your Color Palette | The evergreen how-to that monthly capsules link to |
+| 4 | Warm vs. Cool Undertones: How to Tell the Difference | Practical deep dive; links back to the beginner's guide instead of repeating it |
+| 5 | Soft vs. Clear Colors: Understanding Saturation | Same |
+| 6 | Can You Wear Colors Outside Your Seasonal Palette? | As proposed; reflects the practical-guidance philosophy |
+
+Each is drafted as `status: draft` via T16.1 and published on owner
+approval. Factual claims beyond the framework itself need sources.
 
 ### T16.5 Newsletter activation readiness (no activation)
 
@@ -116,14 +154,22 @@ Work through `docs/NEWSLETTER.md` §11 up to, but not including, activation:
    editions, linking guides, articles and capsules).
 6. **Pre-send procedure:** a small script that reports pending
    unsubscribes and runs a reconciliation pass before any send.
-7. **Waitlist:** propose how waitlist members could be invited with fresh
-   opt-in. Nothing is sent without approval.
+7. **Waitlist:** a compliant proposal (Spam Act, CAN-SPAM, the privacy
+   policy's stated purpose for the list) for inviting waitlist members to
+   the newsletter with fresh opt-in. Never automatic subscription. Nothing
+   is sent without approval.
+
+Monthly cadence from activation. Evidence for gates 3 and 4 is gathered
+first, then presented for approval.
 
 Production Brevo resources and secrets are created only after approval of
 this step's results; activation (`newsletterLaunched = true`) and the first
 campaign are separate approvals.
 
-### T16.6 Product-backed capsules (after T17's production catalogue)
+### T16.6 Product-backed capsules: moved to T17
+
+Owner decision 2026-12-15: live implementation belongs to T17. The data
+contract below is kept as T17's starting point.
 
 A capsule may reference curated colourway ids (`capsule[].colourway`).
 
@@ -139,7 +185,7 @@ step is a data contract only.
 
 ### T16.7 Sustainable publishing and maintenance
 
-- **Cadence:** set by the owner (§5), e.g. two pieces a month.
+- **Cadence:** the flexible targets in §0.
 - **Quarterly content review:** claims, external links, `updatedAt` on
   meaningful revisions, and retire anything outdated. Supported by a
   manual `npm run check:external-links` script; internal links are already
@@ -150,16 +196,16 @@ step is a data contract only.
 
 ## 4. Order and dependencies
 
-T16.1 → T16.2 → T16.3 → T16.4 (continuous) ; T16.5 runs in parallel ;
-T16.7 after T16.1 ; T16.6 after T17's production catalogue.
+Content first: T16.1 with the first articles (T16.4), then T16.3 and
+T16.2; T16.4 continues; T16.5 runs in parallel; T16.7 after T16.1. T16.6 is
+in T17.
 
-## 5. Owner decisions needed
+## 5. Owner decisions still needed
 
-1. Publishing cadence and first topics (T16.4).
-2. Whether articles disclose AI assistance, and how (T16.1).
-3. Newsletter gates 3 and 4 once evidence is gathered (T16.5).
-4. Whether and how to invite waitlist members (fresh opt-in only).
-5. Whether capsules may later include products (T16.6), once T17 allows.
+1. Approval of the public editorial policy text before publication (T16.1).
+2. Newsletter gates 3 and 4, once evidence is gathered (T16.5).
+3. Approval of the waitlist invitation proposal before anything is sent.
+4. Publication of each article and capsule.
 
 ## 6. Out of scope
 
