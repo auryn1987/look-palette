@@ -7,6 +7,7 @@ import { dimensions } from "@/lib/assessment";
 import { PaletteActions } from "@/components/palette-actions";
 import { type ComparisonOption, SeasonComparison } from "@/components/season-comparison";
 import { type SeasonSlug, paletteGuidePath, seasons } from "@/lib/seasons";
+import { ShopSeasonLink } from "@/components/shop/shop-links";
 import { distinguishingCharacteristic, relatedSeasons } from "@/lib/seasons/compare";
 import { cn } from "@/lib/utils";
 import {
@@ -37,6 +38,8 @@ interface ResultStepProps {
   answered: number;
   /** Show a plain link to the newsletter page (preview builds only until launch). */
   newsletterLink?: boolean;
+  /** Show "Shop {season} colors" under each result (preview builds only until launch). */
+  shopLink?: boolean;
 }
 
 const fullExtraQuestions = 7;
@@ -52,10 +55,12 @@ function SeasonCard({
   slug,
   summary,
   single,
+  shopLink = false,
 }: {
   slug: SeasonSlug;
   summary: SeasonSummary;
   single?: boolean;
+  shopLink?: boolean;
 }) {
   const name = seasons[slug].name;
   const preview = [...summary.bestColors.slice(0, 10), ...summary.bestNeutrals.slice(0, 5)];
@@ -85,6 +90,7 @@ function SeasonCard({
       >
         {cta}&nbsp;-&gt;
       </Link>
+      {shopLink ? <ShopSeasonLink className="mt-2" season={slug} name={name} /> : null}
       <PaletteActions
         quiet
         className="mt-2"
@@ -257,6 +263,7 @@ export function ResultStep({
   exitHref,
   answered,
   newsletterLink = false,
+  shopLink = false,
 }: ResultStepProps) {
   const quick = mode === "quick";
   const names = (slugs: SeasonSlug[]) => slugs.map((slug) => seasons[slug].name);
@@ -360,7 +367,7 @@ export function ResultStep({
         // One season: its palette card beside the characteristics on desktop.
         <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-10">
           <div className="max-w-md">
-            <SeasonCard slug={shown[0]} summary={summaries[shown[0]]} single />
+            <SeasonCard slug={shown[0]} summary={summaries[shown[0]]} single shopLink={shopLink} />
           </div>
           {characteristics}
         </div>
@@ -369,7 +376,7 @@ export function ResultStep({
           {shown.length > 0 ? (
             <div className={cn("mt-6 grid gap-3 sm:gap-5 md:grid-cols-2", shown.length > 2 && "lg:grid-cols-3")}>
               {shown.map((slug) => (
-                <SeasonCard key={slug} slug={slug} summary={summaries[slug]} />
+                <SeasonCard key={slug} slug={slug} summary={summaries[slug]} shopLink={shopLink} />
               ))}
             </div>
           ) : null}

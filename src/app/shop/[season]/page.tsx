@@ -6,15 +6,16 @@ import { AffiliateDisclosure } from "@/components/shop/affiliate-disclosure";
 import { CategoryNav } from "@/components/shop/category-nav";
 import { PaletteStrip } from "@/components/shop/palette-strip";
 import { ProductCard } from "@/components/shop/product-card";
+import { ShopPagination } from "@/components/shop/pagination";
 import { ProductGridSkeleton } from "@/components/shop/product-grid-skeleton";
 import { SeasonNav } from "@/components/shop/season-nav";
 import { type SeasonSlug, isSeasonSlug, paletteGuidePath, seasons } from "@/lib/seasons";
 import { axisLevelNames, paletteAxes, paletteCharacteristics } from "@/lib/seasons/compare";
 import { getSeasonPalette } from "@/lib/seasons/palette";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
-import { listSeasonCards } from "@/lib/shop/catalogue";
+import { listSeasonPage } from "@/lib/shop/catalogue";
 import { isShopCategory, shopCategories } from "@/lib/shop/categories";
-import { shopSeasonPath } from "@/lib/shop/paths";
+import { parseShopPage, shopSeasonPath } from "@/lib/shop/paths";
 import { type FixtureScenario, isFixtureScenario } from "@/lib/shop/provider";
 import { getShopSources } from "@/lib/shop/sources";
 import type { ShopCategorySlug } from "@/lib/shop/types";
@@ -40,6 +41,8 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
   const categoryParam = typeof query.category === "string" ? query.category : undefined;
   if (categoryParam !== undefined && !isShopCategory(categoryParam)) notFound();
   const category = categoryParam;
+  const requestedPage = parseShopPage(query.page);
+  if (requestedPage === null) notFound();
 
   // Preview-only: ?state=empty or ?state=error shows those states for review.
   const scenario = isFixtureScenario(query.state) ? query.state : "normal";
@@ -93,7 +96,7 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
         </h2>
         {/* Validation happens above, before streaming starts, so bad URLs are real 404s. */}
         <Suspense fallback={<ProductGridSkeleton />}>
-          <ProductResults season={season} category={category} categoryName={categoryName} scenario={scenario} />
+          <ProductResults season={season} category={category} categoryName={categoryName} scenario={scenario} page={requestedPage} />
         </Suspense>
       </section>
 
@@ -107,16 +110,32 @@ async function ProductResults({
   category,
   categoryName,
   scenario,
+  page: requestedPage,
 }: {
   season: SeasonSlug;
   category?: ShopCategorySlug;
   categoryName: string;
   scenario: FixtureScenario;
+  page: number;
 }) {
   const sources = getShopSources({ scenario });
   const { provider } = sources;
-  const cards = await listSeasonCards(sources, season, category);
+  // Out-of-range pages show the last page; only that page's products are fetched.
+  const { cards, page, pageCount } = await listSeasonPage(sources, season, { category, page: requestedPage });
   const { name } = seasons[season];
+
+  if (cards.length === 0 && pageCount > 1) {
+    // Every product on this page is unavailable right now; the others may not be.
+    return (
+      <>
+        <div className="surface rounded-3xl p-6 sm:p-8">
+          <p className="text-lg font-semibold">Nothing on this page is available right now</p>
+          <p className="mt-2 leading-7 text-stone-700">Try another page, or check back later.</p>
+        </div>
+        <ShopPagination season={season} category={category} page={page} pageCount={pageCount} />
+      </>
+    );
+  }
 
   if (cards.length === 0) {
     return (
@@ -152,6 +171,7 @@ async function ProductResults({
           </li>
         ))}
       </ul>
+      <ShopPagination season={season} category={category} page={page} pageCount={pageCount} />
     </>
   );
 }

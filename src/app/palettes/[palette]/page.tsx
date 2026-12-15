@@ -7,10 +7,12 @@ import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { PageHeader } from "@/components/page-header";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
+import { ShopPalettePanel } from "@/components/shop/shop-links";
 import { SwatchGrid } from "@/components/swatch-grid";
 import { paletteIntros } from "@/lib/data/paletteIntros";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { isSeasonSlug } from "@/lib/seasons";
+import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
 
@@ -224,6 +226,9 @@ export default async function PaletteDetailPage({
           folder="gemstones"
           items={detail.gemstones}
         />
+
+        {/* Not launched: absent from production (src/lib/shop/access.ts). */}
+        {isShopPreviewEnabled() ? <ShopPalettePanel season={palette} name={detail.name} /> : null}
 
         {/* Not launched: absent from production (src/lib/newsletter/access.ts). */}
         {isNewsletterEnabled() ? (

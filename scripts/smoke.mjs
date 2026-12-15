@@ -211,6 +211,18 @@ for (const route of shopRoutes) {
   }
 }
 
+// Entry points (header "Shop", guide panel, result links) exist only where
+// the shop does (src/components/shop/shop-links.tsx).
+await check(
+  expectShopPreview ? "pages link to the shop (preview)" : "no page links to the shop (not released)",
+  async () => {
+    for (const route of ["/", "/palettes/soft-autumn"]) {
+      const present = /href="\/shop[/"?]/.test(await (await request(route)).text());
+      if (present !== expectShopPreview) throw new Error(`${route}: shop link ${present ? "present" : "absent"}`);
+    }
+  },
+);
+
 // The newsletter is not launched (src/lib/newsletter/access.ts).
 for (const route of ["/newsletter", "/newsletter/confirmed", "/newsletter/preferences"]) {
   if (expectNewsletterPreview) {

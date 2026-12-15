@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { shopNavLink } from "@/components/shop/shop-links";
 
-// Shop Your Palette joins these links when shopping launches. Until then no
-// header or footer link may point at /shop (tests/public-content.test.ts).
+// "Shop" joins these links only when the layout passes `shopLink`, i.e.
+// `isShopPreviewEnabled()`: preview builds until shopping launches
+// (tests/public-content.test.ts).
 const headerLinks = [
   { href: "/palettes", label: "Palette Guides" },
   { href: "/tools/color-picker", label: "Color Picker" },
@@ -16,7 +18,8 @@ const headerLinks = [
 // visitors who already know theirs.
 const primaryLink = { href: "/tools/seasonal-color-analysis", label: "Find Your Season" };
 
-export function SiteHeader() {
+export function SiteHeader({ shopLink = false }: { shopLink?: boolean }) {
+  const links = shopLink ? [headerLinks[0], shopNavLink, ...headerLinks.slice(1)] : headerLinks;
   const pathname = usePathname();
   const menuId = useId();
   const header = useRef<HTMLElement>(null);
@@ -110,7 +113,7 @@ export function SiteHeader() {
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm text-white/85 lg:flex">
-            {headerLinks.map((link) => (
+            {links.map((link) => (
               <Link
                 key={link.href}
                 className="inline-flex min-h-11 items-center transition-opacity hover:opacity-80"
@@ -147,7 +150,7 @@ export function SiteHeader() {
             aria-label="Mobile"
           >
             <div className="shell flex flex-col gap-1 py-3">
-              {headerLinks.map((link) => (
+              {links.map((link) => (
                 <Link
                   key={link.href}
                   className="rounded-xl px-3 py-3 text-base text-white/85 transition hover:bg-white/10 hover:text-white"
