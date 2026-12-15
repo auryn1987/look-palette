@@ -11,6 +11,7 @@ import {
 import { blockLinks } from "@/lib/blog/markdown";
 import { ArticleError, parseArticle } from "@/lib/blog/schema";
 import { blogPostingJsonLd, serializeJsonLd } from "@/lib/blog/structured-data";
+import { pageContentDates } from "@/lib/content-dates";
 import { seasonSlugs } from "@/lib/seasons";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -230,6 +231,39 @@ describe("sitemap and robots", () => {
     }
     expect(urls.includes("https://lookpalette.com/blog")).toBe(published.length > 0);
     expect(urls.filter((url) => /\/shop\b|\/api\//.test(url))).toEqual([]);
+  });
+
+  it("dates pages by their content, and guides by their newest published article", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/blog/articles", () => ({
+      getPublishedArticles: () => [
+        article({ slug: "about-soft-autumn", publishedAt: "2099-01-02", palettes: ["soft-autumn"] }),
+      ],
+    }));
+    const { default: sitemap } = await import("@/app/sitemap");
+    const { pageContentDates, paletteGuidesContentDate } = await import("@/lib/content-dates");
+    const entries = await sitemap();
+    vi.doUnmock("@/lib/blog/articles");
+    const date = (url: string) =>
+      (entries.find((entry) => entry.url === `https://lookpalette.com${url}`)?.lastModified as Date)
+        .toISOString()
+        .slice(0, 10);
+
+    const today = new Date().toISOString().slice(0, 10);
+    for (const [route, value] of Object.entries(pageContentDates)) {
+      expect(value <= today, route).toBe(true);
+      expect(date(route), route).toBe(value);
+    }
+    expect(paletteGuidesContentDate <= today).toBe(true);
+    expect(date("/palettes/soft-autumn")).toBe("2099-01-02");
+    expect(date("/palettes/cool-winter")).toBe(paletteGuidesContentDate);
+  });
+
+  it("lists only pages that exist", () => {
+    const routes = new Set(staticRoutes());
+    for (const route of Object.keys(pageContentDates)) {
+      expect(routes.has(route || "/"), route).toBe(true);
+    }
   });
 
   it("points robots.txt at the sitemap and keeps the shop and API out", async () => {

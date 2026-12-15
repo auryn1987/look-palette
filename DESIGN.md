@@ -211,7 +211,9 @@ Same order at every size:
 5. Colors to Avoid
 6. Palette Description (once, capped at 680px)
 7. Skin range, hair, eyes, metals, gemstones
-8. "Shop your palette" panel, only where the shop is enabled (preview
+8. Related reading: up to three article cards about the season, the most
+   specific first (published articles only in production).
+9. "Shop your palette" panel, only where the shop is enabled (preview
    builds until shopping launches): heading, one line, and a primary
    "Shop {season}" button. Then the newsletter panel, if enabled.
 

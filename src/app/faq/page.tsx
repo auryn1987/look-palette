@@ -49,6 +49,16 @@ const faqs = [
           The system groups color palettes into four main seasons: Spring,
           Summer, Autumn, and Winter, with 12 more specific seasonal palettes.
         </p>
+        <p className="mt-4">
+          Our beginner&apos;s guide,{" "}
+          <Link
+            className="font-semibold text-ink! underline underline-offset-4"
+            href="/blog/how-seasonal-color-analysis-works"
+          >
+            how seasonal color analysis works
+          </Link>
+          , explains warmth, lightness and chroma and how the 12 seasons fit together.
+        </p>
       </>
     ),
   },

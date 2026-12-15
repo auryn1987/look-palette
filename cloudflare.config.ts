@@ -16,6 +16,7 @@ export const PUBLIC_ASSET_PATHS = [
   "/images/*",
   "/metal/*",
   "/models/*",
+  "/og/*",
   "/social/*",
   "/favicon-32x32.png",
   "/favicon.svg",

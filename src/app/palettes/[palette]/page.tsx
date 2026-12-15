@@ -4,14 +4,17 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AssessmentOriginBanner } from "@/components/assessment-origin-banner";
+import { ArticleCard } from "@/components/blog/article-card";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { PageHeader } from "@/components/page-header";
 import { PaletteSizeGrid } from "@/components/palette-size-grid";
 import { ShopPalettePanel } from "@/components/shop/shop-links";
 import { SwatchGrid } from "@/components/swatch-grid";
+import { getArticles } from "@/lib/blog/articles";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/blog/structured-data";
 import { paletteIntros } from "@/lib/data/paletteIntros";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
-import { isSeasonSlug } from "@/lib/seasons";
+import { isSeasonSlug, type SeasonSlug } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
@@ -41,10 +44,45 @@ export async function generateMetadata({
     return {};
   }
 
+  const path = `/palettes/${palette}`;
+  // JPEG exports of the guide artwork (public/og/): crawlers handle AVIF poorly.
+  const image = detail.image.replace(/^\/hero\/(.*)\.avif$/, "/og/$1.jpg");
+  const images = [{ url: image, width: 1200, height: 630, alt: `${detail.name} palette guide` }];
+
   return {
     title: { absolute: detail.metaTitle },
     description: detail.metaDescription,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      url: path,
+      siteName: "Look Palette",
+      locale: "en_US",
+      title: detail.metaTitle,
+      description: detail.metaDescription,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: detail.metaTitle,
+      description: detail.metaDescription,
+      images: [image],
+    },
   };
+}
+
+/**
+ * Articles about this season, the most specific first (an article about two
+ * seasons before one about all twelve). Drafts appear only where drafts do:
+ * staging and local, never production.
+ */
+function relatedReading(slug: SeasonSlug) {
+  return getArticles()
+    .filter((article) => article.palettes.includes(slug))
+    .map((article, index) => ({ article, index }))
+    .sort((a, b) => a.article.palettes.length - b.article.palettes.length || a.index - b.index)
+    .slice(0, 3)
+    .map(({ article }) => article);
 }
 
 /**
@@ -151,8 +189,22 @@ export default async function PaletteDetailPage({
     notFound();
   }
 
+  const reading = relatedReading(palette);
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Palette Guides", path: "/palettes" },
+              { name: detail.name, path: `/palettes/${palette}` },
+            ]),
+          ),
+        }}
+      />
       {/* Reads the query in the browser, so the guide stays statically rendered. */}
       <Suspense fallback={null}>
         <AssessmentOriginBanner focusAfterDismissId="palette-heading" />
@@ -226,6 +278,19 @@ export default async function PaletteDetailPage({
           folder="gemstones"
           items={detail.gemstones}
         />
+
+        {reading.length > 0 ? (
+          <section aria-labelledby="reading-heading">
+            <h2 id="reading-heading" className="text-2xl font-semibold">Related reading</h2>
+            <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {reading.map((article) => (
+                <li key={article.slug}>
+                  <ArticleCard article={article} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* Not launched: absent from production (src/lib/shop/access.ts). */}
         {isShopPreviewEnabled() ? <ShopPalettePanel season={palette} name={detail.name} /> : null}
