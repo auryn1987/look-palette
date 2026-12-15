@@ -1,6 +1,6 @@
 # DRAFT — Affiliate Disclosure (future; not for publication now)
 
-> **Status:** draft 1, 2026-12-11; status unchanged at revision 4 (all four markers are `[[LAUNCH]]` decisions). **Do not publish until affiliate links
+> **Status:** draft 1, 2026-12-11; revision 5, 2026-12-15 (T15.4 step G): "How we choose" written from the implemented shop, claims re-checked (§3), page path proposed as `/how-we-earn-money`. Remaining markers are `[[LAUNCH]]` decisions. **Do not publish until affiliate links
 > or commercial product recommendations exist on lookpalette.com.** Today
 > there are none, so publishing this would describe something that does
 > not happen (and the existing disclosure appended to the Terms should be
@@ -30,12 +30,17 @@
 > and availability can change after we show them; the retailer's website
 > is always the final word.
 >
-> **How we choose what to show.** [[LAUNCH: describe the actual method,
-> e.g. "Products are selected because their colors match the palette you
-> are browsing. Whether a retailer pays a commission, and how much, does
-> not affect how a product is matched to your palette." Only publish the
-> second sentence if it is true of the implemented system and of any
-> editorial selection.]]
+> **How we choose what to show.** Every retailer in our shop is one we
+> have approved and that is available through our shopping partner, so any
+> of them may pay us a commission. We pick which colorways to show for each
+> palette by comparing them with the palette's colors, using automated color
+> measurement and AI-assisted review. How much a retailer pays doesn't
+> affect which colorways we pick or the order products appear in. No one
+> pays us to feature a product.
+>
+> [[LAUNCH: keep the AI-assisted wording in line with how curation is
+> actually done at launch, e.g. add "checked by a person" only if every
+> published pick is.]]
 >
 > **Questions.** Email hey@lookpalette.com.
 
@@ -60,9 +65,9 @@ undisclosed commercial relationships (A8).
 | Claim | Why it needs evidence | Current status |
 |---|---|---|
 | "At no extra cost to you" | True only if no retailer or network adds a cost or changes the price for affiliate traffic; generally true for standard programs, but must be confirmed per program | **Unverified** (the preview shop component says it: `src/components/shop/affiliate-disclosure.tsx`) |
-| "It never affects which colors we show" / "Commissions do not affect our recommendations" | Must hold for the matcher, for any manual curation, ordering and featured placements | **Unverified**; the matcher is colour-only in preview, but no ranking or curation rules exist yet |
+| "It never affects which colors we show" / "Commissions do not affect our recommendations" | Must hold for the matcher, for any manual curation, ordering and featured placements | **Verified for the implemented shop (2026-12-15)** for colour picks and order: decisions record seasons only; order is product id then title; commission is not recorded (`SHOP-MERCHANT-POLICY.md`). **Not true of which retailers appear**: only approved retailers available through Channel3, all of which may pay commission. Say so, as §1 now does. Re-verify at launch |
 | "We only recommend products we love" / "independently tested" | Implies personal testing | Not a practice |
-| Named partners | Must reflect signed agreements | Channel3: enquiry awaiting answer; Impact.com: unknown |
+| Named partners | Must reflect signed agreements | Channel3: Publisher Terms permit API testing; production agreement and written answers pending; Impact.com: unknown |
 | Compensation types beyond commissions (free products, paid placements) | Only if they exist; each needs its own disclosure | None |
 
 ## 4. Interaction with other documents

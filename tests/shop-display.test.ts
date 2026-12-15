@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { colourLabel, hasMerchantName, merchantDisplayName } from "@/lib/shop/display";
+import { approvedMerchantIds } from "@/lib/shop/offers";
 
 describe("merchantDisplayName", () => {
   it("uses the retailer's own name for listed merchants", () => {
@@ -33,5 +34,13 @@ describe("colourLabel", () => {
 
   it("leaves labels without letters alone", () => {
     expect(colourLabel("001")).toBe("001");
+  });
+});
+
+describe("merchant approval", () => {
+  it("approves only synthetic samples or merchants with a listed display name", () => {
+    for (const id of approvedMerchantIds) {
+      expect(id.startsWith("sample-retailer-") || hasMerchantName(id), id).toBe(true);
+    }
   });
 });
