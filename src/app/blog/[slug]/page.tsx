@@ -6,8 +6,10 @@ import { ArticleBody } from "@/components/blog/article-body";
 import { ArticleCard, ArticleMeta, DraftBadge } from "@/components/blog/article-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PaletteLinks } from "@/components/blog/palette-links";
+import { SwatchGrid } from "@/components/swatch-grid";
 import { getArticle, getArticles, getRelatedArticles } from "@/lib/blog/articles";
 import { blogAuthors } from "@/lib/blog/schema";
+import { seasons } from "@/lib/seasons";
 import {
   blogPostingJsonLd,
   breadcrumbJsonLd,
@@ -140,6 +142,24 @@ export default async function ArticlePage({ params }: Params) {
         <div className="mt-10 max-w-3xl">
           <ArticleBody blocks={article.body} />
         </div>
+
+        {article.capsule.length > 0 ? (
+          <section aria-labelledby="article-capsule" className="mt-14 max-w-4xl">
+            <h2 id="article-capsule" className="text-2xl font-semibold text-stone-950">
+              The capsule
+            </h2>
+            <p className="mt-2 leading-7 text-stone-700">
+              Every piece in a color from the {seasons[article.palettes[0]].name} palette.
+            </p>
+            <div className="mt-5">
+              <SwatchGrid
+                colors={article.capsule.map((item) => item.color)}
+                names={article.capsule.map((item) => item.piece)}
+                label={`${seasons[article.palettes[0]].name} capsule pieces and colors`}
+              />
+            </div>
+          </section>
+        ) : null}
 
         {article.palettes.length > 0 ? (
           <section aria-labelledby="article-palettes" className="mt-14 max-w-4xl">
