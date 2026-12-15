@@ -84,6 +84,12 @@ A capsule is an article in the Capsules category for one season, with a
 only in T16: no products or retailer links. Product-backed capsules arrive
 with T17's production catalogue.
 
+The build only accepts exact best colors and neutrals from the season's
+guide. That is an editorial consistency safeguard for our first educational
+capsules (owner decision, 2026-12-15), not a claim that only those exact
+colors suit the season: real garments come in many nearby shades, and the
+articles should say so where it helps.
+
 ## 6. Quarterly review
 
 Each quarter: re-read published pieces for accuracy and outdated advice,

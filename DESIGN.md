@@ -128,6 +128,8 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
 - The hex code sits below each swatch in 12px text, always visible. If a
   future grid has no room for it, reveal it on tap with an accessible
   control; never remove it, and never rely on hover.
+- A grid may name each swatch (an editorial capsule's pieces): the name
+  sits above the hex code in 14px text; the hex code stays.
 - **Colour accuracy:** never change a swatch's colour, saturation or opacity,
   and never overlay it. Not for "avoid" colours, not for hover, not for
   selection.

@@ -37,6 +37,7 @@ article is a pull request, and publishing is a production release.
    | `palettes` | no | Season slugs. Shown as links to those palette guides after the article, and as the card's swatches when there is no cover image. |
    | `related` | no | Slugs of articles to suggest first. Others in the same category fill the rest. |
    | `coverImage`, `coverAlt` | no, together | An image in `public/images/blog/`. |
+   | `capsule` | Capsules only | `[Piece: #rrggbb, ...]`, 4–16 pieces. The article needs exactly one season in `palettes`, and every color must be one of that season's best colors or neutrals, or the build fails (an editorial consistency safeguard, not a claim that only exact palette colors suit the season; see `EDITORIAL.md`). Shown as a labelled swatch grid after the article. Editorial only: no products or retailer links. |
 
    Lines starting with `#` in the frontmatter are comments.
 

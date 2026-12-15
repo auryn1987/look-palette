@@ -39,6 +39,7 @@ function article(overrides: Partial<Article>): Article {
     category: "Color basics",
     palettes: [],
     related: [],
+    capsule: [],
     body: [],
     readingMinutes: 1,
     ...overrides,
@@ -152,6 +153,30 @@ describe("article metadata validation", () => {
     ["an unknown palette", `${baseFrontmatter}\nstatus: draft\npalettes: [spring]`],
     ["a short description", `${baseFrontmatter.replace(/description: .*/, 'description: "Too short."')}\nstatus: draft`],
     ["a duplicated field", `${baseFrontmatter}\nstatus: draft\nstatus: draft`],
+  ])("rejects %s", (_label, frontmatter) => {
+    expect(() => parseArticle("valid", validSource(frontmatter))).toThrow(ArticleError);
+  });
+
+  const capsuleFrontmatter = (palettes: string, pieces: string, category = "Capsules") =>
+    `${baseFrontmatter.replace("Color basics", category)}\nstatus: draft\npalettes: [${palettes}]\ncapsule: [${pieces}]`;
+  const softAutumnPieces = "Trousers: #514E3D, Knit: #f7f2e3, Cardigan: #76a47e, Scarf: #da847e";
+
+  it("accepts a capsule in its season's colors, normalizing the hex", () => {
+    expect(parseArticle("valid", validSource(capsuleFrontmatter("soft-autumn", softAutumnPieces))).capsule).toEqual([
+      { piece: "Trousers", color: "#514e3d" },
+      { piece: "Knit", color: "#f7f2e3" },
+      { piece: "Cardigan", color: "#76a47e" },
+      { piece: "Scarf", color: "#da847e" },
+    ]);
+  });
+
+  it.each([
+    ["a color outside the season's palette", capsuleFrontmatter("soft-autumn", softAutumnPieces.replace("#da847e", "#000000"))],
+    ["a capsule for two seasons", capsuleFrontmatter("soft-autumn, soft-summer", softAutumnPieces)],
+    ["a capsule without a season", capsuleFrontmatter("", softAutumnPieces)],
+    ["too few pieces", capsuleFrontmatter("soft-autumn", "Trousers: #514e3d")],
+    ["a piece without a color", capsuleFrontmatter("soft-autumn", softAutumnPieces.replace(": #da847e", ""))],
+    ["capsule pieces outside the Capsules category", capsuleFrontmatter("soft-autumn", softAutumnPieces, "Styling")],
   ])("rejects %s", (_label, frontmatter) => {
     expect(() => parseArticle("valid", validSource(frontmatter))).toThrow(ArticleError);
   });

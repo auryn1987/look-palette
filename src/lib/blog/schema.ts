@@ -1,4 +1,5 @@
-import { isSeasonSlug, type SeasonSlug } from "@/lib/seasons";
+import { isSeasonSlug, seasons, type SeasonSlug } from "@/lib/seasons";
+import { getSeasonPalette } from "@/lib/seasons/palette";
 import { blocksText, parseMarkdown, type Block } from "./markdown";
 
 /**
@@ -11,10 +12,16 @@ export const blogAuthors = {
 } as const;
 export type BlogAuthorId = keyof typeof blogAuthors;
 
-export const blogCategories = ["Color basics", "Styling"] as const;
+export const blogCategories = ["Color basics", "Styling", "Capsules"] as const;
 export type BlogCategory = (typeof blogCategories)[number];
 
 export type ArticleStatus = "draft" | "published";
+
+/** One piece of an editorial capsule, in a color from the season's palette. */
+export interface CapsulePiece {
+  piece: string;
+  color: string;
+}
 
 export interface Article {
   slug: string;
@@ -34,6 +41,8 @@ export interface Article {
   palettes: SeasonSlug[];
   /** Slugs of articles to suggest first. */
   related: string[];
+  /** Capsules only: the pieces, each in a best color or neutral of the one season in `palettes`. */
+  capsule: CapsulePiece[];
   body: Block[];
   readingMinutes: number;
 }
@@ -50,6 +59,7 @@ const allowedKeys = new Set([
   "coverAlt",
   "palettes",
   "related",
+  "capsule",
 ]);
 
 export class ArticleError extends Error {}
@@ -162,6 +172,28 @@ export function parseArticle(slug: string, source: string): Article {
     }
   }
 
+  const capsule = list("capsule").map((entry) => {
+    const piece = /^(.{1,40}?):\s*(#[0-9a-fA-F]{6})$/.exec(entry);
+    return piece ? { piece: piece[1].trim(), color: piece[2].toLowerCase() } : fail(`capsule entry "${entry}" must be written "Piece: #rrggbb"`);
+  });
+  if (category === "Capsules") {
+    if (palettes.length !== 1) {
+      fail('a capsule needs exactly one season in "palettes"');
+    }
+    if (capsule.length < 4 || capsule.length > 16) {
+      fail('a capsule needs 4–16 pieces in "capsule"');
+    }
+    const { bestColors, bestNeutrals } = getSeasonPalette(palettes[0] as SeasonSlug);
+    const allowed = new Set([...bestColors, ...bestNeutrals].map((color) => color.toLowerCase()));
+    for (const { piece, color } of capsule) {
+      if (!allowed.has(color)) {
+        fail(`capsule color ${color} (${piece}) is not a best color or neutral of ${seasons[palettes[0] as SeasonSlug].name}`);
+      }
+    }
+  } else if (capsule.length > 0) {
+    fail('"capsule" is only for the Capsules category');
+  }
+
   let body: Block[] = [];
   try {
     body = parseMarkdown(bodySource);
@@ -187,6 +219,7 @@ export function parseArticle(slug: string, source: string): Article {
     coverAlt,
     palettes: palettes as SeasonSlug[],
     related,
+    capsule,
     body,
     readingMinutes: Math.max(1, Math.round(words / wordsPerMinute)),
   };
