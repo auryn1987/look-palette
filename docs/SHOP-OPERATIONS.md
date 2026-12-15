@@ -32,9 +32,12 @@ a test allowance, must be lowered to what remains before each reset.
   shown means offers are failing (sold out, unapproved merchant, refused
   request, provider error). Spot-check monthly with the merchant review.
 
-[[LAUNCH: alerting. Proposed: a scheduled check that reads
-`providerUsage:status` and emails the owner at 80% of either limit or on a
-pause. Needs its own approval: it adds a scheduled job.]]
+**Alerts: required before commercial activation** (owner decision
+2026-12-15). Proportionate design, to build in T17: a Convex scheduled
+function every 15 minutes reads `providerUsage:status` and emails the owner
+once per window when daily requests or monthly credits pass 80% and 100% of
+their limits, when a `Retry-After` pause starts, and when the kill switch
+changes. Counts only; no visitor or provider data in the email.
 
 ## When something goes wrong
 

@@ -85,7 +85,8 @@ useful recommendations. Improve accuracy, automation and scale step by step.
 | T15.1 | Synthetic Channel3 adapter prototype | **Complete** 2026-12-14. Local proof of exact colourway selection and bounded requests, not a live integration. | — |
 | T15.2 | Controlled real-world Channel3 validation (private, local, bounded credits) | **Complete** 2026-12-14. API technically suitable; matcher not accurate enough to publish on its own. Results kept private. | — |
 | T15.3 | Curated shopping catalogue: human approval gate, curation tool, offer policy (preview only, synthetic data) | **Complete**, merged 2026-12-14 (bfc7099). Preview only; production shopping stays off. | #40 |
-| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | Step a **complete**, merged 2026-12-14 (1c80269, synthetic data). Step b (Convex) may start: T14.6 PR B released and verified 2026-12-14. | #41 |
+| T15.4 | Storage, server-only Channel3 provider, usage caps, fresh offers, staging validation, commercial readiness (plan below) | **Complete** 2026-12-15 (#41–#54; production shopping off). Live staging validation passed; closeout of the temporary staging configuration follows the owner's mobile review. See `T15-COMPLETION-REPORT.md`. | #41–#54 |
+| T17 | Final launch readiness: production catalogue, initial catalogue creation, usage alerts, production configuration, legal publication, launch copy, SEO, launch checklist, then a separate production approval | **Planned** (`T15-COMPLETION-REPORT.md` §5) | — |
 
 Each task is its own draft PR. Nothing merges or deploys to production without
 explicit approval for that step.
@@ -243,7 +244,7 @@ writing. Each step is its own small PR, preview only.
 | d. Usage enforcement (**implemented**, on dev Convex 2026-12-14, kill switch off; limits in `SHOP-ARCHITECTURE.md` §5.3) | Persistent daily request and monthly credit counters with hard caps that fail closed, a kill switch, and a check before every call. Search stays a curation-time action, never a page-load action. | b, c |
 | e. Fresh offer verification (**implemented**, synthetic only) | Offers fetched for each page request, no cache (Channel3 requires a refresh before display); exact colourway, new, in stock, approved merchant, USD price and HTTPS buy link required; a failed or stale check hides the offer and, with it, the card (`SHOP-ARCHITECTURE.md` "Fresh offers"). | c, d |
 | f. Private staging validation (**code ready**; live run pending approvals, `SHOP-ARCHITECTURE.md` §5.2a) | Shop flag and Channel3 key on the **staging Worker only**, a small approved set of colourways, and a checklist (identity, offers, caps, kill switch, 404s in production). | Channel3 permission; owner approval for live calls |
-| g. Commercial readiness (**in progress** 2026-12-15) | Merchant approval list, affiliate disclosure page and Terms, entry points (header, guides, results), monitoring, rollback, then a separate production approval. Drafts: `SHOP-MERCHANT-POLICY.md`, `SHOP-OPERATIONS.md`, `legal-review/SHOPPING-AMENDMENTS-DRAFT.md`; entry points and pagination #53; display names #52. | f; legal track |
+| g. Commercial readiness (**complete** 2026-12-15) | Merchant policy, operations runbook, draft Terms, Privacy and disclosure text (`SHOP-MERCHANT-POLICY.md`, `SHOP-OPERATIONS.md`, `legal-review/SHOPPING-AMENDMENTS-DRAFT.md`), display names (#52), entry points and pagination (#53). Publication, alerts and production approval move to T17. | f; legal track |
 
 For step c, filter by active catalogue membership and seasonal approval, then
 paginate the eligible products with a hard page-size limit before requesting

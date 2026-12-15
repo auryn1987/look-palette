@@ -36,11 +36,11 @@ All must hold, checked by a person and noted in the PR:
 
 ## What approval never depends on
 
-- **Commission rate.** It isn't recorded, and doesn't affect approval,
-  which colourways are picked or the order products appear in (pages are
-  split by product id, then sorted by title). Every retailer shown is one that may pay Look Palette a
-  commission through Channel3; the disclosure says so
-  (`legal-review/AFFILIATE-DISCLOSURE-DRAFT.md`).
+- **Commission rate.** It isn't recorded or used as an input: colourways
+  are picked for seasonal suitability, and order is by product id across
+  pages and title within a page. Every retailer shown may pay Look Palette
+  a commission through Channel3, and the disclosure says so without
+  claiming more (`legal-review/AFFILIATE-DISCLOSURE-DRAFT.md`).
 - **Payment for placement.** There is none. If that ever changes it needs
   its own approval and disclosure.
 
@@ -57,8 +57,10 @@ All must hold, checked by a person and noted in the PR:
 
 ## Candidates
 
-Merchants that appeared in the T15.4f private staging test (owner-approved
-for that test only). Not approved for production.
+The permanent list is decided during initial catalogue creation (owner
+decision 2026-12-15), as each merchant's products are discovered and
+assessed. Merchants that appeared in the T15.4f private staging test
+(approved for that test only, not for production):
 
 | Merchant id | Display name | Notes |
 | --- | --- | --- |
