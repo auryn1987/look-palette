@@ -1,0 +1,168 @@
+# T16 Content, capsules and newsletter readiness: implementation plan
+
+Status: **proposed** 2026-12-15, for owner approval. Each step is its own
+small PR. No newsletter activation, analytics activation, legal
+publication or production shopping without separate approval. No design or
+matching research milestones.
+
+## 1. What exists today (reviewed 2026-12-15)
+
+| Area | Current implementation | Gap |
+| --- | --- | --- |
+| Blog | Markdown in `content/blog/`, strict schema (`src/lib/blog/schema.ts`), safe Markdown subset, drafts visible only on staging and local, publish = PR + production release (`docs/BLOG.md`). Per-article SEO: canonical, Open Graph, Twitter, `BlogPosting` and `BreadcrumbList` JSON-LD, sitemap entries. Tests block broken internal links, `/shop` links and banned claims. **One published article.** | Content volume; a repeatable editorial workflow; maintenance routine |
+| Internal linking | Articles link to palette guides (`palettes` frontmatter → `PaletteLinks`) and related articles. | Nothing links back: guides, the FAQ and the homepage don't link to articles |
+| Site SEO | `robots.ts`, sitemap, per-page titles and descriptions, `metadataBase`. | No site-wide Open Graph or Twitter defaults and no share images outside the blog; guide `lastModified` is a fixed 2026-08-28; guides have no structured data |
+| Capsules | None. The newsletter reserves a `ShoppingBlock` type (`never`) until Channel3 permissions are resolved. | Everything |
+| Newsletter | Complete T13 foundation, production-disabled (`newsletterLaunched = false`): Convex subscribers with double opt-in, Brevo provider, webhook, reconciliation, preferences page, seasonal editions (`src/lib/newsletter/editions.ts`), staging test done. | Launch checklist `docs/NEWSLETTER.md` §11: gates 3 (click tracking) and 4 (API IP restrictions) open; production Brevo resources, deliverability tests, Privacy Policy section, campaign pre-send procedure |
+| Waitlist | `POST /api/subscribe` → Convex `waitlist` (single opt-in, shopping launch list). Kept separate from the newsletter; members are never added to it. | An invitation route that needs fresh opt-in |
+| AI-assisted work | The published article was AI-drafted and owner-corrected; T15.4f product decisions were AI-assisted and entered in the curation tool. | Neither process is written down |
+
+## 2. Principles
+
+- **Reuse first.** Markdown articles stay the only content system: no CMS,
+  database or admin screen. Capsules and newsletter issues reuse the
+  article pipeline, palette data and the shop's catalogue.
+- **People approve, AI assists.** AI may research, draft and pre-assess;
+  the owner approves every published article, capsule and issue.
+- **Accuracy over volume.** Claims are qualified (the framework isn't
+  scientifically validated); banned-claim tests stay the safety net.
+- **Gated by default.** Anything commercial or email-sending stays off in
+  production until its own approval.
+
+## 3. Steps
+
+### T16.1 Editorial workflow (docs only)
+
+`docs/EDITORIAL.md`: how an article goes from brief to publication.
+
+- **Brief template:** reader question, search intent, target season(s),
+  internal links to include, claims needing sources.
+- **AI-assisted drafting:** the brief goes to an AI drafter; output is a
+  `status: draft` PR. Drafts appear on staging only.
+- **Review checklist:** accuracy and qualified claims, American English,
+  internal links, palette references, alt text, title and description
+  lengths. Owner corrections are made in the PR.
+- **Publication:** set `publishedAt`, merge, production release.
+- **Disclosure of AI assistance:** owner decision (§5).
+
+Acceptance: an article can be produced end to end by following the
+document alone.
+
+### T16.2 SEO foundations and internal linking
+
+Small changes to existing pages; no new infrastructure.
+
+- **Site-wide metadata:** Open Graph and Twitter defaults in the root
+  layout, plus a default share image.
+- **Guide share images:** static JPEG or PNG exports of the existing guide
+  artwork. Social crawlers handle AVIF poorly.
+- **Accurate sitemap dates:** replace the fixed date with a per-page
+  content date kept next to the data it describes. Not the build time,
+  which would claim changes that didn't happen.
+- **Guides → articles:** each palette guide gets "Related reading", listing
+  published articles whose `palettes` include that season (the data already
+  exists). The FAQ links to the relevant article.
+- **Guide structured data:** `BreadcrumbList` only, reusing
+  `src/lib/blog/structured-data.ts`.
+- **Owner task:** verify Google Search Console and submit the sitemap.
+
+Acceptance: layout audit unchanged; tests for metadata and links; smoke
+still green.
+
+### T16.3 Editorial seasonal capsules
+
+A capsule is an article in a new category, **Capsules** ("A Soft Autumn
+work capsule"), with an optional frontmatter list of pieces:
+
+```md
+capsule:
+  - { piece: "Blazer", color: "#8a6f5a" }
+  - { piece: "Knit", color: "#a3895f" }
+```
+
+- **Validation:** each colour must be a swatch in that season's palette
+  (best colours or neutrals); anything else fails the build.
+- **Rendering:** the list shows as a labelled swatch grid with the existing
+  `SwatchGrid`, after the article.
+- **No products:** no retailer links and no affiliate content in this
+  step.
+- **Newsletter reuse:** capsules become the natural seasonal content for
+  newsletter editions (`EditorialBlock` linking to the article).
+
+Acceptance: one draft capsule for one season reviewed on staging; schema
+and render tests.
+
+### T16.4 First content batch
+
+Owner picks 4–6 topics from a proposed list. Examples: finding your season
+without a professional, neutrals by season, the 12 seasons compared, one
+capsule per season family. Each is drafted as `status: draft` via T16.1 and
+published on owner approval. Sources required for any factual claim beyond
+the framework itself.
+
+### T16.5 Newsletter activation readiness (no activation)
+
+Work through `docs/NEWSLETTER.md` §11 up to, but not including, activation:
+
+1. **Gate 3** (click tracking): capture real `href`s in a test send and
+   propose the decision.
+2. **Gate 4** (Brevo IP restrictions vs Workers egress): review and
+   propose.
+3. **Deliverability:** tests to separate mailboxes, recorded per the
+   checklist.
+4. **Privacy Policy:** a newsletter section as a draft in
+   `docs/legal-review/`, not published.
+5. **First issue:** drafted with `editions.ts` (an intro plus 13 short
+   editions, linking guides, articles and capsules).
+6. **Pre-send procedure:** a small script that reports pending
+   unsubscribes and runs a reconciliation pass before any send.
+7. **Waitlist:** propose how waitlist members could be invited with fresh
+   opt-in. Nothing is sent without approval.
+
+Production Brevo resources and secrets are created only after approval of
+this step's results; activation (`newsletterLaunched = true`) and the first
+campaign are separate approvals.
+
+### T16.6 Product-backed capsules (after T17's production catalogue)
+
+A capsule may reference curated colourway ids (`capsule[].colourway`).
+
+- **Rendering:** through the shop's catalogue, with the same rules: fresh
+  offers per request, approval for that season, approved merchants,
+  disclosure next to links.
+- **Gating:** only where the shop is enabled.
+- **Newsletter:** its `ShoppingBlock` stays `never` until Channel3's
+  written permissions allow it.
+
+Build only after T17 delivers the production catalogue. Until then this
+step is a data contract only.
+
+### T16.7 Sustainable publishing and maintenance
+
+- **Cadence:** set by the owner (§5), e.g. two pieces a month.
+- **Quarterly content review:** claims, external links, `updatedAt` on
+  meaningful revisions, and retire anything outdated. Supported by a
+  manual `npm run check:external-links` script; internal links are already
+  tested.
+- **AI-assisted product curation:** written down alongside T16.1 as the
+  shared standard (evidence reviewed, reasons noted, owner spot checks).
+  The production curation tooling itself is T17.
+
+## 4. Order and dependencies
+
+T16.1 → T16.2 → T16.3 → T16.4 (continuous) ; T16.5 runs in parallel ;
+T16.7 after T16.1 ; T16.6 after T17's production catalogue.
+
+## 5. Owner decisions needed
+
+1. Publishing cadence and first topics (T16.4).
+2. Whether articles disclose AI assistance, and how (T16.1).
+3. Newsletter gates 3 and 4 once evidence is gathered (T16.5).
+4. Whether and how to invite waitlist members (fresh opt-in only).
+5. Whether capsules may later include products (T16.6), once T17 allows.
+
+## 6. Out of scope
+
+New CMS or database; comments or accounts; analytics activation; any
+newsletter send; legal publication; production shopping; matcher work; a
+redesign of existing pages.
