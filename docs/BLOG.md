@@ -94,6 +94,22 @@ Each article gets:
 
 Published articles and `/blog` are added to `/sitemap.xml` automatically.
 
+Across the site (T16.2):
+
+- **Share images:** pages without their own get Open Graph and Twitter
+  defaults from the root layout, with `/og/hero-spring-clear.jpg`. Palette
+  guides use a JPEG of their own artwork from `public/og/` (1200×630;
+  social crawlers handle AVIF poorly). If guide artwork changes, re-export
+  its JPEG with `sharp` (`resize(1200, 630, { fit: "cover" })`, quality 80).
+- **Guides** have a canonical URL, `BreadcrumbList` structured data and a
+  "Related reading" list of up to three articles whose `palettes` include
+  the season, the most specific first. List a season in `palettes` only
+  when the article really discusses it.
+- **Sitemap dates** come from `src/lib/content-dates.ts`: update a page's
+  date in the same PR as a real content change, never for code-only
+  changes. A guide's date also moves when an article about its season is
+  published.
+
 ## robots.txt
 
 `src/app/robots.ts` serves:

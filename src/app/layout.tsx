@@ -26,6 +26,9 @@ const oswald = localFont({
   display: "swap",
 });
 
+/** JPEG, not AVIF: social crawlers handle AVIF poorly. */
+const defaultShareImage = "/og/hero-spring-clear.jpg";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -34,6 +37,15 @@ export const metadata: Metadata = {
   },
   description:
     "Discover your seasonal color palette, explore curated swatches, and use practical color tools built for personal style.",
+  // Defaults for pages without their own. A page that sets `openGraph` or
+  // `twitter` replaces these objects entirely, so it must set its own image.
+  openGraph: {
+    type: "website",
+    siteName: "Look Palette",
+    locale: "en_US",
+    images: [{ url: defaultShareImage, width: 1200, height: 630, alt: "Look Palette" }],
+  },
+  twitter: { card: "summary_large_image", images: [defaultShareImage] },
 };
 
 /**
