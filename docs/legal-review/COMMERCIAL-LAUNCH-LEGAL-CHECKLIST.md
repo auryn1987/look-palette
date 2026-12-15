@@ -33,6 +33,8 @@ is in `CHANGES-AND-PUBLICATION-BLOCKERS.md`.
 - [ ] Colour-matching claims ("matches your palette") verified against the matcher's evaluation and phrased as guidance
 - [ ] Shop pages keep the assessment answers out of every request
 - [ ] Hosting plan: commercial use permitted (Vercel Hobby is non-commercial; Cloudflare Workers Paid is fine)
+- [ ] Terms §2A and Privacy §4.4 from `SHOPPING-AMENDMENTS-DRAFT.md` (2026-12-15) finalised and published before launch, including that product photos load from Channel3's servers (visitors' IP address and browser details reach Channel3)
+- [ ] Merchant approval list approved by the owner against `docs/SHOP-MERCHANT-POLICY.md`
 
 ### 2.2 Affiliate links
 
