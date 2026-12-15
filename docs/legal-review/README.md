@@ -57,6 +57,7 @@ Labels used throughout:
 | `PRIVACY-POLICY-DRAFT.md` | Phase D. Replacement Privacy Policy, **draft 4**, including the cookies and tracking section (brief items 7.1 and 7.4) |
 | `TERMS-OF-USE-DRAFT.md` | Phase D. Replacement Website Terms of Use, **draft 3**, including the assessment disclaimer (brief items 7.2 and 7.5) |
 | `AFFILIATE-DISCLOSURE-DRAFT.md` | Phase D. Future affiliate disclosure and placement rules (brief item 7.3). **Not for publication until affiliate links exist** |
+| `NEWSLETTER-PRIVACY-DRAFT.md` | T16.5. Privacy Policy amendments for the newsletter. **Not for publication until the newsletter is activated** |
 | `LEGAL-CLAIM-TRACEABILITY.md` | Every material factual claim in the drafts, with its evidence and status |
 | `OWNER-DECISIONS.md` | All approved decisions (A1, A5, O1–O15), public-record facts, owner-confirmed settings, implemented practices, approved changes awaiting implementation, technical verification, legal-advice questions and launch requirements |
 | `CLOUDFLARE-PRIVACY-HARDENING-PROPOSAL.md` | Cloudflare logging, RUM and NEL hardening (O13, O14 approved; not implemented) |

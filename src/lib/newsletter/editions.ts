@@ -84,3 +84,22 @@ export function renderSeasonalSection(issue: NewsletterIssue, siteUrl = "https:/
   const fallback = issue.editions.unknown.map((block) => renderBlock(block, siteUrl)).join("\n");
   return [...seasonal, `{% else %}\n${fallback}`, "{% endif %}"].join("\n");
 }
+
+/**
+ * The issue's whole body for the campaign template: intro, the seasonal
+ * section, outro. The template itself supplies the header and the footer
+ * (sender details, postal address, unsubscribe and preferences links).
+ */
+export function renderIssueBody(issue: NewsletterIssue, siteUrl = "https://lookpalette.com") {
+  return [
+    renderBlock(issue.intro, siteUrl),
+    renderSeasonalSection(issue, siteUrl),
+    ...(issue.outro ? [renderBlock(issue.outro, siteUrl)] : []),
+  ].join("\n");
+}
+
+/** Every same-site path the issue links to. */
+export function issueLinks(issue: NewsletterIssue) {
+  const blocks = [issue.intro, ...Object.values(issue.editions).flat(), ...(issue.outro ? [issue.outro] : [])];
+  return [...new Set(blocks.flatMap((block) => (block.link ? [block.link.path] : [])))];
+}

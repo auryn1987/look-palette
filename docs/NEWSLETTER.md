@@ -804,6 +804,9 @@ T13 delivers the subscriber foundation, production-disabled. **Nothing
 below is done**, unless marked as verified on staging. Every step needs
 explicit owner approval; no newsletter activation or campaign without it.
 
+T16.5 review of every open item, with evidence and proposals:
+`NEWSLETTER-READINESS.md` (2026-12-15).
+
 **Hard gates**
 
 | # | Requirement | Status |

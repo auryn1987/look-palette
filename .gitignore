@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Local Cloudflare Worker secrets (vite preview / vite dev).
 .dev.vars*
+
+# Rendered newsletter issues (npm run newsletter:render)
+/.newsletter/
