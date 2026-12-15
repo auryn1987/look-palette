@@ -26,7 +26,7 @@ is in `CHANGES-AND-PUBLICATION-BLOCKERS.md`.
 
 ### 2.1 Channel3 shopping functionality / commercial product recommendations
 
-- [ ] LOOK PALETTE registered as a business name under the sole-trader ABN (O1 approved; registration by the owner) before trading under "Look Palette" commercially; then the drafts may call it a registered business name
+- [x] LOOK PALETTE and VIA VENTURES are registered business names under the owner's sole-trader ABN (confirmed by the owner 2026-12-15); drafts may call them registered business names
 - [ ] Channel3 written answers received (`docs/CHANNEL3-READINESS.md` §6) and agreement accepted; Publisher Terms §5 (end-user terms protecting Channel3 IP) and §9 (disclosure near links) reflected in the Terms
 - [ ] Terms of Use: add "Shopping features": prices and availability come from retailers and can change; purchases are with the retailer; we do not handle orders, delivery, returns, refunds or warranties; product images and descriptions belong to retailers
 - [ ] Privacy Policy: what product-browsing data is processed (search terms, selected season, filters); whether any is logged or sent to Channel3; any caching; Channel3 as a provider with its location
@@ -34,7 +34,10 @@ is in `CHANGES-AND-PUBLICATION-BLOCKERS.md`.
 - [ ] Shop pages keep the assessment answers out of every request
 - [ ] Hosting plan: commercial use permitted (Vercel Hobby is non-commercial; Cloudflare Workers Paid is fine)
 - [ ] Terms §2A and Privacy §4.4 from `SHOPPING-AMENDMENTS-DRAFT.md` (2026-12-15) finalised and published before launch, including that product photos load from Channel3's servers (visitors' IP address and browser details reach Channel3)
-- [ ] Merchant approval list approved by the owner against `docs/SHOP-MERCHANT-POLICY.md`
+- [ ] Merchant list decided during initial catalogue creation, against `docs/SHOP-MERCHANT-POLICY.md` (owner decision 2026-12-15)
+- [x] Disclosure wording decisions (owner, 2026-12-15): no "at no extra cost to you"; no absolute claim that commissions never influence selection; say recommendations from participating retailers are based on seasonal suitability
+- [ ] Provider-hosted images: acceptable in principle (owner, 2026-12-15), subject to written permission from Channel3/retailers and the Privacy §4.4 disclosure
+- [ ] API usage alerts in place before commercial activation (owner decision 2026-12-15; `docs/SHOP-OPERATIONS.md`)
 
 ### 2.2 Affiliate links
 

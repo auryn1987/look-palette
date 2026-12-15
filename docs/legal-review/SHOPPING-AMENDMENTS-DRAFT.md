@@ -1,6 +1,6 @@
 # DRAFT — Terms and Privacy Policy amendments for shopping
 
-> **Status:** draft 1, 2026-12-15 (T15.4 step G). Not for publication.
+> **Status:** draft 2, 2026-12-15 (T15.4 step G; owner decisions applied). Not for publication.
 > Publish only together with a separately approved shopping launch, and
 > only after the open items in §4 are resolved. Written by an AI coding
 > agent from the implemented code; not legal advice and not professionally
@@ -30,9 +30,9 @@
 > - **Prices and availability come from retailers** through our shopping
 >   partner, are checked when the page loads, and can change before you
 >   buy. The retailer's website is always the final word.
-> - **Our color picks are guidance.** We pick colorways by comparing them
->   with each palette, using automated color measurement and AI-assisted
->   review. Colors look different on different screens and in different
+> - **Our color picks are guidance.** We recommend colorways from
+>   participating retailers based on how well their colors suit each
+>   palette, using automated color measurement and AI-assisted review. Colors look different on different screens and in different
 >   light (section 4), and a pick is a suggestion, not a promise that a
 >   garment will suit you.
 > - **Product names, photos and descriptions belong to the retailers** and
@@ -102,8 +102,12 @@ Re-verify every row against the release that launches the shop.
 
 1. Channel3's final agreement: legal name, location, end-user terms
    (§5), disclosure wording (§9).
-2. "At no extra cost to you" (in the preview's disclosure component)
-   confirmed per programme, or removed (`AFFILIATE-DISCLOSURE-DRAFT.md` §3).
+2. Image permissions: provider-hosted images are acceptable to the owner in
+   principle (2026-12-15), subject to Channel3's and retailers' permissions
+   (`CHANNEL3-READINESS.md` §6) and the disclosure in §2.1 above.
 3. The "How we earn money" page published at `/how-we-earn-money` (the
-   affiliate disclosure draft, revision 5).
-4. Business-name registration (O1) before trading commercially.
+   affiliate disclosure draft, revision 6), with separate approval.
+
+Resolved 2026-12-15 (owner): "at no extra cost to you" removed; no absolute
+claim that commissions never influence selection; LOOK PALETTE and VIA
+VENTURES are registered business names under the owner's sole-trader ABN.

@@ -1,6 +1,6 @@
 # DRAFT — Affiliate Disclosure (future; not for publication now)
 
-> **Status:** draft 1, 2026-12-11; revision 5, 2026-12-15 (T15.4 step G): "How we choose" written from the implemented shop, claims re-checked (§3), page path proposed as `/how-we-earn-money`. Remaining markers are `[[LAUNCH]]` decisions. **Do not publish until affiliate links
+> **Status:** draft 1, 2026-12-11; revision 6, 2026-12-15 (T15.4 step G): "How we choose" written from the implemented shop and the owner's decisions (no "no extra cost" claim, no absolute claim about commissions), claims re-checked (§3), page path proposed as `/how-we-earn-money`. Remaining markers are `[[LAUNCH]]` decisions. **Do not publish until affiliate links
 > or commercial product recommendations exist on lookpalette.com.** Today
 > there are none, so publishing this would describe something that does
 > not happen (and the existing disclosure appended to the Terms should be
@@ -20,9 +20,6 @@
 > named affiliate networks]]) may pay us a commission. We label these
 > links [[LAUNCH: e.g. "Affiliate link" or "We may earn a commission"]].
 >
-> **What it costs you.** [[LAUNCH: confirm before publishing; see §3.]] You pay
-> the price the retailer charges. We do not add anything to it.
->
 > **You buy from the retailer, not from us.** Look Palette does not sell
 > products, take payments, ship orders or handle returns, refunds or
 > warranties. The retailer sets its own prices, availability, delivery and
@@ -30,13 +27,11 @@
 > and availability can change after we show them; the retailer's website
 > is always the final word.
 >
-> **How we choose what to show.** Every retailer in our shop is one we
-> have approved and that is available through our shopping partner, so any
-> of them may pay us a commission. We pick which colorways to show for each
-> palette by comparing them with the palette's colors, using automated color
-> measurement and AI-assisted review. How much a retailer pays doesn't
-> affect which colorways we pick or the order products appear in. No one
-> pays us to feature a product.
+> **How we choose what to show.** We show products from participating
+> retailers: retailers we have approved that are available through our
+> shopping partner, any of which may pay us a commission. Among them, we
+> recommend colorways based on how well their colors suit each season,
+> using automated color measurement and AI-assisted review.
 >
 > [[LAUNCH: keep the AI-assisted wording in line with how curation is
 > actually done at launch, e.g. add "checked by a person" only if every
@@ -64,8 +59,8 @@ undisclosed commercial relationships (A8).
 
 | Claim | Why it needs evidence | Current status |
 |---|---|---|
-| "At no extra cost to you" | True only if no retailer or network adds a cost or changes the price for affiliate traffic; generally true for standard programs, but must be confirmed per program | **Unverified** (the preview shop component says it: `src/components/shop/affiliate-disclosure.tsx`) |
-| "It never affects which colors we show" / "Commissions do not affect our recommendations" | Must hold for the matcher, for any manual curation, ordering and featured placements | **Verified for the implemented shop (2026-12-15)** for colour picks and order: decisions record seasons only; order is product id then title; commission is not recorded (`SHOP-MERCHANT-POLICY.md`). **Not true of which retailers appear**: only approved retailers available through Channel3, all of which may pay commission. Say so, as §1 now does. Re-verify at launch |
+| "At no extra cost to you" | True only if no retailer or network adds a cost or changes the price for affiliate traffic; generally true for standard programs, but must be confirmed per program | **Removed** (owner decision 2026-12-15) from this draft and the shop component. Do not reintroduce without per-programme evidence and approval |
+| "It never affects which colors we show" / "Commissions do not affect our recommendations" | Must hold for the matcher, for any manual curation, ordering and featured placements | **Not used** (owner decision 2026-12-15): no absolute claim. The disclosure says instead that recommendations among participating retailers are based on seasonal suitability, which holds for the implemented shop (decisions record seasons only; order is product id then title; `SHOP-MERCHANT-POLICY.md`). Re-verify at launch |
 | "We only recommend products we love" / "independently tested" | Implies personal testing | Not a practice |
 | Named partners | Must reflect signed agreements | Channel3: Publisher Terms permit API testing; production agreement and written answers pending; Impact.com: unknown |
 | Compensation types beyond commissions (free products, paid placements) | Only if they exist; each needs its own disclosure | None |
