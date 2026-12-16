@@ -24,7 +24,7 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 | 1 | DOI evidence | Verified on staging 2026-12-10 (`NEWSLETTER.md` §6 steps 1–4). Code unchanged since, apart from `c6b3feb` (opt-outs) | Re-run steps 1–4 against the launch build | Launch test (**approval**) |
 | 2 | Re-subscription and suppression, including `c6b3feb` | Steps 9–11 verified; the combined `emailBlacklisted` + `LP_CONSENT=withdrawn` PUT and the 404 handling are unit-tested only | Include one opt-out and one deleted-contact case in the launch test | Launch test (**approval**) |
 | 3 | Click tracking on sensitive links | Desk: Brevo rewrites links in sent emails through its own redirect (help article on link redirection). A Brevo user reports campaign URL tracking can be turned off; Brevo staff say turning it off for transactional mail (the DOI email) is on request, for Enterprise. No official per-link opt-out found. No raw `href` captured yet | See §2 | Owner test send (§2) |
-| 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be ranges (CIDR); blocking can be turned off per key type. Cloudflare Workers `fetch()` has no fixed source IP unless you pay for Dedicated Egress IPs; source addresses change | See §3 | Owner decision |
+| 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be IPv4/IPv6 addresses or CIDR ranges. Measured 2026-12-16: Worker subrequests leave from `2a06:98c0:3600::103`, an address shared by all Cloudflare Workers | See §3 | Owner decision |
 
 ### Configuration
 
@@ -84,29 +84,74 @@ exposes nothing new.
 
 ## 3. Gate 4: Brevo IP restrictions
 
-Workers send requests to Brevo from changing Cloudflare addresses. With
-blocking on, a new address would be refused once the learning phase ends,
-so signups and opt-out pushes would fail until retried or approved by hand.
+### Compatibility with our architecture (checked 2026-12-16)
+
+- **Who calls Brevo.** Only the Worker does. `src/lib/newsletter/provider.ts`
+  is used by the Next.js routes in the Worker and by the reconcile route.
+  Convex never calls Brevo.
+- **Where the calls land.** `api.brevo.com` is behind Cloudflare. It resolves
+  to `141.101.90.104–107` and `2a06:98c1:3200::90:80–83`, both Cloudflare
+  ranges.
+- **What Brevo sees.** We ran a throwaway probe Worker (`wrangler dev
+  --remote`, Melbourne edge, nothing deployed, no Brevo call). Over 45
+  requests it fetched a Cloudflare-proxied trace page, AWS `checkip` and
+  `api64.ipify.org`. Every one of them saw the same source address,
+  `2a06:98c0:3600::103`, which sits inside Cloudflare's published
+  `2a06:98c0::/29`.
+- **That address isn't ours.** It's the address Cloudflare uses for
+  subrequests from *all* Workers, so any Cloudflare customer's Worker
+  presents it. Cloudflare doesn't document it as stable: its egress design
+  lets addresses move "on demand".
+- **Unverified.** We haven't checked that a *deployed* Worker, at other
+  Cloudflare locations, uses the same address. The best evidence is
+  already in Brevo: the staging test on 2026-12-10 ran with blocking at the
+  default, so *Security → Authorised IPs* lists the addresses the staging
+  Worker actually used.
+- **Brevo's rules.**
+  - It authorises IPs automatically during a learning phase. An IPv4
+    address is widened to its /24.
+  - Manual entries can be IPv4 or IPv6, single addresses or CIDR ranges.
+  - The authorised list is shared by API keys and SMTP keys.
+
+### What this means
+
+IP blocking is **compatible** with our architecture, but it adds **little
+security**:
+
+- Calls are likely to succeed, because the Worker appears to use one stable
+  address.
+- Someone holding a leaked key could still use it by running their own
+  Worker on a free Cloudflare account.
+- Blocking does still stop a leaked key used from anywhere outside
+  Cloudflare, which is the common case: a script, a laptop, a scanner.
 
 | Option | Security | Operations | Cost |
 |---|---|---|---|
-| A. Keep blocking on and approve new IPs by hand | Best on paper | Opt-outs and confirmations fail unpredictably; breaks the 5-day unsubscribe duty in practice | None |
-| B. Authorise Cloudflare's published IP ranges (CIDR) | A leaked key would work only from Cloudflare's network, not from anywhere | Works if Workers egress uses the published ranges. **Unverified**: Cloudflare doesn't document Workers egress as those ranges | None |
-| C. Turn off blocking for API keys | A leaked key works from anywhere | Reliable | None |
-| D. Dedicated egress IPs | Strong | Reliable | Enterprise add-on; disproportionate |
+| A. Keep blocking on; approve new IPs by hand | Stops use outside Cloudflare | If Cloudflare changes the address, calls fail until approved. Signups and opt-outs are recorded and retried, and Brevo emails the owner | None |
+| B. Keep blocking on, with the Worker address authorised (`2a06:98c0:3600::103`, or `2a06:98c0::/29`) | Same as A | Same as A, but the expected address is authorised in advance. Anything else still triggers Brevo's email | None |
+| C. Turn off blocking for API keys | Relies on key secrecy alone | Reliable | None |
+| D. Dedicated egress IPs | Strong | Reliable, but Cloudflare's docs don't clearly cover Workers calling third-party APIs | Paid add-on; disproportionate |
 
-**Proposal:** **C**, with compensating controls:
-- a production-only key, stored only as a Worker secret;
+**Recommendation: B.**
+
+- It keeps the 2026-12-10 setting (blocking at the default), so no Brevo
+  security setting changes. The only change is one authorised address.
+- The existing retry and recording handle a surprise block without losing
+  anything.
+- The 5-day unsubscribe duty leaves days of margin for the owner to approve
+  a new address from Brevo's email.
+
+Controls, whichever option is chosen:
+- a production-only key, held only as a Worker secret;
 - least-privilege scopes if Brevo offers them;
-- rotation every 6 months and immediately on any suspicion;
+- rotation every 6 months, and at once on any suspicion;
 - Brevo security notifications on;
-- the account's two-factor authentication confirmed.
+- two-factor authentication confirmed on the account.
 
-Revisit B if Cloudflare documents a stable Workers egress range.
-
-This reverses the 2026-12-10 test condition ("IP blocking left at the
-default"), so it needs the owner's explicit decision. SMTP-key blocking
-can stay on: we don't use SMTP.
+**Confirm in the deliverability test (§4).** The production Worker's first
+Brevo calls must succeed with no "unknown IP" email. If the address turns
+out to be unstable (more than one unexpected block in the first month),
+move to C. That move needs the owner's approval.
 
 ## 4. Deliverability test plan
 
@@ -248,7 +293,9 @@ Nothing is sent without approval of the announcement itself.
 ## 9. Owner decisions
 
 1. Gate 3: run the test send in §2, then choose (a) or (b).
-2. Gate 4: approve option C with its controls, or choose another.
+2. Gate 4: check *Security → Authorised IPs* in Brevo and report the
+   addresses listed; then approve option B with its controls, or choose
+   another.
 3. Postal address for the footer (a PO box is recommended).
 4. Confirm Google Workspace DKIM signing is on.
 5. Approve the deliverability test (§4) when the gates are settled.
