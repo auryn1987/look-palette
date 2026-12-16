@@ -335,7 +335,7 @@ and cannot be separated:
 | Marketing webhooks | Fire for events on all lists; I found no per-list filter | Before production launch the staging webhook is deleted; meanwhile each environment ignores addresses it doesn't own |
 | Sender, domain authentication, templates | Shared (harmless) | Test templates are named `LP TEST …` |
 | Sending quota (300/day on Free) | Tests consume the production quota | Tests send a handful of emails |
-| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§11, gate 4) |
+| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Owner check 2026-12-16: blocking had in fact been deactivated; API-key blocking is now on under gate 4 option B (`NEWSLETTER-READINESS.md` §3). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§11, gate 4) |
 
 **Application-side isolation (implemented in PR #24):**
 
@@ -805,7 +805,8 @@ below is done**, unless marked as verified on staging. Every step needs
 explicit owner approval; no newsletter activation or campaign without it.
 
 T16.5 review of every open item, with evidence and proposals:
-`NEWSLETTER-READINESS.md` (2026-12-15).
+`NEWSLETTER-READINESS.md` (2026-12-15; owner decisions 2026-12-16 in its
+§0). Activation work moves to T17 (`T16-COMPLETION-REPORT.md` §4).
 
 **Hard gates**
 
@@ -813,15 +814,15 @@ T16.5 review of every open item, with evidence and proposals:
 |---|---|---|
 | 1 | DOI evidence: nonce stored only on the real click; list additions and wrong nonces never confirm | Verified on staging (steps 1–4) for `c03b935`. Re-check with the launch build |
 | 2 | Re-subscription and suppression behaviour (§7), including the `c6b3feb` consent withdrawal with a real Brevo PUT (combined body, 404 handling) | Partly: steps 9–11 verified; `c6b3feb` unverified against Brevo |
-| 3 | Click tracking: capture the raw `href` of a real DOI email and of a preferences link in a test send; decide per §8 | **Open** |
-| 4 | Production API IP restrictions: keep blocking on; decide how Workers' changing egress IPs are handled (per-IP approvals, fixed egress, or another approach) after a separate review | **Open** |
+| 3 | Click tracking: capture the raw `href` of a real DOI email and of a preferences link in a test send; decide per §8 | **Decided** 2026-12-16: click and open tracking off where supported. Owner test sends 2026-12-16: no campaign-level click switch; links rewritten via `sendibt3.com` with the destination and token intact; SPF, DKIM and DMARC pass. Rewriting accepted in principle. Token security review and confirmation of click recording **open** (`NEWSLETTER-READINESS.md` §2) |
+| 4 | Production API IP restrictions: keep blocking on; decide how Workers' changing egress IPs are handled (per-IP approvals, fixed egress, or another approach) after a separate review | **Decided** 2026-12-16: option B, blocking on with the Worker egress address authorised (`NEWSLETTER-READINESS.md` §3). **Applied** by the owner 2026-12-16: API-key blocking on (it had been deactivated), `2a06:98c0:3600::103` authorised automatically. Verification from the deployed Worker in the deliverability test **open** |
 
 **Configuration**
 
 | Requirement | Status |
 |---|---|
-| Independent deliverability tests to separate mailboxes at Gmail, Outlook, Yahoo and iCloud where practical. Record delivery **and** inbox placement for the DOI email and a campaign test send. The three `hey+lp-test-N` contacts route to one Google Workspace mailbox and count as **one** deliverability sample | **Open** (ordinary mail to `hey@` landed in spam) |
-| Domain authentication: brevo-code and `brevo1/2._domainkey` present. Confirm Google Workspace DKIM signing is on. DMARC is `p=none` with `rua=mailto:rua@dmarc.brevo.com`; review the reports for 2–4 weeks before any stricter policy (separate decision) | Partly |
+| Independent deliverability tests to separate mailboxes at Gmail, Outlook, Yahoo and iCloud where practical. Record delivery **and** inbox placement for the DOI email and a campaign test send. The three `hey+lp-test-N` contacts route to one Google Workspace mailbox and count as **one** deliverability sample | **Open**. Ordinary mail to `hey@` landed in spam. Owner's Brevo campaign test on 2026-12-16 reached the Gmail inbox at once; other mailboxes and the DOI email remain |
+| Domain authentication: brevo-code and `brevo1/2._domainkey` present. Google Workspace DKIM signing is on (owner, 2026-12-16). DMARC is `p=none` with `rua=mailto:rua@dmarc.brevo.com`; review the reports for 2–4 weeks before any stricter policy (separate decision) | **Done** 2026-12-16 (Brevo test: SPF, DKIM, DMARC pass). DMARC report review after launch |
 | Production API key: new key named for production, never the test key, stored only as the production Worker secret `BREVO_API_KEY`. Least privilege if Brevo offers per-resource permissions (the test key had no webhook-delete permission, so key scopes exist; review them). Test key revoked | **Open** |
 | Production list "Look Palette newsletter" (not `LP TEST`) and segment "production list **and** `LP_CONSENT` = confirmed" (blocklisted excluded by Brevo) | **Open** |
 | Production DOI template (tag `optin`, from `hey@lookpalette.com`, link `{{ params.DOIurl }}`) | **Open** (test template 1 exists) |
@@ -830,8 +831,9 @@ T16.5 review of every open item, with evidence and proposals:
 | Production Convex: `CONVEX_SERVER_SECRET`, then the schema and functions (additive; starts the hourly rate-limit purge). From T14.6 PR B the secret and functions arrive with the form hardening; launch then needs `NEWSLETTER_BACKEND_ENABLED=true` | **Open** |
 | Production Worker secrets: `NEWSLETTER_PROVIDER` unset (production defaults to Brevo), `BREVO_API_KEY`, `BREVO_NEWSLETTER_LIST_ID`, `BREVO_DOI_TEMPLATE_ID`, `NEWSLETTER_CONFIRMED_URL`, `NEWSLETTER_WEBHOOK_TOKEN`, `NEWSLETTER_RECONCILE_TOKEN`, `CONVEX_SERVER_SECRET` and `RATE_LIMIT_KEY_SECRET` (the last two set by T14.6 PR B) | **Open** |
 | Confirmation and preferences URL handling: `NEWSLETTER_CONFIRMED_URL` = `https://lookpalette.com/newsletter/confirmed`; preferences links per gate 3 | **Open** |
-| Privacy policy: newsletter purpose, data held (email, season, consent records), processor Brevo and its location, withdrawal, retention. Legal review. (No draft exists yet) | **Open** |
-| Consent and unsubscribe: consent wording version `2026-12-09.1` reviewed; Brevo's `{{ unsubscribe }}` and the company postal address in every campaign footer; preferences link per gate 3 | **Open** |
-| Pre-send gate for every campaign: zero `providerUnsubscribePending` records, a full reconciliation pass just before sending, segment definition reviewed, never the test list (§7 residual risks) | **Open** (procedure; no tooling yet) |
+| Privacy policy: newsletter purpose, data held (email, season, consent records), processor Brevo and its location, withdrawal, retention. Legal review | Draft `legal-review/NEWSLETTER-PRIVACY-DRAFT.md`, approved for professional review 2026-12-16. Publication **open** |
+| Consent and unsubscribe: consent wording version `2026-12-09.1` reviewed; Brevo's `{{ unsubscribe }}` and a postal address that satisfies CAN-SPAM in every campaign footer (an Australian PO box isn't confirmed to; the choice is deferred until professional review; `NEWSLETTER-READINESS.md` §5); preferences link per gate 3 | **Open** |
+| Pre-send gate for every campaign: zero `providerUnsubscribePending` records, a full reconciliation pass just before sending, segment definition reviewed, never the test list (§7 residual risks) | Procedure and `scripts/newsletter-presend.mjs` exist (`NEWSLETTER-READINESS.md` §6). Use at each send |
+| Immediate operational alert when an opt-out can't be pushed to Brevo, through a channel that doesn't depend on Brevo (owner decision 2026-12-16; design in `T16-COMPLETION-REPORT.md` §4) | **Open** (not built) |
 | Final production smoke and verification after activation; then flip `newsletterLaunched` only with approval | **Open** |
 | Explicit owner approval before activation and before any campaign | Required |

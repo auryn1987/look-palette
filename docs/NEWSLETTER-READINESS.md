@@ -1,17 +1,43 @@
 # Newsletter readiness (T16.5)
 
-Status: **proposal, 2026-12-15. Not activated.** `newsletterLaunched`
-stays `false`; nothing has been sent and no production setting has changed.
-This document reviews every open item in `NEWSLETTER.md` §11 and records
-the evidence. It covers the first issue, the waitlist proposal, the privacy
-draft and the sending workflow. Each step marked **approval** needs the
-owner's decision before anything happens.
+Status: **reviewed by the owner, 2026-12-16 (decisions in §0). Not
+activated.** `newsletterLaunched` stays `false`; nothing has been sent and
+no production setting has changed. This document reviews every open item in
+`NEWSLETTER.md` §11 and records the evidence. It covers the first issue,
+the waitlist proposal, the privacy draft and the sending workflow. The
+remaining activation work is in T17 (`T16-COMPLETION-REPORT.md` §4).
 
 The subscriber infrastructure is reused as it is (T13): Convex
 `subscribers`, Brevo with double opt-in, the webhook, scheduled
 reconciliation, the preferences page and seasonal editions. This step adds
 only the first issue, a renderer for the campaign body and a pre-send
 check that calls the existing reconcile endpoint.
+
+## 0. Owner decisions (2026-12-16)
+
+- **Tracking:** turn off campaign click tracking at first, and open
+  tracking too, where Brevo supports it. Owner test sends (§2) found no
+  campaign-level click switch, so link rewriting is accepted in principle.
+  The preferences-token security review and confirmation of the tracking
+  behavior must come first, before activation.
+- **IP blocking:** option B (§3). Keep blocking on, with the Worker
+  address authorised.
+  - **Applied by the owner on 2026-12-16** (§3, "Owner check").
+  - This is subject to verification from the deployed Worker.
+  - The Melbourne test doesn't show that egress is stable worldwide.
+  - No dedicated egress IPs for now.
+- **Unsubscribe sync:** a failed opt-out push must raise an immediate
+  operational alert. This is a T17 activation requirement.
+- **Waitlist:** no separate invitation email. Any invitation inside the
+  shopping-launch announcement needs legal review first.
+- **Privacy draft:** approved for future professional review.
+- **Activation:** stays off.
+- **Owner checks done on 2026-12-16:**
+  - the tracking tests (§2);
+  - the authorised-IP check (§3);
+  - Google Workspace DKIM, which is already enabled.
+- **Mailing address:** deferred until the professional legal review
+  (§5).
 
 ## 1. Checklist review
 
@@ -23,15 +49,15 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 |---|---|---|---|---|
 | 1 | DOI evidence | Verified on staging 2026-12-10 (`NEWSLETTER.md` §6 steps 1–4). Code unchanged since, apart from `c6b3feb` (opt-outs) | Re-run steps 1–4 against the launch build | Launch test (**approval**) |
 | 2 | Re-subscription and suppression, including `c6b3feb` | Steps 9–11 verified; the combined `emailBlacklisted` + `LP_CONSENT=withdrawn` PUT and the 404 handling are unit-tested only | Include one opt-out and one deleted-contact case in the launch test | Launch test (**approval**) |
-| 3 | Click tracking on sensitive links | Desk: Brevo rewrites links in sent emails through its own redirect (help article on link redirection). A Brevo user reports campaign URL tracking can be turned off; Brevo staff say turning it off for transactional mail (the DOI email) is on request, for Enterprise. No official per-link opt-out found. No raw `href` captured yet | See §2 | Owner test send (§2) |
-| 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be IPv4/IPv6 addresses or CIDR ranges. Measured 2026-12-16: Worker subrequests leave from `2a06:98c0:3600::103`, an address shared by all Cloudflare Workers | See §3 | Owner decision |
+| 3 | Click tracking on sensitive links | Desk: Brevo rewrites links in sent emails through its own redirect (help article on link redirection). A Brevo user reports campaign URL tracking can be turned off; Brevo staff say turning it off for transactional mail (the DOI email) is on request, for Enterprise. No official per-link opt-out found. Owner test sends 2026-12-16: links rewritten via `sendibt3.com`, destination and token intact, no campaign-level switch (§2) | Accept rewriting in principle (owner, 2026-12-16) | Token security review; confirm tracking behavior before activation |
+| 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be IPv4/IPv6 addresses or CIDR ranges. Measured 2026-12-16: Worker subrequests leave from `2a06:98c0:3600::103`, an address shared by all Cloudflare Workers. Owner check 2026-12-16: Brevo had auto-authorised that exact address | Option B applied 2026-12-16 (API-key blocking on) | Verify from the deployed Worker in the deliverability test (§4) |
 
 ### Configuration
 
 | Requirement | Evidence now | Proposal |
 |---|---|---|
-| Deliverability (Gmail, Outlook, Yahoo, iCloud) | One sample only (Google Workspace). Ordinary mail to `hey@` went to spam; Brevo DOI mail was delivered | §4 test plan. Owner-controlled mailboxes only |
-| Domain authentication | brevo-code, `brevo1/2._domainkey`, DMARC `p=none` present (§9 of `NEWSLETTER.md`). Google Workspace DKIM not confirmed | Owner confirms Workspace DKIM is on (Admin console > Gmail > Authenticate email). Keep `p=none` and read reports for 2–4 weeks after launch |
+| Deliverability (Gmail, Outlook, Yahoo, iCloud) | One Google Workspace sample (ordinary mail to `hey@` went to spam; Brevo DOI mail delivered). Owner campaign test 2026-12-16: Gmail inbox at once, with authentication passing | §4 test plan. Owner-controlled mailboxes only |
+| Domain authentication | brevo-code, `brevo1/2._domainkey`, DMARC `p=none` present (§9 of `NEWSLETTER.md`). Google Workspace DKIM **enabled** (owner, 2026-12-16). Brevo campaign test: SPF, DKIM and DMARC pass | Done. Keep `p=none` and read reports for 2–4 weeks after launch |
 | Production API key | None exists (correct) | Created only after approval of this step, named `look-palette-production`, stored only as the Worker secret. The test key is already revoked |
 | Production list and segment | None (correct) | List "Look Palette newsletter"; segment "on that list **and** `LP_CONSENT` = confirmed". Created by `scripts/brevo-setup.mjs` after approval |
 | Production DOI template | Test template 1 exists | Copy as "Look Palette newsletter: confirm your subscription". Same `{{ params.DOIurl }}` button, footer per §5 |
@@ -42,7 +68,7 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 | Confirmation and preferences URLs | Code ready | `NEWSLETTER_CONFIRMED_URL=https://lookpalette.com/newsletter/confirmed`; preferences links per gate 3 |
 | Privacy Policy | No draft existed | Draft: `legal-review/NEWSLETTER-PRIVACY-DRAFT.md` (**approval**, professional review) |
 | Consent wording | Version `2026-12-09.1`: "Yes, email me the Look Palette newsletter with colour and style notes for my season. I can unsubscribe at any time." | Change "colour" to "color" (site uses American English) as version `2027-…`, at activation. Otherwise suitable: specific, unticked, separate from the waitlist |
-| Sender identity and footer | Not set | §5. Needs the owner's postal address decision |
+| Sender identity and footer | Not set | §5. Postal address deferred until professional legal review (owner, 2026-12-16). Private preview of the footer in issue 1's preview |
 | Brevo data location (for the privacy disclosure) | Desk: Brevo's help centre says customer data is hosted in the EU (its own servers and Google Cloud); older versions name France, Germany and Belgium. DPA not reviewed | Owner reads Brevo's DPA (entity, sub-processors, transfers) before the privacy text is finalised |
 | Plan limits | Free plan: 300 emails a day and "Sent with Brevo" branding (`NEWSLETTER.md` §1) | A list above about 300 needs a paid plan for a single-day send. Owner decision when the list nears that size |
 | Retention | No newsletter retention rules exist | Proposed in the privacy draft (§8); add the manual steps to `RETENTION-AND-DELETION-PROCEDURE.md` before activation |
@@ -58,26 +84,48 @@ Sources are listed in §8. "Desk" means documentation, not a test.
   already stores the same token as `LP_PREF_TOKEN`.
 - No visitor data or answers are in any link.
 
-**Evidence still needed** (owner, about 10 minutes, no real subscribers):
+**Evidence: owner test sends, 2026-12-16** (to an owner-controlled Gmail
+address only; no subscribers):
+- **Authentication:** SPF, DKIM and DMARC all passed, and the message was
+  delivered at once to the Gmail inbox. This is one sample, and it covers
+  the Brevo-signed message only. Google Workspace DKIM (for ordinary
+  `hey@` mail) was confirmed enabled separately on 2026-12-16.
+- **No click-tracking switch:** the campaign settings have none. UTM
+  tracking is off.
+- **Account settings changed by the owner:**
+  - per-contact tracking consent turned on;
+  - tracking turned off for contacts whose consent is unknown.
+- **Links still rewritten:** a second test send after those changes still
+  routes links through Brevo's redirect domain (`sendibt3.com`).
+- **Destination intact:** the original destination and the preferences
+  token survive the redirect.
+- **Unverified:** whether individual clicks are still *recorded* after the
+  settings change.
 
-1. In Brevo, draft a campaign (not sent) using the test template, with a
-   link to `https://lookpalette.com/newsletter/preferences#t=TEST`.
-2. Use "Send a test" to `hey@lookpalette.com` only.
-3. In Gmail, open the message and use "Show original". Copy the `href` of
-   that link and of the unsubscribe link.
-4. Check the campaign's settings for a link-tracking option, and record
-   whether it is on by default and whether it can be turned off.
+**Decision (owner, 2026-12-16):** accept Brevo's link rewriting in
+principle (option (a)). Before activation, two things must be done:
 
-This sends nothing to any subscriber and doesn't need an API key.
+1. **Security review of the preferences token in rewritten links.** Facts
+   so far:
+   - Brevo already stores the token (`LP_PREF_TOKEN`) as our processor.
+     The redirect adds Brevo's redirect service as one more place the full
+     URL passes through.
+   - The token can only view or change newsletter preferences, or
+     unsubscribe.
+   - The page reads the token from the fragment, then removes it from the
+     address bar (`newsletter-preferences.tsx`).
+   - Every change is a `POST` from the page, so a mail scanner that
+     follows the link can't change anything. A scanner that runs scripts
+     can at most view the masked email address and season.
+   - Still to settle: Brevo's retention of redirect logs; whether the
+     preferences page should ask for confirmation before unsubscribing;
+     token rotation after use.
+2. **Confirm the tracking behavior:** whether clicks are recorded per
+   contact under the consent settings, and with what retention. Use the
+   campaign report after the deliverability test (§4); no extra send.
 
-**Proposal:**
-- **(a) Recommended:** turn off click tracking for campaigns if Brevo allows
-  it, which also fits our no-tracking stance. If it can't be turned off,
-  accept Brevo-only exposure of the preferences token: Brevo is already our
-  processor for it, and the token only changes newsletter preferences.
-- **(b) Fallback**, if the owner doesn't accept (a): remove the token from
-  campaign links and use a "send me my preferences link" page instead. This
-  needs a small code change.
+No further testing or architecture changes for now. Option (b) stays as
+the fallback if the review finds the exposure unacceptable.
 
 The DOI email is transactional; its link is Brevo's own, so tracking it
 exposes nothing new.
@@ -148,6 +196,29 @@ Controls, whichever option is chosen:
 - Brevo security notifications on;
 - two-factor authentication confirmed on the account.
 
+### Owner check and configuration (2026-12-16)
+
+- **Before:** API and SMTP IP blocking were both **deactivated**. That
+  differs from `NEWSLETTER.md` §5.3, which records them as left at the
+  default on 2026-12-10.
+- **Authorised automatically:** two addresses.
+  - `14.202.119.169` (TPG Telecom): an Australian consumer ISP, so
+    probably the owner's own connection, used when running the setup
+    script.
+  - `2a06:98c0:3600::103` (Cloudflare): exactly the Worker egress address
+    measured above.
+- **Changed by the owner:** API-key IP blocking is now **on**, under option
+  B. SMTP blocking is unchanged (off; we don't use SMTP). Both authorised
+  addresses are kept.
+- **Residual notes:**
+  - A residential ISP address can be reassigned to another customer later.
+    The key is still needed, so the exposure is small; review the entry
+    before activation.
+  - Brevo widens automatic IPv4 authorisations to the /24. Check whether
+    the entry covers `14.202.119.0/24`.
+  - The staging Worker has no reconcile token and makes no Brevo calls,
+    so turning blocking on affects nothing running today.
+
 **Confirm in the deliverability test (§4).** The production Worker's first
 Brevo calls must succeed with no "unknown IP" email. If the address turns
 out to be unstable (more than one unexpected block in the first month),
@@ -186,10 +257,26 @@ message's headers. If DOI emails land in spam:
     address.
   - Links: Manage preferences, Unsubscribe (`{{ unsubscribe }}`), Privacy
     Policy.
-- **Postal address:** CAN-SPAM requires a valid physical postal address in
-  every commercial email; a PO box or a registered private mailbox is
-  acceptable. **Owner decision:** a PO box is recommended, to avoid
-  publishing a home address.
+- **Postal address: not resolved by an Australian PO box.**
+  - CAN-SPAM requires a "valid physical postal address" in every
+    commercial email. The rule defines one as the sender's current street
+    address, a post office box the sender has accurately registered with
+    the **US Postal Service**, or a private mailbox at a USPS-registered
+    commercial mail receiving agency (16 CFR 316.2(p)).
+  - An Australia Post PO box is none of these. A foreign *street* address
+    appears to fit "current street address", but no FTC guidance on
+    foreign senders was found.
+  - The Spam Act (Australia) needs accurate sender identification and
+    contact details, not a postal address as such.
+  - Options:
+    - a business street address the owner can lawfully use: a home address
+      fits the rule but publishes where the owner lives;
+    - a US private mailbox at a commercial mail receiving agency, which
+      fits the rule but has a cost and needs USPS Form 1583;
+    - an Australian PO box, if professional review confirms it's enough.
+  - This is a question for professional review (O11). It is an activation
+    requirement, not resolved. The owner has deferred choosing an address
+    until that review (2026-12-16).
 - **Unsubscribe:** Brevo's link plus the preferences page. The Spam Act
   requires honouring an opt-out within 5 working days (CAN-SPAM: 10
   business days). Ours apply immediately, and the pre-send gate catches any
@@ -266,7 +353,10 @@ Manual:
 
 Nothing is sent without approval of the announcement itself.
 
-## 8. Sources (checked 2026-12-15)
+## 8. Sources (checked 2026-12-15; postal address 2026-12-16)
+
+- 16 CFR 316.2(p), definition of "valid physical postal address":
+  https://www.law.cornell.edu/cfr/text/16/316.2
 
 - Brevo, *Why is the URL of my links different from what I have chosen?*
   https://help.brevo.com/hc/en-us/articles/209421325
@@ -292,17 +382,23 @@ Nothing is sent without approval of the announcement itself.
 
 ## 9. Owner decisions
 
-1. Gate 3: run the test send in §2, then choose (a) or (b).
-2. Gate 4: check *Security → Authorised IPs* in Brevo and report the
-   addresses listed; then approve option B with its controls, or choose
-   another.
-3. Postal address for the footer (a PO box is recommended).
-4. Confirm Google Workspace DKIM signing is on.
-5. Approve the deliverability test (§4) when the gates are settled.
-6. Waitlist: approve the recommendation in §7.
-7. Privacy draft (`legal-review/NEWSLETTER-PRIVACY-DRAFT.md`): approve it
-   for professional review.
-8. First issue (`src/lib/newsletter/issues/2027-01.ts`): editorial review.
-   It is sent only after activation, and only with approval.
-9. Activation itself (`newsletterLaunched = true`, production secrets, Cron
-   Trigger, `NEWSLETTER_BACKEND_ENABLED`): a separate approval after 1–8.
+Decided on 2026-12-16 (§0): gate 3 direction, gate 4 option B, waitlist,
+privacy draft to professional review, activation off.
+
+Still open, and carried into T17 (`T16-COMPLETION-REPORT.md` §4):
+1. Gate 3: the preferences-token security review, and confirmation of
+   click recording under the new consent settings (§2). Test sends are
+   done.
+2. Gate 4: option B is applied (2026-12-16). Still to do: verification
+   from the deployed Worker in the deliverability test (§3, §4).
+3. Postal address: deferred until professional review (§5).
+4. The deliverability test (§4), with approval. It covers Outlook, Yahoo
+   and iCloud, the DOI email, and the deployed-Worker check for gate 4.
+   Gmail campaign delivery is already shown.
+5. First issue: editorial review. A private rendered preview is in
+   `look-palette-private/newsletter/2027-01-preview.html`, outside the
+   repository.
+6. Activation: a separate approval.
+
+Done on 2026-12-16: the gate 3 test sends, the gate 4 configuration, and
+Google Workspace DKIM.
