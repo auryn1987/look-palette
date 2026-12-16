@@ -16,8 +16,10 @@ check that calls the existing reconcile endpoint.
 ## 0. Owner decisions (2026-12-16)
 
 - **Tracking:** turn off campaign click tracking at first, and open
-  tracking too, where Brevo supports it. The owner checks the settings and
-  sends the controlled test to owner-controlled addresses only (§2).
+  tracking too, where Brevo supports it. Owner test sends (§2) found no
+  campaign-level click switch, so link rewriting is accepted in principle.
+  The preferences-token security review and confirmation of the tracking
+  behavior must come first, before activation.
 - **IP blocking:** option B (§3). Keep blocking on, with the Worker
   address authorised.
   - This is subject to verification from the deployed Worker.
@@ -43,7 +45,7 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 |---|---|---|---|---|
 | 1 | DOI evidence | Verified on staging 2026-12-10 (`NEWSLETTER.md` §6 steps 1–4). Code unchanged since, apart from `c6b3feb` (opt-outs) | Re-run steps 1–4 against the launch build | Launch test (**approval**) |
 | 2 | Re-subscription and suppression, including `c6b3feb` | Steps 9–11 verified; the combined `emailBlacklisted` + `LP_CONSENT=withdrawn` PUT and the 404 handling are unit-tested only | Include one opt-out and one deleted-contact case in the launch test | Launch test (**approval**) |
-| 3 | Click tracking on sensitive links | Desk: Brevo rewrites links in sent emails through its own redirect (help article on link redirection). A Brevo user reports campaign URL tracking can be turned off; Brevo staff say turning it off for transactional mail (the DOI email) is on request, for Enterprise. No official per-link opt-out found. No raw `href` captured yet | See §2 | Owner test send (§2) |
+| 3 | Click tracking on sensitive links | Desk: Brevo rewrites links in sent emails through its own redirect (help article on link redirection). A Brevo user reports campaign URL tracking can be turned off; Brevo staff say turning it off for transactional mail (the DOI email) is on request, for Enterprise. No official per-link opt-out found. Owner test sends 2026-12-16: links rewritten via `sendibt3.com`, destination and token intact, no campaign-level switch (§2) | Accept rewriting in principle (owner, 2026-12-16) | Token security review; confirm tracking behavior before activation |
 | 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be IPv4/IPv6 addresses or CIDR ranges. Measured 2026-12-16: Worker subrequests leave from `2a06:98c0:3600::103`, an address shared by all Cloudflare Workers | See §3 | Owner decision |
 
 ### Configuration
@@ -78,26 +80,48 @@ Sources are listed in §8. "Desk" means documentation, not a test.
   already stores the same token as `LP_PREF_TOKEN`.
 - No visitor data or answers are in any link.
 
-**Evidence still needed** (owner, about 10 minutes, no real subscribers):
+**Evidence: owner test sends, 2026-12-16** (to an owner-controlled Gmail
+address only; no subscribers):
+- **Authentication:** SPF, DKIM and DMARC all passed, and the message was
+  delivered at once to the Gmail inbox. This is one sample, and it covers
+  the Brevo-signed message only. The Google Workspace DKIM check (§9) is
+  separate.
+- **No click-tracking switch:** the campaign settings have none. UTM
+  tracking is off.
+- **Account settings changed by the owner:**
+  - per-contact tracking consent turned on;
+  - tracking turned off for contacts whose consent is unknown.
+- **Links still rewritten:** a second test send after those changes still
+  routes links through Brevo's redirect domain (`sendibt3.com`).
+- **Destination intact:** the original destination and the preferences
+  token survive the redirect.
+- **Unverified:** whether individual clicks are still *recorded* after the
+  settings change.
 
-1. In Brevo, draft a campaign (not sent) using the test template, with a
-   link to `https://lookpalette.com/newsletter/preferences#t=TEST`.
-2. Use "Send a test" to `hey@lookpalette.com` only.
-3. In Gmail, open the message and use "Show original". Copy the `href` of
-   that link and of the unsubscribe link.
-4. Check the campaign's settings for a link-tracking option, and record
-   whether it is on by default and whether it can be turned off.
+**Decision (owner, 2026-12-16):** accept Brevo's link rewriting in
+principle (option (a)). Before activation, two things must be done:
 
-This sends nothing to any subscriber and doesn't need an API key.
+1. **Security review of the preferences token in rewritten links.** Facts
+   so far:
+   - Brevo already stores the token (`LP_PREF_TOKEN`) as our processor.
+     The redirect adds Brevo's redirect service as one more place the full
+     URL passes through.
+   - The token can only view or change newsletter preferences, or
+     unsubscribe.
+   - The page reads the token from the fragment, then removes it from the
+     address bar (`newsletter-preferences.tsx`).
+   - Every change is a `POST` from the page, so a mail scanner that
+     follows the link can't change anything. A scanner that runs scripts
+     can at most view the masked email address and season.
+   - Still to settle: Brevo's retention of redirect logs; whether the
+     preferences page should ask for confirmation before unsubscribing;
+     token rotation after use.
+2. **Confirm the tracking behavior:** whether clicks are recorded per
+   contact under the consent settings, and with what retention. Use the
+   campaign report after the deliverability test (§4); no extra send.
 
-**Proposal:**
-- **(a) Recommended:** turn off click tracking for campaigns if Brevo allows
-  it, which also fits our no-tracking stance. If it can't be turned off,
-  accept Brevo-only exposure of the preferences token: Brevo is already our
-  processor for it, and the token only changes newsletter preferences.
-- **(b) Fallback**, if the owner doesn't accept (a): remove the token from
-  campaign links and use a "send me my preferences link" page instead. This
-  needs a small code change.
+No further testing or architecture changes for now. Option (b) stays as
+the fallback if the review finds the exposure unacceptable.
 
 The DOI email is transactional; its link is Brevo's own, so tracking it
 exposes nothing new.
@@ -334,7 +358,9 @@ Decided on 2026-12-16 (§0): gate 3 direction, gate 4 option B, waitlist,
 privacy draft to professional review, activation off.
 
 Still open, and carried into T17 (`T16-COMPLETION-REPORT.md` §4):
-1. Gate 3: the owner's test send and tracking settings (§2).
+1. Gate 3: the preferences-token security review, and confirmation of
+   click recording under the new consent settings (§2). Test sends are
+   done.
 2. Gate 4: the Brevo authorised-IP list, then verification from the
    deployed Worker (§3).
 3. Postal address, after professional review (§5).
