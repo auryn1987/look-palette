@@ -1,17 +1,37 @@
 # Newsletter readiness (T16.5)
 
-Status: **proposal, 2026-12-15. Not activated.** `newsletterLaunched`
-stays `false`; nothing has been sent and no production setting has changed.
-This document reviews every open item in `NEWSLETTER.md` §11 and records
-the evidence. It covers the first issue, the waitlist proposal, the privacy
-draft and the sending workflow. Each step marked **approval** needs the
-owner's decision before anything happens.
+Status: **reviewed by the owner, 2026-12-16 (decisions in §0). Not
+activated.** `newsletterLaunched` stays `false`; nothing has been sent and
+no production setting has changed. This document reviews every open item in
+`NEWSLETTER.md` §11 and records the evidence. It covers the first issue,
+the waitlist proposal, the privacy draft and the sending workflow. The
+remaining activation work is in T17 (`T16-COMPLETION-REPORT.md` §4).
 
 The subscriber infrastructure is reused as it is (T13): Convex
 `subscribers`, Brevo with double opt-in, the webhook, scheduled
 reconciliation, the preferences page and seasonal editions. This step adds
 only the first issue, a renderer for the campaign body and a pre-send
 check that calls the existing reconcile endpoint.
+
+## 0. Owner decisions (2026-12-16)
+
+- **Tracking:** turn off campaign click tracking at first, and open
+  tracking too, where Brevo supports it. The owner checks the settings and
+  sends the controlled test to owner-controlled addresses only (§2).
+- **IP blocking:** option B (§3). Keep blocking on, with the Worker
+  address authorised.
+  - This is subject to verification from the deployed Worker.
+  - The Melbourne test doesn't show that egress is stable worldwide.
+  - No dedicated egress IPs for now.
+- **Unsubscribe sync:** a failed opt-out push must raise an immediate
+  operational alert. This is a T17 activation requirement.
+- **Waitlist:** no separate invitation email. Any invitation inside the
+  shopping-launch announcement needs legal review first.
+- **Privacy draft:** approved for future professional review.
+- **Activation:** stays off.
+- **Owner tasks:** the Brevo authorised-IP list, the tracking settings and
+  test send, Google Workspace DKIM, and a business mailing address
+  (see §5).
 
 ## 1. Checklist review
 
@@ -186,10 +206,25 @@ message's headers. If DOI emails land in spam:
     address.
   - Links: Manage preferences, Unsubscribe (`{{ unsubscribe }}`), Privacy
     Policy.
-- **Postal address:** CAN-SPAM requires a valid physical postal address in
-  every commercial email; a PO box or a registered private mailbox is
-  acceptable. **Owner decision:** a PO box is recommended, to avoid
-  publishing a home address.
+- **Postal address: not resolved by an Australian PO box.**
+  - CAN-SPAM requires a "valid physical postal address" in every
+    commercial email. The rule defines one as the sender's current street
+    address, a post office box the sender has accurately registered with
+    the **US Postal Service**, or a private mailbox at a USPS-registered
+    commercial mail receiving agency (16 CFR 316.2(p)).
+  - An Australia Post PO box is none of these. A foreign *street* address
+    appears to fit "current street address", but no FTC guidance on
+    foreign senders was found.
+  - The Spam Act (Australia) needs accurate sender identification and
+    contact details, not a postal address as such.
+  - Options:
+    - a business street address the owner can lawfully use: a home address
+      fits the rule but publishes where the owner lives;
+    - a US private mailbox at a commercial mail receiving agency, which
+      fits the rule but has a cost and needs USPS Form 1583;
+    - an Australian PO box, if professional review confirms it's enough.
+  - This is a question for professional review (O11). It is an activation
+    requirement, not resolved.
 - **Unsubscribe:** Brevo's link plus the preferences page. The Spam Act
   requires honouring an opt-out within 5 working days (CAN-SPAM: 10
   business days). Ours apply immediately, and the pre-send gate catches any
@@ -266,7 +301,10 @@ Manual:
 
 Nothing is sent without approval of the announcement itself.
 
-## 8. Sources (checked 2026-12-15)
+## 8. Sources (checked 2026-12-15; postal address 2026-12-16)
+
+- 16 CFR 316.2(p), definition of "valid physical postal address":
+  https://www.law.cornell.edu/cfr/text/16/316.2
 
 - Brevo, *Why is the URL of my links different from what I have chosen?*
   https://help.brevo.com/hc/en-us/articles/209421325
@@ -292,17 +330,15 @@ Nothing is sent without approval of the announcement itself.
 
 ## 9. Owner decisions
 
-1. Gate 3: run the test send in §2, then choose (a) or (b).
-2. Gate 4: check *Security → Authorised IPs* in Brevo and report the
-   addresses listed; then approve option B with its controls, or choose
-   another.
-3. Postal address for the footer (a PO box is recommended).
-4. Confirm Google Workspace DKIM signing is on.
-5. Approve the deliverability test (§4) when the gates are settled.
-6. Waitlist: approve the recommendation in §7.
-7. Privacy draft (`legal-review/NEWSLETTER-PRIVACY-DRAFT.md`): approve it
-   for professional review.
-8. First issue (`src/lib/newsletter/issues/2027-01.ts`): editorial review.
-   It is sent only after activation, and only with approval.
-9. Activation itself (`newsletterLaunched = true`, production secrets, Cron
-   Trigger, `NEWSLETTER_BACKEND_ENABLED`): a separate approval after 1–8.
+Decided on 2026-12-16 (§0): gate 3 direction, gate 4 option B, waitlist,
+privacy draft to professional review, activation off.
+
+Still open, and carried into T17 (`T16-COMPLETION-REPORT.md` §4):
+1. Gate 3: the owner's test send and tracking settings (§2).
+2. Gate 4: the Brevo authorised-IP list, then verification from the
+   deployed Worker (§3).
+3. Postal address, after professional review (§5).
+4. Google Workspace DKIM.
+5. The deliverability test (§4), once 1–4 are settled.
+6. First issue: editorial review.
+7. Activation: a separate approval.

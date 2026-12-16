@@ -115,3 +115,5 @@ No further design or matching research milestones. T17 takes:
    stay noindex.
 8. **Launch checklist and rollback rehearsal** (`SHOP-OPERATIONS.md`),
    then the separate production approval.
+9. **Newsletter activation requirements** from T16
+   (`T16-COMPLETION-REPORT.md` §4), with activation as its own approval.
