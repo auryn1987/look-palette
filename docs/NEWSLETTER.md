@@ -335,7 +335,7 @@ and cannot be separated:
 | Marketing webhooks | Fire for events on all lists; I found no per-list filter | Before production launch the staging webhook is deleted; meanwhile each environment ignores addresses it doesn't own |
 | Sender, domain authentication, templates | Shared (harmless) | Test templates are named `LP TEST …` |
 | Sending quota (300/day on Free) | Tests consume the production quota | Tests send a handful of emails |
-| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§11, gate 4) |
+| API IP security | Brevo auto-authorises (per /24) the IPs that use a new key during a learning phase, then can block unknown IPs with `401 unrecognised IP address`; Workers have no fixed egress IPs | **Left at the default** (owner's decision, 2026-12-10). Owner check 2026-12-16: blocking had in fact been deactivated; API-key blocking is now on under gate 4 option B (`NEWSLETTER-READINESS.md` §3). Calls that are blocked are recorded and retried (§2, durability rule), and Brevo emails the owner. A separate review before launch (§11, gate 4) |
 
 **Application-side isolation (implemented in PR #24):**
 
@@ -815,7 +815,7 @@ T16.5 review of every open item, with evidence and proposals:
 | 1 | DOI evidence: nonce stored only on the real click; list additions and wrong nonces never confirm | Verified on staging (steps 1–4) for `c03b935`. Re-check with the launch build |
 | 2 | Re-subscription and suppression behaviour (§7), including the `c6b3feb` consent withdrawal with a real Brevo PUT (combined body, 404 handling) | Partly: steps 9–11 verified; `c6b3feb` unverified against Brevo |
 | 3 | Click tracking: capture the raw `href` of a real DOI email and of a preferences link in a test send; decide per §8 | **Decided** 2026-12-16: click and open tracking off where supported. Owner test sends 2026-12-16: no campaign-level click switch; links rewritten via `sendibt3.com` with the destination and token intact; SPF, DKIM and DMARC pass. Rewriting accepted in principle. Token security review and confirmation of click recording **open** (`NEWSLETTER-READINESS.md` §2) |
-| 4 | Production API IP restrictions: keep blocking on; decide how Workers' changing egress IPs are handled (per-IP approvals, fixed egress, or another approach) after a separate review | **Decided** 2026-12-16: option B, blocking on with the Worker egress address authorised (`NEWSLETTER-READINESS.md` §3). Verification from the deployed Worker **open** |
+| 4 | Production API IP restrictions: keep blocking on; decide how Workers' changing egress IPs are handled (per-IP approvals, fixed egress, or another approach) after a separate review | **Decided** 2026-12-16: option B, blocking on with the Worker egress address authorised (`NEWSLETTER-READINESS.md` §3). **Applied** by the owner 2026-12-16: API-key blocking on (it had been deactivated), `2a06:98c0:3600::103` authorised automatically. Verification from the deployed Worker in the deliverability test **open** |
 
 **Configuration**
 

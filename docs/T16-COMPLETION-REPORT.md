@@ -44,7 +44,7 @@ All merged to `main`; none deployed to production.
 | --- | --- | --- |
 | Staging review of all T16 content together (six articles, capsule, SEO changes) | Deployed 2026-12-16 (`bbed923`); owner review | Publication |
 | Editorial review and publication approval of each article and the capsule; approval of the "How we write" text | Owner | Publication |
-| Brevo authorised-IP list | Owner | Newsletter activation (T17) |
+| Gate 4: option B applied by the owner 2026-12-16 (API-key blocking on, Worker address authorised). Verification from the deployed Worker remains | Deliverability test at T17 | Newsletter activation (T17) |
 | Gate 3: tracking settings and test sends done 2026-12-16 (rewriting accepted in principle). Token security review and confirmation of click recording remain | Review at T17 | Newsletter activation (T17) |
 | Google Workspace DKIM | Owner | Newsletter activation (T17) |
 | Footer postal address (see `NEWSLETTER-READINESS.md` §5) | Owner, then professional review | Newsletter activation (T17) |
@@ -56,7 +56,7 @@ These join the T17 launch checklist (`T15-COMPLETION-REPORT.md` §5, item
 9). Activation stays a separate approval. `NEWSLETTER.md` §11 remains the
 detailed checklist.
 
-1. **Owner tasks above:** IP list, DKIM, postal address.
+1. **Owner tasks above:** DKIM, postal address.
    **Gate 3 follow-ups:** the preferences-token security review and
    confirmation of click recording (`NEWSLETTER-READINESS.md` §2).
 2. **Unsubscribe-sync alert** (approved 2026-12-16; not built). A failed

@@ -22,6 +22,7 @@ check that calls the existing reconcile endpoint.
   behavior must come first, before activation.
 - **IP blocking:** option B (§3). Keep blocking on, with the Worker
   address authorised.
+  - **Applied by the owner on 2026-12-16** (§3, "Owner check").
   - This is subject to verification from the deployed Worker.
   - The Melbourne test doesn't show that egress is stable worldwide.
   - No dedicated egress IPs for now.
@@ -31,9 +32,9 @@ check that calls the existing reconcile endpoint.
   shopping-launch announcement needs legal review first.
 - **Privacy draft:** approved for future professional review.
 - **Activation:** stays off.
-- **Owner tasks:** the Brevo authorised-IP list, the tracking settings and
-  test send, Google Workspace DKIM, and a business mailing address
-  (see §5).
+- **Owner tasks:** Google Workspace DKIM and a business mailing address
+  (see §5). The tracking tests and the authorised-IP check were done on
+  2026-12-16.
 
 ## 1. Checklist review
 
@@ -46,7 +47,7 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 | 1 | DOI evidence | Verified on staging 2026-12-10 (`NEWSLETTER.md` §6 steps 1–4). Code unchanged since, apart from `c6b3feb` (opt-outs) | Re-run steps 1–4 against the launch build | Launch test (**approval**) |
 | 2 | Re-subscription and suppression, including `c6b3feb` | Steps 9–11 verified; the combined `emailBlacklisted` + `LP_CONSENT=withdrawn` PUT and the 404 handling are unit-tested only | Include one opt-out and one deleted-contact case in the launch test | Launch test (**approval**) |
 | 3 | Click tracking on sensitive links | Desk: Brevo rewrites links in sent emails through its own redirect (help article on link redirection). A Brevo user reports campaign URL tracking can be turned off; Brevo staff say turning it off for transactional mail (the DOI email) is on request, for Enterprise. No official per-link opt-out found. Owner test sends 2026-12-16: links rewritten via `sendibt3.com`, destination and token intact, no campaign-level switch (§2) | Accept rewriting in principle (owner, 2026-12-16) | Token security review; confirm tracking behavior before activation |
-| 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be IPv4/IPv6 addresses or CIDR ranges. Measured 2026-12-16: Worker subrequests leave from `2a06:98c0:3600::103`, an address shared by all Cloudflare Workers | See §3 | Owner decision |
+| 4 | API IP restrictions vs Workers egress | Desk: Brevo authorises new IPs automatically during a learning phase, then blocks unknown IPs after 30 days with no new IP. Allowed IPs can be IPv4/IPv6 addresses or CIDR ranges. Measured 2026-12-16: Worker subrequests leave from `2a06:98c0:3600::103`, an address shared by all Cloudflare Workers. Owner check 2026-12-16: Brevo had auto-authorised that exact address | Option B applied 2026-12-16 (API-key blocking on) | Verify from the deployed Worker in the deliverability test (§4) |
 
 ### Configuration
 
@@ -191,6 +192,29 @@ Controls, whichever option is chosen:
 - rotation every 6 months, and at once on any suspicion;
 - Brevo security notifications on;
 - two-factor authentication confirmed on the account.
+
+### Owner check and configuration (2026-12-16)
+
+- **Before:** API and SMTP IP blocking were both **deactivated**. That
+  differs from `NEWSLETTER.md` §5.3, which records them as left at the
+  default on 2026-12-10.
+- **Authorised automatically:** two addresses.
+  - `14.202.119.169` (TPG Telecom): an Australian consumer ISP, so
+    probably the owner's own connection, used when running the setup
+    script.
+  - `2a06:98c0:3600::103` (Cloudflare): exactly the Worker egress address
+    measured above.
+- **Changed by the owner:** API-key IP blocking is now **on**, under option
+  B. SMTP blocking is unchanged (off; we don't use SMTP). Both authorised
+  addresses are kept.
+- **Residual notes:**
+  - A residential ISP address can be reassigned to another customer later.
+    The key is still needed, so the exposure is small; review the entry
+    before activation.
+  - Brevo widens automatic IPv4 authorisations to the /24. Check whether
+    the entry covers `14.202.119.0/24`.
+  - The staging Worker has no reconcile token and makes no Brevo calls,
+    so turning blocking on affects nothing running today.
 
 **Confirm in the deliverability test (§4).** The production Worker's first
 Brevo calls must succeed with no "unknown IP" email. If the address turns
@@ -361,8 +385,8 @@ Still open, and carried into T17 (`T16-COMPLETION-REPORT.md` §4):
 1. Gate 3: the preferences-token security review, and confirmation of
    click recording under the new consent settings (§2). Test sends are
    done.
-2. Gate 4: the Brevo authorised-IP list, then verification from the
-   deployed Worker (§3).
+2. Gate 4: option B is applied (2026-12-16). Still to do: verification
+   from the deployed Worker in the deliverability test (§3, §4).
 3. Postal address, after professional review (§5).
 4. Google Workspace DKIM.
 5. The deliverability test (§4), once 1–4 are settled.
