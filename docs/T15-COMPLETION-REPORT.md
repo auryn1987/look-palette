@@ -1,6 +1,7 @@
 # T15 Seasonal shopping: completion report
 
-Date: 2026-12-15. Scope: T15.0–T15.4 (seasonal shopping with Channel3).
+Date: 2026-12-15; **closed 2026-12-16**. Scope: T15.0–T15.4 (seasonal
+shopping with Channel3).
 Production shopping is **off**: `/shop` returns 404 on lookpalette.com, and
 no page links to it. Product names, curation results and the T15.2 accuracy
 figures are kept private (`look-palette-private/`), because this repository
@@ -42,10 +43,21 @@ credits and 100 detail requests, 10–15 colourways.
   refusal at the limit with zero requests); provider failure handled as an
   empty result; kill switch (zero requests); retailer links disabled;
   desktop and mobile rendering without overflow or console errors.
-- **Owner review:** positive; retain the current design.
-- **Closeout:** pending the owner's mobile review confirmation; then all
-  temporary staging secrets and development settings are removed
-  (`look-palette-private/t154f-closeout.md`).
+- **Owner review:** positive; retain the current design. Desktop review
+  and the reported mobile validation accepted on 2026-12-16.
+- **Closeout (2026-12-16, verified):**
+  - Removed: the temporary staging secrets (API key, access token,
+    provider switch and the curation set, so no curation decisions are
+    retained); the development usage limits and the kill-switch setting;
+    the guard counter rows and the local safeguard. The real usage
+    counters stay as the audit trail.
+  - Staging redeployed from `main` without the shop (`bbed923`): `/shop`
+    returns 404.
+  - Production is unchanged (Worker `bf885323`, `/shop` 404, smoke checks
+    pass).
+  - Private record: `look-palette-private/t154f-closeout.md`.
+  - Owner action left: revoke the dedicated staging Channel3 key in
+    Channel3's dashboard.
 
 ## 3. Remaining commercial and contractual blockers
 

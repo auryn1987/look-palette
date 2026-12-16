@@ -5,8 +5,8 @@ Date: 2026-12-16. Scope: `T16-PLAN.md` T16.1–T16.5 and T16.7. T16.6
 
 **Status:** the technical milestone is complete. Nothing is published, the
 newsletter is not activated, and no production setting has changed. The
-open items in §3 are tasks for the owner and for professional review, plus
-the staging review. None of them needs further development in T16.
+open items in §3 are tasks for the owner and for professional review. All
+T16 content is on staging for review (2026-12-16). None of them needs further development in T16.
 
 ## 1. Delivered
 
@@ -42,7 +42,7 @@ All merged to `main`; none deployed to production.
 
 | Item | Owner | Blocks |
 | --- | --- | --- |
-| Staging review of all T16 content together (six articles, capsule, SEO changes) | Deploy after the T15.4f cleanup; then the owner | Publication |
+| Staging review of all T16 content together (six articles, capsule, SEO changes) | Deployed 2026-12-16 (`bbed923`); owner review | Publication |
 | Editorial review and publication approval of each article and the capsule; approval of the "How we write" text | Owner | Publication |
 | Brevo authorised-IP list, campaign tracking settings, test send to `hey@` | Owner | Newsletter activation (T17) |
 | Google Workspace DKIM | Owner | Newsletter activation (T17) |
