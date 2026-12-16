@@ -32,9 +32,12 @@ check that calls the existing reconcile endpoint.
   shopping-launch announcement needs legal review first.
 - **Privacy draft:** approved for future professional review.
 - **Activation:** stays off.
-- **Owner tasks:** Google Workspace DKIM and a business mailing address
-  (see §5). The tracking tests and the authorised-IP check were done on
-  2026-12-16.
+- **Owner checks done on 2026-12-16:**
+  - the tracking tests (§2);
+  - the authorised-IP check (§3);
+  - Google Workspace DKIM, which is already enabled.
+- **Mailing address:** deferred until the professional legal review
+  (§5).
 
 ## 1. Checklist review
 
@@ -53,8 +56,8 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 
 | Requirement | Evidence now | Proposal |
 |---|---|---|
-| Deliverability (Gmail, Outlook, Yahoo, iCloud) | One sample only (Google Workspace). Ordinary mail to `hey@` went to spam; Brevo DOI mail was delivered | §4 test plan. Owner-controlled mailboxes only |
-| Domain authentication | brevo-code, `brevo1/2._domainkey`, DMARC `p=none` present (§9 of `NEWSLETTER.md`). Google Workspace DKIM not confirmed | Owner confirms Workspace DKIM is on (Admin console > Gmail > Authenticate email). Keep `p=none` and read reports for 2–4 weeks after launch |
+| Deliverability (Gmail, Outlook, Yahoo, iCloud) | One Google Workspace sample (ordinary mail to `hey@` went to spam; Brevo DOI mail delivered). Owner campaign test 2026-12-16: Gmail inbox at once, with authentication passing | §4 test plan. Owner-controlled mailboxes only |
+| Domain authentication | brevo-code, `brevo1/2._domainkey`, DMARC `p=none` present (§9 of `NEWSLETTER.md`). Google Workspace DKIM **enabled** (owner, 2026-12-16). Brevo campaign test: SPF, DKIM and DMARC pass | Done. Keep `p=none` and read reports for 2–4 weeks after launch |
 | Production API key | None exists (correct) | Created only after approval of this step, named `look-palette-production`, stored only as the Worker secret. The test key is already revoked |
 | Production list and segment | None (correct) | List "Look Palette newsletter"; segment "on that list **and** `LP_CONSENT` = confirmed". Created by `scripts/brevo-setup.mjs` after approval |
 | Production DOI template | Test template 1 exists | Copy as "Look Palette newsletter: confirm your subscription". Same `{{ params.DOIurl }}` button, footer per §5 |
@@ -65,7 +68,7 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 | Confirmation and preferences URLs | Code ready | `NEWSLETTER_CONFIRMED_URL=https://lookpalette.com/newsletter/confirmed`; preferences links per gate 3 |
 | Privacy Policy | No draft existed | Draft: `legal-review/NEWSLETTER-PRIVACY-DRAFT.md` (**approval**, professional review) |
 | Consent wording | Version `2026-12-09.1`: "Yes, email me the Look Palette newsletter with colour and style notes for my season. I can unsubscribe at any time." | Change "colour" to "color" (site uses American English) as version `2027-…`, at activation. Otherwise suitable: specific, unticked, separate from the waitlist |
-| Sender identity and footer | Not set | §5. Needs the owner's postal address decision |
+| Sender identity and footer | Not set | §5. Postal address deferred until professional legal review (owner, 2026-12-16). Private preview of the footer in issue 1's preview |
 | Brevo data location (for the privacy disclosure) | Desk: Brevo's help centre says customer data is hosted in the EU (its own servers and Google Cloud); older versions name France, Germany and Belgium. DPA not reviewed | Owner reads Brevo's DPA (entity, sub-processors, transfers) before the privacy text is finalised |
 | Plan limits | Free plan: 300 emails a day and "Sent with Brevo" branding (`NEWSLETTER.md` §1) | A list above about 300 needs a paid plan for a single-day send. Owner decision when the list nears that size |
 | Retention | No newsletter retention rules exist | Proposed in the privacy draft (§8); add the manual steps to `RETENTION-AND-DELETION-PROCEDURE.md` before activation |
@@ -85,8 +88,8 @@ Sources are listed in §8. "Desk" means documentation, not a test.
 address only; no subscribers):
 - **Authentication:** SPF, DKIM and DMARC all passed, and the message was
   delivered at once to the Gmail inbox. This is one sample, and it covers
-  the Brevo-signed message only. The Google Workspace DKIM check (§9) is
-  separate.
+  the Brevo-signed message only. Google Workspace DKIM (for ordinary
+  `hey@` mail) was confirmed enabled separately on 2026-12-16.
 - **No click-tracking switch:** the campaign settings have none. UTM
   tracking is off.
 - **Account settings changed by the owner:**
@@ -272,7 +275,8 @@ message's headers. If DOI emails land in spam:
       fits the rule but has a cost and needs USPS Form 1583;
     - an Australian PO box, if professional review confirms it's enough.
   - This is a question for professional review (O11). It is an activation
-    requirement, not resolved.
+    requirement, not resolved. The owner has deferred choosing an address
+    until that review (2026-12-16).
 - **Unsubscribe:** Brevo's link plus the preferences page. The Spam Act
   requires honouring an opt-out within 5 working days (CAN-SPAM: 10
   business days). Ours apply immediately, and the pre-send gate catches any
@@ -387,8 +391,14 @@ Still open, and carried into T17 (`T16-COMPLETION-REPORT.md` §4):
    done.
 2. Gate 4: option B is applied (2026-12-16). Still to do: verification
    from the deployed Worker in the deliverability test (§3, §4).
-3. Postal address, after professional review (§5).
-4. Google Workspace DKIM.
-5. The deliverability test (§4), once 1–4 are settled.
-6. First issue: editorial review.
-7. Activation: a separate approval.
+3. Postal address: deferred until professional review (§5).
+4. The deliverability test (§4), with approval. It covers Outlook, Yahoo
+   and iCloud, the DOI email, and the deployed-Worker check for gate 4.
+   Gmail campaign delivery is already shown.
+5. First issue: editorial review. A private rendered preview is in
+   `look-palette-private/newsletter/2027-01-preview.html`, outside the
+   repository.
+6. Activation: a separate approval.
+
+Done on 2026-12-16: the gate 3 test sends, the gate 4 configuration, and
+Google Workspace DKIM.
