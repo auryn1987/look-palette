@@ -291,11 +291,45 @@ message's headers. If DOI emails land in spam:
 | Week 1 | Pick the theme. It usually links to that month's capsule and new articles (`EDITORIAL.md`) | Owner + AI-assisted draft |
 | Week 2 | Draft the issue as `src/lib/newsletter/issues/<YYYY-MM>.ts` in a PR. Tests check every edition, links and spelling | AI-assisted draft |
 | Week 2 | Editorial review in the PR. Every linked article must be published before sending | Owner |
-| Week 3 | `npm run newsletter:render -- <YYYY-MM>`. Paste `.newsletter/<YYYY-MM>.html` into the campaign template body. It refuses links to unpublished articles | Operator |
+| Week 3 | `npm run newsletter:render -- <YYYY-MM>`. Paste `.newsletter/<YYYY-MM>.html` into the campaign as its complete HTML (Brevo's code editor). It refuses links to unpublished articles, and a footer without a postal address | Operator |
 | Week 3 | Test send to `hey@lookpalette.com`. Check every season's edition with Brevo's preview (the 13 editions were exact on staging, test 8) | Operator + owner |
 | Send day | Pre-send gate (below), then schedule or send to the **segment** | Operator, owner approval for each campaign |
 | Send +2 days | Review bounces, complaints and unsubscribes in Brevo. Confirm unsubscribes reached Convex | Operator |
 | Quarterly | With the content review: list health, complaint rate, DMARC reports | Owner |
+
+### Email design (`src/lib/newsletter/email.ts`)
+
+**Issue 1 (January 2027) approved editorially and visually by the owner,
+2026-12-16, subject to the final sending requirements.**
+- **Retained:** "The Look Palette Edit" name, the dark header, the
+  personalized palette strip, individual swatches and the current layout.
+- **No further general design refinements.**
+- **Still needed before sending:**
+  - the postal address;
+  - the preferences-token security review;
+  - verification of tracking behavior;
+  - the link to the unpublished article (publish it or change the link);
+  - the remaining activation requirements (`T16-COMPLETION-REPORT.md`
+    §4).
+- **T17:** check the real rendering in Gmail, Outlook, Yahoo and iCloud,
+  on mobile and in dark mode where practical. Send only to owner-controlled
+  addresses, and only with approval.
+
+- **Branding:** the site's colors and type, with no web fonts loaded. A dark
+  header carries the wordmark and the newsletter name, "The Look Palette
+  Edit".
+- **Each season's edition:**
+  - a strip of that season's best colors;
+  - named swatches for the colors in the advice. Each must come from that
+    season's guide data, under its guide name (tested).
+  - a dark button linking to the season's guide.
+- **Footer:** the details in §5.
+- **Email-friendly by design:**
+  - Tables and inline styles only.
+  - Swatches are HTML cells, so the email loads no images, fonts or
+    stylesheets.
+  - Nothing is loaded from another server, apart from anything Brevo adds
+    under its tracking settings.
 
 ### Pre-send gate (every campaign)
 
@@ -312,7 +346,7 @@ Manual:
       confirmed". Never the list alone, never `LP TEST`
 - [ ] Segment definition unchanged since last review; no `LP_*`
       attributes edited by hand
-- [ ] Body rendered by `newsletter:render` from the merged issue
+- [ ] Email rendered by `newsletter:render` from the merged issue
 - [ ] Footer: sender identity, postal address, unsubscribe, preferences
 - [ ] Subject and preheader match the issue file
 - [ ] No product, shop or affiliate content (ShoppingBlock is still `never`)
