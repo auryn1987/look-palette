@@ -1,7 +1,32 @@
 # T17 Final commercial readiness: plan
 
-Status: **proposed, 2026-12-16.** Builds on `T15-COMPLETION-REPORT.md` and
-`T16-COMPLETION-REPORT.md`.
+Status: **plan accepted 2026-12-16; development frozen until the owner
+returns on Tuesday 2027-01-05** (§0). Builds on `T15-COMPLETION-REPORT.md`
+and `T16-COMPLETION-REPORT.md`.
+
+## 0. Development freeze (2026-12-16 to 2027-01-05)
+
+- **Paused:** no T17 implementation, catalogue discovery, API experiments,
+  paid services or production deployments.
+- **Fresh inventory:** the catalogue is created in January from fresh
+  inventory, so we don't curate products that may sell out over the
+  holidays.
+- **Deferred until the owner's return:**
+  - the 20 December Vercel retirement review;
+  - T14.6 step 5 (authentication enforcement on production Convex).
+- **Decided:**
+  - **D7:** keep the local development Channel3 key, stored only in the
+    owner's gitignored `.env.local` (owner-only file permissions). No
+    process is using it.
+- **Open, to settle on return:** D1–D6 (§6). The first is D1, which
+  T17.1 needs.
+- **First steps on return:**
+  1. Owner decisions D1–D6.
+  2. Start the professional legal review (D6).
+  3. T17.1, T17.2 and T17.4 in parallel.
+  4. Then T17.3 catalogue creation with fresh inventory.
+
+The outstanding owner tasks and launch requirements are in `HANDOVER.md`.
 
 **Aim:** launch shopping as the primary commercial offering, with the
 smallest set of changes that makes it safe, legal and maintainable.
@@ -25,7 +50,7 @@ Newsletter activation runs alongside it and never holds shopping back.
 | Production | Worker secrets and Convex env have no provider settings. `/shop` returns 404 on production and staging |
 | Local safeguard | The LaunchAgent and its script are removed |
 | Private files | Only the permitted evidence: candidate ids and categories, closeout record and logs |
-| **Not a T15 temporary item** | The development Channel3 key in the owner's `.env.local`, documented for local discovery (`CHANNEL3-READINESS.md` §7). It's needed again for catalogue discovery in T17.3. **Owner decision D7:** keep it for T17.3, or revoke it and issue a fresh discovery key |
+| **Not a T15 temporary item** | The development Channel3 key in the owner's `.env.local`, documented for local discovery (`CHANNEL3-READINESS.md` §7). Kept for T17.3 (D7, decided). The private T15.2 review tool that had it loaded was stopped on 2026-12-16 |
 
 ## 2. What already exists (reviewed; reuse, don't rebuild)
 
@@ -257,7 +282,8 @@ lead time, so it should start first.
 - **D5** Production limits (daily requests, monthly credits).
 - **D6** Start the professional legal review now, with the full package
   in F.
-- **D7** Keep or replace the local development Channel3 key for discovery.
+- **D7** *Decided 2026-12-16:* keep the local development key for
+  discovery.
 - Plus the account in whose name payouts are made (B1), and every
   activation and publication approval.
 
