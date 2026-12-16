@@ -204,11 +204,29 @@ message's headers. If DOI emails land in spam:
 | Week 1 | Pick the theme. It usually links to that month's capsule and new articles (`EDITORIAL.md`) | Owner + AI-assisted draft |
 | Week 2 | Draft the issue as `src/lib/newsletter/issues/<YYYY-MM>.ts` in a PR. Tests check every edition, links and spelling | AI-assisted draft |
 | Week 2 | Editorial review in the PR. Every linked article must be published before sending | Owner |
-| Week 3 | `npm run newsletter:render -- <YYYY-MM>`. Paste `.newsletter/<YYYY-MM>.html` into the campaign template body. It refuses links to unpublished articles | Operator |
+| Week 3 | `npm run newsletter:render -- <YYYY-MM>`. Paste `.newsletter/<YYYY-MM>.html` into the campaign as its complete HTML (Brevo's code editor). It refuses links to unpublished articles, and a footer without a postal address | Operator |
 | Week 3 | Test send to `hey@lookpalette.com`. Check every season's edition with Brevo's preview (the 13 editions were exact on staging, test 8) | Operator + owner |
 | Send day | Pre-send gate (below), then schedule or send to the **segment** | Operator, owner approval for each campaign |
 | Send +2 days | Review bounces, complaints and unsubscribes in Brevo. Confirm unsubscribes reached Convex | Operator |
 | Quarterly | With the content review: list health, complaint rate, DMARC reports | Owner |
+
+### Email design (`src/lib/newsletter/email.ts`)
+
+- **Branding:** the site's colors and type, with no web fonts loaded. A dark
+  header carries the wordmark and the newsletter name, "The Look Palette
+  Edit" (a working name for owner review).
+- **Each season's edition:**
+  - a strip of that season's best colors;
+  - named swatches for the colors in the advice. Each must come from that
+    season's guide data, under its guide name (tested).
+  - a dark button linking to the season's guide.
+- **Footer:** the details in §5.
+- **Email-friendly by design:**
+  - Tables and inline styles only.
+  - Swatches are HTML cells, so the email loads no images, fonts or
+    stylesheets.
+  - Nothing is loaded from another server, apart from anything Brevo adds
+    under its tracking settings.
 
 ### Pre-send gate (every campaign)
 
@@ -225,7 +243,7 @@ Manual:
       confirmed". Never the list alone, never `LP TEST`
 - [ ] Segment definition unchanged since last review; no `LP_*`
       attributes edited by hand
-- [ ] Body rendered by `newsletter:render` from the merged issue
+- [ ] Email rendered by `newsletter:render` from the merged issue
 - [ ] Footer: sender identity, postal address, unsubscribe, preferences
 - [ ] Subject and preheader match the issue file
 - [ ] No product, shop or affiliate content (ShoppingBlock is still `never`)
