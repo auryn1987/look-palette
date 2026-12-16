@@ -56,8 +56,8 @@ credits and 100 detail requests, 10–15 colourways.
   - Production is unchanged (Worker `bf885323`, `/shop` 404, smoke checks
     pass).
   - Private record: `look-palette-private/t154f-closeout.md`.
-  - Owner action left: revoke the dedicated staging Channel3 key in
-    Channel3's dashboard.
+  - The dedicated staging Channel3 key was revoked by the owner on
+    2026-12-16.
 
 ## 3. Remaining commercial and contractual blockers
 
