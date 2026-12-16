@@ -80,7 +80,7 @@ export const issue: NewsletterIssue = {
       ["Soft jade green", "#629883"],
     ]),
     "soft-autumn": edition("Soft Autumn", "soft-autumn", [
-      "Soft earthy brown, dusty brown and muted taupe are softer alternatives to black and gray for coats and trousers.",
+      "Soft earthy brown, dusty brown and muted taupe are softer alternatives to black and gray for coats and pants.",
       "Near your face, try muted plum, soft teal or muted brick rose, ideally in a textured knit.",
     ], [
       ["Soft earthy brown", "#514e3d"],

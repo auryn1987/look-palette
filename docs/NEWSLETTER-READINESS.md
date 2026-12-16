@@ -212,9 +212,25 @@ message's headers. If DOI emails land in spam:
 
 ### Email design (`src/lib/newsletter/email.ts`)
 
+**Issue 1 (January 2027) approved editorially and visually by the owner,
+2026-12-16, subject to the final sending requirements.**
+- **Retained:** "The Look Palette Edit" name, the dark header, the
+  personalized palette strip, individual swatches and the current layout.
+- **No further general design refinements.**
+- **Still needed before sending:**
+  - the postal address;
+  - the preferences-token security review;
+  - verification of tracking behavior;
+  - the link to the unpublished article (publish it or change the link);
+  - the remaining activation requirements (`T16-COMPLETION-REPORT.md`
+    §4).
+- **T17:** check the real rendering in Gmail, Outlook, Yahoo and iCloud,
+  on mobile and in dark mode where practical. Send only to owner-controlled
+  addresses, and only with approval.
+
 - **Branding:** the site's colors and type, with no web fonts loaded. A dark
   header carries the wordmark and the newsletter name, "The Look Palette
-  Edit" (a working name for owner review).
+  Edit".
 - **Each season's edition:**
   - a strip of that season's best colors;
   - named swatches for the colors in the advice. Each must come from that

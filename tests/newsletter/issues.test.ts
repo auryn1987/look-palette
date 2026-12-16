@@ -71,7 +71,7 @@ describe.each(issues.map((item) => [item.issueId, item] as const))("newsletter i
   });
 
   it("uses American spelling", () => {
-    expect(renderIssueEmail(issue, { postalAddressPlaceholder: "Address" }) + issue.subject).not.toMatch(/colour|grey|favourite|centre/i);
+    expect(renderIssueEmail(issue, { postalAddressPlaceholder: "Address" }) + issue.subject).not.toMatch(/colour|grey|favourite|centre|trousers|jumper|jewellery|labelled/i);
   });
 });
 
