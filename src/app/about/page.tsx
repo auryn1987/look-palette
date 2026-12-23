@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { loadLegacyPage } from "@/lib/legacy-content";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await loadLegacyPage(["about"]);
-  return { title: { absolute: page.title }, description: page.description };
-}
+export const metadata: Metadata = {
+  title: { absolute: "About | Look Palette" },
+  description: "About Look Palette",
+};
 
 // The About copy, unchanged from the original page; the layout follows
 // DESIGN.md (cream background, one level of neutral cards, left-aligned

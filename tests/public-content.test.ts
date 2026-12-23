@@ -15,15 +15,13 @@ function listFiles(dir: string, pattern: RegExp): string[] {
     );
 }
 
-// Files whose text is rendered on public pages. The legacy About page is
-// read from look-palette-main at build time; the Privacy Policy and Terms of
-// Use come from content/legal (T14.5).
+// Files whose text is rendered on public pages. The Privacy Policy and Terms
+// of Use come from content/legal (T14.5).
 const publicFiles = [
   ...listFiles("src/app", /\.tsx$/),
   ...listFiles("src/components", /\.tsx$/),
   ...listFiles("content/blog", /\.md$/),
   ...listFiles("content/legal", /\.md$/),
-  "look-palette-main/src/routes/about/+page.svelte",
 ];
 
 const forbidden: Array<[string, RegExp]> = [
