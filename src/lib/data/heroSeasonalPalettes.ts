@@ -39,8 +39,8 @@ export const heroSeasonalPalettes = [
 					'#efbe41', // Golden yellow
 					'#fccd63', // Clear sunshine yellow
 					'#f5aa83', // Warm peach
-					'#d56533', // Fresh warm orange
-					'#649039', // Clear spring green
+					'#eb6b51', // Peachy coral
+					'#2aa38e', // Warm turquoise
 					'#44a54d', // Bright grass green
 					'#6ab738', // Fresh lime green
 					'#44d35d' // Clear light green
@@ -108,7 +108,7 @@ export const heroSeasonalPalettes = [
 					'#e8a2b4', // Rose pink
 					'#c17495', // Soft mauve pink
 					'#904c90', // Cool berry purple
-					'#c762cc', // Soft orchid
+					'#b878bc', // Soft orchid
 					'#70c3e6', // Soft sky blue
 					'#5daecd', // Muted aqua blue
 					'#99bee3', // Powder blue
@@ -156,7 +156,7 @@ export const heroSeasonalPalettes = [
 					'#c0635f', // Muted brick rose
 					'#da847e', // Dusty coral
 					'#ec9fa3', // Warm muted pink
-					'#fba860', // Soft apricot
+					'#dfa477', // Muted apricot
 					'#d9844b', // Muted pumpkin
 					'#e2c084', // Golden beige
 					'#76a47e', // Muted sage green
@@ -200,10 +200,10 @@ export const heroSeasonalPalettes = [
 					'#d15957', // Burnt coral
 					'#a74e12', // Rust orange
 					'#cf6d2d', // Pumpkin spice
-					'#fd8000', // Vibrant autumn orange
+					'#5b6236', // Deep olive
 					'#9e7200', // Golden ochre
-					'#009d4c', // Deep emerald green
-					'#007da1', // Teal blue
+					'#007347', // Deep emerald green
+					'#006770', // Dark teal
 					'#841b5e' // Deep berry plum
 				]
 			}
@@ -267,7 +267,7 @@ export const heroSeasonalPalettes = [
 				bestColors: [
 					'#ec2837', // Bright scarlet red
 					'#ef5880', // Hot pink
-					'#f9d55c', // Bright yellow
+					'#f1e522', // Clear lemon yellow
 					'#e2f14c', // Neon lime
 					'#00c2fd', // Electric cyan
 					'#357cf5', // Bright sapphire blue

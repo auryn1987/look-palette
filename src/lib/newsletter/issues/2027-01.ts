@@ -110,7 +110,7 @@ export const issue: NewsletterIssue = {
       ["Warm mushroom beige", "#aa9585"],
       ["Deep brick red", "#7b1313"],
       ["Rust orange", "#a74e12"],
-      ["Deep emerald green", "#009d4c"],
+      ["Deep emerald green", "#007347"],
       ["Deep berry plum", "#841b5e"],
     ]),
     "deep-winter": edition("Deep Winter", "deep-winter", [
@@ -164,7 +164,7 @@ export const issue: NewsletterIssue = {
     ]),
     "warm-spring": edition("Warm Spring", "warm-spring", [
       "Warm Spring neutrals are golden and light: camel brown, warm tan and warm ivory, with rich warm brown for something darker than a camel coat.",
-      "Near your face, try bright golden orange, warm peach, clear spring green or golden yellow.",
+      "Near your face, try bright golden orange, warm peach, bright grass green or golden yellow.",
     ], [
       ["Camel brown", "#a46441"],
       ["Warm tan", "#dca275"],
@@ -172,7 +172,7 @@ export const issue: NewsletterIssue = {
       ["Rich warm brown", "#3d3128"],
       ["Bright golden orange", "#fd8d19"],
       ["Warm peach", "#f5aa83"],
-      ["Clear spring green", "#649039"],
+      ["Bright grass green", "#44a54d"],
       ["Golden yellow", "#efbe41"],
     ]),
     unknown: [
