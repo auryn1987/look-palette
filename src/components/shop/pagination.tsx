@@ -9,7 +9,7 @@ import type { ShopCategorySlug } from "@/lib/shop/types";
  */
 export function ShopPagination({ season, category, page, pageCount }: { season: SeasonSlug; category?: ShopCategorySlug; page: number; pageCount: number }) {
   if (pageCount <= 1) return null;
-  const link = "inline-flex min-h-11 items-center rounded-full border border-ink/20 bg-white px-4 text-sm font-medium text-stone-800 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  const link = "inline-flex min-h-11 items-center border border-ink/20 bg-white px-4 text-sm font-medium text-stone-800 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
   return (
     <nav aria-label="Product pages" className="flex items-center justify-between gap-3 border-t border-line pt-5">
