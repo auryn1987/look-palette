@@ -90,14 +90,14 @@ swatches, focus states and functional feedback.
 ## Cards and nesting
 - **At most one level of card on mobile.** No card inside a card. If content
   needs grouping inside a card, use a divider or a heading, not another
-  bordered/rounded box. Prefer no card at all where a heading and spacing
+  bordered box. Prefer no card at all where a heading and spacing
   group the content well enough.
 - `.card`: padding 16px mobile, 24px desktop. Square corners across cards,
   photography, swatches and form fields. No decorative card outlines or
   shadows. Keep focus indicators and functional borders.
 
 ## Page headers
-Two patterns only:
+Use the shared display scale for all page headers.
 - **Homepage (2027):** at most 1660px wide, with 4% gutters and square
   edges. Put both actions before the four equal full-length photos on phones
   and beside them above 56.25rem. Keep Spring, Summer, Autumn, Winter in
@@ -114,8 +114,8 @@ Two patterns only:
   describes the garment. Never infer the visitor’s season.
 - Keep the Journal section hidden. Retain the existing conditional Blog
   link, consent controls and shopping shortcut in the white footer.
-- **Page header** (`PageHeader`, `src/components/page-header.tsx`) for every
-  other page: breadcrumbs where useful, one H1, one short intro. Target height
+- Use `PageHeader` for standard pages. Include breadcrumbs where useful,
+  one H1 and a short introduction. Target height
   ~200px on mobile and ~240px on desktop below the site header; these are
   targets, never fixed heights that could clip text.
   - `plain` variant: the cream page background. The default.
@@ -128,9 +128,10 @@ Two patterns only:
   visible without scrolling. No full-height decorative heroes on tool pages.
 - Pages on the plain header: palette index, tools, seasonal colour analysis,
   FAQ, about, contact, privacy, terms, blog index. The blog article keeps its
-  own article header (breadcrumbs, H1, standfirst, date). The quiz and colour
-  picker move in T14 Phase 3; the unlaunched newsletter pages keep
-  `PageHero` until the newsletter launches.
+  own article header (breadcrumbs, H1, standfirst, date). The newsletter
+  landing page uses `PageHero` with a light panel over the artwork. Account
+  placeholders, newsletter confirmations and preferences, and shop pages
+  use the same display scale within their own content layout.
 - Legacy pages (privacy, terms) sit on the page background, not in a card.
   They follow the FAQ: breadcrumbs, H1, introduction, section headings and
   paragraphs share one left edge in the 720px column; numbered sections are
@@ -139,9 +140,9 @@ Two patterns only:
   never edited for layout.
 
 ## Swatch grids
-One rule for every palette swatch grid (Color Palette, Best Colors, Best
-Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
-(`src/components/swatch-grid.tsx`).
+Use `SwatchGrid` for Color Palette, Best Colors, Best Neutrals, Colors to
+Avoid and article capsules. The colour picker needs room for editing controls
+and uses its own grid. See “Colour picker”.
 | Breakpoint | Columns |
 |---|---|
 | mobile | 4 |
@@ -219,6 +220,15 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
   files and portrait copies explicitly. Verify deployed bytes on ordinary
   and cached requests. Responsive variants remain future maintenance.
 
+## My palette
+
+- The header opens the palette dialog. Visitors can save or remove a season
+  from this dialog, a guide or a result card. Visiting a guide or completing
+  the assessment never changes the saved season.
+- Store only the season slug on this device. Keep the choice in memory and
+  announce the limitation if storage is blocked. Keep it out of analytics,
+  shared links, assessment progress and newsletter submissions.
+
 ## Palette page order
 Same order at every size:
 1. Page header (`artwork`): season name and a 25–35 word introduction to the
@@ -230,8 +240,8 @@ Same order at every size:
    The "About this result" disclosure contains the approved disclaimer in
    full.
 2. **Color Palette** with the size selector and shortcuts to Best Colors,
-   Neutrals, Avoid and Save. Share and download controls follow the selected
-   grid. The guide PNG contains every selected colour in display order.
+   Neutrals, Avoid and Save. Share, download and My palette controls follow
+   the selected grid. The guide PNG contains every selected colour in display order.
    Shared links still open the default guide without answers or size data.
 3. Best Colors
 4. Best Neutrals
@@ -279,7 +289,7 @@ Same order at every size:
   5-column preview of the 10 best colours and first 5 neutrals (exact
   values, square corners, no labels), the one-line summary, then "Explore your
   palette" (accessible name adds the season) as the one primary button, and
-  Copy link / Download PNG as quiet text buttons. Several suggestions (tie,
+  Copy link, Download PNG and Save as my palette as quiet text buttons. Several suggestions (tie,
   no clear match) use the same card with the season as its heading and an
   outline "Explore this palette", so "Continue to the full assessment" stays
   the one primary action. "Browse all 12 seasons" sits with Back and Start
@@ -318,9 +328,10 @@ Same order at every size:
   by `env(safe-area-inset-bottom)`. Real-iPhone checks: `docs/TESTING.md`.
 
 ## Email signup
-- No more than one email signup form visible per page. Pages with their own
+- Show at most one shopping signup per page. Pages with their own
   in-page shopping-updates form (home, `/tools/seasonal-color-analysis`)
-  replace the footer form with a link to it (in the utility row on home); every other page keeps
+  replace the footer form with a link to it (in the utility row on home).
+  Every other page keeps
   the footer form (`FooterSignup`, `src/components/footer-signup.tsx`, lists
   those pages and anchors). Anchors account for the sticky header
   (`scroll-mt-*`).
@@ -368,7 +379,8 @@ needs it. Record each exception here:
   two columns for labelled swatches and one for season cards, result
   comparisons and picked colours. The closed header and quiz actions scroll
   with the page. The two Set A / Set B choices stay together. Standard
-  phone layouts at 320px and wider retain their usual column counts.
+  phone layouts retain their usual column counts, except for the homepage
+  family grid, which goes to one column below 21rem.
 - **Skin range:** a single row of the season's skin-tone swatches (5 per row
   on every breakpoint), read as one strip rather than a palette.
 - **Quiz comparison questions:** Set A / Set B keep large swatch cards, side
@@ -388,7 +400,7 @@ check:
 - Do all swatch and image grids follow the column tables above?
 - Any horizontal overflow, clipped text or hidden focus?
 
-## Deferred (possible future work, not in T14)
+## Deferred work
 - Responsive images (`srcset`) for gallery and card images.
 - Full-screen colour comparisons for the quiz's mirror test.
 - Remembering the palette-size choice.
