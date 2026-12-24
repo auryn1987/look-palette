@@ -8,10 +8,10 @@
   --color-ink-soft: #efe8de;
   --color-accent: #b34f24;
   --color-line: #ddd2c5;
-  --shadow-card: 0 18px 50px rgba(51, 38, 22, 0.08);
 }
 
 @theme inline {
+  --radius-*: initial;
   --color-cream: #faf6ef;
   --color-paper: #fffdf9;
   --color-ink: #191510;
@@ -149,11 +149,8 @@ summary::-webkit-details-marker {
 
   /* The one card level allowed on mobile: 16px padding, 24px from desktop. */
   .card {
-    border-radius: 1.25rem;
     padding: 1rem;
     background: rgba(255, 253, 249, 0.9);
-    border: 1px solid var(--color-line);
-    box-shadow: var(--shadow-card);
 
     @media (min-width: 1024px) {
       padding: 1.5rem;
@@ -221,8 +218,6 @@ summary::-webkit-details-marker {
 
 .surface {
   background: rgba(255, 253, 249, 0.9);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-card);
 }
 
 .button-primary {

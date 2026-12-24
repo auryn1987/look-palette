@@ -27,7 +27,7 @@ export function ArticleCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-black/10 bg-white transition-shadow hover:shadow-[var(--shadow-card)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink">
+    <article className="group relative flex h-full flex-col overflow-hidden bg-white has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink">
       {article.coverImage ? (
         <div className="relative aspect-[16/9] bg-ink-soft">
           <Image
@@ -49,7 +49,7 @@ export function ArticleCard({
         <Heading className="mt-3 text-2xl font-semibold leading-snug text-stone-950">
           {/* The whole card is clickable through this link's ::after. */}
           <Link
-            className="after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:outline-none group-focus-within:underline group-hover:underline underline-offset-4"
+            className="after:absolute after:inset-0 focus-visible:outline-none group-focus-within:underline group-hover:underline underline-offset-4"
             href={`/blog/${article.slug}`}
           >
             {article.title}

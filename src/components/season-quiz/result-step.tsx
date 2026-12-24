@@ -68,7 +68,7 @@ function SeasonCard({
   const cta = single ? "Explore your palette" : "Explore this palette";
 
   return (
-    <div className="flex flex-col rounded-[1.25rem] border border-line bg-white p-4 sm:p-5">
+    <div className="flex flex-col bg-white p-4 sm:p-5">
       {single ? null : <h2 className="mb-3 text-xl font-semibold text-stone-950">{name}</h2>}
       <ul className="grid grid-cols-5 gap-2" aria-hidden="true">
         {preview.map((color, index) => (

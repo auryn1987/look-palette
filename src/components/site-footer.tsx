@@ -19,9 +19,9 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
     : footerGroups;
 
   return (
-    <footer className="mt-20 bg-ink text-white">
-      <div className="shell py-12">
-        <div className="grid gap-10 xl:grid-cols-[1.1fr_1.3fr]">
+    <footer className="mt-10 bg-ink lg:mt-16 text-white">
+      <div className="shell py-7 lg:py-10">
+        <div className="grid gap-6 xl:grid-cols-[1.1fr_1.3fr]">
           <div>
             <Link className="font-display text-4xl tracking-wide" href="/">
               LOOK PALETTE
@@ -76,11 +76,11 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-10">
+        <div className="mt-6 border-t border-white/10 pt-5">
           <FooterSignup />
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/55">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 text-sm text-white/55">
           <span>&copy; {year} Look Palette. All rights reserved.</span>
           {privacyChoices ? (
             <PrivacyChoicesButton className="min-h-11 text-white/75 underline underline-offset-4 transition hover:text-white" />

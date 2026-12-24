@@ -67,7 +67,6 @@ test.describe("palette guide layout", () => {
 // Season cards (DESIGN.md, "Image grids"): all 12 seasons, each card one link
 // with nothing else interactive inside, two columns on mobile.
 const seasonGrids = [
-  { path: "/", grid: "#choose-your-season [data-audit=season-grid]" },
   { path: "/tools/seasonal-color-analysis", grid: "#choose-your-season [data-audit=season-grid]" },
   { path: "/palettes", grid: "[data-audit=season-grid]" },
 ] as const;
@@ -193,7 +192,22 @@ test.describe("season picker rows", () => {
     ["Soft Autumn", "Warm Autumn", "Deep Autumn"],
     ["Deep Winter", "Cool Winter", "Clear Winter"],
   ];
-  for (const path of ["/", "/tools/seasonal-color-analysis"]) {
+  for (const width of [375, 768, 1440]) {
+    test(`home at ${width}px: four families with direct guide links`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      const grid = page.locator("[data-audit=season-grid]");
+      await expect(grid.locator("li")).toHaveCount(4);
+      expect(await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(width < 768 ? 2 : 4);
+      for (const [index, names] of families.entries()) {
+        const family = grid.locator("li").nth(index);
+        for (const name of names) {
+          await expect(family.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/palettes/${name.toLowerCase().replace(" ", "-")}`);
+        }
+      }
+    });
+  }
+  for (const path of ["/tools/seasonal-color-analysis"]) {
     for (const width of [768, 1024, 1280, 1440]) {
       test(`${path} at ${width}px: one family per row`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

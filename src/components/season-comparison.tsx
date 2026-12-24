@@ -49,7 +49,7 @@ function Column({
   const characteristics = paletteCharacteristics(slug);
 
   return (
-    <div className="min-w-0 rounded-[1.25rem] border border-line bg-white p-3 sm:p-5" data-testid={`compare-${slug}`}>
+    <div className="min-w-0 bg-white p-3 sm:p-5" data-testid={`compare-${slug}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">{label}</p>
       <h4 className="mt-1 text-lg font-semibold text-stone-950 sm:text-2xl">{name}</h4>
 

@@ -175,7 +175,7 @@ export default async function ArticlePage({ params }: Params) {
 
       <aside
         aria-labelledby="article-next-steps"
-        className="editorial mt-14 rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:px-10 sm:py-10"
+        className="editorial mt-14 bg-ink px-4 py-8 text-white sm:px-10 sm:py-10"
       >
         <h2 id="article-next-steps" className="text-3xl font-semibold">
           Explore your palette

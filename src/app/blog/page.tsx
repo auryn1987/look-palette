@@ -75,7 +75,7 @@ export default function BlogIndexPage() {
 
         <section
           aria-labelledby="blog-next-steps"
-          className="mt-10 rounded-[1.25rem] bg-ink px-4 py-8 text-white sm:mt-12 sm:px-10 sm:py-10"
+          className="mt-10 bg-ink px-4 py-8 text-white sm:mt-12 sm:px-10 sm:py-10"
         >
           <h2 id="blog-next-steps" className="text-2xl font-semibold sm:text-3xl">
             Explore your palette

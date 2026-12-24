@@ -96,7 +96,7 @@ export function PageHeader({
             measured by e2e/accessibility.spec.ts. */}
         <div
           className={cn(
-            "w-fit max-w-3xl rounded-[1.25rem] p-3 backdrop-blur-sm sm:p-6",
+            "w-fit max-w-3xl p-3 backdrop-blur-sm sm:p-6",
             onDark ? "bg-black/60" : "bg-white/85",
           )}
         >

@@ -402,7 +402,7 @@ export function ImageColorPicker() {
   }
 
   const outlineButton =
-    "inline-flex min-h-11 items-center justify-center max-w-full rounded-full border border-stone-400 bg-white px-4 text-sm font-semibold text-stone-950 transition hover:border-ink";
+    "inline-flex min-h-11 items-center justify-center max-w-full border border-stone-400 bg-white px-4 text-sm font-semibold text-stone-950 transition hover:border-ink";
 
   return (
     <div className="space-y-10 sm:space-y-12">
@@ -446,7 +446,7 @@ export function ImageColorPicker() {
           {helpText}
         </p>
 
-        <div className="mt-4 rounded-[1.25rem] border border-dashed border-stone-300 bg-white/70 p-3 sm:p-4">
+        <div className="mt-4 border border-dashed border-stone-300 bg-white/70 p-3 sm:p-4">
           {imageSource ? (
             <>
               <p id={instructionsId} className="mb-3 text-sm leading-6 text-stone-700">

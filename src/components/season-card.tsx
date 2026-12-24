@@ -37,8 +37,8 @@ export function SeasonCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-white shadow-[var(--shadow-card)] transition",
-        "hover:-translate-y-0.5 hover:shadow-[0_24px_60px_rgba(51,38,22,0.12)]",
+        "group relative flex h-full flex-col overflow-hidden bg-white transition-transform",
+        "hover:-translate-y-0.5",
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink",
       )}
     >

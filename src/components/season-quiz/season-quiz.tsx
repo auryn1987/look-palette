@@ -353,7 +353,7 @@ function Intro({
   onStart: (mode: Mode) => void;
 }) {
   const choice =
-    "flex min-h-14 w-full flex-col items-start justify-center rounded-[1.25rem] border-2 px-4 py-3 text-left transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5";
+    "flex min-h-14 w-full flex-col items-start justify-center border-2 px-4 py-3 text-left transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5";
 
   return (
     <section aria-labelledby="quiz-intro-heading" className="measure">

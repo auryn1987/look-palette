@@ -79,15 +79,18 @@ dashboard or a SaaS template.
   needs grouping inside a card, use a divider or a heading, not another
   bordered/rounded box. Prefer no card at all where a heading and spacing
   group the content well enough.
-- `.card`: padding 16px mobile, 24px desktop; radius 20px.
+- `.card`: padding 16px mobile, 24px desktop. Square corners across cards,
+  photography, swatches and form fields. No decorative card outlines or
+  shadows. Keep pill buttons, focus indicators and functional borders.
 - Radius system: 20px cards and panels, 12px images and image tiles, 8px
   swatches, 999px pills and buttons only. Nothing else.
 
 ## Page headers
 Two patterns only:
-- **Home hero:** the glass card over a photo. Home page only. On mobile the
-  card and the two pathway cards use 16px padding and tight gaps (T14); the
-  look, photography and known-season-first order stay.
+- **Home hero:** assessment button and palette shortcut before the portrait
+  and flush colour strip on mobile, beside it on desktop. Both actions fit
+  on the first phone screen. Show four families (two columns on mobile,
+  four from tablet), with individually linked subtypes under each portrait.
 - **Page header** (`PageHeader`, `src/components/page-header.tsx`) for every
   other page: breadcrumbs where useful, one H1, one short intro. Target height
   ~200px on mobile and ~240px on desktop below the site header; these are
@@ -123,7 +126,7 @@ Neutrals, Colors to Avoid, colour picker results): `SwatchGrid`
 | tablet | 6 |
 | desktop | 8 |
 
-- Swatches are 4:3, lightly rounded (8px), with a hairline border, on the
+- Swatches are 4:3, square-cornered, with a hairline border, on the
   neutral page background, never on a tinted card.
 - The hex code sits below each swatch in 12px text, always visible. If a
   future grid has no room for it, reveal it on tap with an accessible
@@ -252,7 +255,7 @@ Same order at every size:
   "Preliminary result" label. Explanations say what they compare: people's
   coloring (the assessment) or the palettes (the comparison). Its card: an even
   5-column preview of the 10 best colours and first 5 neutrals (exact
-  values, 8px radius, no labels), the one-line summary, then "Explore your
+  values, square corners, no labels), the one-line summary, then "Explore your
   palette" (accessible name adds the season) as the one primary button, and
   Copy link / Download PNG as quiet text buttons. Several suggestions (tie,
   no clear match) use the same card with the season as its heading and an
