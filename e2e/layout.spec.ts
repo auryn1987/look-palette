@@ -133,7 +133,7 @@ test.describe("FAQ", () => {
 });
 
 // DESIGN.md: the legal pages follow the FAQ. One left edge for the header and
-// the text, section headings 20px on a phone and 24px on desktop, sections
+// the text, editorial headings sized with clamp(1.75rem, 2.4vw, 2.25rem), sections
 // divided by rules, and only the legacy spacing markup removed.
 test.describe("legal pages", () => {
   const legalPages = [
@@ -141,8 +141,8 @@ test.describe("legal pages", () => {
     { path: "/terms-and-conditions", sections: 14, first: "1. About these terms" },
   ];
   const viewports = [
-    { width: 375, height: 812, heading: 20 },
-    { width: 1440, height: 900, heading: 24 },
+    { width: 375, height: 812, heading: 28 },
+    { width: 1440, height: 900, heading: 34.56 },
   ];
 
   for (const legal of legalPages) {
@@ -174,7 +174,9 @@ test.describe("legal pages", () => {
         expect(new Set(lefts).size, `left edges ${lefts}`).toBe(1);
 
         const sizes = await sections.evaluateAll((headings) => headings.map((h) => parseFloat(getComputedStyle(h).fontSize)));
-        expect(sizes.every((size) => size === viewport.heading), `heading sizes ${sizes}`).toBe(true);
+        // Firefox rounds 34.56px to 34.55px, WebKit reports 34.560001px.
+        for (const size of sizes) expect(Math.abs(size - viewport.heading)).toBeLessThan(0.02);
+        await expect(sections.first()).toHaveCSS("font-family", /instrument.*serif/i);
 
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);

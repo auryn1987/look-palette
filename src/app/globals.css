@@ -46,7 +46,8 @@
 }
 .field:focus-visible,.select:focus-visible {
   outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-ink);
 }
 dialog::backdrop {background:rgb(24 17 11 / .5)}
 .notice {background:var(--color-ink-soft);color:var(--color-ink)}
