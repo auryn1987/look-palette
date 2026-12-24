@@ -75,7 +75,7 @@ export function TrackerFreeGuard({
         {header}
         <div className="shell section-space">
           <div role="alert" className="card measure">
-            <h2 className="text-2xl font-semibold text-stone-950">The self-assessment can&apos;t start privately</h2>
+            <h2 className="section-title">The self-assessment can&apos;t start privately</h2>
             <p className="mt-3 max-w-3xl leading-7 text-stone-700">
               Tracking scripts are running in this browser tab, possibly from a browser extension. To keep your answers
               private, the questions are hidden while they are present.

@@ -143,7 +143,7 @@ export function EarlyAccessForm({
           className={
             isDark
               ? "w-full border border-white/40 bg-white/6 px-5 py-3 text-white placeholder:text-white/60 outline-none transition focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-              : "w-full border border-stone-500 bg-white px-5 py-3 text-stone-900 placeholder:text-stone-500 outline-none transition focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              : "field placeholder:text-stone-500 outline-none transition focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           }
         />
         <button
@@ -151,8 +151,8 @@ export function EarlyAccessForm({
           disabled={status === "saving"}
           className={
             isDark
-              ? "rounded-full sm:whitespace-nowrap bg-white px-5 py-3 font-semibold text-ink transition hover:bg-white/90 disabled:opacity-70"
-              : "rounded-full sm:whitespace-nowrap bg-black px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:opacity-70"
+              ? "sm:whitespace-nowrap bg-white px-5 py-3 font-semibold text-ink transition hover:bg-white/90 disabled:opacity-70"
+              : "button-primary shrink-0 disabled:opacity-70"
           }
         >
           {status === "saving" ? "Submitting..." : buttonLabel}

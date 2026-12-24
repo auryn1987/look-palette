@@ -13,19 +13,31 @@ colours on a page should come from the palettes themselves. The site should
 read as an approachable editorial and fashion-discovery site, not a
 dashboard or a SaaS template.
 
-## Foundations (keep these)
-- Background: warm off-white `#FAF6EF` (`--color-cream`). The homepage uses `#fbfaf8`,
-  white shared navigation and charcoal `#201e1c` primary actions.
-- Type: Inter for body copy. Use locally hosted Instrument Serif (SIL OFL 1.1)
-  for the shared wordmark and homepage headings, including true italic emphasis.
-  Keep the existing typography on interior pages.
-- Body text 16px minimum on mobile. Eyebrow labels 12–13px uppercase with
-  letter-spacing (`.eyebrow`). Supplementary metadata such as hex codes may be
-  12px if it stays readable.
-- Keep the shared header white and sticky. Group Find Your Season with the
-  navigation links. Keep My palette beside the menu on phones.
-- Keep the existing photography, the seasonal artwork and the palette colour
-  values.
+## Shared visual system
+
+Use the tokens in `src/app/globals.css` on every route. The canvas is warm
+off-white (`--color-cream`, #fbfaf8), the header and footer are white
+(`--color-paper`), and stone (`--color-ink-soft`, #f1eee8) groups related
+content. Charcoal (`--color-ink`, #201e1c) anchors type and primary buttons.
+Use thin neutral rules (`--color-line`) and reserve colour for photography,
+swatches, focus states and functional feedback.
+
+- Use locally hosted Instrument Serif (SIL OFL 1.1) for the wordmark and
+  display headings. Use `.display-title`, `.section-title` and `.card-title`
+  by role. Reserve italic for brief emphasis. Never synthesize bold serif.
+- Use Inter for all running copy, compact headings, controls, quiz choices,
+  labels and hex values. Reading text starts at 16px with 1.65–1.75 leading.
+  Compact labels and supplementary values may be 12–14px.
+- Primary buttons are charcoal with white type. Secondary actions use
+  `.button-outline` or `.text-link`. Use `.field` and `.select` for white
+  fields with visible boundaries and keyboard focus. Consent choices always
+  have equal visual weight.
+- Keep shared navigation sticky, with Find Your Season in the desktop group
+  and My palette beside the mobile menu. The footer retains all existing
+  destinations and privacy controls.
+- Square edges on cards, photography, buttons, fields, notices, dialogs and
+  swatches. No raised panels, decorative shadows or hover movement. Native
+  choice indicators and sample markers retain their functional shapes.
 
 ## Layout principles
 1. **Mobile-first.** Design the 375px layout first, then expand. Never just
@@ -82,9 +94,7 @@ dashboard or a SaaS template.
   group the content well enough.
 - `.card`: padding 16px mobile, 24px desktop. Square corners across cards,
   photography, swatches and form fields. No decorative card outlines or
-  shadows. Keep pill buttons, focus indicators and functional borders.
-- Radius system: 20px cards and panels, 12px images and image tiles, 8px
-  swatches, 999px pills and buttons only. Nothing else.
+  shadows. Keep focus indicators and functional borders.
 
 ## Page headers
 Two patterns only:
@@ -124,8 +134,7 @@ Two patterns only:
 - Legacy pages (privacy, terms) sit on the page background, not in a card.
   They follow the FAQ: breadcrumbs, H1, introduction, section headings and
   paragraphs share one left edge in the 720px column; numbered sections are
-  divided by `--color-line` rules; section headings are 20px on phones and
-  24px from 640px (`.legal-document`). The legacy wrappers' padding, margins
+  divided by `--color-line` rules; section headings follow the shared display scale (`.legal-document`). The legacy wrappers' padding, margins
   and spacing `<br>`s are removed when the page is rendered; the legal text is
   never edited for layout.
 
@@ -328,9 +337,9 @@ Same order at every size:
 - Tap targets at least 44×44px for standalone controls, navigation links,
   inline "View the … palette →" links, footer links and social icons. Add
   padding, not bigger text or icons.
-- One primary button per view. Secondary actions are outline buttons;
+- One primary action per task, except equal consent choices. Secondary actions are outline buttons;
   destructive or reset actions are text buttons.
-- Native selects use `.select` (44px pill with its own chevron, 16px text on
+- Native selects use `.select` (44px control with its own chevron, 16px text on
   phones so iOS doesn't zoom): Safari ignores `min-height` on the default
   control. Form controls are 16px on phones.
 - "Skip to content" is the first Tab stop after the consent banner.

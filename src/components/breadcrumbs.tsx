@@ -19,7 +19,7 @@ export function Breadcrumbs({ items, tone = "dark" }: { items: Crumb[]; tone?: "
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", light ? "text-white" : "text-stone-600")}>
+      <ol className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", light ? "text-white" : "text-stone-600")}>
         {items.map((item, index) => (
           <li key={item.name} className={cn("flex items-center gap-2", item.compactOnPhone && "max-sm:sr-only")}>
             {index > 0 ? (
@@ -30,7 +30,7 @@ export function Breadcrumbs({ items, tone = "dark" }: { items: Crumb[]; tone?: "
             {item.href ? (
               <Link
                 className={cn(
-                  "relative underline-offset-4 before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline",
+                  "relative text-link before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline",
                   light ? "hover:text-white" : "hover:text-ink",
                 )}
                 href={item.href}

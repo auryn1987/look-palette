@@ -59,12 +59,12 @@
 }
 .wardrobe {
   font-size: 0.9375rem;
-  background: #fbfaf8;
-  color: #211f1c;
+  background: var(--color-cream);
+  color: var(--color-ink);
   display: flow-root;
 }
 body:has(.wardrobe) {
-  background: #fbfaf8;
+  background: var(--color-cream);
 }
 .wardrobe section:not(.wardrobe-hero) {
   margin: 5% 4%;
@@ -73,7 +73,7 @@ body:has(.wardrobe) {
 .wardrobe-hero,
 .studio {
   display: grid;
-  background: #f1eee8;
+  background: var(--color-ink-soft);
   grid-template-columns: 41% 59%;
 }
 .intro {
@@ -90,7 +90,7 @@ body:has(.wardrobe) {
   font-size: clamp(1rem, 1.23vw, 1.1875rem);
   max-width: 40ch;
   line-height: 1.7;
-  color: #57534e;
+  color: var(--color-muted);
 }
 .intro p:last-child {
   font-size: 0.875rem;
@@ -112,10 +112,10 @@ body:has(.wardrobe) {
 }
 .wardrobe form button,
 .wardrobe-footer form button,
-.wardrobe .wardrobe-action,
-.palette-dialog .wardrobe-action {
+.wardrobe .button-primary,
+.palette-dialog .button-primary {
   padding: 15px 25px;
-  background: #201e1c;
+  background: var(--color-ink);
   color: white;
   justify-content: center;
   gap: 25px;
@@ -292,7 +292,7 @@ body:has(.wardrobe) {
 }
 .pair code {
   display: block;
-  color: #57534e;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 .studio-controls :is(button, a) {
@@ -319,8 +319,8 @@ body:has(.wardrobe) {
   margin: auto;
   padding: 28px;
   width: min(94%, 35rem);
-  background: #fbfaf8;
-  color: #211f1c;
+  background: var(--color-cream);
+  color: var(--color-ink);
   max-height: 90dvh;
   overflow: auto;
 }
@@ -355,7 +355,7 @@ body:has(.palette-dialog[open]) {
   font-size: 0.875rem;
 }
 .wardrobe-footer {
-  border-top: 1px solid #ddd8d0;
+  border-top: 1px solid var(--color-line);
   background: white;
   margin-top: 3rem;
   padding-block: 2rem;
@@ -402,7 +402,7 @@ body:has(.wardrobe) .wardrobe-footer {
 }
 .copyright {
   font-size: 0.8125rem;
-  color: #57534e;
+  color: var(--color-muted);
   margin-top: 12px;
   justify-content: flex-end;
 }
@@ -448,7 +448,7 @@ body:has(.wardrobe) .wardrobe-footer {
   .hero-actions {
     gap: 8px 12px;
   }
-  .hero-actions .wardrobe-action {
+  .hero-actions .button-primary {
     padding: 12px 14px;
     gap: 10px;
   }

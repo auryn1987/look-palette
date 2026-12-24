@@ -48,7 +48,7 @@ export function PageHeader({
         id={titleId}
         tabIndex={titleId ? -1 : undefined}
         className={cn(
-          "text-balance text-[2.125rem] font-semibold leading-[1.15] outline-none sm:text-5xl sm:leading-[1.1]",
+          "display-title outline-none",
           breadcrumbs && "mt-2 sm:mt-3",
           onDark ? "text-white" : "text-stone-950",
         )}
@@ -81,7 +81,7 @@ export function PageHeader({
   return (
     <header className="relative overflow-hidden border-b border-line bg-stone-950" data-variant="artwork">
       <div className="absolute inset-0">
-        <Image src={artwork.src} alt="" fill priority sizes="100vw" className="object-cover" />
+        <Image src={artwork.src} alt="" fill preload sizes="100vw" className="object-cover" />
         <div
           className={
             onDark
@@ -96,7 +96,7 @@ export function PageHeader({
             measured by e2e/accessibility.spec.ts. */}
         <div
           className={cn(
-            "w-fit max-w-3xl p-3 backdrop-blur-sm sm:p-6",
+            "w-fit max-w-3xl p-3 sm:p-6",
             onDark ? "bg-black/60" : "bg-white/85",
           )}
         >

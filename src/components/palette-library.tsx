@@ -172,7 +172,7 @@ function PaletteDialog({ start, close }: { start: string; close: () => void }) {
           <output>{shade || "Select a shade for its hex code"}</output>
           <div className="wardrobe-row">
             <button
-              className="wardrobe-action"
+              className="button-primary"
               onClick={() => {
                 const next = palette === saved ? "" : slug;
                 save(next);

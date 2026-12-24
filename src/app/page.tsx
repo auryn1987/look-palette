@@ -52,7 +52,7 @@ function WardrobeHero() {
         </h1>
         <p>Find your seasonal palette and turn it into outfits you’ll reach for again and again.</p>
         <div className="hero-actions">
-          <a className="wardrobe-action" href="/tools/seasonal-color-analysis/quiz">
+          <a className="button-primary" href="/tools/seasonal-color-analysis/quiz">
             Find my season <span aria-hidden="true">→</span>
           </a>
           <a href="#choose-your-season">I know my season</a>

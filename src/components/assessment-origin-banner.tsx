@@ -27,7 +27,7 @@ export function AssessmentOriginBanner({ focusAfterDismissId }: { focusAfterDism
   }
 
   return (
-    <section aria-labelledby="assessment-origin-heading" className="bg-ink-soft">
+    <section aria-labelledby="assessment-origin-heading" className="notice">
       <div className="shell flex flex-wrap items-center gap-x-4 pt-2 text-sm sm:pb-2">
         <h2 id="assessment-origin-heading" className="font-semibold">
           Suggested by your self-assessment
