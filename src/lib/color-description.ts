@@ -12,7 +12,7 @@ export interface Oklch {
   h: number;
 }
 
-function toLinear(channel: number) {
+export function toLinear(channel: number) {
   const v = channel / 255;
   return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 }

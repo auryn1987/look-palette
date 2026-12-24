@@ -198,11 +198,11 @@ test.describe("season picker rows", () => {
       await page.goto("/");
       const grid = page.locator("[data-audit=season-grid]");
       await expect(grid.locator("li")).toHaveCount(4);
-      expect(await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(width < 768 ? 2 : 4);
+      expect(await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(width <= 1056 ? 2 : 4);
       for (const [index, names] of families.entries()) {
         const family = grid.locator("li").nth(index);
         for (const name of names) {
-          await expect(family.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/palettes/${name.toLowerCase().replace(" ", "-")}`);
+          await expect(family.getByRole("link", { name: name + " palette", exact: true })).toHaveAttribute("href", `/palettes/${name.toLowerCase().replace(" ", "-")}`);
         }
       }
     });
@@ -332,3 +332,47 @@ test.describe("page shell", () => {
     expect(content).not.toMatch(/user-scalable=no|maximum-scale=1/);
   });
 });
+
+for (const width of [360, 390, 768, 1024, 1280, 1440, 1660]) {
+  test(`home at ${width}px: spaced links and unclipped signup`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const button = page.locator("#shopping-updates button");
+    expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(button).toHaveCSS(
+      "background-color",
+      await page
+        .locator(".hero-actions a")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+    const targets = await page
+      .locator(".season-links a, .quick-view, .footer-pages a")
+      .evaluateAll((links) => links.map((el) => el.getBoundingClientRect().toJSON()));
+    for (const [i, rect] of targets.entries()) {
+      expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+      for (const other of targets.slice(i + 1)) {
+        expect(
+          rect.right <= other.left ||
+            rect.left >= other.right ||
+            rect.bottom <= other.top ||
+            rect.top >= other.bottom,
+        ).toBeTruthy();
+      }
+    }
+    for (const row of await page.locator(".season-links, .footer-pages > div").all()) {
+      const gaps = await row.evaluate((el) => {
+        const words = Array.from(el.querySelectorAll("a"), (a) => {
+          const range = document.createRange();
+          range.selectNodeContents(a);
+          return range.getBoundingClientRect();
+        });
+        return words
+          .slice(1)
+          .flatMap((word, i) => (Math.abs(word.top - words[i].top) < 1 ? [word.left - words[i].right] : []));
+      });
+      if (gaps.length > 1) expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(1);
+    }
+  });
+}

@@ -14,15 +14,16 @@ read as an approachable editorial and fashion-discovery site, not a
 dashboard or a SaaS template.
 
 ## Foundations (keep these)
-- Background: warm off-white `#FAF6EF` (`--color-cream`). Header, footer and
-  primary buttons: near-black (`--color-ink`).
-- Type: Inter for everything; Oswald only for the LOOK PALETTE wordmark.
+- Background: warm off-white `#FAF6EF` (`--color-cream`). The homepage uses `#fbfaf8`,
+  white shared navigation and charcoal `#201e1c` primary actions.
+- Type: Inter for body copy. Use locally hosted Instrument Serif (SIL OFL 1.1)
+  for the shared wordmark and homepage headings, including true italic emphasis.
+  Keep the existing typography on interior pages.
 - Body text 16px minimum on mobile. Eyebrow labels 12–13px uppercase with
   letter-spacing (`.eyebrow`). Supplementary metadata such as hex codes may be
   12px if it stays readable.
-- No new brand colour, typeface, decorative language or animation. Primary
-  buttons are near-black; the orange "Find Your Season" header button
-  (`--color-accent`) is the only accent.
+- Keep the shared header white and sticky. Group Find Your Season with the
+  navigation links. Keep My palette beside the menu on phones.
 - Keep the existing photography, the seasonal artwork and the palette colour
   values.
 
@@ -87,10 +88,22 @@ dashboard or a SaaS template.
 
 ## Page headers
 Two patterns only:
-- **Home hero:** assessment button and palette shortcut before the portrait
-  and flush colour strip on mobile, beside it on desktop. Both actions fit
-  on the first phone screen. Show four families (two columns on mobile,
-  four from tablet), with individually linked subtypes under each portrait.
+- **Homepage (2027):** at most 1660px wide, with 4% gutters and square
+  edges. Put both actions before the four equal full-length photos on phones
+  and beside them above 56.25rem. Keep Spring, Summer, Autumn, Winter in
+  that order. Use one signature colour, one or two neutrals and at most
+  one small accent per outfit. Preserve heads, hands, hems and shoes.
+- Use closer portraits for the family grid, two across through 66rem and
+  four above it. Below 21rem use one column for enlarged text. Align the
+  first subtype with its heading and use equal visible gaps with distinct
+  44px targets. Each subtype opens its guide. Quick view opens a native
+  dialog with 16 swatches, a palette selector and an explicit device save.
+- Color Studio samples a 15px square in the original image. Compare only
+  the 16 guide colours and featured shades using CIEDE2000. Close match
+  means at most 4, Similar at most 8, otherwise Not a close match. This
+  describes the garment. Never infer the visitor’s season.
+- Keep the Journal section hidden. Retain the existing conditional Blog
+  link, consent controls and shopping shortcut in the white footer.
 - **Page header** (`PageHeader`, `src/components/page-header.tsx`) for every
   other page: breadcrumbs where useful, one H1, one short intro. Target height
   ~200px on mobile and ~240px on desktop below the site header; these are
@@ -298,7 +311,7 @@ Same order at every size:
 ## Email signup
 - No more than one email signup form visible per page. Pages with their own
   in-page shopping-updates form (home, `/tools/seasonal-color-analysis`)
-  replace the footer form with a one-line link to it; every other page keeps
+  replace the footer form with a link to it (in the utility row on home); every other page keeps
   the footer form (`FooterSignup`, `src/components/footer-signup.tsx`, lists
   those pages and anchors). Anchors account for the sticky header
   (`scroll-mt-*`).

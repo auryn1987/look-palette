@@ -66,7 +66,7 @@ test.describe("shopping-updates signup", () => {
       await page.goto(path);
       const form = page.locator(anchor);
       await form.getByRole("textbox", { name: "Email address" }).fill("someone@example.com");
-      await form.getByRole("button", { name: "Notify me" }).click();
+      await form.getByRole("button", { name: path === "/" ? /Get launch updates/ : "Notify me" }).click();
       await expect(form.getByRole("status")).toHaveText("Thanks. We'll let you know.");
       expect(body).toMatchObject({ email: "someone@example.com", source });
     });

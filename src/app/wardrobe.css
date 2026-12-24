@@ -1,0 +1,557 @@
+/* Editorial homepage and shared navigation. Keep the other page templates independent. */
+.wardrobe-shell,
+.wardrobe {
+  max-width: 1660px;
+  margin: auto;
+}
+.wardrobe-shell {
+  padding-inline: max(4%, env(safe-area-inset-left)) max(4%, env(safe-area-inset-right));
+}
+.wardrobe-logo,
+.wardrobe :is(h1, h2, h3),
+.palette-dialog h2 {
+  font:
+    400 1em/1 var(--font-instrument),
+    serif;
+  letter-spacing: -0.025em;
+}
+.wardrobe-logo {
+  font-size: 2.375rem;
+  letter-spacing: -0.05em;
+}
+.wardrobe-logo,
+.my-palette,
+.wardrobe-footer :is(a, button),
+.wardrobe :is(a, button),
+.palette-dialog :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 0.5rem;
+}
+.my-palette,
+.site-header nav,
+.wardrobe-footer {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+@media (max-width: 63.99rem) {
+  .my-palette {
+    margin-left: auto;
+  }
+}
+.my-palette svg {
+  flex: none;
+}
+.site-header a:hover,
+.wardrobe a:hover,
+.wardrobe-footer a:hover,
+.palette-dialog a:hover,
+.wardrobe button:hover,
+.my-palette:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:is(.site-header, .wardrobe, .palette-dialog, .wardrobe-footer) :focus-visible {
+  outline: 3px solid #175592;
+  outline-offset: 3px;
+}
+.wardrobe {
+  font-size: 0.9375rem;
+  background: #fbfaf8;
+  color: #211f1c;
+  display: flow-root;
+}
+body:has(.wardrobe) {
+  background: #fbfaf8;
+}
+.wardrobe section:not(.wardrobe-hero) {
+  margin: 5% 4%;
+  scroll-margin-top: 6rem;
+}
+.wardrobe-hero,
+.studio {
+  display: grid;
+  background: #f1eee8;
+  grid-template-columns: 41% 59%;
+}
+.intro {
+  align-self: center;
+  padding: 11% 7% 11% 10%;
+}
+.wardrobe h1 {
+  font-size: min(5.65vw, 94px);
+  line-height: 0.97;
+  margin-bottom: 22px;
+}
+.intro p,
+.studio p {
+  font-size: clamp(1rem, 1.23vw, 1.1875rem);
+  max-width: 40ch;
+  line-height: 1.7;
+  color: #57534e;
+}
+.intro p:last-child {
+  font-size: 0.875rem;
+  margin-top: 14px;
+}
+.hero-actions,
+.wardrobe-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 23px;
+  justify-content: space-between;
+}
+.hero-actions {
+  margin-top: 24px;
+  justify-content: start;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.wardrobe form button,
+.wardrobe-footer form button,
+.wardrobe .wardrobe-action,
+.palette-dialog .wardrobe-action {
+  padding: 15px 25px;
+  background: #201e1c;
+  color: white;
+  justify-content: center;
+  gap: 25px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.hero-actions a:last-child,
+.season-links a,
+.quick-view,
+.studio-controls button {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.lookbook,
+.families,
+.quick-colors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lookbook {
+  height: min(40vw, 664px);
+  align-self: center;
+}
+.lookbook div {
+  position: relative;
+  border-bottom: 16px solid;
+  background: #e7dfd6;
+}
+.lookbook img {
+  object-fit: cover;
+}
+.wardrobe h2 {
+  font-size: clamp(2.75rem, 4.7vw, 5rem);
+}
+.families {
+  gap: 1.5vw;
+  margin-top: 28px;
+}
+.portrait {
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  background: #eee8df;
+}
+.portrait img {
+  width: 100%;
+  transform-origin: top center;
+  transform: translateY(-11.11%) scale(1.852);
+}
+.season-strip {
+  height: 28px;
+  display: flex;
+}
+.season-strip span {
+  flex: 1;
+}
+.wardrobe h3 {
+  margin-top: 15px;
+  font-size: clamp(2.125rem, 3vw, 3.375rem);
+}
+/* Align the first glyph with the heading. The padding is part of each
+   target, so short names still have the same visible spacing. */
+.season-links a,
+.footer-pages a {
+  padding-inline: 9px;
+}
+.season-links {
+  display: flex;
+  margin-left: -9px;
+  margin-right: -3px;
+  gap: 8px 2px;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.wardrobe .quick-view {
+  font-size: 0.875rem;
+  color: #544e45;
+  margin-top: 8px;
+}
+.photo-note {
+  font-size: 0.8125rem;
+  color: #645f57;
+  margin-top: 25px;
+  line-height: 1.7;
+}
+.studio {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+.fabric {
+  position: relative;
+  cursor: crosshair;
+}
+.fabric img {
+  width: 100%;
+  height: auto;
+}
+.fabric button,
+.fabric span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid white;
+  outline: 1px solid #333;
+  justify-content: center;
+}
+.fabric button:after {
+  content: "";
+  border-radius: 50%;
+  background: white;
+  width: 8px;
+  height: 8px;
+}
+.fabric button[aria-pressed="true"] {
+  background: #19181599;
+  outline: 2px solid #191815;
+}
+.fabric button:focus-visible {
+  outline: 5px double white;
+  background: #151515;
+}
+.fabric span {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.studio-controls {
+  padding: 7%;
+}
+.studio-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.17em;
+  font-weight: 550;
+  text-transform: uppercase;
+}
+.studio h2 {
+  margin: 20px 0;
+}
+.studio p,
+.palette-dialog p {
+  margin: 16px 0 24px;
+}
+.studio select,
+.palette-dialog select {
+  display: block;
+  width: 100%;
+  padding: 12px 2.25rem 12px 12px;
+  background-color: white;
+  font-weight: 400;
+  border: 1px solid #686159;
+  margin-top: 6px;
+  font-size: 1rem;
+  border-radius: 0;
+}
+.comparison {
+  min-height: 9rem;
+  margin: 22px 0 16px;
+}
+.comparison strong {
+  font-size: clamp(1.0625rem, 1.45vw, 1.4375rem);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.875rem;
+}
+.pair span {
+  display: block;
+  height: 54px;
+  border: 1px solid #0002;
+  margin-bottom: 6px;
+}
+.pair code {
+  display: block;
+  color: #57534e;
+  font-size: 0.75rem;
+}
+.studio-controls :is(button, a) {
+  display: flex;
+  width: fit-content;
+  text-align: left;
+}
+#shopping-updates form {
+  width: min(100%, 34rem);
+}
+.wardrobe form button,
+.wardrobe-footer form button {
+  flex: none;
+  max-width: 100%;
+  white-space: normal;
+  border-radius: 0;
+}
+.wardrobe form input,
+.wardrobe-footer form input {
+  min-width: 0;
+  font-size: 1rem;
+}
+.palette-dialog {
+  margin: auto;
+  padding: 28px;
+  width: min(94%, 35rem);
+  background: #fbfaf8;
+  color: #211f1c;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.palette-dialog::backdrop {
+  background: #18110b80;
+}
+body:has(.palette-dialog[open]) {
+  overflow: hidden;
+}
+.palette-dialog h2 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+}
+.palette-dialog button[aria-label="Close"] {
+  justify-content: center;
+  font-size: 2rem;
+}
+.quick-colors button {
+  aspect-ratio: 1.7;
+  min-width: 0;
+}
+.quick-colors button:focus-visible {
+  outline: 5px double white;
+  outline-offset: -6px;
+  border: 2px solid black;
+}
+.palette-dialog output {
+  display: block;
+  margin: 1rem 0;
+}
+.palette-dialog p:last-child {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+.wardrobe-footer {
+  border-top: 1px solid #ddd8d0;
+  background: white;
+  margin-top: 3rem;
+  padding-block: 2rem;
+}
+body:has(.wardrobe) .wardrobe-footer {
+  margin-top: 0;
+}
+.wardrobe-footer .wardrobe-shell > :first-child {
+  margin-bottom: 1.25rem;
+}
+.footer-links,
+.footer-pages,
+.footer-pages > div,
+.socials,
+.copyright {
+  display: flex;
+  align-items: center;
+  gap: 0 19px;
+  flex-wrap: wrap;
+}
+.footer-pages {
+  flex-direction: column;
+  align-items: start;
+  gap: 0;
+}
+.footer-pages > div {
+  margin-inline: -9px;
+  gap: 0 6px;
+}
+.footer-links {
+  column-gap: 36px;
+}
+.socials {
+  gap: 0;
+  margin-left: auto;
+}
+.socials a {
+  justify-content: center;
+}
+.socials img {
+  filter: brightness(0.14);
+  width: 19px;
+  height: auto;
+}
+.copyright {
+  font-size: 0.8125rem;
+  color: #57534e;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+.copyright span {
+  margin-right: auto;
+  order: -1;
+}
+@media (max-width: 72rem) {
+  .footer-links,
+  .footer-pages,
+  .copyright {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .footer-pages {
+    align-items: center;
+    gap: 0;
+  }
+  .copyright span {
+    margin: 0;
+    order: 0;
+  }
+  .footer-pages > div,
+  .socials,
+  .wardrobe-footer .wardrobe-shell > p {
+    justify-content: center;
+  }
+  .socials {
+    border-top: 1px solid #e5e1da;
+    margin: 0;
+    width: min(100%, 480px);
+    padding-top: 12px;
+  }
+  .wardrobe-footer .wardrobe-shell > p {
+    flex-wrap: wrap;
+    text-align: center;
+  }
+}
+@media (max-width: 66rem) {
+  .intro {
+    padding: 6%;
+  }
+  .hero-actions {
+    gap: 8px 12px;
+  }
+  .hero-actions .wardrobe-action {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .lookbook {
+    height: 42vw;
+  }
+  .families {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 12px;
+  }
+}
+@media (max-width: 56.25rem) {
+  .wardrobe-hero {
+    display: block;
+  }
+  .intro {
+    padding: 4%;
+  }
+  .wardrobe h1 {
+    font-size: 8vw;
+  }
+  .lookbook {
+    height: 61vw;
+  }
+  .studio-controls {
+    padding: 5%;
+  }
+}
+@media (max-width: 47.5rem) {
+  .wardrobe-logo {
+    font-size: 1.875rem;
+  }
+  .my-palette {
+    font-size: 0.8125rem;
+    margin-left: auto;
+  }
+  .intro {
+    padding: 26px 5%;
+  }
+  .wardrobe h1 {
+    font-size: min(14.6vw, 84px);
+    margin-bottom: 14px;
+  }
+  .hero-actions {
+    margin-top: 18px;
+  }
+  .lookbook {
+    height: 70vw;
+  }
+  .wardrobe section:not(.wardrobe-hero) {
+    margin-block: 42px;
+  }
+  .wardrobe h2 {
+    font-size: 2.375rem;
+  }
+  .families {
+    margin-top: 18px;
+  }
+  .season-strip {
+    height: 20px;
+  }
+  .studio {
+    display: block;
+  }
+  .studio-controls {
+    padding: 24px 18px;
+  }
+  #shopping-updates {
+    gap: 22px;
+  }
+  .palette-dialog {
+    padding: 17px;
+  }
+}
+@media (max-width: 21rem) {
+  .families {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-header .wardrobe-logo {
+    font-size: 1.5rem;
+  }
+  .my-palette span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .my-palette {
+    justify-content: center;
+  }
+  .palette-dialog {
+    padding: 12px;
+  }
+}
+
+/* Keep the three longer tool links together on small phones. */
+@media (max-width: 24rem) {
+  .footer-pages > div:first-child {
+    column-gap: 4px;
+    margin-inline: -4px;
+  }
+  .footer-pages > div:first-child a {
+    padding-inline: 4px;
+  }
+}
