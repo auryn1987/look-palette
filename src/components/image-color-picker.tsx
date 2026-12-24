@@ -461,12 +461,12 @@ export function ImageColorPicker() {
                 aria-describedby={instructionsId}
                 tabIndex={0}
                 onKeyDown={handleSamplerKey}
-                className="relative mx-auto w-fit max-w-full rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="relative mx-auto w-fit max-w-full outline-none focus-visible:ring-4 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
                 <canvas
                   ref={canvasRef}
                   aria-hidden="true"
-                  className="block max-w-full cursor-crosshair rounded-xl"
+                  className="block max-w-full cursor-crosshair"
                   onClick={handleCanvasClick}
                 />
                 {ready ? (
@@ -483,7 +483,7 @@ export function ImageColorPicker() {
                   <p className="flex items-center gap-3 text-sm text-stone-800" aria-live="polite" aria-atomic="true">
                     <span
                       aria-hidden="true"
-                      className="inline-block size-8 shrink-0 rounded-full border border-black/20"
+                      className="inline-block size-8 shrink-0 border border-black/20"
                       style={{ backgroundColor: pointColor ?? "transparent" }}
                     />
                     <span>
@@ -503,7 +503,7 @@ export function ImageColorPicker() {
               ) : null}
             </>
           ) : (
-            <div className="flex h-48 items-center justify-center rounded-xl bg-stone-100 px-4 text-center text-stone-700 sm:h-72">
+            <div className="flex h-48 items-center justify-center bg-stone-100 px-4 text-center text-stone-700 sm:h-72">
               Upload an image to start sampling colors.
             </div>
           )}
@@ -513,7 +513,7 @@ export function ImageColorPicker() {
       <section aria-labelledby="picked-colors-heading">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <h2 id="picked-colors-heading" className="text-2xl font-semibold">Picked colors</h2>
+            <h2 id="picked-colors-heading" className="card-title">Picked colors</h2>
             <p className="mt-1 text-sm leading-6 text-stone-600">
               Up to {MAX_COLORS} swatches. Select a color value to copy it.
             </p>
@@ -538,16 +538,16 @@ export function ImageColorPicker() {
                   value={manualCopy}
                   autoFocus
                   onFocus={(event) => event.currentTarget.select()}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-base text-stone-900"
+                  className="field mt-1"
                 />
               </div>
             ) : null}
             <ul ref={swatchListRef} className="mt-4 grid grid-cols-2 max-[19rem]:grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {colors.map((color, index) => (
-                <li key={`${color}-${index}`} className="rounded-xl border border-stone-200 bg-white p-3">
+                <li key={`${color}-${index}`} className="border border-stone-200 bg-white p-3">
                   {/* Painted with the exact sampled value. */}
                   <div
-                    className="h-20 rounded-lg border border-black/10 sm:h-24"
+                    className="h-20 border border-black/10 sm:h-24"
                     style={{ backgroundColor: hexColors[index] }}
                   />
                   <button
@@ -582,11 +582,11 @@ export function ImageColorPicker() {
               readOnly
               aria-label="Picked colors as text"
               value={colors.join(",\n")}
-              className="mt-4 min-h-32 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-700 sm:text-sm"
+              className="field mt-4 min-h-32"
             />
           </>
         ) : (
-          <p className="mt-4 rounded-xl bg-stone-50 p-4 text-stone-600">Your sampled palette will appear here.</p>
+          <p className="mt-4 bg-stone-50 p-4 text-stone-600">Your sampled palette will appear here.</p>
         )}
       </section>
     </div>

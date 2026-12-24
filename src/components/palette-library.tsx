@@ -36,7 +36,7 @@ function subscribe(update: () => void) {
     window.removeEventListener("storage", update);
   };
 }
-function save(slug: string) {
+export function savePalette(slug: string) {
   try {
     if (slug) localStorage.setItem(key, slug);
     else localStorage.removeItem(key);
@@ -45,6 +45,7 @@ function save(slug: string) {
     temporary = slug;
   }
   window.dispatchEvent(new Event(changed));
+  return temporary === undefined;
 }
 
 const Library = createContext<{ palettes: Palette[]; saved?: Palette; open: (slug: string) => void } | null>(null);
@@ -175,7 +176,7 @@ function PaletteDialog({ start, close }: { start: string; close: () => void }) {
               className="button-primary"
               onClick={() => {
                 const next = palette === saved ? "" : slug;
-                save(next);
+                savePalette(next);
                 if (temporary !== undefined)
                   setNotice(
                     next

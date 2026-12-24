@@ -103,10 +103,6 @@ summary::-webkit-details-marker {
     position: relative;
   }
 
-  .site-header .font-display {
-    font-size: 1.25rem;
-  }
-
   body .shell {
     --page-padding: 0.5rem;
   }
@@ -275,10 +271,6 @@ summary::-webkit-details-marker {
   text-transform: uppercase;
   font-size: 0.75rem;
   font-weight: 550;
-}
-
-.font-display {
-  font-family: var(--font-oswald), sans-serif;
 }
 
 .legacy-content {

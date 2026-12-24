@@ -8,6 +8,7 @@ import {
   drawPaletteCard,
   paletteCardFilename,
 } from "@/lib/palette-image";
+import { savePalette, useLibrary } from "./palette-library";
 import { type SeasonSlug, paletteGuidePath } from "@/lib/seasons";
 
 type PaletteActionsProps = PaletteColors & {
@@ -20,8 +21,7 @@ type PaletteActionsProps = PaletteColors & {
 
 const noSubscription = () => () => {};
 
-const outlineButton =
-  "button-outline";
+const outlineButton = "button-outline";
 const quietButton =
   "inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-stone-700 underline-offset-4 hover:text-ink hover:underline";
 
@@ -36,6 +36,7 @@ export function PaletteActions({
   quiet = false,
   ...palette
 }: PaletteActionsProps) {
+  const selected = useLibrary().saved?.slug === slug;
   const buttonClass = quiet ? quietButton : outlineButton;
   const canShare = useSyncExternalStore(
     noSubscription,
@@ -125,6 +126,20 @@ export function PaletteActions({
           aria-label={`Download PNG of the ${name} palette`}
         >
           Download PNG
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          data-clarity-mask="true"
+          aria-label={selected ? `Remove from My palette: ${name}` : `Save as my palette: ${name}`}
+          onClick={() => {
+            const persisted = savePalette(selected ? "" : slug);
+            setStatus(persisted
+              ? selected ? "Palette removed." : "Palette saved on this device."
+              : "Device storage unavailable. This change lasts only for this visit.");
+          }}
+        >
+          {selected ? "Remove from My palette" : "Save as my palette"}
         </button>
       </div>
       {/* Quiet: no reserved height (it sits at the end of a card); the

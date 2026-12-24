@@ -52,7 +52,7 @@ export default function ToolsPage() {
                 style={{ backgroundImage: `url('${tool.image}')` }}
               />
               <div className="flex flex-1 flex-col p-4 lg:p-6">
-                <h2 className="text-2xl font-semibold">{tool.title}</h2>
+                <h2 className="card-title">{tool.title}</h2>
                 <ul className="mt-3 flex-1 list-disc space-y-2 pl-5 text-stone-600 sm:mt-4">
                   {tool.bullets.map((bullet) => (
                     <li key={bullet}>{bullet}</li>

@@ -34,7 +34,7 @@ interface QuestionStepProps {
 
 function SwatchRow({ swatches, size = "md" }: { swatches: readonly Swatch[]; size?: "md" | "lg" }) {
   return (
-    <span className="flex overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
+    <span className="flex overflow-hidden border border-black/10" aria-hidden="true">
       {swatches.map((swatch, index) => (
         <span
           key={`${swatch.hex}-${index}`}
@@ -142,7 +142,7 @@ function OptionCard({
       />
       <span
         className={cn(
-          "flex h-full rounded-xl border-2 transition",
+          "flex h-full border-2 transition",
           "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
           "group-data-keyboard/form:peer-focus:outline-3 group-data-keyboard/form:peer-focus:outline-offset-2 group-data-keyboard/form:peer-focus:outline-ink",
           checked ? "border-ink bg-ink-soft" : "border-stone-200 bg-white hover:border-stone-400",
@@ -152,7 +152,7 @@ function OptionCard({
         {variant === "row" ? (
           <>
             {swatches ? (
-              <span className="flex h-8 w-12 shrink-0 max-[19rem]:w-6 overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
+              <span className="flex h-8 w-12 shrink-0 max-[19rem]:w-6 overflow-hidden border border-black/10" aria-hidden="true">
                 {swatches.map((swatch, index) => (
                   <span key={`${swatch.hex}-${index}`} className="block flex-1" style={{ backgroundColor: swatch.hex }} />
                 ))}
@@ -247,10 +247,10 @@ export function QuestionStep({
             aria-valuemin={0}
             aria-valuemax={progress.max}
             aria-valuenow={progress.value}
-            className="h-2 rounded-full bg-stone-200"
+            className="h-2 bg-stone-200"
           >
             <div
-              className="h-2 rounded-full bg-ink transition-all"
+              className="h-2 bg-ink transition-all"
               style={{ width: `${(progress.value / progress.max) * 100}%` }}
             />
           </div>
@@ -264,7 +264,7 @@ export function QuestionStep({
               Color comparison {comparisonNumber}
             </span>
           ) : null}
-          <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-semibold text-stone-950 outline-none">
+          <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 card-title outline-none">
             {question.text}
           </h2>
         </legend>
@@ -280,7 +280,7 @@ export function QuestionStep({
             type="button"
             aria-pressed={describeColors}
             onClick={() => onDescribeColorsChange(!describeColors)}
-            className="mt-3 inline-flex max-w-full min-h-11 items-center gap-2 rounded-full border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="mt-3 inline-flex max-w-full min-h-11 items-center gap-2 border border-stone-500 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-700 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
           >
             <span aria-hidden="true">{describeColors ? "✓" : "+"}</span>
             Describe colors in words
@@ -342,7 +342,7 @@ export function QuestionStep({
           <p
             id={errorId}
             role="alert"
-            className="w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+            className="w-full border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
           >
             Choose an answer to continue. If you&apos;re unsure, choose &ldquo;Not sure&rdquo;.
           </p>
@@ -350,7 +350,7 @@ export function QuestionStep({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-12 rounded-full border border-stone-300 bg-white px-5 font-semibold text-stone-800 transition hover:border-stone-500 sm:px-6"
+          className="button-outline"
         >
           Back
         </button>

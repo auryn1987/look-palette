@@ -39,13 +39,6 @@ const inter = localFont({
   display: "swap",
 });
 
-const oswald = localFont({
-  src: "../../public/fonts/Oswald-VariableFont_wght.ttf",
-  variable: "--font-oswald",
-  weight: "200 1000",
-  display: "swap",
-});
-
 /** JPEG, not AVIF: social crawlers handle AVIF poorly. */
 const defaultShareImage = "/og/hero-spring-clear.jpg";
 
@@ -87,7 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${oswald.variable} ${instrument.variable} h-full antialiased`}
+      className={`${inter.variable} ${instrument.variable} h-full antialiased`}
     >
       <head>
         <meta

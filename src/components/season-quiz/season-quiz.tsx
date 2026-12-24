@@ -230,7 +230,7 @@ export function SeasonQuiz({
       ) : question ? (
         <header className="shell pt-3 sm:pt-4" data-variant="compact">
           <div className={cn("flex flex-wrap items-center justify-between gap-x-4", taskColumn)}>
-            <h1 className="text-lg font-semibold text-stone-950 sm:text-xl">Find your season</h1>
+            <h1 className="card-title">Find your season</h1>
             {exitLink}
           </div>
         </header>
@@ -246,7 +246,7 @@ export function SeasonQuiz({
               </button>
               <button
                 type="button"
-                className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800"
+                className="button-outline"
                 onClick={deleteSaved}
               >
                 Delete saved answers
@@ -262,7 +262,7 @@ export function SeasonQuiz({
             </p>
             <button
               type="button"
-              className="mt-3 rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800"
+              className="mt-3 button-outline"
               onClick={deleteSaved}
             >
               Delete saved answers
@@ -361,7 +361,7 @@ function Intro({
         id="quiz-intro-heading"
         ref={headingRef}
         tabIndex={-1}
-        className="scroll-mt-32 text-2xl font-semibold text-stone-950 outline-none sm:text-3xl"
+        className="scroll-mt-32 section-title outline-none"
       >
         Before you start
       </h2>
