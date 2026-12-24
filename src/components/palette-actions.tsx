@@ -21,7 +21,7 @@ type PaletteActionsProps = PaletteColors & {
 const noSubscription = () => () => {};
 
 const outlineButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:border-stone-500";
+  "button-outline";
 const quietButton =
   "inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-stone-700 underline-offset-4 hover:text-ink hover:underline";
 
@@ -142,7 +142,7 @@ export function PaletteActions({
             readOnly
             value={manualUrl}
             onFocus={(event) => event.currentTarget.select()}
-            className="mt-1 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 sm:text-sm"
+            className="field mt-1"
           />
         </div>
       ) : null}

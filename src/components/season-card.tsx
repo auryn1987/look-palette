@@ -37,8 +37,7 @@ export function SeasonCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden bg-white transition-transform",
-        "hover:-translate-y-0.5",
+        "group relative flex h-full flex-col overflow-hidden",
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink",
       )}
     >
@@ -48,17 +47,17 @@ export function SeasonCard({
           alt=""
           fill
           sizes="(min-width: 1024px) 390px, (min-width: 640px) 31vw, 47vw"
-          className="object-cover object-[center_35%] transition-transform duration-300 group-hover:scale-[1.03]"
+          className="object-cover object-[center_35%]"
         />
       </div>
-      <div className="flex h-2.5 sm:h-3" aria-hidden="true">
+      <div className="flex h-4 sm:h-5" aria-hidden="true">
         {season.bestColors.slice(0, 5).map((color) => (
           <div key={color} className="flex-1" style={{ backgroundColor: color }} />
         ))}
       </div>
-      <div className="flex flex-1 flex-col p-3 sm:p-5">
+      <div className="flex flex-1 flex-col pt-3 sm:pt-4">
         {family ? <p className="eyebrow text-accent">{family}</p> : null}
-        <Heading className={cn("text-base font-semibold leading-snug text-stone-950 sm:text-xl", family && "mt-1")}>
+        <Heading className={cn("card-title group-hover:underline underline-offset-4", family && "mt-1")}>
           <Link
             href={`/palettes/${season.slug}`}
             className="outline-none after:absolute after:inset-0 after:content-['']"
@@ -69,7 +68,7 @@ export function SeasonCard({
           </Link>
         </Heading>
         <p className="mt-2 hidden text-sm leading-6 text-stone-600 sm:block">{season.shortDescription}</p>
-        <p aria-hidden="true" className="mt-auto hidden pt-4 text-sm font-semibold text-ink sm:block">
+        <p aria-hidden="true" className="mt-auto hidden pt-4 text-sm font-medium text-ink underline underline-offset-4 sm:block">
           View palette -&gt;
         </p>
       </div>

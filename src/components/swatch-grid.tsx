@@ -23,13 +23,13 @@ export function SwatchGrid({
         <li key={`${color}-${index}`}>
           <div
             aria-hidden="true"
-            className="aspect-[4/3] rounded-lg border border-black/10"
+            className="aspect-[4/3] border border-black/10"
             style={{ backgroundColor: color }}
           />
           {names?.[index] ? (
             <p className="mt-1.5 text-center text-sm font-medium leading-5 text-stone-900">{names[index]}</p>
           ) : null}
-          <p className={`${names?.[index] ? "mt-0.5" : "mt-1.5"} text-center text-xs font-medium uppercase tabular-nums text-stone-600`}>
+          <p className={`${names?.[index] ? "mt-0.5" : "mt-1.5"} text-center text-xs font-medium uppercase tabular-nums text-muted`}>
             {color}
           </p>
         </li>

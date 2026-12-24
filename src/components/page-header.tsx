@@ -90,13 +90,13 @@ export function PageHeader({
           }
         />
       </div>
-      <div className="shell relative py-3 sm:py-8">
+      <div className="shell relative py-2 sm:py-8">
         {/* The panel keeps the text readable over any part of the artwork
             (WCAG 1.4.3): at least 4.5:1 even over pure white or black,
             measured by e2e/accessibility.spec.ts. */}
         <div
           className={cn(
-            "w-fit max-w-3xl p-3 sm:p-6",
+            "w-fit max-w-3xl p-2 sm:p-6",
             onDark ? "bg-black/60" : "bg-white/85",
           )}
         >
