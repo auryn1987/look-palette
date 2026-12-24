@@ -33,13 +33,13 @@ export default function NewsletterPage() {
       <div className="shell section-space">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <section aria-labelledby="newsletter-contents-heading" className="space-y-5">
-            <h2 id="newsletter-contents-heading" className="text-2xl font-semibold text-stone-950">
+            <h2 id="newsletter-contents-heading" className="section-title">
               What each issue covers
             </h2>
             <ul className="space-y-3 leading-7 text-stone-700">
               {issueContents.map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink" />
+                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 bg-ink" />
                   {item}
                 </li>
               ))}
@@ -50,18 +50,18 @@ export default function NewsletterPage() {
             </p>
             <p className="leading-7 text-stone-700">
               Not sure of your season?{" "}
-              <Link href="/tools/seasonal-color-analysis" className="font-semibold text-stone-950 underline underline-offset-4">
+              <Link href="/tools/seasonal-color-analysis" className="text-link font-semibold">
                 Try the free self-assessment
               </Link>{" "}
               or{" "}
-              <Link href="/palettes" className="font-semibold text-stone-950 underline underline-offset-4">
+              <Link href="/palettes" className="text-link font-semibold">
                 browse the 12 palette guides
               </Link>
               .
             </p>
           </section>
-          <section aria-labelledby="newsletter-signup-heading" className="surface rounded-4xl p-6 sm:p-8">
-            <h2 id="newsletter-signup-heading" className="text-2xl font-semibold text-stone-950">
+          <section aria-labelledby="newsletter-signup-heading" className="surface p-6 sm:p-8">
+            <h2 id="newsletter-signup-heading" className="section-title">
               Get the newsletter
             </h2>
             <div className="mt-6">

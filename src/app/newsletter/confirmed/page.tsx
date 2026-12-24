@@ -19,8 +19,8 @@ export default function NewsletterConfirmedPage() {
 
   return (
     <div className="shell section-space">
-      <div className="surface mx-auto max-w-2xl rounded-4xl p-6 sm:p-10">
-        <h1 className="text-3xl font-semibold text-stone-950 sm:text-4xl">Thanks for confirming</h1>
+      <div className="surface mx-auto max-w-2xl p-6 sm:p-10">
+        <h1 className="display-title">Thanks for confirming</h1>
         <p className="mt-4 text-lg leading-8 text-stone-700">
           Your email address is confirmed and the next issue will come to your inbox. Every issue has
           a link to change your season or unsubscribe.

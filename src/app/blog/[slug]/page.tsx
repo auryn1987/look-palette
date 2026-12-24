@@ -101,7 +101,7 @@ export default async function ArticlePage({ params }: Params) {
         {article.status === "draft" ? (
           <p
             role="note"
-            className="mt-6 max-w-3xl rounded-2xl border border-ink bg-white px-4 py-3 text-sm leading-6 text-stone-800"
+            className="mt-6 max-w-3xl border border-ink bg-white px-4 py-3 text-sm leading-6 text-stone-800"
           >
             <strong>Draft for editorial review.</strong> This article is not
             listed, linked or indexed in production, and its address returns
@@ -114,7 +114,7 @@ export default async function ArticlePage({ params }: Params) {
             <span className="eyebrow text-accent">{article.category}</span>
             {article.status === "draft" ? <DraftBadge /> : null}
           </p>
-          <h1 id="article-title" className="mt-3 text-balance text-[2.125rem] font-semibold leading-[1.2] text-stone-950 sm:text-5xl sm:leading-[1.1]">
+          <h1 id="article-title" className="mt-3 display-title">
             {article.title}
           </h1>
           <p className="mt-4 text-lg leading-8 text-stone-700 sm:text-xl sm:leading-9">
@@ -127,7 +127,7 @@ export default async function ArticlePage({ params }: Params) {
         </header>
 
         {article.coverImage ? (
-          <div className="relative mt-8 aspect-[16/9] max-w-4xl overflow-hidden rounded-4xl bg-ink-soft">
+          <div className="relative mt-8 aspect-[16/9] max-w-4xl overflow-hidden bg-ink-soft">
             <Image
               src={article.coverImage}
               alt={article.coverAlt ?? ""}
@@ -145,7 +145,7 @@ export default async function ArticlePage({ params }: Params) {
 
         {article.capsule.length > 0 ? (
           <section aria-labelledby="article-capsule" className="mt-14 max-w-4xl">
-            <h2 id="article-capsule" className="text-2xl font-semibold text-stone-950">
+            <h2 id="article-capsule" className="section-title">
               The capsule
             </h2>
             <p className="mt-2 leading-7 text-stone-700">
@@ -163,7 +163,7 @@ export default async function ArticlePage({ params }: Params) {
 
         {article.palettes.length > 0 ? (
           <section aria-labelledby="article-palettes" className="mt-14 max-w-4xl">
-            <h2 id="article-palettes" className="text-2xl font-semibold text-stone-950">
+            <h2 id="article-palettes" className="section-title">
               Palette guides in this article
             </h2>
             <div className="mt-5">
@@ -175,20 +175,20 @@ export default async function ArticlePage({ params }: Params) {
 
       <aside
         aria-labelledby="article-next-steps"
-        className="editorial mt-14 bg-ink px-4 py-8 text-white sm:px-10 sm:py-10"
+        className="editorial mt-14 bg-ink-soft px-4 py-8 sm:px-10 sm:py-10"
       >
-        <h2 id="article-next-steps" className="text-3xl font-semibold">
+        <h2 id="article-next-steps" className="section-title">
           Explore your palette
         </h2>
-        <p className="mt-3 max-w-2xl leading-7 text-white/78">
+        <p className="mt-3 max-w-2xl leading-7 text-stone-700">
           Know your season? Open its palette guide. Not sure? The free
           self-assessment suggests one, with no photo, account or email needed.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link className="button-secondary border-white! bg-white! text-ink!" href="/palettes">
+          <Link className="button-primary" href="/palettes">
             Browse palette guides
           </Link>
-          <Link className="button-secondary" href="/tools/seasonal-color-analysis">
+          <Link className="button-outline" href="/tools/seasonal-color-analysis">
             Find your season
           </Link>
         </div>
@@ -196,7 +196,7 @@ export default async function ArticlePage({ params }: Params) {
 
       {related.length > 0 ? (
         <section aria-labelledby="related-articles" className="mt-14">
-          <h2 id="related-articles" className="text-2xl font-semibold text-stone-950">
+          <h2 id="related-articles" className="section-title">
             More articles
           </h2>
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -317,9 +317,7 @@ summary::-webkit-details-marker {
   text-decoration: underline;
 }
 
-/* Privacy policy and terms: the FAQ's editorial rhythm (DESIGN.md). One left
-   edge with the header, numbered sections divided by neutral rules, headings
-   20px on phones and 24px from 640px. */
+/* Legal sections follow the editorial column and FAQ rules. */
 .legal-document > div {
   border-bottom: 1px solid var(--color-line);
   padding-bottom: 1.5rem;
@@ -329,9 +327,7 @@ summary::-webkit-details-marker {
   border-top: 1px solid var(--color-line);
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  font-weight: 600;
+  line-height: 1.2;
 }
 
 /* Only when a section heading opens the document (the Terms); the Privacy
@@ -377,8 +373,7 @@ summary::-webkit-details-marker {
   .legal-document h2 {
     margin-top: 2rem;
     padding-top: 2rem;
-    font-size: 1.5rem;
-    line-height: 1.33;
+    line-height: 1.2;
   }
 
   .legal-document p {
@@ -443,7 +438,14 @@ summary::-webkit-details-marker {
 
 .article-prose h2 {
   margin-top: 3rem;
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+}
+
+.article-prose h2,
+.legal-document h2 {
+  font-family: var(--font-instrument), serif;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  letter-spacing: -.015em;
 }
 
 .article-prose h3 {
@@ -497,7 +499,7 @@ summary::-webkit-details-marker {
 .article-prose a:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .article-prose blockquote {

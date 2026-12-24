@@ -39,7 +39,7 @@ const benefits = [
   "Feel more confident in your appearance",
 ];
 
-const sectionHeading = "text-2xl font-semibold text-stone-950 sm:text-3xl";
+const sectionHeading = "section-title";
 
 export default function AboutPage() {
   return (
@@ -76,7 +76,7 @@ export default function AboutPage() {
             </div>
           </div>
           <aside aria-labelledby="mission-heading" className="card self-start">
-            <h3 id="mission-heading" className="text-xl font-semibold text-stone-950">
+            <h3 id="mission-heading" className="card-title">
               Our Mission
             </h3>
             <p className="mt-2 leading-7 text-stone-700">
@@ -95,7 +95,7 @@ export default function AboutPage() {
           <ul className="mt-6 grid gap-3 sm:gap-5 md:grid-cols-3">
             {services.map((service) => (
               <li key={service.title} className="card">
-                <h3 className="text-xl font-semibold text-stone-950">{service.title}</h3>
+                <h3 className="card-title">{service.title}</h3>
                 <p className="mt-2 leading-7 text-stone-700">{service.text}</p>
               </li>
             ))}
@@ -145,7 +145,7 @@ export default function AboutPage() {
             </ul>
           </div>
           <aside aria-labelledby="discover-heading" className="card self-start">
-            <h3 id="discover-heading" className="text-xl font-semibold text-stone-950">
+            <h3 id="discover-heading" className="card-title">
               Ready to Discover Your Colors?
             </h3>
             <p className="mt-2 leading-7 text-stone-700">

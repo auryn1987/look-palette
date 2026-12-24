@@ -3,7 +3,7 @@ import type { Page, Route } from "@playwright/test";
 import { NEWSLETTER_CONSENT } from "../convex/newsletterModel";
 import { canonical, quick } from "../tests/assessment/fixtures";
 import { answerUntilResult } from "./quiz";
-import { expect, paletteSlugs, test } from "./test";
+import { expect, paletteSlugs, tabKey, test } from "./test";
 
 // The newsletter is not launched: production 404s it (smoke test,
 // tests/newsletter/provider.test.ts). These tests run against local builds,
@@ -163,15 +163,15 @@ test.describe("newsletter page", () => {
       .toBeGreaterThanOrEqual(headerBottom);
   });
 
-  test("can be completed with the keyboard alone", async ({ page }) => {
+  test("can be completed with the keyboard alone", async ({ page, browserName }) => {
     const bodies = await mockSubscribe(page, accept);
     await page.goto("/newsletter");
     await form(page).getByLabel("Email address").focus();
     await page.keyboard.type("person@example.com");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
     await expect(form(page).getByLabel("Your season")).toBeFocused();
     await form(page).getByLabel("Your season").selectOption("light-spring");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
     await expect(form(page).getByRole("checkbox")).toBeFocused();
     await page.keyboard.press("Space");
     await page.keyboard.press("Enter");

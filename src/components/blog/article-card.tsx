@@ -46,7 +46,7 @@ export function ArticleCard({
           <span className="eyebrow text-accent">{article.category}</span>
           {article.status === "draft" ? <DraftBadge /> : null}
         </p>
-        <Heading className="mt-3 text-2xl font-semibold leading-snug text-stone-950">
+        <Heading className="mt-3 card-title">
           {/* The whole card is clickable through this link's ::after. */}
           <Link
             className="after:absolute after:inset-0 focus-visible:outline-none group-focus-within:underline group-hover:underline underline-offset-4"
@@ -66,7 +66,7 @@ export function ArticleCard({
 
 export function DraftBadge() {
   return (
-    <span className="rounded-full border border-ink px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+    <span className="border border-ink px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
       Draft
     </span>
   );
