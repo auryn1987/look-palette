@@ -350,7 +350,7 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1660]) {
         .evaluate((el) => getComputedStyle(el).backgroundColor),
     );
     const targets = await page
-      .locator(".season-links a, .quick-view, .footer-pages a")
+      .locator(".season-links a, .quick-view, footer a, footer button")
       .evaluateAll((links) => links.map((el) => el.getBoundingClientRect().toJSON()));
     for (const [i, rect] of targets.entries()) {
       expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
@@ -363,7 +363,19 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1660]) {
         ).toBeTruthy();
       }
     }
-    for (const row of await page.locator(".season-links, .footer-pages > div").all()) {
+    const groups = page.locator(".footer-pages > div");
+    await expect(groups.locator("h2")).toHaveText(["Explore", "Look Palette", "Legal"]);
+    const columns = await groups.evaluateAll((nodes) =>
+      nodes.map((node) => Array.from(node.children, (child) => child.getBoundingClientRect().toJSON())),
+    );
+    expect(new Set(columns.map(([heading]) => heading.left)).size).toBe(width < 640 ? 2 : 3);
+    for (const column of columns) {
+      for (const [i, link] of column.slice(1).entries()) {
+        expect(link.left).toBe(column[0].left);
+        expect(link.top).toBeGreaterThanOrEqual(column[i].bottom);
+      }
+    }
+    for (const row of await page.locator(".season-links").all()) {
       const gaps = await row.evaluate((el) => {
         const words = Array.from(el.querySelectorAll("a"), (a) => {
           const range = document.createRange();

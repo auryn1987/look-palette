@@ -16,7 +16,7 @@ dashboard or a SaaS template.
 ## Shared visual system
 
 Use the tokens in `src/app/globals.css` on every route. The canvas is warm
-off-white (`--color-cream`, #fbfaf8), the header and footer are white
+off-white (`--color-cream`, #fbfaf8), the header is white
 (`--color-paper`), and stone (`--color-ink-soft`, #f1eee8) groups related
 content. Charcoal (`--color-ink`, #201e1c) anchors type and primary buttons.
 Use thin neutral rules (`--color-line`) and reserve colour for photography,
@@ -121,7 +121,12 @@ Use the shared display scale for all page headers.
   means at most 4, Similar at most 8, otherwise Not a close match. This
   describes the garment. Never infer the visitor’s season.
 - Keep the Journal section hidden. Retain the existing conditional Blog
-  link, consent controls and shopping shortcut in the white footer.
+  link and consent controls. The stone footer uses the header frame. Separate
+  the signup, navigation and copyright bands with hairlines. On desktop,
+  place the signup copy beside the form, then the wordmark and socials
+  beside three top-aligned link columns. On phones, stack the signup and
+  wordmark above two left-aligned columns, then socials and copyright.
+  Keep Privacy choices opposite the copyright where space permits.
 - Use `PageHeader` for standard pages. Include breadcrumbs where useful,
   one H1 and a short introduction. Target height
   ~200px on mobile and ~240px on desktop below the site header; these are
@@ -336,7 +341,7 @@ Same order at every size:
 ## Email signup
 - Show at most one shopping signup per page. Pages with their own
   in-page shopping-updates form (home, `/tools/seasonal-color-analysis`)
-  replace the footer form with a link to it (in the utility row on home).
+  replace the footer form with a link to it (under Explore).
   Every other page keeps
   the footer form (`FooterSignup`, `src/components/footer-signup.tsx`, lists
   those pages and anchors). Anchors account for the sticky header

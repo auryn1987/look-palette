@@ -11,6 +11,7 @@ interface PageHeaderProps {
   actions?: ReactNode;
   /** For focus management, e.g. after a banner is dismissed. */
   titleId?: string;
+  stone?: boolean;
   /** Decorative guide strip. The same colours are labelled in Best Colors. */
   bestColors?: readonly string[];
   /**
@@ -31,6 +32,7 @@ export function PageHeader({
   actions,
   titleId,
   bestColors,
+  stone = Boolean(bestColors),
   layout = "wide",
 }: PageHeaderProps) {
   const content = (
@@ -58,8 +60,8 @@ export function PageHeader({
   );
 
   return (
-    <header data-variant="plain" className={bestColors ? "bg-ink-soft" : undefined}>
-      <div className={cn("shell", bestColors ? "py-3 sm:py-8" : "pt-6 pb-2 sm:pt-8 lg:pt-10")}>
+    <header data-variant="plain" className={stone ? "bg-ink-soft" : undefined}>
+      <div className={cn("shell", stone ? "py-3 sm:py-8" : "pt-6 pb-2 sm:pt-8 lg:pt-10")}>
         {layout === "editorial" ? <div className="editorial">{content}</div> : content}
       </div>
       {bestColors && (

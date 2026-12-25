@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatArticleDate, type Article } from "@/lib/blog/articles";
-import { getPaletteSummary } from "@/lib/site-data";
+import { allPaletteSummaries, getPaletteSummary } from "@/lib/site-data";
 
 export function ArticleMeta({ article }: { article: Article }) {
   return (
@@ -38,9 +38,9 @@ export function ArticleCard({
             className="object-cover"
           />
         </div>
-      ) : article.palettes.length > 0 ? (
+      ) : (
         <PaletteCover article={article} />
-      ) : null}
+      )}
       <div className="flex flex-1 flex-col p-6">
         <p className="flex flex-wrap items-center gap-2">
           <span className="eyebrow text-accent">{article.category}</span>
@@ -55,7 +55,7 @@ export function ArticleCard({
             {article.title}
           </Link>
         </Heading>
-        <p className="mt-3 flex-1 leading-7 text-stone-600">{article.description}</p>
+        <p className="mt-3 leading-7 text-stone-600">{article.description}</p>
         <div className="mt-5">
           <ArticleMeta article={article} />
         </div>
@@ -72,24 +72,16 @@ export function DraftBadge() {
   );
 }
 
-/**
- * Stands in for a cover image: a column of colors from each palette guide the
- * article discusses, so the card shows the seasons it is about.
- */
 function PaletteCover({ article }: { article: Article }) {
-  const columns = article.palettes.flatMap((slug) => {
-    const summary = getPaletteSummary(slug);
-    return summary ? [{ slug, colors: summary.bestColors.slice(0, 4) }] : [];
-  });
+  const palettes = article.palettes.map(getPaletteSummary).filter((palette) => palette !== undefined);
+  const colors = palettes.length
+    ? palettes.flatMap(({ bestColors }) => bestColors.slice(0, Math.max(1, Math.floor(10 / palettes.length))))
+    : allPaletteSummaries.map(({ bestColors }) => bestColors[0]);
 
   return (
-    <div aria-hidden="true" className="flex aspect-[16/9] bg-ink-soft">
-      {columns.map((column) => (
-        <div key={column.slug} className="flex flex-1 flex-col">
-          {column.colors.map((color) => (
-            <span key={color} className="flex-1" style={{ backgroundColor: color }} />
-          ))}
-        </div>
+    <div aria-hidden="true" className="flex h-5">
+      {colors.map((color, index) => (
+        <span key={index} className="flex-1" style={{ backgroundColor: color }} />
       ))}
     </div>
   );

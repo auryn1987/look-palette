@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
-import { PageHero } from "@/components/page-hero";
+import { PageHeader } from "@/components/page-header";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 
 export function generateMetadata(): Metadata {
@@ -12,7 +12,7 @@ export function generateMetadata(): Metadata {
 }
 
 const issueContents = [
-  "Colours to try this season, chosen for your palette",
+  "Colors to try this season, chosen for your palette",
   "How to wear your neutrals, metals and accents",
   "New palette guides and articles when they are published",
 ];
@@ -24,11 +24,11 @@ export default function NewsletterPage() {
 
   return (
     <div>
-      <PageHero
+      <PageHeader
         title="The Look Palette newsletter"
-        description="Colour and style notes written for your season, by email. Free, and you can unsubscribe at any time."
-        image="/hero/hero-image-seasonal-style.avif"
-        tone="light"
+        description="Color and style notes written for your season, by email. Free, and you can unsubscribe at any time."
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Newsletter" }]}
+        stone
       />
       <div className="shell section-space">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">

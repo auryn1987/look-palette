@@ -296,7 +296,7 @@ export default async function PaletteDetailPage({
             <div>
               <p className="eyebrow text-stone-600">Newsletter</p>
               <h2 id="newsletter-heading" className="mt-2 section-title">
-                {detail.name} colour notes by email
+                {detail.name} color notes by email
               </h2>
               <p className="mt-3 leading-7 text-stone-600">
                 Ideas for wearing this palette, sent occasionally. We&apos;ve selected {detail.name}; change

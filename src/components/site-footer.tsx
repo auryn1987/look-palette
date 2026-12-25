@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PrivacyChoicesButton } from "@/components/consent/privacy-choices-button";
 import { getArticles } from "@/lib/blog/articles";
-import { FooterSignup, HomeShoppingLink } from "@/components/footer-signup";
+import { FooterSignup, ShoppingUpdatesLink } from "@/components/footer-signup";
 import { footerGroups, socialLinks } from "@/lib/site-data";
 
 export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolean }) {
@@ -18,12 +18,14 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           <div className="footer-pages">
             {footerGroups.map((group) => (
               <div key={group.title}>
+                <h2 className="eyebrow">{group.title}</h2>
                 {group.title === "Look Palette" && showBlog && <Link href="/blog">Blog</Link>}
                 {group.links.map((link) => (
                   <Link key={link.href} href={link.href}>
                     {link.label}
                   </Link>
                 ))}
+                {group.title === "Explore" && <ShoppingUpdatesLink />}
               </div>
             ))}
           </div>
@@ -36,9 +38,8 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           </div>
         </div>
         <div className="copyright">
-          <HomeShoppingLink />
-          {privacyChoices && <PrivacyChoicesButton className="underline underline-offset-4" />}
           <span>© {new Date().getFullYear()} Look Palette</span>
+          {privacyChoices && <PrivacyChoicesButton className="underline underline-offset-4" />}
         </div>
       </div>
     </footer>
