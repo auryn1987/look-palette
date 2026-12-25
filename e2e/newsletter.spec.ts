@@ -186,7 +186,7 @@ test.describe("newsletter on palette guides", () => {
       const bodies = await mockSubscribe(page, accept);
       await page.goto(`/palettes/${slug}`);
       const section = page.getByTestId("palette-newsletter");
-      await expect(section.getByRole("heading", { level: 2 })).toHaveText(`${name} colour notes by email`);
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(`${name} color notes by email`);
       await expect(section.getByLabel("Your season")).toHaveValue(slug);
       await expect(section.getByRole("checkbox")).not.toBeChecked();
 
