@@ -78,6 +78,24 @@ The catalogue is created in January from fresh inventory.
   - Private evidence is in `~/Development/look-palette-private`
     (owner-only).
 
+## 2027 redesign
+
+Local branch `homepage-2027`. Nothing from this branch has been deployed.
+
+- `9724e47` and `e1c1bd4` saved the palette and earlier homepage work.
+  `1a644c0` through `07e22b8` cover the homepage, shared design, page
+  layouts and footer. `03a543d` updates the newsletter spelling check.
+- `0dc14d8` adds the My palette disclosure. `1a6f198` adds the approved
+  outfit cards and `b896e1a` adds the wheel icons. Hair examples and
+  social previews retain their original imagery.
+- Before launch, complete the privacy review and date change below, review
+  the branch with the owner and follow the separate merge and deployment
+  approvals after the freeze. On staging verify the responsive images,
+  cached icons, keyboard navigation and device-only saving. Run the release
+  smoke checks and confirm production gating for the shop, newsletter,
+  drafts and analytics. Recheck session replay masking before any separate
+  approval to restore analytics.
+
 ## Current state
 
 | Task | State | Detail |
