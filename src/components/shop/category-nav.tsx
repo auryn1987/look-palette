@@ -12,7 +12,7 @@ export function CategoryNav({ season, category }: { season: SeasonSlug; category
   ];
 
   return (
-    <nav aria-label="Clothing categories" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label="Clothing categories" className="-mx-(--page-padding) overflow-x-auto px-(--page-padding) sm:mx-0 sm:px-0">
       <ul className="flex w-max gap-2 pb-1 sm:w-auto sm:flex-wrap">
         {items.map((item) => {
           const current = item.slug === category;

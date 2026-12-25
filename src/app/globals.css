@@ -114,13 +114,13 @@ summary::-webkit-details-marker {
   }
 }
 
-/* Layout foundations (DESIGN.md, "Breakpoints and containers"): 16/24/32px
-   page padding at mobile/tablet/desktop around at most 1200px of content. */
-.shell {
-  --page-padding: 1rem;
-  margin: 0 auto;
+/* Wide pages, header and footer share the same frame and safe areas. */
+.shell,
+.wardrobe-shell {
+  --page-padding: min(4%, 66.4px);
+  margin-inline: auto;
   width: 100%;
-  max-width: calc(75rem + 2 * var(--page-padding));
+  max-width: 1660px;
   /* Clear of a landscape iPhone's notch and rounded corners
      (viewport-fit=cover, src/app/layout.tsx). */
   padding-left: max(var(--page-padding), env(safe-area-inset-left));
@@ -510,10 +510,6 @@ summary::-webkit-details-marker {
 }
 
 @media (min-width: 640px) {
-  .shell {
-    --page-padding: 1.5rem;
-  }
-
   .section-space {
     padding-top: 3rem;
     padding-bottom: 3rem;
@@ -521,10 +517,6 @@ summary::-webkit-details-marker {
 }
 
 @media (min-width: 1024px) {
-  .shell {
-    --page-padding: 2rem;
-  }
-
   .section-space {
     padding-top: 4rem;
     padding-bottom: 4rem;

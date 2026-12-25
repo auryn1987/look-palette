@@ -30,6 +30,7 @@ for (const slug of seasonSlugs) {
 // compact header (DESIGN.md, "Quiz").
 const header = (
   <PageHeader
+    layout="editorial"
     title="Find your season"
     description={
       <p>
@@ -48,7 +49,7 @@ const loading = (
   <>
     {header}
     <div className="shell section-space">
-      <p className="text-stone-600">Loading the self-assessment…</p>
+      <p className="editorial text-stone-600">Loading the self-assessment…</p>
     </div>
   </>
 );

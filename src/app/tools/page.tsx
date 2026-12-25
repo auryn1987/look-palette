@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 
@@ -25,7 +26,7 @@ export default function ToolsPage() {
           {[
             {
               href: "/tools/seasonal-color-analysis",
-              image: "/images/seasonal-color-analysis-card.avif",
+              images: ["spring", "summer", "autumn", "winter-card"],
               title: "Seasonal Color Self-Assessment",
               bullets: [
                 "Answer 7 or 14 questions about your coloring",
@@ -36,7 +37,7 @@ export default function ToolsPage() {
             },
             {
               href: "/tools/color-picker",
-              image: "/images/color-picker-card.avif",
+              images: ["flat-lay"],
               title: "Image Color Picker",
               bullets: [
                 "Choose a photo on your device",
@@ -47,10 +48,19 @@ export default function ToolsPage() {
             },
           ].map((tool) => (
             <div key={tool.href} className="card relative flex flex-col overflow-hidden p-0 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4">
-              <div
-                className="h-32 bg-cover bg-center sm:h-52"
-                style={{ backgroundImage: `url('${tool.image}')` }}
-              />
+              <div className="flex aspect-[16/5] bg-ink-soft">
+                {tool.images.map((image) => (
+                  <div key={image} className="relative flex-1 overflow-hidden">
+                    <Image
+                      src={`/hero/wardrobe/${image}.webp`}
+                      unoptimized
+                      fill
+                      alt=""
+                      className={tool.images.length === 1 ? "object-cover" : "origin-top -translate-y-[11%] scale-[1.85]"}
+                    />
+                  </div>
+                ))}
+              </div>
               <div className="flex flex-1 flex-col p-4 lg:p-6">
                 <h2 className="card-title">{tool.title}</h2>
                 <ul className="mt-3 flex-1 list-disc space-y-2 pl-5 text-stone-600 sm:mt-4">
@@ -65,6 +75,9 @@ export default function ToolsPage() {
             </div>
           ))}
         </section>
+        <p className="measure mt-4 text-sm leading-6 text-stone-600">
+          AI-generated photos show styling ideas, not customer results. People with many different features can wear the same palette.
+        </p>
       </div>
     </div>
   );

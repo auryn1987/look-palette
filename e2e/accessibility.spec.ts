@@ -47,11 +47,11 @@ test.describe("automated WCAG 2.2 AA checks (axe, every impact level)", () => {
 });
 
 /**
- * axe cannot judge text drawn over a photo, so this measures it: the text is
+ * Measure the actual rendered contrast of each guide header. The text is
  * hidden, the area behind it is captured, and every sampled pixel is checked
  * against the text colour.
  */
-test.describe("palette guide headings over photos", () => {
+test.describe("palette guide headings on stone", () => {
   // A returning visitor: the consent banner (when built in) would otherwise
   // cover the text being measured on a phone.
   test.beforeEach(async ({ page }) => {
@@ -69,10 +69,9 @@ test.describe("palette guide headings over photos", () => {
         await page.setViewportSize(viewport);
         await page.goto(`/palettes/${slug}`);
         await page.waitForLoadState("networkidle");
-        // The artwork header (DESIGN.md): breadcrumb links, the current
-        // page, the H1 and the subtitle, all on the readable panel.
+        // Check the breadcrumb links, current page, H1 and introduction.
         const texts = page
-          .locator("header[data-variant=artwork]")
+          .locator("main header[data-variant=plain]")
           .locator("nav a, nav [aria-current=page], h1, p");
         await expect(texts).toHaveCount(5);
 

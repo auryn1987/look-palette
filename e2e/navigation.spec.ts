@@ -120,11 +120,13 @@ test("Quick view saves locally, updates Color Studio and restores keyboard focus
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Soft Summer" });
   await expect(dialog.getByRole("button", { name: /Show color/ })).toHaveCount(16);
+  await expect(dialog).toContainText("Saves only on this device.");
   await dialog.getByRole("button", { name: "Save my palette" }).click();
   await expect(trigger).toBeFocused();
   await page.reload();
   await expect(page.locator("#studio select")).toHaveValue("soft-summer");
   await page.getByRole("banner").getByRole("button", { name: "Soft Summer" }).click();
+  await expect(dialog).toContainText("Saved only on this device. You can remove it here.");
   await dialog.getByRole("button", { name: "Remove saved palette" }).click();
   await expect(page.locator("#studio select")).toHaveValue("light-spring");
   await page.getByRole("button", { name: "Sample dusty blue shirt" }).click();

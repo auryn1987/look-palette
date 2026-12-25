@@ -19,15 +19,6 @@ import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
 
-const lightTextPaletteNames = new Set([
-  "Deep Winter",
-  "Clear Winter",
-  "Warm Autumn",
-  "Warm Spring",
-  "Cool Summer",
-  "Cool Winter",
-]);
-
 export async function generateStaticParams() {
   return allPaletteSummaries.map((palette) => ({ palette: palette.slug }));
 }
@@ -218,7 +209,7 @@ export default async function PaletteDetailPage({
           { name: "Palette Guides", href: "/palettes" },
           { name: detail.name },
         ]}
-        artwork={{ src: detail.image, tone: lightTextPaletteNames.has(detail.name) ? "dark" : "light" }}
+        bestColors={detail.bestColors}
       />
 
       {/* Same order on every screen size (DESIGN.md, "Palette page order"). */}

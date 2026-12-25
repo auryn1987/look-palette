@@ -1,11 +1,7 @@
 /* Editorial homepage and shared navigation. Keep the other page templates independent. */
-.wardrobe-shell,
 .wardrobe {
   max-width: 1660px;
   margin: auto;
-}
-.wardrobe-shell {
-  padding-inline: max(4%, env(safe-area-inset-left)) max(4%, env(safe-area-inset-right));
 }
 .wardrobe-logo,
 .wardrobe :is(h1, h2, h3),

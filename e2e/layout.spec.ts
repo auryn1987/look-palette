@@ -378,3 +378,19 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1660]) {
     }
   });
 }
+
+test("wide pages share the header edge and reading columns stay centred", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/palettes", "/palettes/soft-summer", "/tools", "/about", "/blog", "/faq", "/tools/seasonal-color-analysis/quiz"]) {
+    await page.goto(path);
+    const logo = (await page.locator("header .wardrobe-logo").boundingBox())!;
+    const title = (await page.locator("main h1").boundingBox())!;
+    expect(logo.x).toBeCloseTo(57.6, 1);
+    if (path === "/faq" || path.endsWith("/quiz")) {
+      expect(title.width, path).toBe(720);
+      expect(title.x, path).toBe(360);
+    } else {
+      expect(title.x, path).toBe(logo.x);
+    }
+  }
+});

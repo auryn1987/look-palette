@@ -59,28 +59,36 @@ swatches, focus states and functional feedback.
 ## Page layouts
 | Type | Used for | Desktop |
 |---|---|---|
-| Wide discovery | Season grids, palette guides, future product grids | Full 1200px; grids by family or content (3 seasons per row) |
-| Wide tool | Image colour picker | Full width for the canvas; controls grouped in one toolbar |
+| Wide discovery | Season grids, palette guides, future product grids | Shared wide frame with grids grouped by family or content |
+| Wide tool | Image colour picker | Shared wide frame for the canvas; controls grouped in one toolbar |
 | Centred editorial | FAQ, contact, privacy, terms, blog articles | One centred 720px column (`.editorial`); header (`PageHeader layout="editorial"`) and body share it; text left-aligned |
 | Centred task | Quiz questions, forms | Centred 560px (`.measure-task`) |
 | Balanced result | Assessment result | Centred 1024px: centred heading, then palette card beside the characteristics (single season) |
 | Two-column panel | Shopping waitlist panels | Explanation left, form right; stacked on mobile |
 
 - Text-focused pages never leave a narrow left-aligned column inside the
-  1200px container, and never stretch running text across it.
+  wide frame, and never stretch running text across it.
 - Between a page header and its content: 24px (mobile) to 32px (desktop) on
   editorial and tool pages.
 
 ## Breakpoints and containers
-| Name | Width | Page padding | Content max-width |
-|---|---|---|---|
-| mobile | < 640px | 16px | full width |
-| tablet | 640–1023px | 24px | full width |
-| desktop | ≥ 1024px | 32px | 1200px, centred |
+Use one centred frame for the header, footer and wide pages. Both
+`.shell` and `.wardrobe-shell` have a 1660px maximum including gutters.
+Each gutter is 4% of the viewport, capped at 66.4px and increased for
+device safe areas. At 1440px, the logo and wide content start at 57.6px.
+Use the same edge for the palette index, guides, tools, analysis, colour
+picker, about, blog index and shop. Keep the layout breakpoints at 640px
+and 1024px.
 
-- `.shell` implements the padding and the 1200px content width.
+Centre narrow columns inside that frame and left-align their contents.
+Match the header, body and controls within each step. FAQ, contact, legal
+pages, articles and the quiz introduction use `.editorial` (720px).
+Quiz questions use `.measure-task` (560px) and the result can expand to
+1024px to compare palettes. Below 19rem the main content can use 8px
+gutters to accommodate enlarged text.
+
 - Running text is capped at **680px** (`.measure`) on every breakpoint.
-- Quiz and other single-task flows: one column, max-width **560px**
+- Quiz questions and other single-task flows: one column, max-width **560px**
   (`.measure-task`), centred, on every breakpoint, unless the task needs more
   room (see "Exceptions").
 - Vertical rhythm: `.section-space` is 40px top and bottom on mobile, 48px on
@@ -118,12 +126,10 @@ Use the shared display scale for all page headers.
   one H1 and a short introduction. Target height
   ~200px on mobile and ~240px on desktop below the site header; these are
   targets, never fixed heights that could clip text.
-  - `plain` variant: the cream page background. The default.
-  - `artwork` variant: palette guides only. The season's abstract artwork as
-    a short band behind the existing readable panel (white or black panel,
-    chosen per season for at least 4.5:1 contrast over every part of the
-    image), finished with a hairline in the neutral `--color-line`, not a
-    dark rule.
+  - Use cream for the standard header. Guides use the same header on stone
+    with a flat strip of every `bestColors` entry in source order below it.
+    The strip is decorative. Keep the labelled swatches on neutral surfaces
+    and retain the existing artwork for social sharing.
 - Tool pages (quiz, colour picker) use the plain header so the tool is
   visible without scrolling. No full-height decorative heroes on tool pages.
 - Pages on the plain header: palette index, tools, seasonal colour analysis,
@@ -231,7 +237,7 @@ and uses its own grid. See “Colour picker”.
 
 ## Palette page order
 Same order at every size:
-1. Page header (`artwork`): season name and a 25–35 word introduction to the
+1. Plain page header on stone with the Best Colors strip, season name and a 25–35 word introduction to the
    season's defining colours and overall look (`src/lib/data/paletteIntros.ts`,
    US English like the rest of the site's copy). It must not repeat the
    Palette Description; the header grows to fit it, but the palette still

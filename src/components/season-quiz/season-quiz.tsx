@@ -238,7 +238,7 @@ export function SeasonQuiz({
 
       <div className={cn("shell space-y-5", started ? (question ? "pt-2" : "pt-6 lg:pt-10") + " pb-10 sm:pb-12 lg:pb-16" : "pt-6 pb-10 sm:pt-8 sm:pb-16")}>
         {showResume ? (
-          <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "measure")}>
+          <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "editorial")}>
             <p className="font-semibold text-stone-950">You have saved answers on this device.</p>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row">
               <button type="button" className="button-primary" onClick={() => resume(saved)}>
@@ -256,7 +256,7 @@ export function SeasonQuiz({
         ) : null}
 
         {showInvalid ? (
-          <div role="region" aria-label="Saved progress" className={cn("card bg-white", taskColumn ?? "measure")}>
+          <div role="region" aria-label="Saved progress" className={cn("card bg-white", taskColumn ?? "editorial")}>
             <p className="font-semibold text-stone-950">
               Saved progress on this device couldn&apos;t be restored, so it has been ignored.
             </p>
@@ -314,7 +314,7 @@ export function SeasonQuiz({
         <div
           className={cn(
             "flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line pt-3",
-            taskColumn ?? "measure",
+            taskColumn ?? "editorial",
           )}
         >
           {started ? null : exitLink}
@@ -356,7 +356,7 @@ function Intro({
     "flex min-h-14 w-full flex-col items-start justify-center border-2 px-4 py-3 text-left transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5";
 
   return (
-    <section aria-labelledby="quiz-intro-heading" className="measure">
+    <section aria-labelledby="quiz-intro-heading" className="editorial">
       <h2
         id="quiz-intro-heading"
         ref={headingRef}

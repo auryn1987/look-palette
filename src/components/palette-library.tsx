@@ -190,7 +190,11 @@ function PaletteDialog({ start, close }: { start: string; close: () => void }) {
             </button>
             <a href={`/palettes/${palette.slug}`}>Full guide →</a>
           </div>
-          <p role="status">{notice || "Saved only on this device. You can remove it here."}</p>
+          <p role="status">
+            {notice || (palette === saved
+              ? "Saved only on this device. You can remove it here."
+              : "Saves only on this device.")}
+          </p>
         </>
       )}
     </dialog>

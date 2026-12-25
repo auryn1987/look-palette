@@ -412,7 +412,7 @@ export function ResultStep({
         // quiz's exit handling makes it a full page load. People choose their
         // season themselves on the newsletter page.
         <div className="mt-10 border border-stone-200 bg-white p-5" data-testid="result-newsletter">
-          <p className="font-semibold text-stone-950">Colour notes for your season, by email</p>
+          <p className="font-semibold text-stone-950">Color notes for your season, by email</p>
           <p className="mt-1 leading-7 text-stone-600">
             Free and occasional. You choose your season on the next page; your answers here are not shared.
           </p>
