@@ -101,6 +101,8 @@ approval.
    - D4: alert channel fallback;
    - D5: production limits;
    - D6: professional legal review.
+     Include the My palette storage disclosure in this review. Set the Privacy
+     Policy’s “Last updated” date when the change is deployed.
 2. **Deferred reviews:**
    - Vercel retirement;
    - T14.6 step 5: `FORM_AUTH_REQUIRED=true` on production Convex, then

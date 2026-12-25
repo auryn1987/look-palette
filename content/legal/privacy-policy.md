@@ -187,12 +187,13 @@ We use your browser's storage only for these features:
 later. Stored only if you tick "Save progress on this device", and kept
 until you delete it. To remove it, untick the box, choose "Delete saved
 answers", or clear this site's data.
+- **Saved palette** (local storage): remembers the season you choose under "My palette". Stored only when you save one, and kept until you remove it or clear this site's data.
 - **Campaign labels (UTM tags)** (session storage): lets a shopping-list
 sign-up record which campaign link you used. Stored when you open a page
 whose address contains UTM tags, and kept until you close the tab. To
 remove them, close the tab or clear this site's data.
 
-Neither item is sent to us, except that campaign labels are included if you
+None of these items is sent to us, except that campaign labels are included if you
 join the shopping launch list (section 3.1).
 
 **Do Not Track and Global Privacy Control.** We do not currently use

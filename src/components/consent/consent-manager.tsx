@@ -266,6 +266,9 @@ function PreferencesDialog({
               Remembering these choices in your browser, and your self-assessment progress if you choose to save it.
               Neither is sent to us or to anyone else.
             </p>
+            <p className="mt-1 text-sm leading-6 text-stone-700">
+              If you save a palette, it stays on this device. You can remove it from My palette.
+            </p>
           </div>
           {(Object.keys(categoryText) as (keyof ConsentChoice)[]).map((category) => (
             <div key={category} className="border-t border-line py-3">
