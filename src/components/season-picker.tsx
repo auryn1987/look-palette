@@ -13,7 +13,7 @@ export function SeasonPicker() {
       {heroSeasonalPalettes.flatMap((family) =>
         family.subtypes.map((season) => (
           <li key={season.slug}>
-            <SeasonCard season={season} family={family.name} desktopImage="landscape" />
+            <SeasonCard season={season} family={family.name} />
           </li>
         )),
       )}

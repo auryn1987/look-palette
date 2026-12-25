@@ -191,7 +191,7 @@ and uses its own grid. See “Colour picker”.
 - Keep each image's full content: the gallery images are square, so the tiles
   are square (`object-cover` crops nothing). Keep the alt text.
 - Prefer a two-column grid on mobile over horizontal carousels.
-- Season cards (`SeasonCard`, `src/components/season-card.tsx`): square
+- Season cards (`SeasonCard`, `src/components/season-card.tsx`): 4:5
   portrait, a 5-colour strip and the season name on mobile; the short
   description and "View palette" from tablet up. The name is the card's only
   link, stretched over the whole card (one tab stop, accessible name "View
@@ -199,8 +199,7 @@ and uses its own grid. See “Colour picker”.
 - Season grids: the "Choose your season" picker is one list of all 12 in
   family order (each card names its family), 2 columns on mobile and 3 from
   tablet up, so each row is one family (Spring, Summer, Autumn, Winter);
-  never split a family across rows. From desktop up its portraits use a 4:3
-  crop (faces kept) so the cards are no taller than square ones. The palette
+  never split a family across rows on tablet or desktop. The palette
   index keeps one section per family: its introduction plus its three cards,
   2 columns up to desktop (a 2×2 square, no lone card) and one row of 4 on
   desktop.
@@ -220,16 +219,19 @@ and uses its own grid. See “Colour picker”.
   colour and shape can be checked against a reference. Keep retailer
   photography separate. Identify AI illustrations near the portraits and
   guide examples. Never present them as customer results.
-- Keep a square sRGB master at least 1024px wide and export AVIF. Compare
-  colour, texture and compression with the master at the 375px and 1440px
-  layouts. Check both square and 4:3 portrait crops, including the face and
-  hair at the 35% vertical position. Check the visible name and alt text
-  together. Decorative card images keep empty alt text beside named links.
+- Keep square sRGB masters at least 1024px wide for educational details.
+  Export AVIF and check the visible name and alt text together.
+  For season cards use
+  the approved 1024×1280 photo, cropped to 560×700 with about 55px above
+  the hair. Center the outfit and keep elbows in frame. Export static AVIF
+  widths of 240, 384 and 560px. Check alignment, color and texture at 375px
+  and 1440px. Describe clothing and colors in the alt text. Keep the AI
+  photo disclosure next to each grid.
 - Record source, creator or generator, date, brief, reference permissions,
   edits, reviewer, file hash and all affected paths when available. Retain
   unknown provenance as unknown. Confirm rights before reuse. Review shared
   files and portrait copies explicitly. Verify deployed bytes on ordinary
-  and cached requests. Responsive variants remain future maintenance.
+  and cached requests.
 
 ## My palette
 

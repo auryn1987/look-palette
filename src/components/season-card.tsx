@@ -6,6 +6,7 @@ export interface SeasonCardData {
   name: string;
   slug: string;
   image: string;
+  imageAlt: string;
   shortDescription: string;
   bestColors: readonly string[];
 }
@@ -21,19 +22,19 @@ export function SeasonCard({
   season,
   family,
   headingLevel: Heading = "h3",
-  desktopImage = "square",
 }: {
   season: SeasonCardData;
   /** Shown above the name when the grid isn't grouped by family. */
   family?: string;
   headingLevel?: "h3" | "h4";
-  /**
-   * `landscape`: a 4:3 crop from desktop up, for the 3-column picker, so the
-   * wider cards are no taller than square 4-column ones. Faces sit in the
-   * upper middle of the portraits, so the crop keeps them.
-   */
-  desktopImage?: "square" | "landscape";
 }) {
+  // Static width variants also work when the Cloudflare build disables the Next optimizer.
+  const srcSet = [240, 384, 560]
+    .map((width) => `${season.image.replace("-560.avif", `-${width}.avif`)} ${width}w`)
+    .join(", ");
+  const sizes = family
+    ? "(min-width: 1660px) 496px, (min-width: 640px) calc((92vw - 40px) / 3), calc(46vw - 6px)"
+    : "(min-width: 1660px) 367px, (min-width: 1024px) calc(23vw - 15px), (min-width: 640px) calc(46vw - 10px), calc(46vw - 6px)";
   return (
     <article
       className={cn(
@@ -41,15 +42,18 @@ export function SeasonCard({
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink",
       )}
     >
-      <div className={cn("relative aspect-square overflow-hidden bg-stone-100", desktopImage === "landscape" && "lg:aspect-[4/3]")}>
+      <picture className="block aspect-[4/5] bg-stone-100">
+        <source type="image/avif" srcSet={srcSet} sizes={sizes} />
         <Image
           src={season.image}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 390px, (min-width: 640px) 31vw, 47vw"
-          className="object-cover object-[center_35%]"
+          alt={season.imageAlt}
+          width={560}
+          height={700}
+          unoptimized
+          loading="lazy"
+          className="h-auto w-full"
         />
-      </div>
+      </picture>
       <div className="flex h-4 sm:h-5" aria-hidden="true">
         {season.bestColors.slice(0, 5).map((color) => (
           <div key={color} className="flex-1" style={{ backgroundColor: color }} />

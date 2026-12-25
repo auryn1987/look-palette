@@ -78,6 +78,21 @@ test.describe("season cards", () => {
       await page.goto(path);
       const cards = page.locator(`${grid} article`);
       await expect(cards).toHaveCount(12);
+      await expect(page.getByText(/AI-generated photos/)).toBeVisible();
+      const portraits = cards.locator("img");
+      await expect(portraits).toHaveCount(12);
+      const photos = await portraits.evaluateAll((images: HTMLImageElement[]) =>
+        images.map((image) => ({
+          alt: image.alt,
+          ratio: image.clientWidth / image.clientHeight,
+          loading: image.loading,
+        })),
+      );
+      for (const photo of photos) {
+        expect(photo.alt.trim()).not.toBe("");
+        expect(photo.ratio).toBeCloseTo(0.8, 2);
+        expect(photo.loading).toBe("lazy");
+      }
 
       const focusable = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
       const links = page.locator(`${grid} article a`);

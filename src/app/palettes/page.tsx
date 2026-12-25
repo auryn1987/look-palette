@@ -21,7 +21,7 @@ export default function PalettesPage() {
               The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity
               into more useful palette families.
             </p>
-            <IllustrationNote />
+            <IllustrationNote photos />
           </>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Palette Guides" }]}

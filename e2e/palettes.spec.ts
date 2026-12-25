@@ -10,7 +10,7 @@ const upper = (colors: readonly string[]) => colors.map((color) => color.toUpper
 test.describe("seasonal palette routes", () => {
   test("the palettes index links to all 12 seasons", async ({ page }) => {
     await page.goto("/palettes");
-    await expect(page.getByText(/AI-generated illustrations/)).toBeVisible();
+    await expect(page.getByText(/AI-generated photos/)).toBeVisible();
 
     for (const [slug] of paletteSlugs) {
       await expect(page.locator(`main a[href="/palettes/${slug}"]`).first()).toBeAttached();

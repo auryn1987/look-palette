@@ -111,7 +111,7 @@ export default function SeasonalColorAnalysisPage() {
             The 12-season system groups palettes by warmth, depth and clarity. Pick
             yours to explore its colors and characteristics.
           </p>
-          <IllustrationNote />
+          <IllustrationNote photos />
         </div>
         <SeasonPicker />
       </section>
