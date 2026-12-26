@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 export const metadata: Metadata = {
   title: "Tools",
   description:
-    "Free Look Palette tools: a seasonal color self-assessment that suggests your season, and an image color picker for sampling colors from your photos.",
+    "Free Look Palette tools: a seasonal color self-assessment that suggests your season, and Color Studio for picking colors from your photos and comparing them with a palette.",
 };
 
 export default function ToolsPage() {
@@ -38,13 +38,13 @@ export default function ToolsPage() {
             {
               href: "/tools/color-picker",
               images: ["flat-lay"],
-              title: "Image Color Picker",
+              title: "Color Studio",
               bullets: [
                 "Choose a photo on your device",
-                "Sample exact colors by touch, mouse or keyboard",
-                "Export swatches in multiple formats",
+                "Compare a garment with your seasonal palette",
+                "Pick exact colors and copy them in multiple formats",
               ],
-              buttonLabel: "Open color picker",
+              buttonLabel: "Open Color Studio",
             },
           ].map((tool) => (
             <div key={tool.href} className="card relative flex flex-col overflow-hidden p-0 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4">

@@ -48,7 +48,7 @@ test.describe("homepage and navigation", () => {
     await page.goto("/");
     const main = page.getByRole("main");
 
-    await expect(main.getByRole("region", { name: "Is it in your palette?" }).getByRole("link", { name: /Use your own photo/ })).toHaveAttribute("href", "/tools/color-picker");
+    await expect(main.getByRole("region", { name: "Is it in your palette?" }).getByRole("link", { name: /Use your own photo/ })).toHaveAttribute("href", "/tools/color-picker#compare");
     const upcoming = main.getByRole("region", { name: "Shop your colors soon." });
     await expect(upcoming.locator('input[type="email"]')).toBeVisible();
     await expect(upcoming).toContainText("only to tell you once");
@@ -60,7 +60,7 @@ test.describe("homepage and navigation", () => {
   const headerLinks = [
     ["Find Your Season", "/tools/seasonal-color-analysis"],
     ["Palette Guides", "/palettes"],
-    ["Color Picker", "/tools/color-picker"],
+    ["Color Studio", "/tools/color-picker"],
     ["FAQ", "/faq"],
   ] as const;
 

@@ -1,8 +1,11 @@
 "use client";
 
 import type { ChangeEvent, KeyboardEvent, MouseEvent } from "react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { describeColor } from "@/lib/color-description";
+import { averageColor } from "@/lib/sample-color";
+import { PaletteComparison, StudioPaletteSelect } from "./palette-comparison";
+import { useLibrary } from "./palette-library";
 
 type ColorFormat = "hex" | "rgb" | "hsl" | "hsb";
 
@@ -99,7 +102,20 @@ function convertColor(r: number, g: number, b: number, format: ColorFormat) {
   return rgbToHex(r, g, b);
 }
 
+type Mode = "pick" | "compare";
+const modes: { value: Mode; label: string }[] = [
+  { value: "pick", label: "Pick colors" },
+  { value: "compare", label: "Compare with my palette" },
+];
+
+/** The homepage links to #compare, which opens the tool in comparison mode. */
+function subscribeToHash(update: () => void) {
+  window.addEventListener("hashchange", update);
+  return () => window.removeEventListener("hashchange", update);
+}
+
 const MAX_COLORS = 16;
+const COMPARE_HELP = "Tap a garment to compare its color with your palette. Lighting can shift the result.";
 const START_HELP = "Select a point on the image or use the keyboard to sample colors.";
 
 /** Crosshair position as fractions of the image width and height. */
@@ -164,6 +180,17 @@ export function ImageColorPicker() {
   const [ready, setReady] = useState(false);
   const [point, setPoint] = useState<Point>({ x: 0.5, y: 0.5 });
   const [pointColor, setPointColor] = useState<string | null>(null);
+  // The color compared with the palette: an average, so fabric texture
+  // doesn't change the result.
+  const [areaColor, setAreaColor] = useState("");
+  const { studioPalette, open } = useLibrary();
+  const linkedMode = useSyncExternalStore<Mode>(
+    subscribeToHash,
+    () => (window.location.hash === "#compare" ? "compare" : "pick"),
+    () => "pick",
+  );
+  const [chosenMode, setChosenMode] = useState<Mode | null>(null);
+  const comparing = (chosenMode ?? linkedMode) === "compare";
   const instructionsId = useId();
 
   function redrawDisplay(image: HTMLImageElement) {
@@ -219,6 +246,8 @@ export function ImageColorPicker() {
     const clamped = { x: clamp(next.x), y: clamp(next.y) };
     setPoint(clamped);
     setPointColor(colorAt(clamped));
+    const offscreen = offscreenCanvasRef.current;
+    setAreaColor(offscreen ? averageColor(offscreen, offscreen.width, offscreen.height, clamped) : "");
   }
 
   function addColors(colorsToAdd: string[]) {
@@ -287,7 +316,7 @@ export function ImageColorPicker() {
       moveTo(moves[event.key]);
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      sampleAt(point);
+      if (!comparing) sampleAt(point);
     }
   }
 
@@ -325,7 +354,7 @@ export function ImageColorPicker() {
       y: clamp((event.clientY - rect.top) / rect.height),
     };
     moveTo(target);
-    sampleAt(target);
+    if (!comparing) sampleAt(target);
   }
 
   // Copy feedback follows the palette guides (PaletteActions): a status
@@ -391,6 +420,7 @@ export function ImageColorPicker() {
     setManualCopy(null);
     setReady(false);
     setPointColor(null);
+    setAreaColor("");
     setHelpText("Image and picked colors cleared. Upload an image to start again.");
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
@@ -409,27 +439,44 @@ export function ImageColorPicker() {
       {/* The tool, straight under the page header (DESIGN.md, "Page headers").
           Upload is the primary action, format a compact secondary control,
           reset a text button. */}
-      <section aria-label="Image color picker" data-audit="tool">
+      <section aria-label="Color Studio" data-audit="tool">
+        <div className="mb-4 flex flex-wrap" role="group" aria-label="Tool mode">
+          {modes.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={comparing === (value === "compare")}
+              onClick={() => setChosenMode(value)}
+              className="min-h-11 border-b-2 border-stone-300 px-3 text-sm font-semibold text-stone-700 first:pl-0 hover:text-ink aria-pressed:border-ink aria-pressed:text-ink"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3" role="group" aria-label="Picker controls">
           <label className="button-primary w-full cursor-pointer sm:w-auto focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
             Upload image
             {/* sr-only rather than hidden so keyboard users can reach it. */}
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
           </label>
-          <label className="inline-flex flex-wrap items-center gap-2 text-sm font-medium text-stone-700">
-            Format
-            <select
-              aria-label="Color format"
-              className="select"
-              value={format}
-              onChange={(event) => setFormat(event.target.value as ColorFormat)}
-            >
-              <option value="hex">HEX</option>
-              <option value="rgb">RGB</option>
-              <option value="hsl">HSL</option>
-              <option value="hsb">HSB</option>
-            </select>
-          </label>
+          {comparing ? (
+            <StudioPaletteSelect className="inline-flex flex-wrap items-center gap-2 text-sm font-medium text-stone-700" />
+          ) : (
+            <label className="inline-flex flex-wrap items-center gap-2 text-sm font-medium text-stone-700">
+              Format
+              <select
+                aria-label="Color format"
+                className="select"
+                value={format}
+                onChange={(event) => setFormat(event.target.value as ColorFormat)}
+              >
+                <option value="hex">HEX</option>
+                <option value="rgb">RGB</option>
+                <option value="hsl">HSL</option>
+                <option value="hsb">HSB</option>
+              </select>
+            </label>
+          )}
           {/* Grouped with Upload and Format. aria-disabled rather than
               disabled, so it stays in the tab order and is announced as
               unavailable while there is nothing to clear. */}
@@ -443,16 +490,18 @@ export function ImageColorPicker() {
           </button>
         </div>
         <p className="measure mt-3 leading-7 text-stone-600" aria-live="polite">
-          {helpText}
+          {comparing && !helpText.startsWith("That file") ? COMPARE_HELP : helpText}
         </p>
 
         <div className="mt-4 border border-dashed border-stone-300 bg-white/70 p-3 sm:p-4">
           {imageSource ? (
             <>
               <p id={instructionsId} className="mb-3 text-sm leading-6 text-stone-700">
-                Keyboard: focus the image, move the crosshair with the arrow keys (hold Shift for bigger steps),
-                then press Enter or Space to add its color.
+                Keyboard: focus the image, move the crosshair with the arrow keys (hold Shift for bigger steps){comparing ? " " : ", "}
+                {comparing ? "to compare another color." : "then press Enter or Space to add its color."}
               </p>
+              {/* Comparing: the result sits beside the image on wide screens. */}
+              <div className={comparing ? "lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-10" : undefined}>
               {/* A two-dimensional control has no native equivalent; role="application" lets
                   screen readers pass the arrow keys through. */}
               <div
@@ -478,7 +527,22 @@ export function ImageColorPicker() {
                   />
                 ) : null}
               </div>
-              {ready ? (
+              {ready && comparing ? (
+                <div className="mt-4 max-w-md lg:mt-0">
+                  <PaletteComparison hex={areaColor} palette={studioPalette} />
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    data-clarity-mask="true"
+                    onClick={() => open(studioPalette.slug)}
+                    className={outlineButton}
+                  >
+                    Explore this palette
+                  </button>
+                </div>
+              ) : null}
+              </div>
+              {ready && !comparing ? (
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <p className="flex items-center gap-3 text-sm text-stone-800" aria-live="polite" aria-atomic="true">
                     <span
@@ -504,12 +568,15 @@ export function ImageColorPicker() {
             </>
           ) : (
             <div className="flex h-48 items-center justify-center bg-stone-100 px-4 text-center text-stone-700 sm:h-72">
-              Upload an image to start sampling colors.
+              {comparing
+                ? "Upload a photo of a garment to compare its color with your palette."
+                : "Upload an image to start sampling colors."}
             </div>
           )}
         </div>
       </section>
 
+      {comparing ? null : (
       <section aria-labelledby="picked-colors-heading">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
@@ -589,6 +656,7 @@ export function ImageColorPicker() {
           <p className="mt-4 bg-stone-50 p-4 text-stone-600">Your sampled palette will appear here.</p>
         )}
       </section>
+      )}
     </div>
   );
 }

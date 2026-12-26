@@ -48,7 +48,14 @@ export function savePalette(slug: string) {
   return temporary === undefined;
 }
 
-const Library = createContext<{ palettes: Palette[]; saved?: Palette; open: (slug: string) => void } | null>(null);
+const Library = createContext<{
+  palettes: Palette[];
+  saved?: Palette;
+  open: (slug: string) => void;
+  /** The season Color Studio compares with: the last choice, else the saved palette. */
+  studioPalette: Palette;
+  chooseStudioPalette: (slug: string) => void;
+} | null>(null);
 export function useLibrary() {
   const value = useContext(Library);
   if (!value) throw new Error("Missing PaletteLibrary");
@@ -58,8 +65,15 @@ export function PaletteLibrary({ palettes, children }: { palettes: Palette[]; ch
   const slug = useSyncExternalStore(subscribe, read, () => "");
   const saved = palettes.find((p) => p.slug === slug);
   const [view, open] = useState<string | null>(null);
+  // Kept in memory only, so it carries from the homepage to the full tool
+  // without appearing in the URL or in storage. Saving or removing a palette
+  // replaces it.
+  const [choice, setChoice] = useState<{ slug: string; saved?: string }>();
+  const studioSlug = choice && choice.saved === saved?.slug ? choice.slug : (saved?.slug ?? "light-spring");
+  const studioPalette = palettes.find((p) => p.slug === studioSlug)!;
+  const chooseStudioPalette = (next: string) => setChoice({ slug: next, saved: saved?.slug });
   return (
-    <Library.Provider value={{ palettes, saved, open }}>
+    <Library.Provider value={{ palettes, saved, open, studioPalette, chooseStudioPalette }}>
       {children}
       {view !== null && <PaletteDialog start={view} close={() => open(null)} />}
     </Library.Provider>

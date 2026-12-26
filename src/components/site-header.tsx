@@ -11,7 +11,7 @@ import { shopNavLink } from "@/components/shop/shop-links";
 // (tests/public-content.test.ts).
 const headerLinks = [
   { href: "/palettes", label: "Palette Guides" },
-  { href: "/tools/color-picker", label: "Color Picker" },
+  { href: "/tools/color-picker", label: "Color Studio" },
   { href: "/faq", label: "FAQ" },
 ] as const;
 

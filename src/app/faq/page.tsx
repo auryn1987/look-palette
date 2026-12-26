@@ -28,7 +28,7 @@ const faqs = [
             className="text-link font-semibold"
             href="/tools/color-picker"
           >
-            image color picker
+            Color Studio
           </Link>
           . We&apos;re also building a way to shop for clothing in colors that
           suit your season; that isn&apos;t available yet.
@@ -101,16 +101,16 @@ const faqs = [
     ),
   },
   {
-    topic: "Color picker",
-    question: "What's the difference between the color picker and the self-assessment?",
+    topic: "Color Studio",
+    question: "What's the difference between Color Studio and the self-assessment?",
     answer: (
       <>
         <p>
           The self-assessment suggests your seasonal palette from your answers
-          about your natural coloring. The image color picker doesn&apos;t
-          suggest a season: it samples exact colors from an image you choose,
-          such as an outfit or inspiration photo, so you can save or compare
-          them.
+          about your natural coloring. Color Studio doesn&apos;t
+          suggest a season: it picks colors from an image you choose, such as
+          an outfit or inspiration photo, and shows how close a garment is to
+          the palette you select.
         </p>
       </>
     ),
@@ -230,9 +230,9 @@ const faqs = [
             className="text-link font-semibold"
             href="/tools/color-picker"
           >
-            Image Color Picker
+            Color Studio
           </Link>{" "}
-          can be used to identify colors from your own images.
+          can be used to pick colors from your own images and compare them with a palette.
         </p>
       </>
     ),

@@ -116,7 +116,10 @@ Use the shared display scale for all page headers.
   first subtype with its heading and use equal visible gaps with distinct
   44px targets. Each subtype opens its guide. Quick view opens a native
   dialog with 16 swatches, a palette selector and an explicit device save.
-- Color Studio samples a 15px square in the original image. Compare only
+- Color Studio samples a 15px square in the original image (1/60 of the
+  shorter side for larger uploads). The homepage section links to
+  `/tools/color-picker#compare`, which has two modes on one image: Pick
+  colors and Compare with my palette. Never put the season in the URL. Compare only
   the 16 guide colours and featured shades using CIEDE2000. Close match
   means at most 4, Similar at most 8, otherwise Not a close match. This
   describes the garment. Never infer the visitor’s season.
@@ -343,7 +346,8 @@ Same order at every size:
 ## Email signup
 - Show at most one shopping signup per page. Pages with their own
   in-page shopping-updates form (home, `/tools/seasonal-color-analysis`)
-  replace the footer form with a link to it (under Explore).
+  leave out the footer form. The analysis page links to its form under
+  Explore; the homepage form is directly above the footer and needs no link.
   Every other page keeps
   the footer form (`FooterSignup`, `src/components/footer-signup.tsx`, lists
   those pages and anchors). Anchors account for the sticky header

@@ -1,15 +1,21 @@
 import { expect, tabKey, test } from "./test";
 
 // DESIGN.md, "Email signup": one shopping-updates form per page. Pages with
-// their own form link to it from the footer instead of repeating it.
+// their own form leave out the footer form; the analysis page links to its own.
 const inPage = [
   { path: "/", anchor: "#shopping-updates", source: "home" },
   { path: "/tools/seasonal-color-analysis", anchor: "#early-access", source: "seasonal-analysis-footer" },
 ] as const;
 
 test.describe("shopping-updates signup", () => {
+  test("the homepage has one form and no footer link to it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("input[type=email]")).toHaveCount(1);
+    await expect(page.getByRole("contentinfo")).not.toContainText("Shopping updates");
+  });
+
   for (const { path, anchor, source } of inPage) {
-    test(`${path} has one form; the footer links to it`, async ({ page }) => {
+    if (path !== "/") test(`${path} has one form; the footer links to it`, async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(path);
       // The consent banner (on when consent mode is) covers the footer on a phone.
@@ -39,7 +45,7 @@ test.describe("shopping-updates signup", () => {
       await expect(page.locator(anchor).getByRole("textbox", { name: "Email address" })).toBeFocused();
     });
 
-    test(`${path}: the footer link works from the keyboard`, async ({ page, browserName }) => {
+    if (path !== "/") test(`${path}: the footer link works from the keyboard`, async ({ page, browserName }) => {
       await page.goto(path);
       const reject = page.getByRole("button", { name: "Reject all" });
       if (await reject.isVisible()) {

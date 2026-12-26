@@ -323,7 +323,7 @@ test.describe("stored choices", () => {
     await page.goto("/");
     await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
     await markDocument(page);
-    for (const name of ["Palette Guides", "Color Picker", "Find Your Season"]) {
+    for (const name of ["Palette Guides", "Color Studio", "Find Your Season"]) {
       await page.getByRole("banner").getByRole("link", { name }).first().click();
       await page.waitForLoadState("networkidle");
     }

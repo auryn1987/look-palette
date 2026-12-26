@@ -5,8 +5,8 @@ import { EarlyAccessForm } from "@/components/early-access-form";
 
 /**
  * Pages with their own shopping-updates form, and its anchor. On these the
- * footer links to that form instead of repeating it (DESIGN.md, "Email
- * signup"), so a page never shows two signup forms.
+ * footer leaves its own form out (DESIGN.md, "Email signup"), so a page never
+ * shows two signup forms.
  */
 const inPageForms: Record<string, string> = {
   "/": "#shopping-updates",
@@ -14,8 +14,11 @@ const inPageForms: Record<string, string> = {
 };
 
 export function ShoppingUpdatesLink() {
-  const anchor = inPageForms[usePathname()];
-  if (!anchor) return null;
+  const pathname = usePathname();
+  const anchor = inPageForms[pathname];
+  // The homepage form sits directly above the footer, so a link to it would
+  // appear to do nothing.
+  if (!anchor || pathname === "/") return null;
   return (
     <a href={anchor} aria-label="Shopping updates — Notify me when shopping launches">
       Shopping updates

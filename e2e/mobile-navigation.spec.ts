@@ -28,7 +28,7 @@ test.describe("mobile navigation", () => {
       .toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
 
-    for (const name of ["Palette Guides", "Color Picker", "FAQ", "Find Your Season"]) {
+    for (const name of ["Palette Guides", "Color Studio", "FAQ", "Find Your Season"]) {
       await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
     }
 

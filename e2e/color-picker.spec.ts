@@ -286,3 +286,45 @@ test.describe("color picker layout and errors", () => {
     await expect(page.getByRole("application", { name: "Image color sampler" })).toHaveCount(0);
   });
 });
+
+test.describe("compare with my palette", () => {
+  test("opens from the homepage with the chosen season, kept out of the URL", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#studio select").selectOption("deep-winter");
+    await page.getByRole("link", { name: /Use your own photo/ }).click();
+    await expect(page).toHaveURL("/tools/color-picker#compare");
+    await expect(page.getByRole("button", { name: "Compare with my palette" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("combobox", { name: "Your palette" })).toHaveValue("deep-winter");
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  });
+
+  test("compares by pointer and keyboard, and shares the image with Pick colors", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/tools/color-picker#compare");
+    await page.locator("main input[type=file]").setInputFiles(fixture);
+    const sampler = page.locator("main [role=application]");
+    const canvas = sampler.locator("canvas");
+    await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.width)).toBe(200);
+    const result = page.locator("main .comparison");
+
+    const box = (await canvas.boundingBox())!;
+    await canvas.click({ position: { x: box.width * 0.25, y: box.height / 2 } });
+    await expect(result).toContainText("#FF0000");
+    await expect(result.locator("strong")).toHaveText(/^(Close match|Similar|Not a close match) for Light Spring$/);
+    await page.locator("main select").selectOption("cool-winter");
+    await expect(result.locator("strong")).toHaveText(/ for Cool Winter$/);
+    await sampler.focus();
+    await page.keyboard.press("End");
+    await expect(result).toContainText("#0000FF");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    const axe = await new AxeBuilder({ page }).include("main").analyze();
+    expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+
+    // Comparing adds nothing to the picked colors; the image carries over.
+    await page.locator("main button", { hasText: "Pick colors" }).click();
+    await expect(page.getByText("Your sampled palette will appear here.")).toBeVisible();
+    await page.locator("main button", { hasText: "Add color at crosshair" }).click();
+    await expect(page.locator("[data-copy-color]")).toHaveText(["Copy #0000FF"]);
+  });
+});

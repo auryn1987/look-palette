@@ -406,6 +406,13 @@ body:has(.wardrobe) .wardrobe-footer {
 .socials a {
   justify-content: center;
 }
+/* Eight 44px targets don't fit one row on a phone: two even rows of four. */
+@media (max-width: 26rem) {
+  .socials {
+    display: grid;
+    grid-template-columns: repeat(4, 2.75rem);
+  }
+}
 .socials img {
   filter: brightness(0.14);
   width: 19px;
