@@ -17,7 +17,7 @@ const steps = [
     step: "02",
     title: "Compare colors near your face",
     description:
-      "Hold pairs of color sets near your face in daylight and choose the one that makes your skin look clearer and more even.",
+      "We'll show you two sets of colors at a time. In daylight, hold clothes or fabric in similar colors near your face, then choose the set that makes your skin look clearer and more even.",
   },
   {
     step: "03",

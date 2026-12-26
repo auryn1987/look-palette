@@ -74,7 +74,7 @@ const faqs = [
           >
             free self-assessment
           </Link> asks about your natural hair, eye and skin coloring and
-          asks you to compare pairs of color sets near your face. It runs in
+          asks you to compare two sets of colors at a time near your face. It runs in
           your browser and doesn&apos;t use photos.
         </p>
         <p className="mt-4">
