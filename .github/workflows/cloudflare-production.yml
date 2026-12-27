@@ -72,6 +72,12 @@ jobs:
           fi
           npm run deploy:cloudflare -- "${args[@]}"
 
+      # Cloudflare serves the old and new versions side by side for a short
+      # while. Fails if this build is not live within two minutes.
+      - name: Wait for the new version to be live
+        if: vars.CLOUDFLARE_PRODUCTION_URL != ''
+        run: node scripts/wait-for-deploy.mjs "${{ vars.CLOUDFLARE_PRODUCTION_URL }}"
+
       - name: Smoke test production
         if: vars.CLOUDFLARE_PRODUCTION_URL != ''
         env:
