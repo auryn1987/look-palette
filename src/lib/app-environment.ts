@@ -96,7 +96,8 @@ export const analyticsSuspended = false;
  * value is fixed when pages are prerendered, at build time.
  *
  * - `live`: production, once analytics are no longer suspended. The banner
- *   is shown and Cloudflare Web Analytics loads after consent.
+ *   is shown and Cloudflare Web Analytics loads after consent, but only on
+ *   lookpalette.com (`beaconToken` in `src/components/consent/vendors.ts`).
  * - `inert`: previews, including Cloudflare staging. The banner and preferences work so they can be
  *   reviewed, but no analytics ever load, so previews never count as visits.
  * - `mock`: browser tests only, never on Vercel or Cloudflare. The beacon "loads" from the

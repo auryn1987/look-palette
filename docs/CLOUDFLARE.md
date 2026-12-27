@@ -86,7 +86,8 @@ Rules (`src/lib/app-environment.ts`, `src/lib/convex-server.ts`,
   disabled by the zone Configuration Rule, not by the app.
 - **Web Analytics** is the only analytics vendor. The app adds the manual
   beacon itself after consent (`src/components/consent/vendors.ts`); it
-  reports to `cloudflareinsights.com`, not through the zone. Automatic
+  reports to `cloudflareinsights.com`, not through the zone. It loads only on
+  the exact host `lookpalette.com`, never on workers.dev or Vercel. Automatic
   injection must stay off (Web Analytics setup and the Configuration Rule):
   an injected beacon would ignore consent, and the self-assessment would hide
   its questions because it refuses to run beside a tracker. Cloudflare drops

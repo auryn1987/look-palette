@@ -70,7 +70,8 @@ Never commit values. `.env.example` lists the names.
    Accept or after Decline, and the self-assessment never loads it. To turn
    analytics and the banner off, set `analyticsSuspended` to true
    (`src/lib/app-environment.ts`) and restore the matching Privacy Policy
-   wording. The Vercel rollback deployment behaves like production.
+   wording. Analytics load only on lookpalette.com: the Vercel rollback
+   deployment shows the banner at its own address but loads nothing there.
 
 Consent modes (`getConsentMode`): production is `live`, or
 `off` while suspended; previews are `inert` (banner and preferences work, analytics

@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { beaconToken, liveBeaconToken, mockBeaconToken } from "@/components/consent/vendors";
 import { isAssessmentContinuation, isTrackerFreePath, isTrackerUrl, trackerGlobals } from "@/lib/analytics-routes";
 
 describe("tracker-free pages", () => {
@@ -53,5 +54,32 @@ describe("vendor loading", () => {
   it("includes none of the retired trackers", () => {
     expect(containing(/googletagmanager\.com\/gtag\/js|clarity\.ms\/tag|fbevents\.js|facebook\.com\/tr/)).toEqual([]);
     expect(containing(/G-VH7XSDP7VY|yb7mjs8mzh|930663906200948/)).toEqual([]);
+  });
+});
+
+describe("where analytics may load", () => {
+  it("is lookpalette.com only, on a live build", () => {
+    expect(beaconToken("live", "lookpalette.com")).toBe(liveBeaconToken);
+    for (const host of [
+      "www.lookpalette.com",
+      "look-palette.vercel.app",
+      "look-palette-staging.example.workers.dev",
+      "lookpalette.com.example.com",
+      "notlookpalette.com",
+      "localhost",
+      "",
+    ]) {
+      expect(beaconToken("live", host), host).toBeNull();
+    }
+  });
+
+  it("is nowhere on staging, previews or while suspended", () => {
+    expect(beaconToken("inert", "lookpalette.com")).toBeNull();
+    expect(beaconToken("off", "lookpalette.com")).toBeNull();
+  });
+
+  it("uses only the placeholder token in browser tests", () => {
+    expect(beaconToken("mock", "localhost")).toBe(mockBeaconToken);
+    expect(beaconToken("mock", "lookpalette.com")).toBe(mockBeaconToken);
   });
 });

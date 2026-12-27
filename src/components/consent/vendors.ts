@@ -1,3 +1,4 @@
+import type { ConsentMode } from "@/lib/app-environment";
 import { retiredTrackerCookies } from "@/lib/consent";
 
 /**
@@ -8,6 +9,20 @@ export const liveBeaconToken = "c5fd904e23084777ab0609d954bbe2a0";
 
 /** A placeholder for browser tests, which intercept every request to Cloudflare. */
 export const mockBeaconToken = "e2emock0000000000000000000000000";
+
+/** The only address whose visits are counted. `www` redirects to it. */
+const analyticsHost = "lookpalette.com";
+
+/**
+ * The token to load analytics with, or null where they must not load. The
+ * production build also runs at other addresses (the Vercel rollback
+ * deployment, workers.dev), so the address is checked in the browser. After a
+ * rollback, lookpalette.com is still counted.
+ */
+export function beaconToken(mode: ConsentMode, hostname: string) {
+  if (mode === "mock") return mockBeaconToken;
+  return mode === "live" && hostname === analyticsHost ? liveBeaconToken : null;
+}
 
 const beaconUrl = "https://static.cloudflareinsights.com/beacon.min.js";
 
