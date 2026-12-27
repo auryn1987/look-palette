@@ -454,7 +454,7 @@ optionally after the 7-day `max_age` of stored policies.
 | `ci.yml` job `ci` (unchanged) | every PR and push to main | none | lint, types, unit, Next.js build, smoke, Playwright |
 | `ci.yml` job `cloudflare` (new) | every PR and push to main | none | guarded production and staging builds, smoke both in workerd (forms must fail closed), Playwright (incl. preview shop) against the staging build |
 | `cloudflare-staging.yml` | manual; push to main only if variable `CLOUDFLARE_STAGING_AUTO_DEPLOY=true` | `cloudflare-staging` environment | build, deploy `look-palette-staging`, smoke |
-| `cloudflare-production.yml` | manual, on main, typed confirmation, owner approval | `cloudflare-production` environment | build, deploy `look-palette` (CPU limit 300 ms), smoke if a URL is set |
+| `cloudflare-production.yml` | manual, on main, typed confirmation, owner approval | `cloudflare-production` environment | build, deploy `look-palette` (CPU limit 300 ms), then if a URL is set: wait until it serves this build (`scripts/wait-for-deploy.mjs`), smoke |
 
 Pull requests never run a workflow with a deployment token. Vercel's Git
 integration stays as it is. Branch protection on main requires both `ci` and
