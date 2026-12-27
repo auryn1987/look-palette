@@ -11,9 +11,8 @@ import {
 } from "@/components/consent/consent-store";
 import {
   analyticsLoaded,
-  liveBeaconToken,
+  beaconToken,
   loadAnalytics,
-  mockBeaconToken,
   removeRetiredTrackerCookies,
   stopAnalytics,
 } from "@/components/consent/vendors";
@@ -25,11 +24,6 @@ import { type StoredConsent, parseConsent } from "@/lib/consent";
 // `?from=assessment` from the address.
 const documentContinuesAssessment =
   typeof window !== "undefined" && isAssessmentContinuation(window.location.href, document.referrer);
-
-const beaconTokens: Record<Exclude<ConsentMode, "off" | "inert">, string> = {
-  live: liveBeaconToken,
-  mock: mockBeaconToken,
-};
 
 /**
  * Applies the stored choice: loads analytics once allowed. Turning them off
@@ -48,7 +42,8 @@ function useApplyConsent(mode: ConsentMode, consent: StoredConsent | null | unde
       return;
     }
     if (trackerFree || documentContinuesAssessment) return;
-    loadAnalytics(beaconTokens[mode]);
+    const token = beaconToken(mode, window.location.hostname);
+    if (token) loadAnalytics(token);
   }, [mode, consent, trackerFree]);
 }
 

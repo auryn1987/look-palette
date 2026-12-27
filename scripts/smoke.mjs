@@ -35,11 +35,11 @@
 //                                    (`nel`, `report-to`). For lookpalette.com
 //                                    once NEL is off for the zone (T14.6 C7).
 //   SMOKE_EXPECT_CONSENT_UI=true     Expect the consent banner and the footer's
-//                                    "Privacy choices" control (staging, which
-//                                    is inert, and the browser-test build). By
+//                                    "Privacy choices" control (production,
+//                                    staging and the browser-test build). By
 //                                    default they must be absent, as they are
-//                                    in production while analytics are
-//                                    suspended (getConsentMode: "off").
+//                                    while analytics are suspended
+//                                    (getConsentMode: "off").
 //
 // Cloudflare Web Analytics loads only in the browser, after consent, and GA4,
 // Clarity and the Meta Pixel are retired, so
@@ -308,12 +308,12 @@ await check("analytics absent from the server HTML of /", async () => {
 });
 
 // The layout renders ConsentManager and the footer's "Privacy choices" button
-// only when the consent mode is not "off". Production stays "off" while
+// only when the consent mode is not "off". Production is "off" only while
 // analytics are suspended (src/lib/app-environment.ts).
 const consentUiMarkers = [">Privacy choices</button>", "ConsentManager"];
 
 await check(
-  expectConsentUi ? "consent UI present on / (inert or mock)" : "consent UI absent on / (analytics suspended)",
+  expectConsentUi ? "consent UI present on /" : "consent UI absent on / (analytics suspended)",
   async () => {
     const html = await (await request("/")).text();
     const found = consentUiMarkers.filter((marker) => html.includes(marker));

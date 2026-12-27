@@ -82,21 +82,22 @@ export function getAppEnvironment(
 }
 
 /**
- * Analytics are suspended site-wide until consent management is approved and
- * released (privacy decision, 2026-12-03). Cloudflare Web Analytics is the only
- * vendor. It loads only through `ConsentManager`, and only after consent. Even
+ * The off switch for analytics and the consent banner in production. They were
+ * suspended from 2026-12-03 until the consent manager was released. Cloudflare
+ * Web Analytics is the only vendor. It loads only through `ConsentManager`, and only after consent. Even
  * then, the self-assessment stays tracker-free (`src/lib/analytics-routes.ts`).
- * Setting this to false turns it on in production: it needs explicit approval,
- * the matching Privacy Policy and its own release verification.
+ * The Privacy Policy (section 3.4) describes analytics as running with
+ * permission, so change it with this value.
  */
-export const analyticsSuspended = true;
+export const analyticsSuspended = false;
 
 /**
  * How the consent banner and the analytics loader behave in this build. The
  * value is fixed when pages are prerendered, at build time.
  *
  * - `live`: production, once analytics are no longer suspended. The banner
- *   is shown and Cloudflare Web Analytics loads after consent.
+ *   is shown and Cloudflare Web Analytics loads after consent, but only on
+ *   lookpalette.com (`beaconToken` in `src/components/consent/vendors.ts`).
  * - `inert`: previews, including Cloudflare staging. The banner and preferences work so they can be
  *   reviewed, but no analytics ever load, so previews never count as visits.
  * - `mock`: browser tests only, never on Vercel or Cloudflare. The beacon "loads" from the

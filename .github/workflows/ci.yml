@@ -97,10 +97,11 @@ jobs:
           LOOK_PALETTE_ENV: production
         run: npm run build:cloudflare
 
-      # The production Worker, locally: shop 404s, no analytics or consent UI
-      # (suspended), no backend.
+      # The production Worker, locally: shop 404s, consent UI present, no
+      # analytics in the HTML, no backend.
       - name: Smoke test (production target)
         env:
+          SMOKE_EXPECT_CONSENT_UI: "true"
           SMOKE_EXPECT_NO_BACKEND: "true"
           SMOKE_EXPECT_SECURITY_HEADERS: "true"
         # Run vite directly so $! is the server itself, and stop it before the

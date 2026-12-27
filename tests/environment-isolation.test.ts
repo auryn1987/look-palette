@@ -32,14 +32,14 @@ describe("getAppEnvironment", () => {
 });
 
 describe("shouldLoadAnalytics", () => {
-  it("is suspended everywhere until consent management ships", () => {
-    expect(analyticsSuspended).toBe(true);
-    expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(
+  it("can be suspended in production", () => {
+    expect(analyticsSuspended).toBe(false);
+    expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "production" }, true)).toBe(
       false,
     );
   });
 
-  it("only loads analytics on production once restored", () => {
+  it("only loads analytics on production", () => {
     expect(shouldLoadAnalytics({ VERCEL: "1", VERCEL_ENV: "production" }, false)).toBe(
       true,
     );
@@ -58,12 +58,12 @@ describe("getConsentMode", () => {
   const mock = { LOOK_PALETTE_E2E_MOCK_ANALYTICS: "1" };
 
   it("shows no banner in production while analytics are suspended", () => {
-    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production" })).toBe("off");
-    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production", ...mock })).toBe("off");
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production" }, true)).toBe("off");
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production", ...mock }, true)).toBe("off");
   });
 
-  it("goes live only in production once restored", () => {
-    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production" }, false)).toBe("live");
+  it("goes live only in production", () => {
+    expect(getConsentMode({ VERCEL: "1", VERCEL_ENV: "production" })).toBe("live");
   });
 
   it("is inert on previews, so they never load vendors", () => {
