@@ -10,7 +10,7 @@ export const pageContentDates = {
   "/contact": "2026-12-10",
   "/faq": "2026-12-26",
   "/palettes": "2026-12-14",
-  "/privacy-policy": "2026-12-27",
+  "/privacy-policy": "2026-12-28",
   "/terms-and-conditions": "2026-12-13",
   "/tools": "2026-12-26",
   "/tools/color-picker": "2026-12-26",
