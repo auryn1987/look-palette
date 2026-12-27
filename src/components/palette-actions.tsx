@@ -8,6 +8,7 @@ import {
   drawPaletteCard,
   paletteCardFilename,
 } from "@/lib/palette-image";
+import { savePalette, useLibrary } from "./palette-library";
 import { type SeasonSlug, paletteGuidePath } from "@/lib/seasons";
 
 type PaletteActionsProps = PaletteColors & {
@@ -20,8 +21,7 @@ type PaletteActionsProps = PaletteColors & {
 
 const noSubscription = () => () => {};
 
-const outlineButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:border-stone-500";
+const outlineButton = "button-outline";
 const quietButton =
   "inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-stone-700 underline-offset-4 hover:text-ink hover:underline";
 
@@ -36,6 +36,7 @@ export function PaletteActions({
   quiet = false,
   ...palette
 }: PaletteActionsProps) {
+  const selected = useLibrary().saved?.slug === slug;
   const buttonClass = quiet ? quietButton : outlineButton;
   const canShare = useSyncExternalStore(
     noSubscription,
@@ -126,6 +127,20 @@ export function PaletteActions({
         >
           Download PNG
         </button>
+        <button
+          type="button"
+          className={buttonClass}
+          data-clarity-mask="true"
+          aria-label={selected ? `Remove from My palette: ${name}` : `Save as my palette: ${name}`}
+          onClick={() => {
+            const persisted = savePalette(selected ? "" : slug);
+            setStatus(persisted
+              ? selected ? "Palette removed." : "Palette saved on this device."
+              : "Device storage unavailable. This change lasts only for this visit.");
+          }}
+        >
+          {selected ? "Remove from My palette" : "Save as my palette"}
+        </button>
       </div>
       {/* Quiet: no reserved height (it sits at the end of a card); the
           region stays in the page so announcements still work. */}
@@ -142,7 +157,7 @@ export function PaletteActions({
             readOnly
             value={manualUrl}
             onFocus={(event) => event.currentTarget.select()}
-            className="mt-1 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 sm:text-sm"
+            className="field mt-1"
           />
         </div>
       ) : null}

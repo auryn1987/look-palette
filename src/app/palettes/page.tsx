@@ -21,7 +21,7 @@ export default function PalettesPage() {
               The twelve-season system adds precision to classic color analysis by pairing warmth, depth, and clarity
               into more useful palette families.
             </p>
-            <IllustrationNote />
+            <IllustrationNote photos />
           </>
         }
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Palette Guides" }]}
@@ -29,16 +29,17 @@ export default function PalettesPage() {
       {/* Each family is one row on desktop: its introduction, then its three
           seasons. Two columns below that, so the four cells form a square
           rather than leaving one card on its own. */}
-      <div className="shell section-space space-y-12 lg:space-y-16" data-audit="season-grid">
+      <div className="shell section-space space-y-10 lg:space-y-14" data-audit="season-grid">
         {heroSeasonalPalettes.map((season) => (
           <section
             key={season.key}
-            aria-labelledby={`family-${season.key}`}
-            className="grid grid-cols-2 max-[19rem]:grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-4"
+            id={`family-${season.key}`}
+            aria-labelledby={`family-title-${season.key}`}
+            className="grid scroll-mt-24 grid-cols-2 max-[19rem]:grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-4"
           >
             <div className="self-center pr-1 sm:pr-4">
-              <h2 id={`family-${season.key}`} className="text-xl font-semibold sm:text-3xl">
-                {season.name} Palettes
+              <h2 id={`family-title-${season.key}`} className="section-title">
+                {season.name} <em>Palettes</em>
               </h2>
               <p className="mt-2 leading-6 text-stone-600 sm:mt-3 sm:leading-7">
                 {season.description}

@@ -230,7 +230,7 @@ export function SeasonQuiz({
       ) : question ? (
         <header className="shell pt-3 sm:pt-4" data-variant="compact">
           <div className={cn("flex flex-wrap items-center justify-between gap-x-4", taskColumn)}>
-            <h1 className="text-lg font-semibold text-stone-950 sm:text-xl">Find your season</h1>
+            <h1 className="card-title">Find your season</h1>
             {exitLink}
           </div>
         </header>
@@ -238,7 +238,7 @@ export function SeasonQuiz({
 
       <div className={cn("shell space-y-5", started ? (question ? "pt-2" : "pt-6 lg:pt-10") + " pb-10 sm:pb-12 lg:pb-16" : "pt-6 pb-10 sm:pt-8 sm:pb-16")}>
         {showResume ? (
-          <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "measure")}>
+          <div role="region" aria-label="Saved progress" className={cn("card border-ink/30 bg-ink-soft", taskColumn ?? "editorial")}>
             <p className="font-semibold text-stone-950">You have saved answers on this device.</p>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row">
               <button type="button" className="button-primary" onClick={() => resume(saved)}>
@@ -246,7 +246,7 @@ export function SeasonQuiz({
               </button>
               <button
                 type="button"
-                className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800"
+                className="button-outline"
                 onClick={deleteSaved}
               >
                 Delete saved answers
@@ -256,13 +256,13 @@ export function SeasonQuiz({
         ) : null}
 
         {showInvalid ? (
-          <div role="region" aria-label="Saved progress" className={cn("card bg-white", taskColumn ?? "measure")}>
+          <div role="region" aria-label="Saved progress" className={cn("card bg-white", taskColumn ?? "editorial")}>
             <p className="font-semibold text-stone-950">
               Saved progress on this device couldn&apos;t be restored, so it has been ignored.
             </p>
             <button
               type="button"
-              className="mt-3 rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold text-stone-800"
+              className="mt-3 button-outline"
               onClick={deleteSaved}
             >
               Delete saved answers
@@ -314,7 +314,7 @@ export function SeasonQuiz({
         <div
           className={cn(
             "flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line pt-3",
-            taskColumn ?? "measure",
+            taskColumn ?? "editorial",
           )}
         >
           {started ? null : exitLink}
@@ -353,15 +353,15 @@ function Intro({
   onStart: (mode: Mode) => void;
 }) {
   const choice =
-    "flex min-h-14 w-full flex-col items-start justify-center rounded-[1.25rem] border-2 px-4 py-3 text-left transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5";
+    "flex min-h-14 w-full flex-col items-start justify-center border-2 px-4 py-3 text-left transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5";
 
   return (
-    <section aria-labelledby="quiz-intro-heading" className="measure">
+    <section aria-labelledby="quiz-intro-heading" className="editorial">
       <h2
         id="quiz-intro-heading"
         ref={headingRef}
         tabIndex={-1}
-        className="scroll-mt-32 text-2xl font-semibold text-stone-950 outline-none sm:text-3xl"
+        className="scroll-mt-32 section-title outline-none"
       >
         Before you start
       </h2>

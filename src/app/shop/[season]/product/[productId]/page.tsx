@@ -24,9 +24,9 @@ export function generateMetadata(): Metadata {
 
 function Swatch({ hex }: { hex?: string }) {
   return hex ? (
-    <span aria-hidden="true" className="size-6 shrink-0 rounded-full border border-black/20" style={{ backgroundColor: hex }} />
+    <span aria-hidden="true" className="size-6 shrink-0 border border-black/20" style={{ backgroundColor: hex }} />
   ) : (
-    <span aria-hidden="true" className="size-6 shrink-0 rounded-full border border-dashed border-stone-400" />
+    <span aria-hidden="true" className="size-6 shrink-0 border border-dashed border-stone-400" />
   );
 }
 
@@ -55,7 +55,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
       aria-current={view === selected ? "true" : undefined}
       replace
       scroll={false}
-      className="flex min-h-11 items-center gap-3 rounded-2xl border border-transparent px-3 py-2 text-sm hover:border-line aria-[current=true]:border-ink aria-[current=true]:bg-white focus-visible:outline-2 focus-visible:outline-ink"
+      className="flex min-h-11 items-center gap-3 border border-transparent px-3 py-2 text-sm hover:border-line aria-[current=true]:border-ink aria-[current=true]:bg-white focus-visible:outline-2 focus-visible:outline-ink"
     >
       <Swatch hex={view.variant.colour?.colours[0]?.hex} />
       <span className="font-medium">{colourLabel(view.variant.merchantColourName)}</span>
@@ -67,15 +67,15 @@ export default async function ShopProductPage({ params, searchParams }: { params
       <nav aria-label="Breadcrumb" className="text-sm text-stone-600">
         <ol className="flex flex-wrap gap-2">
           <li>
-            <Link className="underline underline-offset-4" href="/shop">Shop</Link>
+            <Link className="text-link" href="/shop">Shop</Link>
             <span aria-hidden="true"> /</span>
           </li>
           <li>
-            <Link className="underline underline-offset-4" href={shopSeasonPath(season)}>{name}</Link>
+            <Link className="text-link" href={shopSeasonPath(season)}>{name}</Link>
             <span aria-hidden="true"> /</span>
           </li>
           <li>
-            <Link className="underline underline-offset-4" href={shopSeasonPath(season, product.category)}>
+            <Link className="text-link" href={shopSeasonPath(season, product.category)}>
               {category.name}
             </Link>
             <span aria-hidden="true"> /</span>
@@ -86,14 +86,14 @@ export default async function ShopProductPage({ params, searchParams }: { params
 
       {/* grid-cols-1 (minmax(0, 1fr)) and min-w-0 stop the illustration widening the column in WebKit. */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="flex aspect-[4/3] min-w-0 items-center justify-center rounded-4xl bg-stone-100 p-6 sm:aspect-square sm:p-10 lg:sticky lg:top-28">
+        <div className="flex aspect-[4/3] min-w-0 items-center justify-center bg-stone-100 p-6 sm:aspect-square sm:p-10 lg:sticky lg:top-28">
           <VariantImage id={`detail-${selected.variant.id}`} product={product} variant={selected.variant} className="h-full w-full" />
         </div>
 
         <div className="min-w-0 space-y-6">
           <div>
             <p className="text-sm text-stone-600">{product.brand}</p>
-            <h1 className="mt-1 text-3xl font-semibold text-balance sm:text-4xl">{product.title}</h1>
+            <h1 className="mt-1 display-title">{product.title}</h1>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-stone-800">
               <span>
                 Color: <span className="font-semibold">{selectedLabel}</span>
@@ -103,7 +103,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
           </div>
 
           <section aria-labelledby="colours-heading" className="space-y-3">
-            <h2 id="colours-heading" className="text-lg font-semibold">
+            <h2 id="colours-heading" className="card-title">
               {name} colors
             </h2>
             <ul className="grid gap-1 sm:grid-cols-2">
@@ -119,7 +119,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
           </section>
 
           <section aria-labelledby="why-heading" className="space-y-2">
-            <h2 id="why-heading" className="text-lg font-semibold">
+            <h2 id="why-heading" className="card-title">
               About this color
             </h2>
             {/* No generated color description: measured colors are a curation aid, and their names read as technical or wrong. */}
@@ -133,7 +133,7 @@ export default async function ShopProductPage({ params, searchParams }: { params
                   <span key={slug}>
                     {index > 0 ? (index === alsoFor.length - 1 ? " and " : ", ") : ""}
                     <Link
-                      className="underline underline-offset-4"
+                      className="text-link"
                       href={shopProductPath(slug, product.id, selected.variant.id)}
                     >
                       {seasons[slug].name}

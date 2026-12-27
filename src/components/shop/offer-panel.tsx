@@ -11,7 +11,7 @@ import { availabilityLabels, formatPrice } from "./format";
 export function OfferPanel({ offer, colourName, linksEnabled = false }: { offer: Offer | null; colourName: string; linksEnabled?: boolean }) {
   if (!offer) {
     return (
-      <div className="surface rounded-3xl p-5">
+      <div className="surface p-5">
         <p className="font-semibold">No retailer currently lists this color.</p>
       </div>
     );
@@ -20,13 +20,13 @@ export function OfferPanel({ offer, colourName, linksEnabled = false }: { offer:
   const live = linksEnabled && Boolean(offer.destination) && !offer.synthetic;
 
   return (
-    <section aria-labelledby="offer-heading" className="surface space-y-4 rounded-3xl p-5 sm:p-6">
+    <section aria-labelledby="offer-heading" className="surface space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="offer-heading" className="text-lg font-semibold">
+        <h2 id="offer-heading" className="card-title">
           Where to buy in {colourName}
         </h2>
         {offer.synthetic ? (
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
+          <span className="bg-ink-soft px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-ink">
             Sample offer, not real
           </span>
         ) : null}

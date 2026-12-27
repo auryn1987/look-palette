@@ -28,7 +28,7 @@ export const footerGroups = [
     links: [
       { href: "/palettes", label: "Palette Guides" },
       { href: "/tools/seasonal-color-analysis", label: "Find Your Season" },
-      { href: "/tools/color-picker", label: "Color Picker" },
+      { href: "/tools/color-picker", label: "Color Studio" },
     ],
   },
   {
@@ -60,6 +60,12 @@ export const socialLinks = [
     icon: "/social/instagram.svg",
     label: "Instagram",
     size: 24,
+  },
+  {
+    href: "https://www.pinterest.com/lookpalette/",
+    icon: "/social/pinterest.svg",
+    label: "Pinterest",
+    size: 20,
   },
   {
     href: "https://x.com/lookpalettecom",

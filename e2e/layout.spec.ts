@@ -67,7 +67,6 @@ test.describe("palette guide layout", () => {
 // Season cards (DESIGN.md, "Image grids"): all 12 seasons, each card one link
 // with nothing else interactive inside, two columns on mobile.
 const seasonGrids = [
-  { path: "/", grid: "#choose-your-season [data-audit=season-grid]" },
   { path: "/tools/seasonal-color-analysis", grid: "#choose-your-season [data-audit=season-grid]" },
   { path: "/palettes", grid: "[data-audit=season-grid]" },
 ] as const;
@@ -79,6 +78,21 @@ test.describe("season cards", () => {
       await page.goto(path);
       const cards = page.locator(`${grid} article`);
       await expect(cards).toHaveCount(12);
+      await expect(page.getByText(/AI-generated photos/)).toBeVisible();
+      const portraits = cards.locator("img");
+      await expect(portraits).toHaveCount(12);
+      const photos = await portraits.evaluateAll((images: HTMLImageElement[]) =>
+        images.map((image) => ({
+          alt: image.alt,
+          ratio: image.clientWidth / image.clientHeight,
+          loading: image.loading,
+        })),
+      );
+      for (const photo of photos) {
+        expect(photo.alt.trim()).not.toBe("");
+        expect(photo.ratio).toBeCloseTo(0.8, 2);
+        expect(photo.loading).toBe("lazy");
+      }
 
       const focusable = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
       const links = page.locator(`${grid} article a`);
@@ -134,7 +148,7 @@ test.describe("FAQ", () => {
 });
 
 // DESIGN.md: the legal pages follow the FAQ. One left edge for the header and
-// the text, section headings 20px on a phone and 24px on desktop, sections
+// the text, editorial headings sized with clamp(1.75rem, 2.4vw, 2.25rem), sections
 // divided by rules, and only the legacy spacing markup removed.
 test.describe("legal pages", () => {
   const legalPages = [
@@ -142,8 +156,8 @@ test.describe("legal pages", () => {
     { path: "/terms-and-conditions", sections: 14, first: "1. About these terms" },
   ];
   const viewports = [
-    { width: 375, height: 812, heading: 20 },
-    { width: 1440, height: 900, heading: 24 },
+    { width: 375, height: 812, heading: 28 },
+    { width: 1440, height: 900, heading: 34.56 },
   ];
 
   for (const legal of legalPages) {
@@ -175,7 +189,9 @@ test.describe("legal pages", () => {
         expect(new Set(lefts).size, `left edges ${lefts}`).toBe(1);
 
         const sizes = await sections.evaluateAll((headings) => headings.map((h) => parseFloat(getComputedStyle(h).fontSize)));
-        expect(sizes.every((size) => size === viewport.heading), `heading sizes ${sizes}`).toBe(true);
+        // Firefox rounds 34.56px to 34.55px, WebKit reports 34.560001px.
+        for (const size of sizes) expect(Math.abs(size - viewport.heading)).toBeLessThan(0.02);
+        await expect(sections.first()).toHaveCSS("font-family", /instrument.*serif/i);
 
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
@@ -193,7 +209,22 @@ test.describe("season picker rows", () => {
     ["Soft Autumn", "Warm Autumn", "Deep Autumn"],
     ["Deep Winter", "Cool Winter", "Clear Winter"],
   ];
-  for (const path of ["/", "/tools/seasonal-color-analysis"]) {
+  for (const width of [375, 768, 1440]) {
+    test(`home at ${width}px: four families with direct guide links`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      const grid = page.locator("[data-audit=season-grid]");
+      await expect(grid.locator("li")).toHaveCount(4);
+      expect(await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(width <= 1056 ? 2 : 4);
+      for (const [index, names] of families.entries()) {
+        const family = grid.locator("li").nth(index);
+        for (const name of names) {
+          await expect(family.getByRole("link", { name: name + " palette", exact: true })).toHaveAttribute("href", `/palettes/${name.toLowerCase().replace(" ", "-")}`);
+        }
+      }
+    });
+  }
+  for (const path of ["/tools/seasonal-color-analysis"]) {
     for (const width of [768, 1024, 1280, 1440]) {
       test(`${path} at ${width}px: one family per row`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -317,4 +348,76 @@ test.describe("page shell", () => {
     expect(content).toContain("viewport-fit=cover");
     expect(content).not.toMatch(/user-scalable=no|maximum-scale=1/);
   });
+});
+
+for (const width of [360, 390, 768, 1024, 1280, 1440, 1660]) {
+  test(`home at ${width}px: spaced links and unclipped signup`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const button = page.locator("#shopping-updates button");
+    expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(button).toHaveCSS(
+      "background-color",
+      await page
+        .locator(".hero-actions a")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+    const targets = await page
+      .locator(".season-links a, .quick-view, footer a, footer button")
+      .evaluateAll((links) => links.map((el) => el.getBoundingClientRect().toJSON()));
+    for (const [i, rect] of targets.entries()) {
+      expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+      for (const other of targets.slice(i + 1)) {
+        expect(
+          rect.right <= other.left ||
+            rect.left >= other.right ||
+            rect.bottom <= other.top ||
+            rect.top >= other.bottom,
+        ).toBeTruthy();
+      }
+    }
+    const groups = page.locator(".footer-pages > div");
+    await expect(groups.locator("h2")).toHaveText(["Explore", "Look Palette", "Legal"]);
+    const columns = await groups.evaluateAll((nodes) =>
+      nodes.map((node) => Array.from(node.children, (child) => child.getBoundingClientRect().toJSON())),
+    );
+    expect(new Set(columns.map(([heading]) => heading.left)).size).toBe(width < 640 ? 2 : 3);
+    for (const column of columns) {
+      for (const [i, link] of column.slice(1).entries()) {
+        expect(link.left).toBe(column[0].left);
+        expect(link.top).toBeGreaterThanOrEqual(column[i].bottom);
+      }
+    }
+    for (const row of await page.locator(".season-links").all()) {
+      const gaps = await row.evaluate((el) => {
+        const words = Array.from(el.querySelectorAll("a"), (a) => {
+          const range = document.createRange();
+          range.selectNodeContents(a);
+          return range.getBoundingClientRect();
+        });
+        return words
+          .slice(1)
+          .flatMap((word, i) => (Math.abs(word.top - words[i].top) < 1 ? [word.left - words[i].right] : []));
+      });
+      if (gaps.length > 1) expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(1);
+    }
+  });
+}
+
+test("wide pages share the header edge and reading columns stay centred", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/palettes", "/palettes/soft-summer", "/tools", "/about", "/blog", "/faq", "/tools/seasonal-color-analysis/quiz"]) {
+    await page.goto(path);
+    const logo = (await page.locator("header .wardrobe-logo").boundingBox())!;
+    const title = (await page.locator("main h1").boundingBox())!;
+    expect(logo.x).toBeCloseTo(57.6, 1);
+    if (path === "/faq" || path.endsWith("/quiz")) {
+      expect(title.width, path).toBe(720);
+      expect(title.x, path).toBe(360);
+    } else {
+      expect(title.x, path).toBe(logo.x);
+    }
+  }
 });

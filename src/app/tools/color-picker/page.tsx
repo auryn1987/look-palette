@@ -3,22 +3,23 @@ import { ImageColorPicker } from "@/components/image-color-picker";
 import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
-  title: "Image Color Picker",
+  title: "Color Studio: Image Color Picker and Palette Match",
   description:
-    "Upload an image, sample its colors, and export a custom palette in multiple formats.",
+    "Upload a photo to compare a garment with your seasonal palette, or pick its colors and copy them as HEX, RGB, HSL or HSB. Your image stays on your device.",
 };
 
 export default function ColorPickerPage() {
   return (
-    <div>
+    // The homepage links to #compare. The target is the whole page, so it opens at the top.
+    <div id="compare" className="scroll-mt-24">
       <PageHeader
-        title="Image Color Picker"
+        title="Color Studio"
         description={
           <p>
-            Build a reusable palette from a photo. Your image stays on this device.
+            Pick colors from a photo, or check a garment against your palette. Your image stays on this device.
           </p>
         }
-        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Color Picker" }]}
+        breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Color Studio" }]}
       />
       {/* The tool starts right under the header. */}
       <div className="shell pt-5 pb-10 sm:pt-6 sm:pb-12 lg:pb-16">

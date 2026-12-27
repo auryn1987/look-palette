@@ -68,13 +68,13 @@ function SeasonCard({
   const cta = single ? "Explore your palette" : "Explore this palette";
 
   return (
-    <div className="flex flex-col rounded-[1.25rem] border border-line bg-white p-4 sm:p-5">
-      {single ? null : <h2 className="mb-3 text-xl font-semibold text-stone-950">{name}</h2>}
+    <div className="flex flex-col bg-white p-4 sm:p-5">
+      {single ? null : <h2 className="mb-3 card-title">{name}</h2>}
       <ul className="grid grid-cols-5 gap-2" aria-hidden="true">
         {preview.map((color, index) => (
           <li
             key={`${color}-${index}`}
-            className="aspect-square rounded-lg border border-black/10"
+            className="aspect-square border border-black/10"
             style={{ backgroundColor: color }}
           />
         ))}
@@ -124,7 +124,7 @@ function Characteristics({ result }: { result: AssessmentResult }) {
       {dimensions.map((dimension) => {
         const item = byDimension.get(dimension);
         return (
-          <div key={dimension} className="rounded-xl border border-stone-200 bg-white p-4">
+          <div key={dimension} className="border border-stone-200 bg-white p-4">
             <dt className="text-sm font-semibold uppercase tracking-[0.14em] text-stone-500">
               {dimensionNames[dimension]}
             </dt>
@@ -176,7 +176,7 @@ function Notes({ result }: { result: AssessmentResult }) {
   return (
     <ul className="space-y-2 text-sm leading-7 text-stone-700">
       {notes.map((note) => (
-        <li key={note} className="rounded-xl bg-stone-50 px-4 py-3">
+        <li key={note} className="bg-stone-50 px-4 py-3">
           {note}
         </li>
       ))}
@@ -309,7 +309,7 @@ export function ResultStep({
   const characteristics =
     result.status !== "needs-more-answers" ? (
       <section aria-labelledby="characteristics-heading">
-        <h2 id="characteristics-heading" className="text-2xl font-semibold text-stone-950">
+        <h2 id="characteristics-heading" className="section-title">
           Your characteristics
         </h2>
         <div className="mt-4">
@@ -333,16 +333,16 @@ export function ResultStep({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="scroll-mt-32 text-3xl font-semibold text-balance text-stone-950 outline-none sm:text-4xl"
+          className="scroll-mt-32 display-title text-balance outline-none"
         >
           {suggested ? (
             // A small label above the season, read as one heading:
             // "Your suggested season: Warm Spring".
             <>
-              <span className="block text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
+              <span className="block font-sans text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">
                 Your suggested season<span className="sr-only">: </span>
               </span>
-              <span className="mt-1 block text-4xl sm:text-5xl">{suggested}</span>
+              <span className="mt-1 block">{suggested}</span>
             </>
           ) : (
             heading
@@ -411,8 +411,8 @@ export function ResultStep({
         // A plain link: no season, answers or result travel with it, and the
         // quiz's exit handling makes it a full page load. People choose their
         // season themselves on the newsletter page.
-        <div className="mt-10 rounded-3xl border border-stone-200 bg-white p-5" data-testid="result-newsletter">
-          <p className="font-semibold text-stone-950">Colour notes for your season, by email</p>
+        <div className="mt-10 border border-stone-200 bg-white p-5" data-testid="result-newsletter">
+          <p className="font-semibold text-stone-950">Color notes for your season, by email</p>
           <p className="mt-1 leading-7 text-stone-600">
             Free and occasional. You choose your season on the next page; your answers here are not shared.
           </p>
@@ -422,14 +422,14 @@ export function ResultStep({
         </div>
       ) : null}
 
-      <p className="mt-10 rounded-xl bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
+      <p className="mt-10 bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-600">{ASSESSMENT_DISCLAIMER}</p>
 
       {/* Back is secondary; starting over (a reset) is a text button. */}
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
           type="button"
           onClick={onBack}
-          className="min-h-12 rounded-full border border-stone-300 bg-white px-6 font-semibold text-stone-800 hover:border-stone-500"
+          className="button-outline"
         >
           Back to change answers
         </button>

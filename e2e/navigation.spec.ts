@@ -7,7 +7,7 @@ test.describe("homepage and navigation", () => {
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle("Look Palette: Seasonal Color Palettes and Free Color Analysis");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Discover the colors that look best on you" }),
+      page.getByRole("heading", { level: 1, name: "Your colors. Your wardrobe." }),
     ).toBeVisible();
 
     for (const [slug] of paletteSlugs) {
@@ -19,16 +19,12 @@ test.describe("homepage and navigation", () => {
     await page.goto("/");
     const hero = page.locator("main > div > section").first();
 
-    const known = hero.getByRole("region", { name: "I know my season" });
-    await expect(known).toBeVisible();
-    await known.getByRole("link", { name: "Choose my season" }).click();
+    await hero.getByRole("link", { name: "I know my season" }).click();
     await expect(page).toHaveURL("/#choose-your-season");
-    await expect(page.getByRole("heading", { level: 2, name: "Choose your season" })).toBeInViewport();
+    await expect(page.getByRole("heading", { level: 2, name: "Explore by season" })).toBeInViewport();
 
-    const find = hero.getByRole("region", { name: "Find my season" });
-    await expect(find).toContainText("free self-assessment, available now");
-    await expect(find).toContainText("No photo needed");
-    await expect(find.getByRole("link", { name: "Take the free assessment" })).toHaveAttribute(
+    await expect(hero).toContainText("No photo, account or email needed");
+    await expect(hero.getByRole("link", { name: "Find my season" })).toHaveAttribute(
       "href",
       "/tools/seasonal-color-analysis/quiz",
     );
@@ -40,7 +36,7 @@ test.describe("homepage and navigation", () => {
   test("a known season opens its palette guide from the homepage in one step", async ({ page }) => {
     await page.goto("/#choose-your-season");
     await page
-      .getByRole("region", { name: "Choose your season" })
+      .getByRole("region", { name: "Explore by season" })
       .getByRole("link", { name: /Deep Winter/ })
       .click();
 
@@ -52,12 +48,10 @@ test.describe("homepage and navigation", () => {
     await page.goto("/");
     const main = page.getByRole("main");
 
-    await expect(main.getByRole("region", { name: "Available now" })).toContainText(
-      "doesn't work out your season",
-    );
-    const upcoming = main.getByRole("region", { name: "Shopping for your palette is coming" });
-    await expect(upcoming).toContainText("It isn't available yet.");
-    await expect(upcoming).toContainText("Optional");
+    await expect(main.getByRole("region", { name: "Is it in your palette?" }).getByRole("link", { name: /Use your own photo/ })).toHaveAttribute("href", "/tools/color-picker#compare");
+    const upcoming = main.getByRole("region", { name: "Shop your colors soon." });
+    await expect(upcoming.locator('input[type="email"]')).toBeVisible();
+    await expect(upcoming).toContainText("only to tell you once");
     await expect(main).not.toContainText(/early access/i);
     // The header's "Shop" item exists only in preview builds; page content never links there yet.
     await expect(main.locator('a[href^="/shop"]')).toHaveCount(0);
@@ -66,7 +60,7 @@ test.describe("homepage and navigation", () => {
   const headerLinks = [
     ["Find Your Season", "/tools/seasonal-color-analysis"],
     ["Palette Guides", "/palettes"],
-    ["Color Picker", "/tools/color-picker"],
+    ["Color Studio", "/tools/color-picker"],
     ["FAQ", "/faq"],
   ] as const;
 
@@ -117,4 +111,41 @@ test.describe("homepage and navigation", () => {
     await footer.getByRole("link", { name: "FAQ" }).click();
     await expect(page).toHaveURL("/faq");
   });
+});
+
+test("Quick view saves locally, updates Color Studio and restores keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Quick view of Soft Summer palette" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Soft Summer" });
+  await expect(dialog.getByRole("button", { name: /Show color/ })).toHaveCount(16);
+  await expect(dialog).toContainText("Saves only on this device.");
+  await dialog.getByRole("button", { name: "Save my palette" }).click();
+  await expect(trigger).toBeFocused();
+  await page.reload();
+  await expect(page.locator("#studio select")).toHaveValue("soft-summer");
+  await page.getByRole("banner").getByRole("button", { name: "Soft Summer" }).click();
+  await expect(dialog).toContainText("Saved only on this device. You can remove it here.");
+  await dialog.getByRole("button", { name: "Remove saved palette" }).click();
+  await expect(page.locator("#studio select")).toHaveValue("light-spring");
+  await page.getByRole("button", { name: "Sample dusty blue shirt" }).click();
+  await page.locator("#studio select").selectOption("warm-autumn");
+  await expect(page.locator("#studio strong")).toHaveText("Not a close match for Warm Autumn");
+});
+
+test("blocked storage leaves a usable in-memory palette", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Quick view of Cool Winter palette" }).click();
+  await page.getByRole("button", { name: "Save my palette" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Saved for this page only");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#studio select")).toHaveValue("cool-winter");
 });

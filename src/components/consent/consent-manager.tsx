@@ -140,7 +140,7 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
         <section
           ref={setBanner}
           aria-labelledby="consent-banner-heading"
-          className="fixed inset-x-0 bottom-0 z-50 max-h-[70vh] overflow-y-auto border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_rgba(0,0,0,0.12)]"
+          className="fixed inset-x-0 bottom-0 z-50 max-h-[70vh] overflow-y-auto border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)]"
         >
           {/* Compact on phones (T14.1): Reject all and Accept all side by side,
               equal in size and style, with Choose as a text button after them. */}
@@ -167,7 +167,7 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
               </button>
               <button
                 type="button"
-                className="min-h-11 rounded-full px-2 text-sm font-semibold text-stone-950 underline underline-offset-4 sm:px-4"
+                className="min-h-11 px-2 text-sm font-semibold text-stone-950 underline underline-offset-4 sm:px-4"
                 onClick={() => setPreferencesOpen(true)}
               >
                 Choose
@@ -239,17 +239,17 @@ function PreferencesDialog({
       // which could otherwise shut a dialog reopened in between.
       onCancel={onClose}
       onClose={onClose}
-      className="m-auto w-[min(100%-2rem,36rem)] max-h-[min(100%-2rem,48rem)] rounded-3xl bg-white p-0 text-stone-950 shadow-2xl backdrop:bg-black/50"
+      className="m-auto w-[min(100%-2rem,36rem)] max-h-[min(100%-2rem,48rem)] bg-white p-0 text-stone-950"
     >
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={`${id}-title`} className="text-2xl font-semibold">
+          <h2 id={`${id}-title`} className="section-title">
             Privacy choices
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-full border border-stone-300 px-4 text-sm font-semibold hover:border-stone-500"
+            className="min-h-11 border border-stone-300 px-4 text-sm font-semibold hover:border-stone-500"
           >
             Close
           </button>
@@ -260,15 +260,18 @@ function PreferencesDialog({
         </p>
 
         <div className="mt-5 space-y-4">
-          <div className="rounded-2xl border border-stone-200 p-4">
+          <div className="border-t border-line py-3">
             <p className="font-semibold">Strictly necessary (always on)</p>
             <p className="mt-1 text-sm leading-6 text-stone-700">
               Remembering these choices in your browser, and your self-assessment progress if you choose to save it.
               Neither is sent to us or to anyone else.
             </p>
+            <p className="mt-1 text-sm leading-6 text-stone-700">
+              If you save a palette, it stays on this device. You can remove it from My palette.
+            </p>
           </div>
           {(Object.keys(categoryText) as (keyof ConsentChoice)[]).map((category) => (
-            <div key={category} className="rounded-2xl border border-stone-200 p-4">
+            <div key={category} className="border-t border-line py-3">
               <div className="flex items-start gap-3">
                 <input
                   id={`${id}-${category}`}

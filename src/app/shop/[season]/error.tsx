@@ -6,8 +6,8 @@ import Link from "next/link";
 export default function ShopSeasonError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <div className="shell py-12">
-      <div role="alert" className="surface max-w-2xl rounded-3xl p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold">Products couldn’t load</h1>
+      <div role="alert" className="surface max-w-2xl p-6 sm:p-8">
+        <h1 className="display-title">Products couldn’t load</h1>
         <p className="mt-3 leading-7 text-stone-700">
           We couldn’t reach the product catalog just now. Your palette is unaffected. Try again, or browse the palette
           guides in the meantime.

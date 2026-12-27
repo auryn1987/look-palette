@@ -49,7 +49,7 @@ function Column({
   const characteristics = paletteCharacteristics(slug);
 
   return (
-    <div className="min-w-0 rounded-[1.25rem] border border-line bg-white p-3 sm:p-5" data-testid={`compare-${slug}`}>
+    <div className="min-w-0 bg-white p-3 sm:p-5" data-testid={`compare-${slug}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">{label}</p>
       <h4 className="mt-1 text-lg font-semibold text-stone-950 sm:text-2xl">{name}</h4>
 
@@ -59,7 +59,7 @@ function Column({
           return (
             <div
               key={axis}
-              className={isDifference ? "rounded-xl border-2 border-stone-900 px-2 py-1" : "px-2 py-1"}
+              className={isDifference ? "border-2 border-stone-900 px-2 py-1" : "px-2 py-1"}
             >
               <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">
                 {axisNames[axis]}
@@ -76,14 +76,14 @@ function Column({
       <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Best colors</p>
       <div className="mt-2 grid grid-cols-5 gap-1" aria-hidden="true">
         {palette.bestColors.slice(0, 10).map((color) => (
-          <div key={color} className="aspect-square rounded-md border border-black/10" style={{ backgroundColor: color }} />
+          <div key={color} className="aspect-square border border-black/10" style={{ backgroundColor: color }} />
         ))}
       </div>
 
       <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Neutrals</p>
       <div className="mt-2 grid grid-cols-5 gap-1" aria-hidden="true">
         {palette.bestNeutrals.slice(0, 5).map((color) => (
-          <div key={color} className="aspect-square rounded-md border border-black/10" style={{ backgroundColor: color }} />
+          <div key={color} className="aspect-square border border-black/10" style={{ backgroundColor: color }} />
         ))}
       </div>
 
@@ -116,7 +116,7 @@ export function SeasonComparison({
 
   return (
     <section className="mt-10" aria-labelledby="comparison-heading">
-      <h3 id="comparison-heading" className="text-2xl font-semibold text-stone-950">
+      <h3 id="comparison-heading" className="section-title">
         Compare close seasons
       </h3>
       <p className="mt-2 max-w-3xl leading-7 text-stone-600">{intro}</p>
@@ -138,7 +138,7 @@ export function SeasonComparison({
                 />
                 <label
                   htmlFor={`${groupName}-${season}`}
-                  className="inline-flex max-w-full flex-wrap min-h-11 cursor-pointer items-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
+                  className="inline-flex max-w-full flex-wrap min-h-11 cursor-pointer items-center border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 peer-checked:border-stone-950 peer-checked:bg-stone-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
                 >
                   {seasons[season].name}
                   {reason ? <span className="ml-1 font-normal opacity-80">· {reason}</span> : null}
@@ -149,7 +149,7 @@ export function SeasonComparison({
         </fieldset>
       ) : null}
 
-      <p className="mt-5 rounded-xl bg-stone-50 px-4 py-3 leading-7 text-stone-800" aria-live="polite">
+      <p className="mt-5 notice px-4 py-3 leading-7 text-stone-800" aria-live="polite">
         <strong>Biggest difference between the palettes: {axisNames[difference.axis].toLowerCase()}.</strong> {difference.summary}
       </p>
 

@@ -13,7 +13,7 @@ const familyNames = { spring: "Spring", summer: "Summer", autumn: "Autumn", wint
  */
 export function SeasonNav({ season, category }: { season: SeasonSlug; category?: ShopCategorySlug }) {
   const chip =
-    "inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-stone-800 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+    "inline-flex min-h-11 items-center border border-line bg-white px-4 text-sm font-medium text-stone-800 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
   // A sister season can also be a wheel neighbor: list each season once, never the current one.
   const related = [...new Set(relatedSeasons(season))].filter((slug) => slug !== season);
@@ -45,7 +45,7 @@ export function SeasonNav({ season, category }: { season: SeasonSlug; category?:
                   .map((slug) => (
                     <li key={slug}>
                       <Link
-                        className="inline-flex min-h-9 items-center text-sm text-stone-800 underline-offset-4 hover:underline aria-[current=page]:font-semibold"
+                        className="inline-flex min-h-11 items-center text-sm text-stone-800 underline-offset-4 hover:underline aria-[current=page]:font-semibold"
                         href={shopSeasonPath(slug, category)}
                         aria-current={slug === season ? "page" : undefined}
                       >

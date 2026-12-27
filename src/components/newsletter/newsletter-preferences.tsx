@@ -147,7 +147,7 @@ export function NewsletterPreferences() {
               id={`${id}-season`}
               value={season}
               onChange={setSeason}
-              className="w-full rounded-2xl border border-stone-500 bg-white px-4 py-3 text-stone-950 outline-none transition focus:border-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              className="select w-full"
             />
             <button type="submit" disabled={saving} className="button-primary min-h-12 w-full disabled:opacity-70 sm:w-auto">
               Save season
@@ -155,7 +155,7 @@ export function NewsletterPreferences() {
           </form>
 
           <section aria-labelledby={`${id}-unsubscribe`} className="border-t border-line pt-6">
-            <h2 id={`${id}-unsubscribe`} className="text-lg font-semibold text-stone-950">
+            <h2 id={`${id}-unsubscribe`} className="card-title">
               Unsubscribe
             </h2>
             <p className="mt-2 leading-7 text-stone-700">Stop receiving the Look Palette newsletter.</p>

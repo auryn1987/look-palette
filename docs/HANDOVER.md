@@ -78,6 +78,27 @@ The catalogue is created in January from fresh inventory.
   - Private evidence is in `~/Development/look-palette-private`
     (owner-only).
 
+## 2027 redesign
+
+Branch `homepage-2027`. The owner approved its production release on
+2026-12-27, as an exception to the freeze below. Confirm the live version
+in the Cloudflare production workflow runs.
+
+- `9724e47` and `e1c1bd4` saved the palette and earlier homepage work.
+  `1a644c0` through `07e22b8` cover the homepage, shared design, page
+  layouts and footer. `03a543d` updates the newsletter spelling check.
+- `0dc14d8` adds the My palette disclosure. `1a6f198` adds the approved
+  outfit cards and `b896e1a` adds the wheel icons. Hair examples and
+  social previews retain their original imagery.
+- `751067c` rewrites About, `7ea4b47` combines the color picker and palette
+  comparison into Color Studio, and `e07394c` clarifies the assessment steps.
+- The Privacy Policy date is set to 2026-12-27. The professional legal review
+  (D6) is still outstanding and includes the My palette wording. On staging verify the responsive images,
+  cached icons, keyboard navigation and device-only saving. Run the release
+  smoke checks and confirm production gating for the shop, newsletter,
+  drafts and analytics. Recheck session replay masking before any separate
+  approval to restore analytics.
+
 ## Current state
 
 | Task | State | Detail |
@@ -101,6 +122,7 @@ approval.
    - D4: alert channel fallback;
    - D5: production limits;
    - D6: professional legal review.
+     Include the My palette storage disclosure in this review.
 2. **Deferred reviews:**
    - Vercel retirement;
    - T14.6 step 5: `FORM_AUTH_REQUIRED=true` on production Convex, then

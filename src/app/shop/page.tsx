@@ -19,7 +19,7 @@ export default function ShopIndexPage() {
   return (
     <div className="shell py-10 sm:py-14">
       <p className="eyebrow text-accent">Shop your palette</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold text-balance sm:text-5xl">
+      <h1 className="mt-3 max-w-3xl display-title">
         Clothes in your seasonal colors
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-stone-700">
@@ -39,7 +39,7 @@ export default function ShopIndexPage() {
       <div className="mt-10 space-y-10">
         {seasonFamilies.map((family) => (
           <section key={family} aria-labelledby={`shop-family-${family}`}>
-            <h2 id={`shop-family-${family}`} className="eyebrow text-accent">
+            <h2 id={`shop-family-${family}`} className="section-title">
               {familyNames[family]}
             </h2>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +49,7 @@ export default function ShopIndexPage() {
                   <li key={slug}>
                     <Link
                       href={shopSeasonPath(slug)}
-                      className="surface block overflow-hidden rounded-3xl transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+                      className="surface block overflow-hidden hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
                     >
                       <span className="grid grid-cols-5" aria-hidden="true">
                         {getSeasonPalette(slug).bestColors.slice(0, 5).map((hex) => (

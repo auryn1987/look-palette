@@ -14,21 +14,21 @@ const faqs = [
         <p className="mt-4">
           Today you can take the free{" "}
           <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/tools/seasonal-color-analysis"
           >
             self-assessment
           </Link>
           , explore all 12{" "}
-          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
+          <Link className="text-link font-semibold" href="/palettes">
             palette guides
           </Link>{" "}
           and use the{" "}
           <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/tools/color-picker"
           >
-            image color picker
+            Color Studio
           </Link>
           . We&apos;re also building a way to shop for clothing in colors that
           suit your season; that isn&apos;t available yet.
@@ -52,7 +52,7 @@ const faqs = [
         <p className="mt-4">
           Our beginner&apos;s guide,{" "}
           <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/blog/how-seasonal-color-analysis-works"
           >
             how seasonal color analysis works
@@ -69,12 +69,12 @@ const faqs = [
       <>
         <p>
           The <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/tools/seasonal-color-analysis"
           >
             free self-assessment
           </Link> asks about your natural hair, eye and skin coloring and
-          asks you to compare pairs of color sets near your face. It runs in
+          asks you to compare two sets of colors at a time near your face. It runs in
           your browser and doesn&apos;t use photos.
         </p>
         <p className="mt-4">
@@ -101,16 +101,16 @@ const faqs = [
     ),
   },
   {
-    topic: "Color picker",
-    question: "What's the difference between the color picker and the self-assessment?",
+    topic: "Color Studio",
+    question: "What's the difference between Color Studio and the self-assessment?",
     answer: (
       <>
         <p>
           The self-assessment suggests your seasonal palette from your answers
-          about your natural coloring. The image color picker doesn&apos;t
-          suggest a season: it samples exact colors from an image you choose,
-          such as an outfit or inspiration photo, so you can save or compare
-          them.
+          about your natural coloring. Color Studio doesn&apos;t
+          suggest a season: it picks colors from an image you choose, such as
+          an outfit or inspiration photo, and shows how close a garment is to
+          the palette you select.
         </p>
       </>
     ),
@@ -152,7 +152,7 @@ const faqs = [
         </div>
         <p className="mt-4">
           You can explore all 12 in our free{" "}
-          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
+          <Link className="text-link font-semibold" href="/palettes">
             Palette Library
           </Link>
           .
@@ -166,7 +166,7 @@ const faqs = [
       <>
         <p>
           No. If you don&apos;t know it, the <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/tools/seasonal-color-analysis"
           >
             free self-assessment
@@ -174,7 +174,7 @@ const faqs = [
         </p>
         <p className="mt-4">
           If you already know your season, you can go straight to it in the{" "}
-          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
+          <Link className="text-link font-semibold" href="/palettes">
             Palette Library
           </Link>{" "}
           without answering any questions.
@@ -222,17 +222,17 @@ const faqs = [
         <p>Yes.</p>
         <p className="mt-4">
           Our{" "}
-          <Link className="font-semibold text-ink! underline underline-offset-4" href="/palettes">
+          <Link className="text-link font-semibold" href="/palettes">
             Palette Library
           </Link>{" "}
           is available for anyone who wants to explore the 12 seasons, and the{" "}
           <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/tools/color-picker"
           >
-            Image Color Picker
+            Color Studio
           </Link>{" "}
-          can be used to identify colors from your own images.
+          can be used to pick colors from your own images and compare them with a palette.
         </p>
       </>
     ),
@@ -267,7 +267,7 @@ const faqs = [
         <p className="mt-4">
           You can read our{" "}
           <Link
-            className="font-semibold text-ink! underline underline-offset-4"
+            className="text-link font-semibold"
             href="/privacy-policy"
           >
             Privacy Policy
@@ -299,7 +299,7 @@ const faqs = [
     answer: (
       <p>
         We&apos;d be happy to hear from you. Visit our{" "}
-        <Link className="font-semibold text-ink! underline underline-offset-4" href="/contact">
+        <Link className="text-link font-semibold" href="/contact">
           Contact page
         </Link>{" "}
         to get in touch.
@@ -338,7 +338,7 @@ export default function FaqPage() {
         <div className="editorial divide-y divide-line border-y border-line">
           {faqs.map((item, index) => (
             <section key={item.question} aria-labelledby={`faq-${index}`} className="py-6 sm:py-8">
-              <h2 id={`faq-${index}`} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold text-stone-950 sm:text-2xl">
+              <h2 id={`faq-${index}`} tabIndex={-1} className="scroll-mt-24 card-title">
                 {item.question}
               </h2>
               <div className="mt-3 leading-7 text-stone-600 sm:mt-4 sm:leading-8">{item.answer}</div>

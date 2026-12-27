@@ -27,10 +27,10 @@ export function ShopSeasonLink({ season, name, className = "" }: { season: Seaso
 /** The palette guide's closing panel: from the palette to clothes in it. */
 export function ShopPalettePanel({ season, name }: { season: SeasonSlug; name: string }) {
   return (
-    <section aria-labelledby="shop-palette-heading" className="surface flex flex-col gap-4 rounded-4xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+    <section aria-labelledby="shop-palette-heading" className="surface flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
       <div>
         <p className="eyebrow text-accent">Shop your palette</p>
-        <h2 id="shop-palette-heading" className="mt-2 text-2xl font-semibold">
+        <h2 id="shop-palette-heading" className="mt-2 section-title">
           Clothes in {name} colors
         </h2>
         <p className="mt-2 leading-7 text-stone-700">Each product is shown in a colorway picked for {name}.</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MyPalette } from "./palette-library";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { shopNavLink } from "@/components/shop/shop-links";
 // (tests/public-content.test.ts).
 const headerLinks = [
   { href: "/palettes", label: "Palette Guides" },
-  { href: "/tools/color-picker", label: "Color Picker" },
+  { href: "/tools/color-picker", label: "Color Studio" },
   { href: "/faq", label: "FAQ" },
 ] as const;
 
@@ -90,7 +91,7 @@ export function SiteHeader({ shopLink = false }: { shopLink?: boolean }) {
   }
 
   return (
-    <header ref={header} className="site-header sticky top-0 z-50 border-b border-white/10 bg-ink text-white">
+    <header ref={header} className="site-header sticky top-0 z-50 border-b border-stone-200 bg-white text-ink">
       {open ? (
         <button
           type="button"
@@ -102,17 +103,15 @@ export function SiteHeader({ shopLink = false }: { shopLink?: boolean }) {
       ) : null}
 
       <div className={open ? "relative z-50 max-h-dvh overflow-y-auto" : "relative z-50"}>
-        <div className="shell flex items-center justify-between gap-3 py-3 text-white sm:gap-6 sm:py-4">
-          <Link
-            ref={logo}
-            className="inline-flex min-h-11 items-center font-display text-[1.65rem] tracking-wide text-white sm:text-3xl md:text-4xl"
-            href="/"
-            onClick={closeMenu}
-          >
-            LOOK PALETTE
+        <div className="wardrobe-shell flex items-center justify-between gap-2 py-3 sm:gap-5 sm:py-4">
+          <Link ref={logo} className="wardrobe-logo" href="/" onClick={closeMenu}>
+            Look Palette
           </Link>
 
-          <nav className="hidden items-center gap-6 text-sm text-white/85 lg:flex">
+          <nav className="hidden items-center gap-6 text-sm text-ink lg:flex">
+            <Link ref={desktopLink} className="inline-flex min-h-11 items-center text-sm" href={primaryLink.href}>
+              {primaryLink.label}
+            </Link>
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -124,36 +123,27 @@ export function SiteHeader({ shopLink = false }: { shopLink?: boolean }) {
             ))}
           </nav>
 
-          <div className="hidden items-center lg:flex">
-            <Link ref={desktopLink} className="button-primary bg-accent!" href={primaryLink.href}>
-              {primaryLink.label}
-            </Link>
-          </div>
-
+          {!open && <MyPalette />}
           <button
             type="button"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/10 lg:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center hover:bg-stone-100 lg:hidden"
             ref={toggle}
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => open ? dismiss() : setOpenPath(pathname)}
+            onClick={() => (open ? dismiss() : setOpenPath(pathname))}
           >
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
 
         {open ? (
-          <nav
-            id={menuId}
-            className="border-t border-white/10 bg-ink text-white lg:hidden"
-            aria-label="Mobile"
-          >
+          <nav id={menuId} className="border-t border-stone-200 bg-white text-ink lg:hidden" aria-label="Mobile">
             <div className="shell flex flex-col gap-1 py-3">
               {links.map((link) => (
                 <Link
                   key={link.href}
-                  className="rounded-xl px-3 py-3 text-base text-white/85 transition hover:bg-white/10 hover:text-white"
+                  className="px-3 py-3 text-base hover:bg-stone-100"
                   href={link.href}
                   onClick={closeMenu}
                 >
@@ -162,7 +152,7 @@ export function SiteHeader({ shopLink = false }: { shopLink?: boolean }) {
               ))}
               <Link
                 ref={lastLink}
-                className="mt-2 rounded-full bg-accent px-3 py-3 text-center font-semibold text-white"
+                className="mt-2 bg-ink px-3 py-3 text-center font-semibold text-white"
                 href={primaryLink.href}
                 onClick={closeMenu}
               >

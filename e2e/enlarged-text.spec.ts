@@ -32,8 +32,8 @@ test.describe("double browser text size", () => {
           await expect(page.locator("form h2")).toBeInViewport({ ratio: 1 });
         }
         if (path === "/") {
-          const names = page.locator("#choose-your-season article :is(h3,.eyebrow)");
-          await expect(names).toHaveCount(24);
+          const names = page.locator("#choose-your-season li :is(h3,div > a)");
+          await expect(names).toHaveCount(16);
           expect(await names.evaluateAll((nodes) => nodes.every((node) =>
             node.scrollWidth <= node.clientWidth + 1,
           ))).toBe(true);

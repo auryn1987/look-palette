@@ -11,7 +11,7 @@ export function PaletteStrip({ title, colours }: { title: string; colours: reado
         {colours.map((hex) => (
           <li key={hex}>
             <span
-              className="block size-7 rounded-full border border-black/15 sm:size-8"
+              className="block size-7 border border-black/15 sm:size-8"
               style={{ backgroundColor: hex }}
               title={colorName(hex)}
             />

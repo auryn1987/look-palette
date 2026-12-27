@@ -9,8 +9,13 @@ import { SeasonSelect } from "./season-select";
 type Status = "idle" | "saving" | "sent" | "error";
 type Field = "email" | "season" | "consent";
 
+// Focus when React attaches the confirmation, even if rendering spans frames.
+function focusConfirmation(node: HTMLDivElement | null) {
+  node?.focus();
+}
+
 const fieldClass =
-  "w-full scroll-mt-32 rounded-2xl border border-stone-500 bg-white px-4 py-3 text-stone-950 outline-none transition focus:border-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 aria-invalid:border-red-700";
+  "w-full scroll-mt-32 aria-invalid:border-red-700";
 
 /**
  * Newsletter signup: email, season (or "I don't know my season yet") and an
@@ -36,7 +41,6 @@ export function NewsletterSignupForm({
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const sentRef = useRef<HTMLDivElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const seasonRef = useRef<HTMLSelectElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
@@ -106,16 +110,15 @@ export function NewsletterSignupForm({
 
     setStatus("sent");
     setMessage(data.message ?? "Check your inbox to confirm your subscription.");
-    requestAnimationFrame(() => sentRef.current?.focus());
   }
 
   if (status === "sent") {
     return (
       <div
-        ref={sentRef}
+        ref={focusConfirmation}
         tabIndex={-1}
         role="status"
-        className="rounded-3xl border border-ink bg-white p-6 outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="border border-ink bg-white p-6 outline-none focus-visible:ring-2 focus-visible:ring-ink"
         data-testid="newsletter-sent"
       >
         <p className="text-xl font-semibold text-stone-950">Check your inbox</p>
@@ -150,7 +153,7 @@ export function NewsletterSignupForm({
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={describe("email")}
-          className={fieldClass}
+          className={`field ${fieldClass}`}
         />
         {errors.email ? (
           <p id={ids.error("email")} className="text-sm font-medium text-red-700">
@@ -173,7 +176,7 @@ export function NewsletterSignupForm({
           onChange={setSeason}
           invalid={Boolean(errors.season)}
           describedBy={describe("season", ids.seasonHint)}
-          className={fieldClass}
+          className={`select ${fieldClass}`}
         />
         {errors.season ? (
           <p id={ids.error("season")} className="text-sm font-medium text-red-700">

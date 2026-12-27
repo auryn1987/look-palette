@@ -10,7 +10,7 @@ const upper = (colors: readonly string[]) => colors.map((color) => color.toUpper
 test.describe("seasonal palette routes", () => {
   test("the palettes index links to all 12 seasons", async ({ page }) => {
     await page.goto("/palettes");
-    await expect(page.getByText(/AI-generated illustrations/)).toBeVisible();
+    await expect(page.getByText(/AI-generated photos/)).toBeVisible();
 
     for (const [slug] of paletteSlugs) {
       await expect(page.locator(`main a[href="/palettes/${slug}"]`).first()).toBeAttached();
@@ -27,6 +27,12 @@ test.describe("seasonal palette routes", () => {
       const hair = page.getByRole("region", { name: "Hair", exact: true });
       await expect(hair.getByText(/AI-generated illustrations/)).toBeVisible();
       await expect(hair).toContainText("Use your natural hair color for the self-assessment");
+      const strip = page.locator("main header [aria-hidden=true] > span[style]");
+      const colors = await strip.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+      expect(colors).toEqual(getPaletteDetail(slug)!.bestColors.map((hex) => {
+        const rgb = Number.parseInt(hex.slice(1), 16);
+        return `rgb(${rgb >> 16}, ${(rgb >> 8) & 255}, ${rgb & 255})`;
+      }));
       // Swatches render, i.e. the palette data loaded.
       await expect(page.locator("main [style*='background']").first()).toBeAttached();
     });

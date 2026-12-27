@@ -19,15 +19,6 @@ import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
 
-const lightTextPaletteNames = new Set([
-  "Deep Winter",
-  "Clear Winter",
-  "Warm Autumn",
-  "Warm Spring",
-  "Cool Summer",
-  "Cool Winter",
-]);
-
 export async function generateStaticParams() {
   return allPaletteSummaries.map((palette) => ({ palette: palette.slug }));
 }
@@ -109,14 +100,14 @@ function ResourceGrid({
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="text-2xl font-semibold">{title}</h2>
+      <h2 id={headingId} className="section-title">{title}</h2>
       {folder === "hair" && <IllustrationNote />}
       <p className="measure mt-2 leading-7 text-stone-600">{description}</p>
       <ul className={`mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4 ${desktopColumns}`}>
         {items.map((item) => (
           <li key={item}>
             {/* A neutral tint shows while the image loads (lazy-loaded). */}
-            <div className="relative aspect-square overflow-hidden rounded-xl border border-black/8 bg-stone-100">
+            <div className="relative aspect-square overflow-hidden border border-black/8 bg-stone-100">
               <Image
                 src={`/${folder}/${item}.avif`}
                 alt={startCase(item)}
@@ -125,7 +116,7 @@ function ResourceGrid({
                 className="object-cover"
               />
             </div>
-            <p className="mt-2 text-center text-sm font-medium text-stone-700">{startCase(item)}</p>
+            <p className="mt-2 text-sm font-medium text-stone-700">{startCase(item)}</p>
           </li>
         ))}
       </ul>
@@ -146,7 +137,7 @@ function SwatchSection({
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} tabIndex={-1} className="scroll-mt-24 text-2xl font-semibold">{title}</h2>
+      <h2 id={headingId} tabIndex={-1} className="scroll-mt-24 section-title">{title}</h2>
       <div className="mt-4">
         <SwatchGrid colors={colors} label={label} />
       </div>
@@ -161,11 +152,11 @@ function SwatchSection({
  */
 function AvoidSection({ name, colors }: { name: string; colors: readonly string[] }) {
   return (
-    <section id="avoid" tabIndex={-1} aria-labelledby="avoid-heading" className="card scroll-mt-24 bg-white">
-      <p className="inline-flex items-center rounded-full border border-stone-400 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-800">
+    <section id="avoid" tabIndex={-1} aria-labelledby="avoid-heading" className="card scroll-mt-24 border border-line bg-white">
+      <p className="inline-flex items-center border border-stone-400 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-800">
         Avoid
       </p>
-      <h2 id="avoid-heading" className="mt-3 text-2xl font-semibold">Colors to Avoid</h2>
+      <h2 id="avoid-heading" className="mt-3 section-title">Colors to Avoid</h2>
       <p className="measure mt-1 text-stone-600">
         These colors are generally less flattering for the {name} seasonal palette. They are included for
         reference and comparison.
@@ -218,11 +209,11 @@ export default async function PaletteDetailPage({
           { name: "Palette Guides", href: "/palettes" },
           { name: detail.name },
         ]}
-        artwork={{ src: detail.image, tone: lightTextPaletteNames.has(detail.name) ? "dark" : "light" }}
+        bestColors={detail.bestColors}
       />
 
       {/* Same order on every screen size (DESIGN.md, "Palette page order"). */}
-      <div className="shell space-y-12 pt-4 pb-10 sm:pt-8 sm:pb-12 lg:space-y-16 lg:pb-16">
+      <div className="shell space-y-10 pt-2 pb-10 sm:pt-8 sm:pb-12 lg:space-y-14 lg:pb-16">
         <PaletteSizeGrid slug={palette} paletteName={detail.name} />
         <SwatchSection title="Best Colors" colors={detail.bestColors} label={`Best colors for ${detail.name}`} />
         <SwatchSection title="Best Neutrals" colors={detail.bestNeutrals} label={`Best neutrals for ${detail.name}`} />
@@ -231,18 +222,18 @@ export default async function PaletteDetailPage({
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <section aria-labelledby="description-heading">
             <p className="eyebrow text-accent">{detail.season}</p>
-            <h2 id="description-heading" className="mt-2 text-2xl font-semibold">Palette Description</h2>
+            <h2 id="description-heading" className="mt-2 section-title">Palette Description</h2>
             <p className="measure mt-3 leading-8 text-stone-700">{detail.description}</p>
           </section>
           <section aria-labelledby="skin-heading">
-            <h2 id="skin-heading" className="text-2xl font-semibold">Skin Range</h2>
+            <h2 id="skin-heading" className="section-title">Skin Range</h2>
             <p className="measure mt-3 leading-8 text-stone-700">{detail.skinDescription}</p>
             {/* A documented exception to the swatch grid: one strip of skin tones. */}
             <ul aria-label={`${detail.name} skin tones`} className="mt-5 grid max-w-md grid-cols-5 gap-2">
               {detail.skin.map((color) => (
                 <li
                   key={color}
-                  className="aspect-square rounded-lg border border-black/10"
+                  className="aspect-square border border-black/10"
                   style={{ backgroundColor: color }}
                 >
                   <span className="sr-only">{color}</span>
@@ -281,7 +272,7 @@ export default async function PaletteDetailPage({
 
         {reading.length > 0 ? (
           <section aria-labelledby="reading-heading">
-            <h2 id="reading-heading" className="text-2xl font-semibold">Related reading</h2>
+            <h2 id="reading-heading" className="section-title">Related reading</h2>
             <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {reading.map((article) => (
                 <li key={article.slug}>
@@ -299,13 +290,13 @@ export default async function PaletteDetailPage({
         {isNewsletterEnabled() ? (
           <section
             aria-labelledby="newsletter-heading"
-            className="surface grid gap-8 rounded-4xl p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr]"
+            className="surface grid gap-8 p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr]"
             data-testid="palette-newsletter"
           >
             <div>
               <p className="eyebrow text-stone-600">Newsletter</p>
-              <h2 id="newsletter-heading" className="mt-2 text-2xl font-semibold">
-                {detail.name} colour notes by email
+              <h2 id="newsletter-heading" className="mt-2 section-title">
+                {detail.name} color notes by email
               </h2>
               <p className="mt-3 leading-7 text-stone-600">
                 Ideas for wearing this palette, sent occasionally. We&apos;ve selected {detail.name}; change

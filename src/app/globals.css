@@ -1,29 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --color-cream: #faf6ef;
-  --color-paper: #fffdf9;
-  --color-ink: #191510;
-  --color-muted: #5f564f;
-  --color-ink-soft: #efe8de;
-  --color-accent: #b34f24;
-  --color-line: #ddd2c5;
-  --shadow-card: 0 18px 50px rgba(51, 38, 22, 0.08);
+@theme {
+  --radius-*: initial;
+  --color-cream: #fbfaf8;
+  --color-paper: #ffffff;
+  --color-ink: #201e1c;
+  --color-muted: #57534e;
+  --color-ink-soft: #f1eee8;
+  --color-accent: #544e45;
+  --color-line: #ddd8d0;
 }
 
 @theme inline {
-  --color-cream: #faf6ef;
-  --color-paper: #fffdf9;
-  --color-ink: #191510;
-  --color-muted: #5f564f;
-  --color-ink-soft: #efe8de;
-  --color-accent: #b34f24;
-  --color-line: #ddd2c5;
   --color-background: var(--color-cream);
   --color-foreground: var(--color-ink);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
 }
+
+/* Opt in by role. Small headings, field labels and swatch values stay in Inter. */
+.display-title, .section-title, .card-title {
+  font-family: var(--font-instrument), serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.display-title {font-size: clamp(2.625rem, 5vw, 4.5rem)}
+.section-title {font-size: clamp(2rem, 3vw, 3rem)}
+.card-title {font-size: clamp(1.65rem, 2.3vw, 2.25rem)}
+.text-link {color:inherit;text-decoration:underline;text-underline-offset: .28em}
+.text-link:hover {text-decoration-thickness:2px}
+.field {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:.8rem 1rem;
+  background:white;
+  border:1px solid #78716c;
+  border-radius:0;
+  color:var(--color-ink);
+  font-size:1rem;
+}
+.field:focus-visible,.select:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-ink);
+}
+dialog::backdrop {background:rgb(24 17 11 / .5)}
+.notice {background:var(--color-ink-soft);color:var(--color-ink)}
 
 * {
   box-sizing: border-box;
@@ -77,10 +104,6 @@ summary::-webkit-details-marker {
     position: relative;
   }
 
-  .site-header .font-display {
-    font-size: 1.25rem;
-  }
-
   body .shell {
     --page-padding: 0.5rem;
   }
@@ -91,27 +114,27 @@ summary::-webkit-details-marker {
   }
 }
 
-/* Layout foundations (DESIGN.md, "Breakpoints and containers"): 16/24/32px
-   page padding at mobile/tablet/desktop around at most 1200px of content. */
-.shell {
-  --page-padding: 1rem;
-  margin: 0 auto;
+/* Wide pages, header and footer share the same frame and safe areas. */
+.shell,
+.wardrobe-shell {
+  --page-padding: min(4%, 66.4px);
+  margin-inline: auto;
   width: 100%;
-  max-width: calc(75rem + 2 * var(--page-padding));
+  max-width: 1660px;
   /* Clear of a landscape iPhone's notch and rounded corners
      (viewport-fit=cover, src/app/layout.tsx). */
   padding-left: max(var(--page-padding), env(safe-area-inset-left));
   padding-right: max(var(--page-padding), env(safe-area-inset-right));
 }
 
-/* "Skip to content": hidden until focused, then a pill over the header. */
+/* "Skip to content": hidden until focused, then a link over the header. */
 .skip-link {
   position: absolute;
   left: max(1rem, env(safe-area-inset-left));
   top: 0.75rem;
   z-index: 60;
   transform: translateY(-200%);
-  border-radius: 999px;
+  border-radius: 0;
   background: white;
   color: var(--color-ink);
   padding: 0.75rem 1.25rem;
@@ -149,11 +172,8 @@ summary::-webkit-details-marker {
 
   /* The one card level allowed on mobile: 16px padding, 24px from desktop. */
   .card {
-    border-radius: 1.25rem;
     padding: 1rem;
-    background: rgba(255, 253, 249, 0.9);
-    border: 1px solid var(--color-line);
-    box-shadow: var(--shadow-card);
+    background: var(--color-paper);
 
     @media (min-width: 1024px) {
       padding: 1.5rem;
@@ -179,7 +199,7 @@ summary::-webkit-details-marker {
       /* Full screen width, with the buttons still lined up with the form. */
       margin-inline: calc(50% - 50vw);
       padding: 0.75rem calc(50vw - 50%) calc(0.75rem + env(safe-area-inset-bottom));
-      background: rgb(250 246 239 / 0.96);
+      background: var(--color-cream);
       border-top: 1px solid var(--color-line);
     }
   }
@@ -193,7 +213,7 @@ summary::-webkit-details-marker {
   /* 16px on phones: iOS Safari zooms into form controls under 16px. */
   font-size: 1rem;
   min-height: 2.75rem;
-  border-radius: 999px;
+  border-radius: 0;
   border: 1px solid #78716c;
   background: white
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23191510' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
@@ -220,86 +240,38 @@ summary::-webkit-details-marker {
 }
 
 .surface {
-  background: rgba(255, 253, 249, 0.9);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-card);
+  background: var(--color-paper);
 }
 
-.button-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: white;
-  padding: 0.85rem 1.3rem;
-  font-weight: 600;
-  transition:
-    transform 180ms ease,
-    opacity 180ms ease,
-    background 180ms ease;
+.button-primary,.button-secondary,.button-outline {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  min-height:44px;
+  max-width:100%;
+  padding:.85rem 1.3rem;
+  border-radius:0;
+  font-size:.9375rem;
+  line-height:1.5;
+  font-weight:500;
+  text-align:center;
+  cursor:pointer;
 }
-
-.button-primary:hover {
-  opacity: 0.92;
-  transform: translateY(-1px);
+.button-primary {background:var(--color-ink);color:white}
+.button-primary:hover {background:#423d35}
+.button-outline,.button-secondary {
+  border:1px solid var(--color-ink);
+  color:var(--color-ink);
+  background:var(--color-paper);
 }
-
-.button-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  color: white;
-  padding: 0.85rem 1.3rem;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(6px);
-  transition:
-    transform 180ms ease,
-    background 180ms ease;
-}
-
-.button-secondary:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.button-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid var(--color-ink);
-  background: white;
-  color: var(--color-ink);
-  padding: 0.85rem 1.3rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    transform 180ms ease,
-    background 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease;
-}
-
-.button-outline:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: white;
-}
-
+.button-outline:hover,.button-secondary:hover {background:var(--color-ink-soft)}
+.button-primary:disabled,.button-outline:disabled {cursor:default}
 .eyebrow {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.font-display {
-  font-family: var(--font-oswald), sans-serif;
+  font-weight: 550;
 }
 
 .legacy-content {
@@ -346,9 +318,7 @@ summary::-webkit-details-marker {
   text-decoration: underline;
 }
 
-/* Privacy policy and terms: the FAQ's editorial rhythm (DESIGN.md). One left
-   edge with the header, numbered sections divided by neutral rules, headings
-   20px on phones and 24px from 640px. */
+/* Legal sections follow the editorial column and FAQ rules. */
 .legal-document > div {
   border-bottom: 1px solid var(--color-line);
   padding-bottom: 1.5rem;
@@ -358,9 +328,7 @@ summary::-webkit-details-marker {
   border-top: 1px solid var(--color-line);
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  font-weight: 600;
+  line-height: 1.2;
 }
 
 /* Only when a section heading opens the document (the Terms); the Privacy
@@ -406,8 +374,7 @@ summary::-webkit-details-marker {
   .legal-document h2 {
     margin-top: 2rem;
     padding-top: 2rem;
-    font-size: 1.5rem;
-    line-height: 1.33;
+    line-height: 1.2;
   }
 
   .legal-document p {
@@ -472,7 +439,14 @@ summary::-webkit-details-marker {
 
 .article-prose h2 {
   margin-top: 3rem;
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+}
+
+.article-prose h2,
+.legal-document h2 {
+  font-family: var(--font-instrument), serif;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  letter-spacing: -.015em;
 }
 
 .article-prose h3 {
@@ -526,7 +500,7 @@ summary::-webkit-details-marker {
 .article-prose a:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .article-prose blockquote {
@@ -536,10 +510,6 @@ summary::-webkit-details-marker {
 }
 
 @media (min-width: 640px) {
-  .shell {
-    --page-padding: 1.5rem;
-  }
-
   .section-space {
     padding-top: 3rem;
     padding-bottom: 3rem;
@@ -547,10 +517,6 @@ summary::-webkit-details-marker {
 }
 
 @media (min-width: 1024px) {
-  .shell {
-    --page-padding: 2rem;
-  }
-
   .section-space {
     padding-top: 4rem;
     padding-bottom: 4rem;

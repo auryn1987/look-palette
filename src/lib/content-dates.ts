@@ -6,15 +6,15 @@
  */
 export const pageContentDates = {
   "": "2026-12-14",
-  "/about": "2026-12-10",
+  "/about": "2026-12-26",
   "/contact": "2026-12-10",
-  "/faq": "2026-12-15",
+  "/faq": "2026-12-26",
   "/palettes": "2026-12-14",
-  "/privacy-policy": "2026-12-13",
+  "/privacy-policy": "2026-12-27",
   "/terms-and-conditions": "2026-12-13",
-  "/tools": "2026-12-13",
-  "/tools/color-picker": "2026-12-13",
-  "/tools/seasonal-color-analysis": "2026-12-14",
+  "/tools": "2026-12-26",
+  "/tools/color-picker": "2026-12-26",
+  "/tools/seasonal-color-analysis": "2026-12-26",
 } as const;
 
 export type ContentRoute = keyof typeof pageContentDates;

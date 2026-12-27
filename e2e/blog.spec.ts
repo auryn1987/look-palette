@@ -153,6 +153,26 @@ test.describe("blog article", () => {
     await expect(page).toHaveURL("/palettes/deep-winter");
   });
 
+  for (const width of [390, 768, 1440]) {
+    test(`palette names and swatches stay side by side at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(guide);
+      await page.evaluate(async () => { await document.fonts.ready; });
+      const links = page.getByRole("region", { name: "Palette guides in this article" }).getByRole("link");
+      await expect(links).toHaveCount(12);
+      const heights = new Set<number>();
+      for (const link of await links.all()) {
+        const tag = (await link.boundingBox())!;
+        const label = (await link.locator(":scope > span").first().boundingBox())!;
+        const strip = (await link.locator(":scope > span[aria-hidden]").boundingBox())!;
+        heights.add(Math.round(tag.height));
+        expect(strip.x - (label.x + label.width)).toBeGreaterThanOrEqual(8);
+        expect(strip.width).toBeGreaterThan(50);
+      }
+      expect(heights.size).toBe(1);
+    });
+  }
+
   test("never links to the hidden shop from its content", async ({ page }) => {
     for (const path of ["/blog", guide]) {
       await page.goto(path);

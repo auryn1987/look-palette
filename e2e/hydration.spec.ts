@@ -31,7 +31,7 @@ test.describe("hydration readiness (e2e/hydration.ts)", () => {
     await page.goto("/");
     await page.evaluate(() => ((window as unknown as { __sameDocument: boolean }).__sameDocument = true));
 
-    await page.getByRole("banner").getByRole("link", { name: "Color Picker", exact: true }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Color Studio", exact: true }).click();
     await expect(page).toHaveURL("/tools/color-picker");
     expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
     await waitForHydration(page);

@@ -9,9 +9,9 @@ export function ComingSoonPanel({
 }) {
   return (
     <div className="shell section-space">
-      <div className="surface rounded-4xl p-8 max-[19rem]:p-3 text-center sm:p-12">
+      <div className="surface p-8 max-[19rem]:p-3 text-center sm:p-12">
         <p className="eyebrow text-accent">Accounts</p>
-        <h1 className="mt-3 text-4xl font-semibold">{title}</h1>
+        <h1 className="mt-3 display-title">{title}</h1>
         <p className="mx-auto mt-4 max-w-2xl leading-8 text-stone-600">
           {description}
         </p>
@@ -20,7 +20,7 @@ export function ComingSoonPanel({
             Explore the palettes
           </Link>
           <Link
-            className="button-secondary border-stone-300! bg-white! text-stone-900!"
+            className="button-outline"
             href="/contact"
           >
             Contact us

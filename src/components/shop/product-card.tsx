@@ -18,17 +18,17 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
   const main = colours[0]?.hex;
 
   return (
-    <article className="surface group relative flex h-full flex-col overflow-hidden rounded-3xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+    <article className="surface group relative flex h-full flex-col overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
       <div className="flex aspect-square items-center justify-center bg-stone-100 p-6">
         <VariantImage
           id={variant.id}
           product={product}
           variant={variant}
-          className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-full w-full"
         />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="text-base font-semibold leading-snug text-stone-950">
+        <h3 className="text-base font-semibold leading-snug text-stone-950 group-hover:underline underline-offset-4">
           <Link
             href={shopProductPath(season, product.id, variant.id)}
             className="after:absolute after:inset-0 focus-visible:outline-none"
@@ -39,7 +39,7 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
         </h3>
         <p className="flex items-center gap-2 text-sm text-stone-700">
           {main ? (
-            <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/20" style={{ backgroundColor: main }} />
+            <span aria-hidden="true" className="size-4 shrink-0 border border-black/20" style={{ backgroundColor: main }} />
           ) : null}
           <span>
             Shown in <span className="font-medium">{colourLabel(variant.merchantColourName)}</span>
@@ -56,7 +56,7 @@ export function ProductCard({ card, season }: { card: ShopCard; season: SeasonSl
             <span className="text-stone-600">at {offer.merchant}</span>
           </span>
           {offer.synthetic ? (
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
+            <span className="bg-ink-soft px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ink">
               Sample
             </span>
           ) : null}

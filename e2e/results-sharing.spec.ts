@@ -407,3 +407,18 @@ test.describe("privacy", () => {
     expect(await page.evaluate(() => Object.keys(window.localStorage))).toEqual([]);
   });
 });
+
+test("My palette changes only on request from a result or guide", async ({ page }) => {
+  const favorite = () => page.evaluate(() => localStorage.getItem("look-palette:favorite"));
+  await page.goto(`${quiz}?mode=quick`);
+  await answerUntilResult(page, softSummer);
+  expect(await favorite()).toBeNull();
+  await page.getByRole("button", { name: "Save as my palette: Soft Summer" }).click();
+  expect(await favorite()).toBe("soft-summer");
+  await page.goto("/palettes/warm-autumn");
+  expect(await favorite()).toBe("soft-summer");
+  await page.getByRole("button", { name: "Save as my palette: Warm Autumn" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Remove from My palette: Warm Autumn" }).click();
+  expect(await favorite()).toBeNull();
+});

@@ -12,7 +12,7 @@ export function CategoryNav({ season, category }: { season: SeasonSlug; category
   ];
 
   return (
-    <nav aria-label="Clothing categories" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label="Clothing categories" className="-mx-(--page-padding) overflow-x-auto px-(--page-padding) sm:mx-0 sm:px-0">
       <ul className="flex w-max gap-2 pb-1 sm:w-auto sm:flex-wrap">
         {items.map((item) => {
           const current = item.slug === category;
@@ -23,7 +23,7 @@ export function CategoryNav({ season, category }: { season: SeasonSlug; category
               <Link
                 href={shopSeasonPath(season, item.slug)}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                className={`inline-flex min-h-11 items-center whitespace-nowrap border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                   current ? "border-ink bg-ink" : "border-ink/20 bg-white hover:border-ink"
                 }`}
               >

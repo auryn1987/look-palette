@@ -1,177 +1,110 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { IllustrationNote } from "@/components/illustration-note";
 import { PageHeader } from "@/components/page-header";
+import { getPaletteSummary } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: { absolute: "About | Look Palette" },
-  description: "About Look Palette",
+  description: "How Look Palette helps you explore seasonal color and put outfits together with clothes you already own.",
 };
 
-// The About copy, unchanged from the original page; the layout follows
-// DESIGN.md (cream background, one level of neutral cards, left-aligned
-// text, near-black primary buttons). T14.1 replaced the legacy markup.
-const services = [
+const examples = ["clear-spring", "soft-autumn"].map((slug) => getPaletteSummary(slug)!);
+
+const tools = [
   {
-    title: "Seasonal Palettes",
-    text: "Detailed guides to all 12 seasonal palettes, including the colors, metals, and gemstones associated with each one.",
+    title: "Find your season",
+    href: "/tools/seasonal-color-analysis",
+    text: "Compare shades and answer a few questions about your coloring. The free self-assessment suggests a season to explore. You don’t need a photo, an account or an email address.",
   },
   {
-    title: "Education",
-    text: "Clear explanations to help you understand and apply color theory in your daily life.",
+    title: "Browse the 12 palettes",
+    href: "/palettes",
+    text: "See each season’s colors alongside its neutrals, metals and gemstones. Save a palette on this device to keep its swatches handy when you’re getting dressed.",
   },
   {
-    title: "Tools",
-    text: "A free self-assessment that suggests your season, and an image color picker for sampling colors from photos and exporting your own palettes.",
+    title: "Try Color Studio",
+    href: "/tools/color-picker",
+    text: "Open a photo of a favorite outfit, pick out its colors or see how close a garment is to your palette. The photo stays on your device.",
   },
 ];
-
-const values = [
-  { title: "Accessibility", text: "Making color analysis available to everyone, regardless of location or budget." },
-  { title: "Transparency", text: "Being clear about what seasonal color analysis can and can't tell you." },
-  { title: "Education", text: "Empowering you with knowledge to make informed decisions about your appearance." },
-  { title: "Confidence", text: "Helping you feel beautiful and confident in your own unique way." },
-];
-
-const benefits = [
-  "Look more vibrant",
-  "Simplify shopping decisions",
-  "Build a cohesive wardrobe",
-  "Feel more confident in your appearance",
-];
-
-const sectionHeading = "text-2xl font-semibold text-stone-950 sm:text-3xl";
 
 export default function AboutPage() {
   return (
-    <div>
+    <>
       <PageHeader
-        title="About"
-        description={
-          <p>We&apos;re passionate about helping you discover the colors that suit you through seasonal color analysis.</p>
-        }
+        title="About Look Palette"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "About" }]}
       />
-
-      <div className="shell space-y-12 pt-6 pb-10 sm:space-y-16 sm:pb-12 lg:pt-8 lg:pb-16">
-        <section aria-labelledby="story-heading" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-          <div className="measure">
-            <h2 id="story-heading" className={sectionHeading}>
-              Our Story
-            </h2>
-            <div className="mt-4 space-y-4 leading-7 text-stone-700">
-              <p>
-                Look Palette was born from a simple belief: everyone deserves to feel confident in their own skin.
-                Traditional color analysis is often inaccessible, expensive, and intimidating, so we set out to make it
-                easier to explore.
-              </p>
-              <p>
-                Today you can take our free seasonal color self-assessment, explore detailed guides to all 12 seasonal
-                color palettes and use our free image color picker. Next, we&apos;re working on a way to shop for
-                clothing in colors that suit your palette.
-              </p>
-              <p>
-                Our guides draw on established seasonal color theory and focus on clear, practical advice you can apply
-                to your wardrobe.
-              </p>
-            </div>
-          </div>
-          <aside aria-labelledby="mission-heading" className="card self-start">
-            <h3 id="mission-heading" className="text-xl font-semibold text-stone-950">
-              Our Mission
-            </h3>
-            <p className="mt-2 leading-7 text-stone-700">
-              To help everyone discover the colors that suit them through accessible, affordable color guidance.
+      <div className="shell space-y-10 pt-4 pb-8 sm:space-y-14 sm:pt-6">
+        <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12">
+          <div className="measure space-y-4 leading-7 text-stone-700">
+            <p className="text-lg leading-8 text-ink sm:text-xl">
+              We built Look Palette to help you put colors together, starting with the clothes you already own.
             </p>
-          </aside>
-        </section>
+            <p>
+              Seasonal color analysis groups shades by how warm or cool, light or dark, and bright or muted
+              they are. Our free guides show you what those differences look like in an outfit.
+            </p>
+            <h2 className="section-title pt-3 text-ink">Two ways to wear <em>green</em></h2>
+            <p>
+              Take the bright teal sweater in Clear Spring. Ivory jeans keep the contrast crisp. In Soft Autumn,
+              a sage jacket and taupe pants give the outfit a softer contrast.
+            </p>
+            <p>
+              Try holding two shades of the same color near your face in daylight. Which would you reach for
+              again? Your season is a starting point. There’s room in your wardrobe for both.
+            </p>
+          </div>
+          <div>
+            <div className="grid grid-cols-2 gap-3">
+              {examples.map((palette) => (
+                <Link
+                  key={palette.slug}
+                  href={`/palettes/${palette.slug}`}
+                  className="group text-sm font-semibold"
+                >
+                  <Image
+                    src={palette.image}
+                    alt={palette.imageAlt}
+                    width={560}
+                    height={700}
+                    unoptimized
+                    className="h-auto w-full bg-ink-soft"
+                  />
+                  <span className="flex min-h-11 items-center gap-2 group-hover:underline">
+                    {palette.name} <span aria-hidden="true">→</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <IllustrationNote photos />
+          </div>
+        </div>
 
-        <section aria-labelledby="what-heading">
-          <h2 id="what-heading" className={sectionHeading}>
-            What We Do
-          </h2>
-          <p className="measure mt-3 leading-7 text-stone-700">
-            We provide free seasonal color guides and tools to help you understand which colors complement you.
-          </p>
-          <ul className="mt-6 grid gap-3 sm:gap-5 md:grid-cols-3">
-            {services.map((service) => (
-              <li key={service.title} className="card">
-                <h3 className="text-xl font-semibold text-stone-950">{service.title}</h3>
-                <p className="mt-2 leading-7 text-stone-700">{service.text}</p>
+        <section aria-labelledby="tools-heading">
+          <h2 id="tools-heading" className="section-title">Where to start</h2>
+          <ul className="mt-5 grid gap-6 md:grid-cols-3 lg:gap-10">
+            {tools.map((tool) => (
+              <li key={tool.href} className="border-t border-line pt-3">
+                <h3 className="card-title">
+                  <Link href={tool.href} className="block min-h-11 py-2 hover:underline">
+                    {tool.title}<span aria-hidden="true">&nbsp;→</span>
+                  </Link>
+                </h3>
+                <p className="mt-2 leading-7 text-stone-700">{tool.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="values-heading">
-          <h2 id="values-heading" className={sectionHeading}>
-            Our Values
-          </h2>
-          <p className="measure mt-3 leading-7 text-stone-700">The principles that guide everything we do</p>
-          <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((value) => (
-              <div key={value.title} className="border-t border-line pt-4">
-                <dt className="font-semibold text-stone-950">{value.title}</dt>
-                <dd className="mt-1 leading-7 text-stone-700">{value.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section aria-labelledby="why-heading" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-          <div className="measure">
-            <h2 id="why-heading" className={sectionHeading}>
-              Why Seasonal Color Analysis?
-            </h2>
-            <div className="mt-4 space-y-4 leading-7 text-stone-700">
-              <p>
-                Seasonal color analysis isn&apos;t just about looking good—it&apos;s about feeling confident and
-                authentic. When you wear colors that complement your natural coloring, you can look more vibrant and
-                put-together.
-              </p>
-              <p>
-                Knowing your palette can help you make better decisions about clothing, makeup, and accessories, and
-                build a wardrobe that works for you.
-              </p>
-            </div>
-            <ul className="mt-5 space-y-2 leading-7 text-stone-800">
-              {benefits.map((benefit) => (
-                <li key={benefit} className="flex gap-3">
-                  <span aria-hidden="true" className="text-stone-500">
-                    ✓
-                  </span>
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <aside aria-labelledby="discover-heading" className="card self-start">
-            <h3 id="discover-heading" className="text-xl font-semibold text-stone-950">
-              Ready to Discover Your Colors?
-            </h3>
-            <p className="mt-2 leading-7 text-stone-700">
-              Explore the 12 seasonal palettes to find the colors that complement you.
-            </p>
-            <Link className="button-primary mt-4 w-full" href="/palettes">
-              Explore the Palettes
-            </Link>
-          </aside>
-        </section>
-
-        <section aria-labelledby="questions-heading" className="border-t border-line pt-8 sm:pt-10">
-          <h2 id="questions-heading" className={sectionHeading}>
-            Have Questions?
-          </h2>
-          <p className="measure mt-3 leading-7 text-stone-700">We&apos;re here to help with your questions about color.</p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <Link className="button-primary" href="/contact">
-              Contact Us
-            </Link>
-            <Link className="button-outline" href="/faq">
-              View FAQ
-            </Link>
-          </div>
-        </section>
+        <p className="border-t border-line pt-6 leading-7">
+          Questions about Look Palette? Read the{" "}
+          <Link className="text-link" href="/faq">FAQ</Link> or{" "}
+          <Link className="text-link" href="/contact">get in touch</Link>.
+        </p>
       </div>
-    </div>
+    </>
   );
 }

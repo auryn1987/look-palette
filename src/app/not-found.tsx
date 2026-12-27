@@ -3,9 +3,9 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="shell section-space">
-      <div className="surface rounded-4xl p-8 text-center sm:p-12">
+      <div className="surface p-8 text-center sm:p-12">
         <p className="eyebrow text-accent">Not Found</p>
-        <h1 className="mt-3 text-4xl font-semibold">That page does not exist.</h1>
+        <h1 className="mt-3 display-title">That page does not exist.</h1>
         <p className="mx-auto mt-4 max-w-2xl leading-8 text-stone-600">
           The page you&apos;re looking for may have moved or no longer exists.
         </p>
@@ -14,7 +14,7 @@ export default function NotFound() {
             Back Home
           </Link>
           <Link
-            className="button-secondary border-stone-300! bg-white! text-stone-900!"
+            className="button-outline"
             href="/palettes"
           >
             Browse Palettes

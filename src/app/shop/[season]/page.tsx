@@ -57,7 +57,7 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
       <nav aria-label="Breadcrumb" className="text-sm text-stone-600">
         <ol className="flex flex-wrap gap-2">
           <li>
-            <Link className="underline underline-offset-4" href="/shop">
+            <Link className="text-link" href="/shop">
               Shop
             </Link>
             <span aria-hidden="true"> /</span>
@@ -69,15 +69,15 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
       <header className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
         <div>
           <p className="eyebrow text-accent">Shop your palette</p>
-          <h1 className="mt-2 text-4xl font-semibold text-balance sm:text-5xl">{name}</h1>
+          <h1 className="mt-2 display-title">{name}</h1>
           <p className="mt-3 text-stone-700">
             {paletteAxes.map((axis) => axisLevelNames[axis][characteristics[axis]]).join(" · ")}
           </p>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink">
-            <Link className="underline underline-offset-4" href={paletteGuidePath(season)}>
+            <Link className="text-link" href={paletteGuidePath(season)}>
               Read the {name} palette guide
             </Link>
-            <a className="underline underline-offset-4" href="#other-seasons">
+            <a className="text-link" href="#other-seasons">
               Change season
             </a>
           </p>
@@ -91,7 +91,7 @@ export default async function ShopSeasonPage({ params, searchParams }: { params:
       <CategoryNav season={season} category={category} />
 
       <section aria-labelledby="results-heading" className="space-y-4">
-        <h2 id="results-heading" className="text-2xl font-semibold">
+        <h2 id="results-heading" className="section-title">
           {categoryName} in {name} colors
         </h2>
         {/* Validation happens above, before streaming starts, so bad URLs are real 404s. */}
@@ -128,7 +128,7 @@ async function ProductResults({
     // Every product on this page is unavailable right now; the others may not be.
     return (
       <>
-        <div className="surface rounded-3xl p-6 sm:p-8">
+        <div className="surface p-6 sm:p-8">
           <p className="text-lg font-semibold">Nothing on this page is available right now</p>
           <p className="mt-2 leading-7 text-stone-700">Try another page, or check back later.</p>
         </div>
@@ -139,7 +139,7 @@ async function ProductResults({
 
   if (cards.length === 0) {
     return (
-      <div className="surface rounded-3xl p-6 sm:p-8">
+      <div className="surface p-6 sm:p-8">
         <p className="text-lg font-semibold">
           No {categoryName.toLowerCase()} in {name} colors yet
         </p>

@@ -18,7 +18,7 @@ export function PaletteSizeGrid({ slug, paletteName }: { slug: SeasonSlug; palet
   return (
     <section aria-labelledby={headingId} data-audit="palette">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <h2 id={headingId} className="text-xl font-semibold sm:text-2xl">Color Palette</h2>
+        <h2 id={headingId} className="section-title">Color Palette</h2>
         <label className="flex flex-wrap items-center gap-3 text-sm font-medium text-stone-700">
           <span className="max-sm:sr-only">Palette size</span>
           <select
@@ -43,7 +43,7 @@ export function PaletteSizeGrid({ slug, paletteName }: { slug: SeasonSlug; palet
           ["#avoid", "Avoid"],
           ["#share-heading", "Save"],
         ].map(([href, label]) => (
-          <a key={href} href={href} className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">
+          <a key={href} href={href} className="inline-flex min-h-11 min-w-11 items-center text-link">
             {label}
           </a>
         ))}
@@ -52,7 +52,7 @@ export function PaletteSizeGrid({ slug, paletteName }: { slug: SeasonSlug; palet
         <SwatchGrid colors={colors} label={`${paletteName} palette, ${colors.length} colors`} />
       </div>
       <section aria-labelledby="share-heading" className="mt-6 border-t border-line pt-5">
-        <h3 id="share-heading" tabIndex={-1} className="scroll-mt-24 text-xl font-semibold">
+        <h3 id="share-heading" tabIndex={-1} className="scroll-mt-24 card-title">
           Share or save this palette
         </h3>
         <p className="measure mt-2 leading-7 text-stone-600">

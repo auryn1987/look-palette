@@ -6,7 +6,7 @@ test.describe("discovery and shortcuts", () => {
   test("both home actions fit and each tool card opens from its image", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    for (const name of ["Choose my season", "Take the free assessment"]) {
+    for (const name of ["I know my season", "Find my season"]) {
       await expect(page.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
     }
     for (const path of ["/tools/color-picker", "/tools/seasonal-color-analysis"]) {

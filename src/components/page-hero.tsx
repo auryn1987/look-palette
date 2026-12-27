@@ -37,7 +37,7 @@ export function PageHero({
               "absolute inset-0",
               overlay === "dark"
                 ? "bg-linear-to-r from-black/65 via-black/35 to-black/20"
-                : "bg-linear-to-r from-white/70 via-white/45 to-white/20",
+                : "bg-white/80",
             )}
           />
         )}
@@ -54,7 +54,7 @@ export function PageHero({
           </p>
           <h1
             className={cn(
-              "text-balance text-[2.125rem] font-semibold leading-[1.2] sm:text-5xl sm:leading-[1.1] lg:text-6xl",
+              "display-title",
               tone === "dark" ? "text-white" : "text-stone-950",
             )}
           >
