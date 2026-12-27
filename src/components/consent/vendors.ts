@@ -1,133 +1,48 @@
-import type { ConsentCategory } from "@/lib/consent";
-import { firstPartyCookies } from "@/lib/consent";
+import { retiredTrackerCookies } from "@/lib/consent";
 
-export interface VendorIds {
-  ga4: string;
-  clarity: string;
-  metaPixel: string;
-}
+/**
+ * The site token in Cloudflare's Web Analytics snippet. It is public (every
+ * page that loads the beacon shows it) and only says which site to count.
+ */
+export const liveBeaconToken = "c5fd904e23084777ab0609d954bbe2a0";
 
-export const liveVendorIds: VendorIds = {
-  ga4: "G-VH7XSDP7VY",
-  clarity: "yb7mjs8mzh",
-  metaPixel: "930663906200948",
-};
+/** A placeholder for browser tests, which intercept every request to Cloudflare. */
+export const mockBeaconToken = "e2emock0000000000000000000000000";
 
-/** Placeholder ids for browser tests, which intercept every vendor request. */
-export const mockVendorIds: VendorIds = {
-  ga4: "G-E2EMOCK000",
-  clarity: "e2emock000",
-  metaPixel: "000000000000000",
-};
+const beaconUrl = "https://static.cloudflareinsights.com/beacon.min.js";
 
-type Queue = ((...args: unknown[]) => void) & { q?: IArguments[] };
-type Fbq = ((...args: unknown[]) => void) & {
-  callMethod?: (...args: unknown[]) => void;
-  queue: IArguments[];
-  push: Fbq;
-  loaded: boolean;
-  version: string;
-};
-type VendorWindow = Window & {
-  dataLayer?: unknown[];
-  gtag?: (...args: unknown[]) => void;
-  clarity?: Queue;
-  fbq?: Fbq;
-  _fbq?: Fbq;
-};
+/** Whether the beacon has started loading in this document. */
+let loaded = false;
 
-const vendorWindow = () => window as unknown as VendorWindow;
-
-/** Categories whose vendors have started loading in this document. */
-const loaded = new Set<ConsentCategory>();
-
-export function loadedCategories(): ReadonlySet<ConsentCategory> {
+export function analyticsLoaded() {
   return loaded;
 }
 
-function addScript(src: string) {
+/**
+ * Loads Cloudflare Web Analytics, as its manual snippet does. The beacon sets
+ * no cookies, uses no browser storage and drops the query string and fragment
+ * from the addresses it reports. It follows client-side navigation by itself.
+ */
+export function loadAnalytics(token: string) {
+  if (loaded) return;
+  loaded = true;
   const script = document.createElement("script");
-  script.async = true;
-  script.src = src;
+  script.type = "module";
+  script.src = beaconUrl;
+  script.dataset.cfBeacon = JSON.stringify({ token });
   document.head.append(script);
 }
 
-/** GA4 and Clarity. Advertising features stay denied: they belong to no category here. */
-function loadAnalytics(ids: VendorIds) {
-  const w = vendorWindow();
-  w.dataLayer = w.dataLayer || [];
-  w.gtag = function gtag() {
-    // gtag.js requires the arguments object itself, not an array.
-    // eslint-disable-next-line prefer-rest-params
-    w.dataLayer!.push(arguments);
-  };
-  w.gtag("consent", "default", {
-    analytics_storage: "granted",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-  w.gtag("js", new Date());
-  w.gtag("config", ids.ga4, { allow_google_signals: false, allow_ad_personalization_signals: false });
-  addScript(`https://www.googletagmanager.com/gtag/js?id=${ids.ga4}`);
-
-  // The vendor snippets queue the arguments object; their loaders replay it.
-  const clarity = function () {
-    // eslint-disable-next-line prefer-rest-params
-    (clarity.q = clarity.q || []).push(arguments);
-  } as Queue;
-  w.clarity = w.clarity || clarity;
-  w.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
-  addScript(`https://www.clarity.ms/tag/${ids.clarity}`);
-}
-
-/** The Meta Pixel, with automatic configuration off (it sent form field ids on every button click). */
-function loadAdvertising(ids: VendorIds) {
-  const w = vendorWindow();
-  if (!w.fbq) {
-    const fbq = function () {
-      // eslint-disable-next-line prefer-rest-params
-      if (fbq.callMethod) fbq.callMethod(...Array.from(arguments));
-      // eslint-disable-next-line prefer-rest-params
-      else fbq.queue.push(arguments);
-    } as Fbq;
-    fbq.push = fbq;
-    fbq.loaded = true;
-    fbq.version = "2.0";
-    fbq.queue = [];
-    w.fbq = fbq;
-    w._fbq = w._fbq || fbq;
-  }
-  w.fbq("consent", "grant");
-  w.fbq("set", "autoConfig", false, ids.metaPixel);
-  w.fbq("init", ids.metaPixel);
-  w.fbq("track", "PageView");
-  addScript("https://connect.facebook.net/en_US/fbevents.js");
-}
-
-export function loadCategory(category: ConsentCategory, ids: VendorIds) {
-  if (loaded.has(category)) return;
-  loaded.add(category);
-  if (category === "analytics") loadAnalytics(ids);
-  else loadAdvertising(ids);
-}
-
 /**
- * Asks a category's vendors to stop, using their documented controls. None of
- * them unloads its script, and Clarity keeps running cookie-less after
- * consent is denied, so the caller must reload the page afterwards.
+ * Stops the beacon sending anything more from this document. It reports page
+ * speed as a page is hidden, which includes the reload that follows a
+ * withdrawal, but only while its settings exist. The caller must still reload
+ * the page, because a loaded script cannot be unloaded.
  */
-export function revokeCategory(category: ConsentCategory, ids: VendorIds) {
-  const w = vendorWindow();
-  if (category === "analytics") {
-    (w as unknown as Record<string, unknown>)[`ga-disable-${ids.ga4}`] = true;
-    w.gtag?.("consent", "update", { analytics_storage: "denied" });
-    // Clarity documents that this deletes its cookies and ends the session.
-    w.clarity?.("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
-  } else {
-    w.fbq?.("consent", "revoke");
-  }
-  removeCookies(category);
+export function stopAnalytics() {
+  // Removing the element's settings covers a beacon that has not run yet.
+  document.querySelector("script[data-cf-beacon]")?.remove();
+  delete (window as unknown as { __cfBeacon?: unknown }).__cfBeacon;
 }
 
 /** Domains a cookie for this host may have been set on: host-only, the host, and each parent. */
@@ -141,14 +56,14 @@ function cookieDomains(hostname: string) {
 }
 
 /**
- * Deletes this category's first-party cookies that this page can see. It
- * cannot reach HttpOnly cookies or cookies on the vendors' own domains.
+ * Deletes cookies left on this site by the trackers it used until December
+ * 3, 2026. It cannot reach HttpOnly cookies or those on the vendors' domains.
  */
-export function removeCookies(category: ConsentCategory) {
+export function removeRetiredTrackerCookies() {
   const names = document.cookie
     .split(";")
     .map((part) => part.split("=")[0].trim())
-    .filter((name) => firstPartyCookies[category].test(name));
+    .filter((name) => retiredTrackerCookies.test(name));
   for (const name of names) {
     for (const domain of cookieDomains(window.location.hostname)) {
       document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;

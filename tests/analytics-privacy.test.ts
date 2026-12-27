@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { isAssessmentContinuation, isTrackerFreePath } from "@/lib/analytics-routes";
+import { isAssessmentContinuation, isTrackerFreePath, isTrackerUrl, trackerGlobals } from "@/lib/analytics-routes";
 
 describe("tracker-free pages", () => {
   it("covers the self-assessment and nothing else", () => {
@@ -31,20 +31,27 @@ describe("documents that continue the self-assessment", () => {
   });
 });
 
-describe("Meta Pixel", () => {
-  it("turns automatic configuration off before init", () => {
-    const source = readFileSync("src/components/consent/vendors.ts", "utf8");
-    const off = source.indexOf('w.fbq("set", "autoConfig", false, ids.metaPixel);');
-    expect(off).toBeGreaterThan(-1);
-    expect(off).toBeLessThan(source.indexOf('w.fbq("init"'));
+describe("tracker detection", () => {
+  it("recognises Cloudflare Web Analytics, so the self-assessment never starts beside it", () => {
+    expect(trackerGlobals).toContain("__cfBeacon");
+    expect(isTrackerUrl("https://static.cloudflareinsights.com/beacon.min.js")).toBe(true);
+    expect(isTrackerUrl("https://cloudflareinsights.com/cdn-cgi/rum")).toBe(true);
+    expect(isTrackerUrl("https://notcloudflareinsights.com/beacon.min.js")).toBe(false);
   });
 });
 
 describe("vendor loading", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .map((file) => `src/${file}`)
+    .filter((file) => /\.(ts|tsx)$/.test(file));
+  const containing = (pattern: RegExp) => files.filter((file) => pattern.test(readFileSync(file, "utf8")));
+
   it("happens only in the consent manager, never in server-rendered markup", () => {
-    const hosts = /googletagmanager\.com\/gtag\/js|clarity\.ms\/tag|fbevents\.js|facebook\.com\/tr/;
-    const files = readdirSync("src", { recursive: true, encoding: "utf8" }).map((file) => `src/${file}`);
-    const loaders = files.filter((file) => /\.(ts|tsx)$/.test(file) && hosts.test(readFileSync(file, "utf8")));
-    expect(loaders).toEqual(["src/components/consent/vendors.ts"]);
+    expect(containing(/beacon\.min\.js/)).toEqual(["src/components/consent/vendors.ts"]);
+  });
+
+  it("includes none of the retired trackers", () => {
+    expect(containing(/googletagmanager\.com\/gtag\/js|clarity\.ms\/tag|fbevents\.js|facebook\.com\/tr/)).toEqual([]);
+    expect(containing(/G-VH7XSDP7VY|yb7mjs8mzh|930663906200948/)).toEqual([]);
   });
 });

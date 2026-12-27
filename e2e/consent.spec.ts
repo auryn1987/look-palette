@@ -8,81 +8,67 @@ import { labelledSection } from "./labelled-section";
 import { answerUntilResult, resultHeading } from "./quiz";
 import { expect, tabKey, test } from "./test";
 
-// These tests need a build with mock vendors: `npm run build:e2e`. Every
-// vendor request is answered here by a stub, so nothing reaches Google,
-// Microsoft or Meta. The stubs log what the page asks the vendors to do to
-// sessionStorage, which survives the reloads that withdrawal triggers.
+// These tests need a build with a mock beacon token: `npm run build:e2e`.
+// Every request to Cloudflare is answered here by a stub, so nothing reaches
+// it. The stub copies what matters about the real beacon (2026.10.1): it reads
+// its settings from the script element into `window.__cfBeacon`, reports the
+// page, and reports again as the page is hidden while those settings exist.
 
 test.skip(Boolean(process.env.E2E_BASE_URL), "needs a local `npm run build:e2e` build with mock vendors");
 
 const quiz = "/tools/seasonal-color-analysis/quiz";
 const buildHint = "the consent banner is missing: build with `npm run build:e2e`";
 
-type Vendor = "ga4" | "clarity" | "meta";
-type LogEntry = [string, ...unknown[]];
+const beaconScript = "https://static.cloudflareinsights.com/beacon.min.js";
+const reportUrl = "https://cloudflareinsights.com/cdn-cgi/rum";
 
-const stubLog = `const log = (entry) => {
-  const all = JSON.parse(sessionStorage.getItem("__vendorLog") || "[]");
-  all.push(JSON.parse(JSON.stringify(entry)));
-  sessionStorage.setItem("__vendorLog", JSON.stringify(all));
-};
-const cookie = (name) => { document.cookie = name + "=e2e; path=/; max-age=3600"; };`;
+const stub = `(() => {
+  const element = document.querySelector("script[data-cf-beacon]");
+  if (!element) return;
+  window.__cfBeacon = JSON.parse(element.getAttribute("data-cf-beacon"));
+  const report = (event) => {
+    if (!window.__cfBeacon) return;
+    const body = JSON.stringify({ event, token: window.__cfBeacon.token, location: location.origin + location.pathname });
+    navigator.sendBeacon("${reportUrl}", body);
+  };
+  report("load");
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") report("hidden"); });
+})();`;
 
-const stubs: Record<Vendor, string> = {
-  ga4: `${stubLog}
-log(["load", "ga4"]);
-cookie("_ga"); cookie("_ga_E2EMOCK000");
-for (const args of window.dataLayer) log(["gtag", ...Array.from(args)]);
-const push = window.dataLayer.push.bind(window.dataLayer);
-window.dataLayer.push = (args) => { log(["gtag", ...Array.from(args)]); return push(args); };`,
-  clarity: `${stubLog}
-log(["load", "clarity"]);
-cookie("_clck"); cookie("_clsk");
-const queued = (window.clarity && window.clarity.q) || [];
-window.clarity = function () { log(["clarity", ...Array.from(arguments)]); };
-for (const args of queued) log(["clarity", ...Array.from(args)]);`,
-  meta: `${stubLog}
-log(["load", "meta"]);
-cookie("_fbp");
-window.fbq.callMethod = function () { log(["fbq", ...Array.from(arguments)]); };
-for (const args of window.fbq.queue) log(["fbq", ...Array.from(args)]);
-window.fbq.queue = [];`,
-};
-
-function vendorOf(url: string): Vendor | null {
-  if (url.includes("googletagmanager.com/gtag/js")) return "ga4";
-  if (url.includes("clarity.ms/tag/")) return "clarity";
-  if (url.includes("connect.facebook.net/") && url.endsWith("/fbevents.js")) return "meta";
-  return null;
-}
+type Report = { event: string; token: string; location: string };
 
 /** Answers every tracker request with a stub and records it. */
-async function mockVendors(page: Page) {
+async function mockBeacon(page: Page) {
   const requests: string[] = [];
+  const reports: Report[] = [];
   await page.route(
     (url) => isTrackerUrl(url.href),
     (route) => {
       const url = route.request().url();
       requests.push(url);
-      const vendor = vendorOf(url);
-      return vendor
-        ? route.fulfill({ contentType: "text/javascript", body: `(() => {\n${stubs[vendor]}\n})();` })
-        : route.fulfill({ status: 204 });
+      if (url === beaconScript) {
+        return route.fulfill({
+          contentType: "text/javascript",
+          headers: { "access-control-allow-origin": "*" },
+          body: stub,
+        });
+      }
+      const body = route.request().postData();
+      if (body) reports.push(JSON.parse(body));
+      return route.fulfill({ status: 204 });
     },
   );
   return {
     requests,
-    loaded: () => [...new Set(requests.map(vendorOf).filter(Boolean))].sort(),
+    reports,
+    /** How many times the beacon script has been requested. */
+    loads: () => requests.filter((url) => url === beaconScript).length,
   };
 }
 
-const banner = (page: Page) => page.getByRole("region", { name: "Your privacy choices" });
+const banner = (page: Page) => page.getByRole("region", { name: "Your privacy choice" });
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Privacy choices" });
 const footerChoices = (page: Page) => page.getByRole("contentinfo").getByRole("button", { name: "Privacy choices" });
-
-async function vendorLog(page: Page): Promise<LogEntry[]> {
-  return page.evaluate(() => JSON.parse(sessionStorage.getItem("__vendorLog") || "[]"));
-}
 
 async function globals(page: Page) {
   return page.evaluate((names) => names.filter((name) => name in window), [...trackerGlobals]);
@@ -109,8 +95,8 @@ async function seedConsent(page: Page, raw: string) {
   );
 }
 
-const record = (analytics: boolean, advertising: boolean, updatedAt = new Date().toISOString()) =>
-  JSON.stringify({ version: CONSENT_VERSION, analytics, advertising, updatedAt });
+const record = (analytics: boolean, updatedAt = new Date().toISOString()) =>
+  JSON.stringify({ version: CONSENT_VERSION, analytics, updatedAt });
 
 async function markDocument(page: Page) {
   await page.evaluate(() => ((window as unknown as { marker: boolean }).marker = true));
@@ -120,20 +106,19 @@ async function sameDocument(page: Page) {
   return page.evaluate(() => "marker" in window);
 }
 
-async function choose(page: Page, choice: { analytics: boolean; advertising: boolean }) {
+async function choose(page: Page, analytics: boolean) {
   const preferences = dialog(page);
   await expect(preferences).toBeVisible();
-  await preferences.getByRole("checkbox", { name: "Analytics" }).setChecked(choice.analytics);
-  await preferences.getByRole("checkbox", { name: "Advertising" }).setChecked(choice.advertising);
-  await preferences.getByRole("button", { name: "Save my choices" }).click();
+  await preferences.getByRole("checkbox", { name: "Analytics" }).setChecked(analytics);
+  await preferences.getByRole("button", { name: "Save my choice" }).click();
   await expect(preferences).toBeHidden();
 }
 
 test.describe("first visit", () => {
-  test("loads no tracker, pixel or cookie before a choice, on any page", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
+  test("loads no tracker or cookie before a choice, on any page", async ({ page, context }) => {
+    const beacon = await mockBeacon(page);
     const html = await (await page.request.get("/")).text();
-    expect(html, "server HTML").not.toMatch(/googletagmanager|clarity\.ms|fbevents|facebook\.com\/tr|E2EMOCK|e2emock/);
+    expect(html, "server HTML").not.toMatch(/cloudflareinsights|cf-beacon|googletagmanager|clarity\.ms|fbevents|facebook\.com\/tr|e2emock/);
 
     await page.goto("/");
     await expect(banner(page), buildHint).toBeVisible();
@@ -146,16 +131,16 @@ test.describe("first visit", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(banner(page)).toBeVisible();
-    expect(vendors.requests).toEqual([]);
+    expect(beacon.requests).toEqual([]);
     expect(await globals(page)).toEqual([]);
     expect(await cookieNames(context)).toEqual([]);
     expect(await storedConsent(page)).toBeNull();
   });
 
-  test("offers Accept all and Reject all with equal prominence", async ({ page }) => {
+  test("offers Decline and Accept with equal prominence", async ({ page }) => {
     await page.goto("/");
-    const reject = banner(page).getByRole("button", { name: "Reject all" });
-    const accept = banner(page).getByRole("button", { name: "Accept all" });
+    const reject = banner(page).getByRole("button", { name: "Decline" });
+    const accept = banner(page).getByRole("button", { name: "Accept" });
     const [rejectBox, acceptBox] = [await reject.boundingBox(), await accept.boundingBox()];
     expect(rejectBox!.height).toBe(acceptBox!.height);
     expect(Math.abs(rejectBox!.width - acceptBox!.width)).toBeLessThan(24);
@@ -164,190 +149,144 @@ test.describe("first visit", () => {
 });
 
 test.describe("choices", () => {
-  test("Accept all loads GA4, Clarity and the Meta Pixel with advertising features off", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
+  test("Accept loads Cloudflare Web Analytics once, without cookies", async ({ page, context }) => {
+    const beacon = await mockBeacon(page);
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Accept all" }).click();
+    await banner(page).getByRole("button", { name: "Accept" }).click();
     await expect(banner(page)).toBeHidden();
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
-    await expect.poll(() => cookieNames(context)).toEqual(["_clck", "_clsk", "_fbp", "_ga", "_ga_E2EMOCK000"]);
-    expect(await storedConsent(page)).toMatchObject({ version: CONSENT_VERSION, analytics: true, advertising: true });
-    await expect(page.getByRole("status").filter({ hasText: "Your privacy choices have been saved." })).toBeAttached();
+    await expect.poll(() => beacon.reports).toMatchObject([{ event: "load", token: "e2emock0000000000000000000000000" }]);
+    expect(await storedConsent(page)).toEqual({ version: CONSENT_VERSION, analytics: true, updatedAt: expect.any(String) });
+    await expect(page.getByRole("status").filter({ hasText: "Your privacy choice has been saved." })).toBeAttached();
+    expect(new Set(beacon.requests)).toEqual(new Set([beaconScript, reportUrl]));
+    expect(await cookieNames(context)).toEqual([]);
 
-    const log = await vendorLog(page);
-    expect(log).toContainEqual(["gtag", "consent", "default", {
-      analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
-    }]);
-    expect(log).toContainEqual(["gtag", "config", "G-E2EMOCK000", { allow_google_signals: false, allow_ad_personalization_signals: false }]);
-    expect(log).toContainEqual(["clarity", "consentv2", { ad_Storage: "denied", analytics_Storage: "granted" }]);
-    const fbq = log.filter(([kind]) => kind === "fbq").map((entry) => entry.slice(1, 3).join(" "));
-    expect(fbq).toEqual(["consent grant", "set autoConfig", "init 000000000000000", "track PageView"]);
-
-    // A returning visitor is not asked again, and the vendors load at once.
-    vendors.requests.length = 0;
+    // A returning visitor is not asked again, and analytics load at once.
     await page.reload();
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
+    await expect.poll(beacon.loads).toBe(2);
     await expect(banner(page)).toBeHidden();
   });
 
-  test("Reject all loads nothing, now or on later visits", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
+  test("Decline loads nothing, now or on later visits", async ({ page, context }) => {
+    const beacon = await mockBeacon(page);
     await page.goto("/palettes");
-    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    await banner(page).getByRole("button", { name: "Decline" }).click();
     await expect(banner(page)).toBeHidden();
-    expect(await storedConsent(page)).toMatchObject({ analytics: false, advertising: false });
+    expect(await storedConsent(page)).toMatchObject({ analytics: false });
     await page.reload();
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await expect(banner(page)).toBeHidden();
-    expect(vendors.requests).toEqual([]);
+    expect(beacon.requests).toEqual([]);
     expect(await globals(page)).toEqual([]);
     expect(await cookieNames(context)).toEqual([]);
   });
 
-  test("analytics only loads GA4 and Clarity, not the Meta Pixel", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
+  test("accepting later loads analytics without a reload", async ({ page }) => {
+    const beacon = await mockBeacon(page);
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Choose" }).click();
-    await choose(page, { analytics: true, advertising: false });
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4"]);
-    await page.waitForLoadState("networkidle");
-    expect(await globals(page)).not.toContain("fbq");
-    expect(await cookieNames(context)).not.toContain("_fbp");
-    expect(await storedConsent(page)).toMatchObject({ analytics: true, advertising: false });
-  });
-
-  test("advertising only loads the Meta Pixel, not GA4 or Clarity", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
-    await page.goto("/");
-    await banner(page).getByRole("button", { name: "Choose" }).click();
-    await choose(page, { analytics: false, advertising: true });
-    await expect.poll(vendors.loaded).toEqual(["meta"]);
-    await page.waitForLoadState("networkidle");
-    expect(await globals(page)).toEqual(expect.not.arrayContaining(["gtag", "dataLayer", "clarity"]));
-    expect(await cookieNames(context)).toEqual(["_fbp"]);
-  });
-
-  test("granting later loads vendors without a reload", async ({ page }) => {
-    const vendors = await mockVendors(page);
-    await page.goto("/");
-    await banner(page).getByRole("button", { name: "Reject all" }).click();
+    await banner(page).getByRole("button", { name: "Decline" }).click();
     await markDocument(page);
     await footerChoices(page).click();
-    await choose(page, { analytics: true, advertising: false });
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4"]);
+    await choose(page, true);
+    await expect.poll(beacon.loads).toBe(1);
     expect(await sameDocument(page)).toBe(true);
   });
 
-  test("withdrawing stops the vendors, removes their cookies and reloads the page", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
+  test("withdrawing stops analytics, sends nothing more and reloads the page", async ({ page }) => {
+    const beacon = await mockBeacon(page);
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Accept all" }).click();
-    await expect.poll(() => cookieNames(context)).toEqual(["_clck", "_clsk", "_fbp", "_ga", "_ga_E2EMOCK000"]);
+    await banner(page).getByRole("button", { name: "Accept" }).click();
+    await expect.poll(() => globals(page)).toEqual(["__cfBeacon"]);
+    await expect.poll(() => beacon.reports.length).toBe(1);
 
-    // Withdraw analytics only.
     await markDocument(page);
-    vendors.requests.length = 0;
+    beacon.requests.length = 0;
     await footerChoices(page).click();
-    await choose(page, { analytics: false, advertising: true });
+    await choose(page, false);
     await expect.poll(() => sameDocument(page).catch(() => true)).toBe(false);
     await page.waitForLoadState("networkidle");
-    expect(await cookieNames(context)).toEqual(["_fbp"]);
-    expect(vendors.loaded()).toEqual(["meta"]);
-    expect(await globals(page)).toEqual(expect.not.arrayContaining(["gtag", "clarity"]));
-    let log = await vendorLog(page);
-    expect(log).toContainEqual(["gtag", "consent", "update", { analytics_storage: "denied" }]);
-    expect(log).toContainEqual(["clarity", "consentv2", { ad_Storage: "denied", analytics_Storage: "denied" }]);
-
-    // Then withdraw everything.
-    await markDocument(page);
-    vendors.requests.length = 0;
-    await footerChoices(page).click();
-    await dialog(page).getByRole("button", { name: "Reject all" }).click();
-    await expect.poll(() => sameDocument(page).catch(() => true)).toBe(false);
-    await page.waitForLoadState("networkidle");
-    log = await vendorLog(page);
-    expect(log).toContainEqual(["fbq", "consent", "revoke"]);
-    expect(vendors.requests).toEqual([]);
+    expect(beacon.requests, "nothing is reported as the page reloads").toEqual([]);
     expect(await globals(page)).toEqual([]);
-    expect(await cookieNames(context)).toEqual([]);
+    expect(await storedConsent(page)).toMatchObject({ analytics: false });
   });
 
-  test("withdrawing in another tab stops the vendors in this one", async ({ page, context }) => {
-    const vendors = await mockVendors(page);
+  test("withdrawing in another tab stops analytics in this one", async ({ page, context }) => {
+    const beacon = await mockBeacon(page);
     await page.goto("/");
-    await banner(page).getByRole("button", { name: "Accept all" }).click();
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
+    await banner(page).getByRole("button", { name: "Accept" }).click();
+    await expect.poll(() => globals(page)).toEqual(["__cfBeacon"]);
     await markDocument(page);
 
     const other = await context.newPage();
     await installHydrationProbe(other);
     addHydrationBarrier(other);
-    await mockVendors(other);
+    await mockBeacon(other);
     await other.goto("/faq");
     await footerChoices(other).click();
-    await dialog(other).getByRole("button", { name: "Reject all" }).click();
+    await expect(dialog(other).getByRole("checkbox", { name: "Analytics" })).toBeChecked();
+    await choose(other, false);
 
     await expect.poll(() => sameDocument(page).catch(() => true)).toBe(false);
     await page.waitForLoadState("networkidle");
     expect(await globals(page)).toEqual([]);
-    expect(await cookieNames(context)).toEqual([]);
+    expect(beacon.loads()).toBe(1);
   });
 });
 
 test.describe("stored choices", () => {
   const invalid: [string, string][] = [
     ["not JSON", "accepted"],
-    ["an outdated version", JSON.stringify({ version: 0, analytics: true, advertising: true, updatedAt: new Date().toISOString() })],
-    ["an unknown future version", JSON.stringify({ version: CONSENT_VERSION + 1, analytics: true, advertising: true, updatedAt: new Date().toISOString() })],
-    ["non-boolean categories", JSON.stringify({ version: CONSENT_VERSION, analytics: "yes", advertising: 1, updatedAt: new Date().toISOString() })],
-    ["an expired choice", record(true, true, "2024-01-01T00:00:00.000Z")],
+    ["consent given for the earlier trackers", JSON.stringify({ version: 1, analytics: true, advertising: true, updatedAt: new Date().toISOString() })],
+    ["an unknown future version", JSON.stringify({ version: CONSENT_VERSION + 1, analytics: true, updatedAt: new Date().toISOString() })],
+    ["a non-boolean choice", JSON.stringify({ version: CONSENT_VERSION, analytics: "yes", updatedAt: new Date().toISOString() })],
+    ["an expired choice", record(true, "2024-01-01T00:00:00.000Z")],
   ];
 
   for (const [name, raw] of invalid) {
     test(`${name} fails safe to no consent`, async ({ page, context }) => {
-      const vendors = await mockVendors(page);
+      const beacon = await mockBeacon(page);
       await seedConsent(page, raw);
       await page.goto("/");
       await expect(banner(page)).toBeVisible();
       await page.waitForLoadState("networkidle");
-      expect(vendors.requests).toEqual([]);
+      expect(beacon.requests).toEqual([]);
       expect(await globals(page)).toEqual([]);
       expect(await cookieNames(context)).toEqual([]);
     });
   }
 
-  test("vendors load once per document across client-side navigation", async ({ page }) => {
-    const vendors = await mockVendors(page);
-    await seedConsent(page, record(true, true));
+  test("analytics load once per document across client-side navigation", async ({ page }) => {
+    const beacon = await mockBeacon(page);
+    await seedConsent(page, record(true));
     await page.goto("/");
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
+    await expect.poll(beacon.loads).toBe(1);
     await markDocument(page);
     for (const name of ["Palette Guides", "Color Studio", "Find Your Season"]) {
       await page.getByRole("banner").getByRole("link", { name }).first().click();
       await page.waitForLoadState("networkidle");
     }
     expect(await sameDocument(page)).toBe(true);
-    expect(vendors.requests.filter((url) => vendorOf(url)).length).toBe(3);
+    expect(beacon.loads()).toBe(1);
   });
 
-  test("leftover vendor cookies are removed when their category is not consented", async ({ page, context, baseURL }) => {
+  test("cookies left by the retired trackers are removed, whatever the choice", async ({ page, context, baseURL }) => {
     const host = new URL(baseURL!).hostname;
     await context.addCookies(
       ["_ga", "_ga_VH7XSDP7VY", "_clck", "_clsk", "_fbp", "_fbc", "unrelated"].map((name) => ({
         name, value: "old", domain: host, path: "/",
       })),
     );
-    await mockVendors(page);
+    await mockBeacon(page);
+    await seedConsent(page, record(true));
     await page.goto("/");
     await expect.poll(() => cookieNames(context)).toEqual(["unrelated"]);
   });
 
   test("a document with trackers is replaced before the self-assessment shows", async ({ page }) => {
-    const vendors = await mockVendors(page);
-    await seedConsent(page, record(true, true));
+    const beacon = await mockBeacon(page);
+    await seedConsent(page, record(true));
     await page.goto("/tools");
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4", "meta"]);
+    await expect.poll(beacon.loads).toBe(1);
     await markDocument(page);
     await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `${quiz}?mode=quick`);
     await expect(page.getByText("Question 1 of 7")).toBeVisible();
@@ -359,15 +298,13 @@ test.describe("stored choices", () => {
 test.describe("the self-assessment stays tracker-free", () => {
   const states: [string, string | null][] = [
     ["no choice", null],
-    ["Reject all", record(false, false)],
-    ["Accept all", record(true, true)],
-    ["analytics only", record(true, false)],
-    ["advertising only", record(false, true)],
+    ["Decline", record(false)],
+    ["Accept", record(true)],
   ];
 
   for (const [name, raw] of states) {
     test(`with ${name}`, async ({ page }) => {
-      const vendors = await mockVendors(page);
+      const beacon = await mockBeacon(page);
       if (raw) await seedConsent(page, raw);
 
       await page.goto(`${quiz}?mode=quick`);
@@ -387,28 +324,41 @@ test.describe("the self-assessment stays tracker-free", () => {
       await page.getByRole("banner").getByRole("link", { name: "Palette Guides" }).first().click();
       await expect(page).toHaveURL("/palettes");
       await page.waitForLoadState("networkidle");
-      expect(vendors.requests).toEqual([]);
+      expect(beacon.requests).toEqual([]);
       expect(await globals(page)).toEqual([]);
 
       // A later, separate visit follows the stored choice again.
       await page.goto("/palettes");
       await page.waitForLoadState("networkidle");
-      const expected = { "no choice": [], "Reject all": [], "Accept all": ["clarity", "ga4", "meta"], "analytics only": ["clarity", "ga4"], "advertising only": ["meta"] }[name];
-      expect(vendors.loaded()).toEqual(expected);
+      expect(beacon.loads()).toBe(name === "Accept" ? 1 : 0);
     });
   }
 
+  test("entering from a page with analytics never reports the self-assessment", async ({ page }) => {
+    const beacon = await mockBeacon(page);
+    await seedConsent(page, record(true));
+    for (const [from, link] of [["/", "Find my season"], ["/tools/seasonal-color-analysis", "Quick: 7 questions"]] as const) {
+      await page.goto(from);
+      await expect.poll(() => globals(page)).toEqual(["__cfBeacon"]);
+      await page.locator("main").getByRole("link", { name: link }).first().click();
+      await expect(page).toHaveURL(new RegExp(quiz));
+      await page.waitForLoadState("networkidle");
+      expect(await globals(page)).toEqual([]);
+    }
+    expect(beacon.reports.filter(({ location }) => location.includes("/quiz"))).toEqual([]);
+  });
+
   test("choices made on the self-assessment take effect only on later pages", async ({ page }) => {
-    const vendors = await mockVendors(page);
+    const beacon = await mockBeacon(page);
     await page.goto(`${quiz}?mode=quick`);
     await expect(page.getByText("Question 1 of 7")).toBeVisible();
     await footerChoices(page).click();
-    await expect(dialog(page)).toContainText("Nothing optional runs on this page");
-    await dialog(page).getByRole("button", { name: "Accept all" }).click();
+    await expect(dialog(page)).toContainText("They never run on this page");
+    await choose(page, true);
     await page.locator('label[for="hair_colour-copper"]').click();
     await page.waitForLoadState("networkidle");
     await expect(page.getByText("Question 1 of 7")).toBeVisible();
-    expect(vendors.requests).toEqual([]);
+    expect(beacon.requests).toEqual([]);
     expect(await globals(page)).toEqual([]);
   });
 });
@@ -421,47 +371,39 @@ test.describe("accessibility", () => {
 
   test("the banner is reached first by keyboard and works without a mouse", async ({ page, browserName }) => {
     const tab = tabKey(browserName);
-    const vendors = await mockVendors(page);
+    const beacon = await mockBeacon(page);
     await page.goto("/");
     await expect(banner(page)).toBeVisible();
     await page.keyboard.press(tab);
     await expect(banner(page).getByRole("link", { name: "Privacy policy" })).toBeFocused();
     await page.keyboard.press(tab);
-    await expect(banner(page).getByRole("button", { name: "Reject all" })).toBeFocused();
+    await expect(banner(page).getByRole("button", { name: "Decline" })).toBeFocused();
     await page.keyboard.press(tab);
-    await expect(banner(page).getByRole("button", { name: "Accept all" })).toBeFocused();
-    await page.keyboard.press(tab);
-    await expect(banner(page).getByRole("button", { name: "Choose" })).toBeFocused();
-
-    // Escape closes the preferences and returns focus to the opener.
+    await expect(banner(page).getByRole("button", { name: "Accept" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(dialog(page)).toBeVisible();
+    await expect(banner(page)).toBeHidden();
+    await expect(page.locator("main")).toBeFocused();
+    await expect.poll(beacon.loads).toBe(1);
+
+    // Change the choice with the keyboard alone.
+    await footerChoices(page).focus();
+    await page.keyboard.press("Enter");
     await expect(dialog(page).getByRole("button", { name: "Close" })).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(dialog(page)).toBeHidden();
-    await expect(banner(page).getByRole("button", { name: "Choose" })).toBeFocused();
-
-    // Choose analytics with the keyboard alone.
-    await page.keyboard.press("Enter");
     await page.keyboard.press(tab);
     await expect(dialog(page).getByRole("checkbox", { name: "Analytics" })).toBeFocused();
     await page.keyboard.press("Space");
-    await dialog(page).getByRole("button", { name: "Save my choices" }).focus();
+    await dialog(page).getByRole("button", { name: "Save my choice" }).focus();
     await page.keyboard.press("Enter");
-    await expect(dialog(page)).toBeHidden();
-    await expect(banner(page)).toBeHidden();
-    await expect(page.locator("main")).toBeFocused();
-    await expect.poll(vendors.loaded).toEqual(["clarity", "ga4"]);
+    await expect.poll(() => storedConsent(page).catch(() => null)).toMatchObject({ analytics: false });
   });
 
   test("focus stays inside the open preferences and returns to the footer control", async ({ page }) => {
-    await seedConsent(page, record(false, true));
+    await seedConsent(page, record(false));
     await page.goto("/faq");
     await footerChoices(page).focus();
     await page.keyboard.press("Enter");
     await expect(dialog(page)).toBeVisible();
     await expect(dialog(page).getByRole("checkbox", { name: "Analytics" })).not.toBeChecked();
-    await expect(dialog(page).getByRole("checkbox", { name: "Advertising" })).toBeChecked();
     // The page behind a modal dialog is inert: Tab cycles through the dialog
     // and the browser's own controls (where activeElement is <body>), never
     // the page.
@@ -479,9 +421,10 @@ test.describe("accessibility", () => {
     await page.goto("/");
     // Not banner(): getByRole("region") and axe in one document crash
     // Firefox (e2e/labelled-section.ts).
-    const section = await labelledSection(page, "consent-banner-heading", "Your privacy choices");
+    const section = await labelledSection(page, "consent-banner-heading", "Your privacy choice");
     expect(await axe(page, "section[aria-labelledby='consent-banner-heading']")).toEqual([]);
-    await section.getByRole("button", { name: "Choose" }).click();
+    await section.getByRole("button", { name: "Decline" }).click();
+    await footerChoices(page).click();
     await expect(dialog(page)).toBeVisible();
     expect(await axe(page, "dialog")).toEqual([]);
   });
@@ -491,7 +434,7 @@ test.describe("accessibility", () => {
     await page.goto("/palettes/deep-winter");
     const region = banner(page);
     await expect(region).toBeVisible();
-    for (const name of ["Reject all", "Accept all", "Choose"]) {
+    for (const name of ["Decline", "Accept"]) {
       const button = region.getByRole("button", { name });
       await expect(button).toBeInViewport();
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -500,21 +443,35 @@ test.describe("accessibility", () => {
     // Focused content scrolls clear of the banner (WCAG 2.4.11).
     expect(await page.evaluate(() => parseFloat(document.documentElement.style.scrollPaddingBottom))).toBeGreaterThan(0);
 
-    await region.getByRole("button", { name: "Choose" }).click();
+    await region.getByRole("button", { name: "Decline" }).click();
+    await expect(region).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.style.scrollPaddingBottom)).toBe("");
+
+    await footerChoices(page).click();
     await expect(dialog(page)).toBeVisible();
-    const save = dialog(page).getByRole("button", { name: "Save my choices" });
+    const save = dialog(page).getByRole("button", { name: "Save my choice" });
     await save.scrollIntoViewIfNeeded();
     await expect(save).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await save.click();
-    await expect(region).toBeHidden();
-    expect(await page.evaluate(() => document.documentElement.style.scrollPaddingBottom)).toBe("");
+    await expect(dialog(page)).toBeHidden();
+  });
+
+  test("the open mobile menu makes the banner inert too", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const region = page.locator("[data-consent-banner]");
+    await expect(region).toBeVisible();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(region).toHaveJSProperty("inert", true);
+    await page.keyboard.press("Escape");
+    await expect(region).toHaveJSProperty("inert", false);
   });
 });
 
 // T14.1 (staging QA): the banner took 47% of a 375×812 screen.
 test.describe("banner size", () => {
-  test("is compact on a phone, with Reject all and Accept all equal and side by side", async ({ page }) => {
+  test("is compact on a phone, with Decline and Accept equal and side by side", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/palettes/soft-autumn");
     const region = banner(page);
@@ -522,12 +479,11 @@ test.describe("banner size", () => {
     const height = (await region.boundingBox())!.height;
     expect(height, `banner height ${height}px`).toBeLessThanOrEqual(812 * 0.35);
 
-    const reject = (await region.getByRole("button", { name: "Reject all" }).boundingBox())!;
-    const accept = (await region.getByRole("button", { name: "Accept all" }).boundingBox())!;
+    const reject = (await region.getByRole("button", { name: "Decline" }).boundingBox())!;
+    const accept = (await region.getByRole("button", { name: "Accept" }).boundingBox())!;
     expect(Math.round(reject.y)).toBe(Math.round(accept.y));
     expect(Math.abs(reject.width - accept.width)).toBeLessThanOrEqual(1);
     expect(reject.height).toBeGreaterThanOrEqual(44);
-    await expect(region.getByRole("button", { name: "Choose" })).toBeVisible();
     await expect(region.getByRole("link", { name: "Privacy policy" })).toBeVisible();
   });
 });

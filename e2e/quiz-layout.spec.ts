@@ -5,8 +5,8 @@ import { expect, test } from "./test";
 const quiz = "/tools/seasonal-color-analysis/quiz";
 
 async function dismissConsent(page: Page) {
-  const reject = page.getByRole("button", { name: "Reject all" });
-  if (await reject.isVisible()) await reject.click();
+  const decline = page.getByRole("button", { name: "Decline" });
+  if (await decline.isVisible()) await decline.click();
 }
 
 async function answerNotSure(page: Page, count: number) {

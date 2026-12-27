@@ -17,6 +17,7 @@ export const paletteSlugs = [
 ] as const;
 
 export const analyticsHosts = [
+  "cloudflareinsights.com",
   "googletagmanager.com",
   "google-analytics.com",
   "clarity.ms",

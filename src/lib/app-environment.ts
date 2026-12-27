@@ -82,12 +82,12 @@ export function getAppEnvironment(
 }
 
 /**
- * GA4, the Meta Pixel and Microsoft Clarity are suspended site-wide until
- * consent management is approved and released (privacy decision, 2026-12-03).
- * They load only through `ConsentManager`, and only after consent. Even then,
- * the self-assessment stays tracker-free (`src/lib/analytics-routes.ts`).
- * Setting this to false re-enables them in production: it needs explicit
- * approval and its own release verification.
+ * Analytics are suspended site-wide until consent management is approved and
+ * released (privacy decision, 2026-12-03). Cloudflare Web Analytics is the only
+ * vendor. It loads only through `ConsentManager`, and only after consent. Even
+ * then, the self-assessment stays tracker-free (`src/lib/analytics-routes.ts`).
+ * Setting this to false turns it on in production: it needs explicit approval,
+ * the matching Privacy Policy and its own release verification.
  */
 export const analyticsSuspended = true;
 
@@ -96,12 +96,11 @@ export const analyticsSuspended = true;
  * value is fixed when pages are prerendered, at build time.
  *
  * - `live`: production, once analytics are no longer suspended. The banner
- *   is shown and the real vendors load after consent.
+ *   is shown and Cloudflare Web Analytics loads after consent.
  * - `inert`: previews, including Cloudflare staging. The banner and preferences work so they can be
- *   reviewed, but no vendor ever loads, so previews never send events to
- *   production properties.
- * - `mock`: browser tests only, never on Vercel or Cloudflare. Vendors "load" from the real
- *   hosts with placeholder ids; the tests intercept those requests.
+ *   reviewed, but no analytics ever load, so previews never count as visits.
+ * - `mock`: browser tests only, never on Vercel or Cloudflare. The beacon "loads" from the
+ *   real host with a placeholder token; the tests intercept those requests.
  * - `off`: no banner and no analytics. Production while suspended, and
  *   ordinary local development.
  */
@@ -121,9 +120,8 @@ export function getConsentMode(env: Env = process.env, suspended: boolean = anal
 }
 
 /**
- * Analytics and advertising pixels may only load on the production deployment,
- * so previews and local development never send events to production properties,
- * and only while they are not suspended. Even then they wait for consent.
+ * Analytics may only load on the production deployment, so previews and local
+ * development never count as visits, and only while they are not suspended. Even then they wait for consent.
  */
 export function shouldLoadAnalytics(env: Env = process.env, suspended: boolean = analyticsSuspended) {
   return getConsentMode(env, suspended) === "live";
