@@ -10,8 +10,8 @@
 
 | Environment | Trigger | URL | Convex deployment | Analytics |
 |---|---|---|---|---|
-| Production (Cloudflare) | Manual, approved `cloudflare-production.yml` run on `main` | https://lookpalette.com | Production, via the Worker's `CONVEX_PROD_URL` secret | Suspended |
-| Vercel production (rollback target) | Merge to `main` | `*.vercel.app` production deployment; lookpalette.com only after a rollback | Production, via `CONVEX_PROD_URL` | Suspended |
+| Production (Cloudflare) | Manual, approved `cloudflare-production.yml` run on `main` | https://lookpalette.com | Production, via the Worker's `CONVEX_PROD_URL` secret | After consent |
+| Vercel production (rollback target) | Merge to `main` | `*.vercel.app` production deployment; lookpalette.com only after a rollback | Production, via `CONVEX_PROD_URL` | After consent |
 | Preview | Push to any other branch | `*.vercel.app` | `woozy-starling-17` (dev), via `CONVEX_PREVIEW_URL` | None |
 | Local | `npm run dev` / `npm run dev:all` | http://localhost:3000 | Local Convex, via `NEXT_PUBLIC_CONVEX_URL` or `CONVEX_URL` | None |
 | Cloudflare staging | Manual (`cloudflare-staging.yml`) | https://look-palette-staging.benjamin-curtain.workers.dev | `woozy-starling-17` (dev), via the Worker's `CONVEX_PREVIEW_URL` secret | None |
@@ -65,13 +65,15 @@ Never commit values. `.env.example` lists the names.
    `look-palette` → Observability for 15 minutes. Cloudflare Web
    Analytics loads only in the browser after consent (`src/components/consent/`),
    so the smoke test requires its marker to be absent from every page's
-   HTML. It is also suspended in production (`analyticsSuspended` in
-   `src/lib/app-environment.ts`), which hides the consent banner. Lifting the
-   suspension needs explicit approval and a browser check of each consent
-   choice on production. The self-assessment must never load it.
+   HTML. After a release that changes
+   consent, check each choice in a browser on production: nothing loads before
+   Accept or after Decline, and the self-assessment never loads it. To turn
+   analytics and the banner off, set `analyticsSuspended` to true
+   (`src/lib/app-environment.ts`) and restore the matching Privacy Policy
+   wording. The Vercel rollback deployment behaves like production.
 
-Consent modes (`getConsentMode`): production is `off` while suspended and
-`live` after; previews are `inert` (banner and preferences work, analytics
+Consent modes (`getConsentMode`): production is `live`, or
+`off` while suspended; previews are `inert` (banner and preferences work, analytics
 never load); local builds are `off`, or `mock` with
 `LOOK_PALETTE_E2E_MOCK_ANALYTICS=1` (`npm run build:e2e`), which is ignored on
 Vercel.

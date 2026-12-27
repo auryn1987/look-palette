@@ -61,7 +61,7 @@ Cloudflare has no `VERCEL_ENV`. The environment is explicit:
 
 | `LOOK_PALETTE_ENV` | Where | Environment | Convex | Shop | Analytics |
 |---|---|---|---|---|---|
-| `production` | `look-palette` Worker | production | `CONVEX_PROD_URL` only | 404 | suspended (`off`) |
+| `production` | `look-palette` Worker | production | `CONVEX_PROD_URL` only | 404 | after consent (`live`) |
 | `preview` | `look-palette-staging` Worker | preview | `CONVEX_PREVIEW_URL` only | 404 unless `LOOK_PALETTE_SHOP_PREVIEW=1` | `inert` |
 | `local` | local Next.js only | development | `CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL` | with `LOOK_PALETTE_SHOP_PREVIEW=1` | `off` / `mock` |
 | missing, unknown, malformed | inside a Worker | **preview** (fails closed) | `CONVEX_PREVIEW_URL` only | 404 | `inert` |
@@ -76,15 +76,13 @@ Rules (`src/lib/app-environment.ts`, `src/lib/convex-server.ts`,
   production Worker only `CONVEX_PROD_URL` (`cloudflare.config.ts`), so staging
   has no production URL to fall back to.
 - Vercel and Cloudflare variables together are treated as preview.
-- The consent banner is intentionally visible on staging and hidden in
-  production. Staging is `inert`: the banner, preferences and the footer's
+- The consent banner is visible on staging and in production. Staging is `inert`: the banner, preferences and the footer's
   "Privacy choices" control render so they can be reviewed, but the
-  analytics script never loads. Production is `off` while `analyticsSuspended` is true:
-  no banner, no control, no analytics. The mode is fixed at build time by
+  analytics script never loads. Production is `live`: Cloudflare Web Analytics
+  loads after the visitor accepts. Setting `analyticsSuspended` to true makes
+  it `off`: no banner, no control, no analytics. The mode is fixed at build time by
   `getConsentMode`. The smoke test requires the consent UI to be absent unless
-  `SMOKE_EXPECT_CONSENT_UI=true` (staging and the browser-test build only), so
-  the production-target CI build and every production smoke run catch a
-  banner that appears in production. Cloudflare RUM injection and Zaraz are
+  `SMOKE_EXPECT_CONSENT_UI=true`, which every workflow now sets. Cloudflare RUM injection and Zaraz are
   disabled by the zone Configuration Rule, not by the app.
 - **Web Analytics** is the only analytics vendor. The app adds the manual
   beacon itself after consent (`src/components/consent/vendors.ts`); it

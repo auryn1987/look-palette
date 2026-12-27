@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { analyticsSuspended } from "@/lib/app-environment";
 import { parseMarkdown } from "@/lib/blog/markdown";
 import { formatLegalDate, getLegalDocument, type LegalSlug } from "@/lib/legal/documents";
 
@@ -85,6 +86,13 @@ describe("legal documents", () => {
     expect(privacy).toMatch(/image\s+is not uploaded to Look Palette/);
     expect(privacy).toMatch(/does \*\*not\*\* sign you up for a newsletter/);
     expect(privacy).toMatch(/stored in the\s+\*\*United States\*\*/);
+  });
+
+  it("describes analytics as optional exactly when the site offers them", () => {
+    const privacy = read("privacy-policy");
+    expect(/### 3\.4 If you allow analytics/.test(privacy)).toBe(!analyticsSuspended);
+    expect(privacy).toMatch(/Analytics never run on the self-assessment/);
+    expect(privacy).not.toMatch(/not currently use\s+analytics/);
   });
 
   it("preserves non-excludable consumer rights in the Terms of Use", () => {

@@ -125,18 +125,19 @@ describe("shop preview on Cloudflare", () => {
 });
 
 describe("analytics on Cloudflare", () => {
-  it("stay suspended in production and inert on staging", () => {
-    expect(getConsentMode({ LOOK_PALETTE_ENV: "production" })).toBe("off");
-    expect(shouldLoadAnalytics({ LOOK_PALETTE_ENV: "production" })).toBe(false);
+  it("are live in production and inert on staging", () => {
+    expect(getConsentMode({ LOOK_PALETTE_ENV: "production" })).toBe("live");
+    expect(getConsentMode({ LOOK_PALETTE_ENV: "production" }, true)).toBe("off");
+    expect(shouldLoadAnalytics({ LOOK_PALETTE_ENV: "production" })).toBe(true);
     expect(getConsentMode({ LOOK_PALETTE_ENV: "preview" })).toBe("inert");
-    expect(shouldLoadAnalytics({ LOOK_PALETTE_ENV: "preview" }, false)).toBe(false);
+    expect(shouldLoadAnalytics({ LOOK_PALETTE_ENV: "preview" })).toBe(false);
   });
 
   it("never use the e2e mock vendors", () => {
     const mock = { LOOK_PALETTE_E2E_MOCK_ANALYTICS: "1" };
     expect(getConsentMode({ LOOK_PALETTE_ENV: "local", ...mock })).toBe("off");
     expect(getConsentMode({ LOOK_PALETTE_ENV: "preview", ...mock })).toBe("inert");
-    expect(getConsentMode({ LOOK_PALETTE_ENV: "production", ...mock })).toBe("off");
+    expect(getConsentMode({ LOOK_PALETTE_ENV: "production", ...mock })).toBe("live");
   });
 });
 
