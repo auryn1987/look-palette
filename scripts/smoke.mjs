@@ -41,9 +41,10 @@
 //                                    in production while analytics are
 //                                    suspended (getConsentMode: "off").
 //
-// GA4, Clarity and the Meta Pixel load only in the browser, after consent, so
+// Cloudflare Web Analytics loads only in the browser, after consent, and GA4,
+// Clarity and the Meta Pixel are retired, so
 // their markers must never be in any page's server HTML, whether analytics
-// are suspended or not. Check that they load after consent in a browser.
+// are suspended or not. Check that it loads after consent in a browser.
 //
 // Only GET requests are sent unless SMOKE_EXPECT_NO_BACKEND is set, so it is
 // safe to run against production.

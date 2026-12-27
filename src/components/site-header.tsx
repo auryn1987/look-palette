@@ -55,7 +55,11 @@ export function SiteHeader({ shopLink = false }: { shopLink?: boolean }) {
 
     // The header contains the whole open menu, including its close button.
     // Inert also excludes the background from assistive technology.
-    const background = [...container.parentElement!.children].filter(
+    // The consent banner sits outside the page container, so it is added.
+    const background = [
+      ...container.parentElement!.children,
+      ...document.querySelectorAll("[data-consent-banner]"),
+    ].filter(
       (element): element is HTMLElement =>
         element instanceof HTMLElement && element !== container && !element.inert,
     );

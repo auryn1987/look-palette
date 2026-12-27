@@ -371,7 +371,7 @@ Same order at every size:
   phones so iOS doesn't zoom): Safari ignores `min-height` on the default
   control. Form controls are 16px on phones.
 - "Skip to content" is the first Tab stop after the consent banner.
-- The consent banner stays compact on phones: Reject all and Accept all side
+- The consent banner stays compact on phones: Decline and Accept side
   by side, equal in size and style.
 - Footer links and social icons have 44px targets (`layout.spec.ts` checks
   controls on the main templates at 375 and 1440px).

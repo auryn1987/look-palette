@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from "@/lib/consent";
 import { expect, paletteSlugs, test } from "./test";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -55,11 +56,12 @@ test.describe("palette guide headings on stone", () => {
   // A returning visitor: the consent banner (when built in) would otherwise
   // cover the text being measured on a phone.
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() =>
+    await page.addInitScript(([key, version]) =>
       localStorage.setItem(
-        "lookpalette.consent",
-        JSON.stringify({ version: 1, analytics: false, advertising: false, updatedAt: new Date().toISOString() }),
+        key,
+        JSON.stringify({ version, analytics: false, updatedAt: new Date().toISOString() }),
       ),
+      [CONSENT_STORAGE_KEY, CONSENT_VERSION] as const,
     );
   });
 

@@ -17,14 +17,15 @@ for (const path of pages) {
     for (const host of analyticsHosts) {
       expect(scriptSources.filter((src) => src.includes(host)), host).toEqual([]);
     }
-    expect(html).not.toMatch(/G-VH7XSDP7VY|yb7mjs8mzh|930663906200948/);
+    expect(html).not.toMatch(/c5fd904e23084777ab0609d954bbe2a0|G-VH7XSDP7VY|yb7mjs8mzh|930663906200948/);
     expect(
       await page.evaluate(() => ({
+        beacon: typeof (window as { __cfBeacon?: unknown }).__cfBeacon,
         gtag: typeof (window as { gtag?: unknown }).gtag,
         clarity: typeof (window as { clarity?: unknown }).clarity,
         fbq: typeof (window as { fbq?: unknown }).fbq,
       })),
-    ).toEqual({ gtag: "undefined", clarity: "undefined", fbq: "undefined" });
+    ).toEqual({ beacon: "undefined", gtag: "undefined", clarity: "undefined", fbq: "undefined" });
     expect(guard.externalRequests).toEqual([]);
   });
 }

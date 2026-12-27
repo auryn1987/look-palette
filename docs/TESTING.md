@@ -54,8 +54,8 @@ Every test uses the auto fixture in `e2e/test.ts`, which:
 | `color-picker.spec.ts` | Compare mode (homepage link carries the season without a URL value, verdict, keyboard, shared image); upload, pointer and keyboard sampling (crosshair, arrow keys, Enter/Space), non-pointer "Add color at crosshair" and "Add main colors", plain-language descriptions, 320 px layout, sampling and de-duplication, format conversion, copy (clipboard), remove, reset, keyboard reachability, axe (WCAG 2.1 AA, serious/critical); upload on the first screen on a phone; a file that isn't an image gets a message |
 | `routing.spec.ts` | Trailing-slash 308s, 404 page for unknown routes and seasons, `/api/seasonal-analysis` 404 for GET and POST, no photo upload on the analysis page, `/api/subscribe` 405 and 503 without a backend |
 | `accessibility.spec.ts` | axe WCAG 2.2 AA (every impact level) on 21 pages at 1280 px and 390 px; measured 4.5:1 contrast of each guide's heading, subtitle and description over every sampled pixel of its photo; early-access and contact email fields: labels, `autocomplete`, announced results, focus indicator |
-| `analytics.spec.ts` | Five pages: no GA/Clarity/Meta scripts, IDs or globals, and zero third-party requests before consent |
-| `consent.spec.ts` | Consent banner and preferences with mock vendors: first visit loads nothing and sets no cookie; Accept all, Reject all, analytics only, advertising only; granting later without reload; withdrawal (vendor opt-out calls, first-party cookie removal, reload), also from another tab; invalid, outdated and expired stored choices; one load per document across client-side navigation; leftover vendor cookies removed; the self-assessment and its result hand-off tracker-free under every choice; keyboard order, focus return, inert background, axe (WCAG 2.2 AA) and a 320 px phone layout |
+| `analytics.spec.ts` | Five pages: no Cloudflare Web Analytics, GA, Clarity or Meta scripts, IDs or globals, and zero third-party requests before consent |
+| `consent.spec.ts` | Consent banner and preferences with a stubbed Cloudflare beacon: first visit loads nothing and sets no cookie; Accept, Decline; accepting later without reload; withdrawal (nothing more reported, reload), also from another tab; invalid, expired and earlier-version stored choices; one load per document across client-side navigation; cookies left by the retired trackers removed; the self-assessment and its result hand-off tracker-free under every choice, and never reported when entered from a page with analytics; keyboard order, focus return, inert background, axe (WCAG 2.2 AA), a 320 px phone layout and the open mobile menu |
 | `assessment.spec.ts` | Landing page pathways and no photo workflow. All 12 "I know my season" choices reach their guides. Quick path: start, validation, `ok` / `needs-more-answers` / `tie` / `no-clear-match` results. Quick-to-full continuation with answers kept. Back and changing answers. Exit to the season picker. Keyboard-only completion. Neutral Set A/B labels with screen-reader names. axe on question and result screens. Mobile touch at 390 px. No non-GET or answer-bearing requests. Saved progress: off by default, opt-in, resume after reload, delete, and recovery from malformed, unknown-question and out-of-range saved data. Hero links on mobile; early-access wording |
 
 The colour-picker fixture `e2e/fixtures/red-blue.png` is a generated
@@ -135,9 +135,6 @@ or `getByLabel()` in a document that a test scans with axe.
   checks fail, and a synthetic product preview page overflows by 48px.
   All three also failed on `d6cd5fd`. Shop and newsletter stay gated off
   in production. Fix them in those workstreams.
-- The open mobile menu makes the page behind it inert, but not the consent
-  banner, which sits outside that container. The banner appears only in
-  previews. Handle it with analytics activation.
 
 ### Running against a deployment
 
@@ -232,13 +229,13 @@ which Convex deployment each environment may reach.
 
 - Locally, Playwright reuses a server already listening on port 3100. Stop any
   old server after rebuilding, or the tests will run against stale output.
-- Consent tests need a build with mock vendors: `npm run build:e2e` sets
+- Consent tests need a build with a mock beacon: `npm run build:e2e` sets
   `LOOK_PALETTE_E2E_MOCK_ANALYTICS=1`, so the layout renders the consent
-  manager with placeholder vendor ids. The tests answer every vendor request
-  with a stub (`e2e/consent.spec.ts`), so nothing reaches Google, Microsoft or
-  Meta. With a plain `npm run build` the banner is absent and they fail. They
+  manager with a placeholder token. The tests answer every request to
+  Cloudflare Web Analytics with a stub (`e2e/consent.spec.ts`), so nothing
+  reaches it. With a plain `npm run build` the banner is absent and they fail. They
   are skipped against an external `E2E_BASE_URL`: previews are `inert` and
-  never load vendors.
+  never load analytics.
 - Analytics gating is decided when pages are **prerendered at build time**
   (the layout is static), not when `next start` runs. To check that the
   analytics test can fail, build and start with `VERCEL=1 VERCEL_ENV=production`

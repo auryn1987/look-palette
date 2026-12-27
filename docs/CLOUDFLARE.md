@@ -78,14 +78,21 @@ Rules (`src/lib/app-environment.ts`, `src/lib/convex-server.ts`,
 - Vercel and Cloudflare variables together are treated as preview.
 - The consent banner is intentionally visible on staging and hidden in
   production. Staging is `inert`: the banner, preferences and the footer's
-  "Privacy choices" control render so they can be reviewed, but no vendor
-  script ever loads. Production is `off` while `analyticsSuspended` is true:
+  "Privacy choices" control render so they can be reviewed, but the
+  analytics script never loads. Production is `off` while `analyticsSuspended` is true:
   no banner, no control, no analytics. The mode is fixed at build time by
   `getConsentMode`. The smoke test requires the consent UI to be absent unless
   `SMOKE_EXPECT_CONSENT_UI=true` (staging and the browser-test build only), so
   the production-target CI build and every production smoke run catch a
-  banner that appears in production. Cloudflare RUM and Zaraz are disabled by
-  the zone Configuration Rule, not by the app.
+  banner that appears in production. Cloudflare RUM injection and Zaraz are
+  disabled by the zone Configuration Rule, not by the app.
+- **Web Analytics** is the only analytics vendor. The app adds the manual
+  beacon itself after consent (`src/components/consent/vendors.ts`); it
+  reports to `cloudflareinsights.com`, not through the zone. Automatic
+  injection must stay off (Web Analytics setup and the Configuration Rule):
+  an injected beacon would ignore consent, and the self-assessment would hide
+  its questions because it refuses to run beside a tracker. Cloudflare drops
+  query strings, so UTM tags do not appear in its reports.
 - `robots.txt` comes from the app (`src/app/robots.ts`, since T12). Before
   that the Worker returned 404 for it, and Cloudflare's edge answered instead
   with its content-signals policy text (comments only, no rules, no
@@ -365,8 +372,8 @@ whose `LOOK_PALETTE_ENV` is not `production`) sends
 (`'unsafe-inline'` scripts, because prerendered pages cannot carry nonces).
 There is no report endpoint; `e2e/csp.spec.ts` collects violations in the
 browser (docs/TESTING.md). Before enforcing it, these must be allow-listed
-when they launch: consent-gated analytics (GA4, Clarity, Meta: `script-src`,
-`connect-src`, `img-src`), retailer product images and links for shopping,
+when they launch: consent-gated Cloudflare Web Analytics (`script-src`
+`static.cloudflareinsights.com`, `connect-src` `cloudflareinsights.com`), retailer product images and links for shopping,
 and anything the newsletter pages load from Brevo (today: none, the API is
 called from the server).
 

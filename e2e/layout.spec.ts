@@ -306,10 +306,10 @@ test.describe("touch targets", () => {
 test.describe("page shell", () => {
   test("Skip to content is an early Tab stop, visible when focused, and lands on main", async ({ page, browserName }) => {
     await page.goto("/palettes/soft-autumn");
-    const reject = page.getByRole("button", { name: "Reject all" });
-    if (await reject.isVisible()) {
+    const decline = page.getByRole("button", { name: "Decline" });
+    if (await decline.isVisible()) {
       // Answer the banner, then start again with focus at the top of the page.
-      await reject.click();
+      await decline.click();
       await expect(page.locator("main")).toBeFocused();
       await page.reload();
     }

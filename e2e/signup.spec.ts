@@ -19,8 +19,8 @@ test.describe("shopping-updates signup", () => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(path);
       // The consent banner (on when consent mode is) covers the footer on a phone.
-      const reject = page.getByRole("button", { name: "Reject all" });
-      if (await reject.isVisible()) await reject.click();
+      const decline = page.getByRole("button", { name: "Decline" });
+      if (await decline.isVisible()) await decline.click();
       await expect(page.locator("input[type=email]")).toHaveCount(1);
       const footer = page.getByRole("contentinfo");
       await expect(footer.locator("input")).toHaveCount(0);
@@ -47,9 +47,9 @@ test.describe("shopping-updates signup", () => {
 
     if (path !== "/") test(`${path}: the footer link works from the keyboard`, async ({ page, browserName }) => {
       await page.goto(path);
-      const reject = page.getByRole("button", { name: "Reject all" });
-      if (await reject.isVisible()) {
-        await reject.click();
+      const decline = page.getByRole("button", { name: "Decline" });
+      if (await decline.isVisible()) {
+        await decline.click();
         // The banner returns focus to <main> once it closes; let that happen
         // before focusing the link, or it takes focus away mid-test.
         await expect(page.locator("main")).toBeFocused();

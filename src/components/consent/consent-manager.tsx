@@ -10,58 +10,45 @@ import {
   writeConsent,
 } from "@/components/consent/consent-store";
 import {
-  type VendorIds,
-  liveVendorIds,
-  loadCategory,
-  loadedCategories,
-  mockVendorIds,
-  removeCookies,
-  revokeCategory,
+  analyticsLoaded,
+  liveBeaconToken,
+  loadAnalytics,
+  mockBeaconToken,
+  removeRetiredTrackerCookies,
+  stopAnalytics,
 } from "@/components/consent/vendors";
 import { isAssessmentContinuation, isTrackerFreePath } from "@/lib/analytics-routes";
 import type { ConsentMode } from "@/lib/app-environment";
-import {
-  type ConsentChoice,
-  type StoredConsent,
-  acceptAll,
-  consentCategories,
-  parseConsent,
-  rejectAll,
-} from "@/lib/consent";
+import { type StoredConsent, parseConsent } from "@/lib/consent";
 
 // Decided once, as this document starts, before the origin banner can remove
 // `?from=assessment` from the address.
 const documentContinuesAssessment =
   typeof window !== "undefined" && isAssessmentContinuation(window.location.href, document.referrer);
 
-const vendorIds: Record<Exclude<ConsentMode, "off" | "inert">, VendorIds> = {
-  live: liveVendorIds,
-  mock: mockVendorIds,
+const beaconTokens: Record<Exclude<ConsentMode, "off" | "inert">, string> = {
+  live: liveBeaconToken,
+  mock: mockBeaconToken,
 };
 
 /**
- * Applies the stored choice: loads consented vendors, and removes the
- * first-party cookies of the rest. Turning off a category whose vendors are
- * already running in this document asks them to stop, then reloads, because
- * a loaded script cannot be unloaded.
+ * Applies the stored choice: loads analytics once allowed. Turning them off
+ * while they run in this document stops them, then reloads, because a loaded
+ * script cannot be unloaded.
  */
 function useApplyConsent(mode: ConsentMode, consent: StoredConsent | null | undefined, trackerFree: boolean) {
   useEffect(() => {
     if (consent === undefined || (mode !== "live" && mode !== "mock")) return;
-    const ids = vendorIds[mode];
-    const withdrawn = consentCategories.filter((category) => loadedCategories().has(category) && !consent?.[category]);
-    if (withdrawn.length > 0) {
-      for (const category of withdrawn) revokeCategory(category, ids);
-      window.location.reload();
+    removeRetiredTrackerCookies();
+    if (!consent?.analytics) {
+      if (analyticsLoaded()) {
+        stopAnalytics();
+        window.location.reload();
+      }
       return;
     }
-    for (const category of consentCategories) {
-      if (!consent?.[category]) removeCookies(category);
-    }
     if (trackerFree || documentContinuesAssessment) return;
-    for (const category of consentCategories) {
-      if (consent?.[category]) loadCategory(category, ids);
-    }
+    loadAnalytics(beaconTokens[mode]);
   }, [mode, consent, trackerFree]);
 }
 
@@ -81,13 +68,12 @@ function useReserveSpace(element: HTMLElement | null) {
   }, [element]);
 }
 
-const buttonClass = "button-primary min-h-11 w-full sm:w-auto";
-// The banner's Reject all / Accept all: the same style, half width each on a phone.
+// The banner's Decline / Accept: the same style, half width each on a phone.
 const bannerButtonClass = "button-primary min-h-11 w-full px-3! sm:w-auto sm:px-[1.3rem]!";
 
 /**
- * The consent banner, the "Privacy choices" dialog and the loader for GA4,
- * Clarity and the Meta Pixel. Rendered by the root layout unless the consent
+ * The consent banner, the "Privacy choices" dialog and the loader for
+ * Cloudflare Web Analytics. Rendered by the root layout unless the consent
  * mode is `off`. Nothing renders on the server, so no tracker can be part of
  * a page's HTML, and nothing loads before the stored choice has been read.
  *
@@ -114,12 +100,12 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
   const showBanner = consent === null && !trackerFree;
   useReserveSpace(showBanner ? banner : null);
 
-  function save(choice: ConsentChoice) {
+  function save(analytics: boolean) {
     // A choice made from the banner removes it, and with it the control that
     // had focus (a closing dialog cannot return focus to it either).
     const bannerClosing = showBanner;
     setAnnouncement("");
-    writeConsent(choice);
+    writeConsent({ analytics });
     setPreferencesOpen(false);
     setTimeout(() => {
       const main = document.querySelector("main");
@@ -127,7 +113,7 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
         main.tabIndex = -1;
         main.focus({ preventScroll: true });
       }
-      setAnnouncement("Your privacy choices have been saved.");
+      setAnnouncement("Your privacy choice has been saved.");
     }, 50);
   }
 
@@ -139,38 +125,31 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
       {showBanner ? (
         <section
           ref={setBanner}
+          data-consent-banner
           aria-labelledby="consent-banner-heading"
           className="fixed inset-x-0 bottom-0 z-50 max-h-[70vh] overflow-y-auto border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)]"
         >
-          {/* Compact on phones (T14.1): Reject all and Accept all side by side,
-              equal in size and style, with Choose as a text button after them. */}
+          {/* Compact on phones (T14.1): Decline and Accept side by side, equal
+              in size and style. */}
           <div className="shell flex flex-col gap-3 py-3 sm:gap-4 sm:py-4 lg:flex-row lg:items-center lg:gap-8">
             <div className="flex-1">
               <h2 id="consent-banner-heading" className="font-semibold text-stone-950">
-                Your privacy choices
+                Your privacy choice
               </h2>
               <p className="mt-1 text-sm leading-5 text-stone-700 sm:leading-6">
-                With your permission, we use analytics (Google Analytics and Microsoft Clarity) to understand how
-                the site is used, and the Meta Pixel to measure our advertising. They stay off unless you turn them
-                on, and they never run on the self-assessment.{" "}
+                With your permission, we use Cloudflare Web Analytics to count visits and see which pages people use.
+                It sets no cookies, stays off unless you accept, and never runs on the self-assessment.{" "}
                 <Link href="/privacy-policy" className="font-semibold text-stone-950 underline underline-offset-2">
                   Privacy policy
                 </Link>
               </p>
             </div>
-            <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center">
-              <button type="button" className={bannerButtonClass} onClick={() => save(rejectAll)}>
-                Reject all
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row">
+              <button type="button" className={bannerButtonClass} onClick={() => save(false)}>
+                Decline
               </button>
-              <button type="button" className={bannerButtonClass} onClick={() => save(acceptAll)}>
-                Accept all
-              </button>
-              <button
-                type="button"
-                className="min-h-11 px-2 text-sm font-semibold text-stone-950 underline underline-offset-4 sm:px-4"
-                onClick={() => setPreferencesOpen(true)}
-              >
-                Choose
+              <button type="button" className={bannerButtonClass} onClick={() => save(true)}>
+                Accept
               </button>
             </div>
           </div>
@@ -178,7 +157,7 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
       ) : null}
       {preferencesOpen ? (
         <PreferencesDialog
-          initial={consent ?? rejectAll}
+          initial={consent?.analytics ?? false}
           trackerFree={trackerFree || documentContinuesAssessment}
           onSave={save}
           onClose={() => setPreferencesOpen(false)}
@@ -188,34 +167,19 @@ export function ConsentManager({ mode }: { mode: Exclude<ConsentMode, "off"> }) 
   );
 }
 
-const categoryText: Record<keyof ConsentChoice, { title: string; body: string }> = {
-  analytics: {
-    title: "Analytics",
-    body:
-      "Google Analytics counts visits and the pages people use. Microsoft Clarity records how pages are used, " +
-      "including clicks, scrolling and what is on screen, so we can find problems. Never used on the self-assessment.",
-  },
-  advertising: {
-    title: "Advertising",
-    body:
-      "The Meta Pixel tells Meta (Facebook and Instagram) that you visited, so we can measure our ads on " +
-      "those services. Never used on the self-assessment.",
-  },
-};
-
 function PreferencesDialog({
   initial,
   trackerFree,
   onSave,
   onClose,
 }: {
-  initial: ConsentChoice;
+  initial: boolean;
   trackerFree: boolean;
-  onSave: (choice: ConsentChoice) => void;
+  onSave: (analytics: boolean) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState<ConsentChoice>({ analytics: initial.analytics, advertising: initial.advertising });
+  const [analytics, setAnalytics] = useState(initial);
   const id = useId();
 
   useEffect(() => {
@@ -255,62 +219,52 @@ function PreferencesDialog({
           </button>
         </div>
         <p className="mt-3 text-sm leading-6 text-stone-700">
-          Choose which optional services may run when you browse Look Palette. You can change this at any time from
-          “Privacy choices” at the bottom of every page.
+          Choose whether analytics may run when you browse Look Palette. You can change this at any time from “Privacy
+          choices” at the bottom of every page.
         </p>
 
         <div className="mt-5 space-y-4">
           <div className="border-t border-line py-3">
             <p className="font-semibold">Strictly necessary (always on)</p>
             <p className="mt-1 text-sm leading-6 text-stone-700">
-              Remembering these choices in your browser, and your self-assessment progress if you choose to save it.
+              Remembering this choice in your browser, and your self-assessment progress if you choose to save it.
               Neither is sent to us or to anyone else.
             </p>
             <p className="mt-1 text-sm leading-6 text-stone-700">
               If you save a palette, it stays on this device. You can remove it from My palette.
             </p>
           </div>
-          {(Object.keys(categoryText) as (keyof ConsentChoice)[]).map((category) => (
-            <div key={category} className="border-t border-line py-3">
-              <div className="flex items-start gap-3">
-                <input
-                  id={`${id}-${category}`}
-                  type="checkbox"
-                  checked={draft[category]}
-                  onChange={(event) => setDraft({ ...draft, [category]: event.target.checked })}
-                  aria-describedby={`${id}-${category}-description`}
-                  className="mt-1 size-5 shrink-0 accent-[var(--color-ink)]"
-                />
-                <div>
-                  <label htmlFor={`${id}-${category}`} className="font-semibold">
-                    {categoryText[category].title}
-                  </label>
-                  <p id={`${id}-${category}-description`} className="mt-1 text-sm leading-6 text-stone-700">
-                    {categoryText[category].body}
-                  </p>
-                </div>
+          <div className="border-t border-line py-3">
+            <div className="flex items-start gap-3">
+              <input
+                id={`${id}-analytics`}
+                type="checkbox"
+                checked={analytics}
+                onChange={(event) => setAnalytics(event.target.checked)}
+                aria-describedby={`${id}-analytics-description`}
+                className="mt-1 size-5 shrink-0 accent-[var(--color-ink)]"
+              />
+              <div>
+                <label htmlFor={`${id}-analytics`} className="font-semibold">
+                  Analytics
+                </label>
+                <p id={`${id}-analytics-description`} className="mt-1 text-sm leading-6 text-stone-700">
+                  Cloudflare Web Analytics counts visits and shows us which pages people use, the sites they came from
+                  and how quickly pages load. It sets no cookies. Never used on the self-assessment.
+                </p>
               </div>
             </div>
-          ))}
+          </div>
         </div>
 
         <p className="mt-4 text-sm leading-6 text-stone-700">
-          Turning a service off reloads the page to stop it, and removes the cookies it stored on lookpalette.com.
-          Cookies these services keep on their own websites can only be cleared in your browser settings.
-          {trackerFree ? " Nothing optional runs on this page, whatever you choose." : null}
+          Turning analytics off reloads the page to stop them.
+          {trackerFree ? " They never run on this page, whatever you choose." : null}
         </p>
 
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <button type="button" className={buttonClass} onClick={() => onSave(rejectAll)}>
-            Reject all
-          </button>
-          <button type="button" className={buttonClass} onClick={() => onSave(acceptAll)}>
-            Accept all
-          </button>
-          <button type="button" className="button-outline min-h-11 w-full sm:w-auto" onClick={() => onSave(draft)}>
-            Save my choices
-          </button>
-        </div>
+        <button type="button" className="button-primary mt-6 min-h-11 w-full sm:w-auto" onClick={() => onSave(analytics)}>
+          Save my choice
+        </button>
       </div>
     </dialog>
   );

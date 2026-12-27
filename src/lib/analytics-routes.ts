@@ -37,11 +37,16 @@ export function keepTrackerFreeExitsFullPageLoads(paths: readonly string[]) {
   return () => window.removeEventListener("click", onLinkClick, true);
 }
 
-/** Globals the analytics snippets define (see `src/components/consent/vendors.ts`). */
-export const trackerGlobals = ["gtag", "dataLayer", "fbq", "_fbq", "clarity"] as const;
+/**
+ * Globals that show a tracker is running: `__cfBeacon` is Cloudflare Web
+ * Analytics (`src/components/consent/vendors.ts`). This site no longer uses
+ * the others, but a browser extension could add them.
+ */
+export const trackerGlobals = ["__cfBeacon", "gtag", "dataLayer", "fbq", "_fbq", "clarity"] as const;
 
-/** Hosts the analytics snippets load scripts or pixels from. */
+/** Hosts those trackers load scripts or pixels from, or report to. */
 export const trackerHosts = [
+  "cloudflareinsights.com",
   "googletagmanager.com",
   "google-analytics.com",
   "clarity.ms",
