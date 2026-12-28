@@ -4,6 +4,9 @@ import { pageContentDates, paletteGuidesContentDate, type ContentRoute } from "@
 import { seasonSlugs } from "@/lib/seasons";
 import { siteUrl } from "@/lib/site-url";
 
+// Scheduled articles go live by date, without a release.
+export const dynamic = "force-dynamic";
+
 const latest = (...dates: string[]) => dates.reduce((a, b) => (b > a ? b : a));
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

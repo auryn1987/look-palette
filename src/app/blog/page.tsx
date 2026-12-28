@@ -5,6 +5,9 @@ import { PageHeader } from "@/components/page-header";
 import { getArticles, getPublishedArticles } from "@/lib/blog/articles";
 import { defaultOpenGraph, defaultTwitter } from "@/lib/page-metadata";
 
+// Scheduled articles go live by date, without a release.
+export const dynamic = "force-dynamic";
+
 const description =
   "Guides to seasonal color analysis: how the 12 seasons work, how to read a palette, and how to choose clothing colors that suit you.";
 

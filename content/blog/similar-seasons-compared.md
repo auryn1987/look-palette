@@ -1,8 +1,8 @@
 ---
 title: "Similar Seasons Compared: How to Choose Between Neighboring Palettes"
 description: "Stuck between two seasons? How to compare neighboring palettes like Soft Summer and Soft Autumn, with the colors that best show the difference."
-# Approved. Planned publication: 2027-01-04 (docs/BLOG.md, "Articles")
-status: draft
+status: published
+publishedAt: 2027-01-04
 author: look-palette-team
 category: Color basics
 palettes: [light-spring, light-summer, soft-summer, soft-autumn, deep-autumn, deep-winter, clear-winter, clear-spring, warm-spring, warm-autumn, cool-summer, cool-winter]

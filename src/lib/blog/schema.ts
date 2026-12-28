@@ -15,7 +15,12 @@ export type BlogAuthorId = keyof typeof blogAuthors;
 export const blogCategories = ["Color basics", "Styling", "Capsules"] as const;
 export type BlogCategory = (typeof blogCategories)[number];
 
-export type ArticleStatus = "draft" | "published";
+/**
+ * Files say `draft` or `published`. `scheduled` is never written in a file: it
+ * is what a published article with a future `publishedAt` counts as until then
+ * (`withCurrentStatus` in ./articles).
+ */
+export type ArticleStatus = "draft" | "scheduled" | "published";
 
 /** One piece of an editorial capsule, in a color from the season's palette. */
 export interface CapsulePiece {
@@ -28,7 +33,7 @@ export interface Article {
   title: string;
   description: string;
   status: ArticleStatus;
-  /** YYYY-MM-DD. Required once published; never guessed. */
+  /** YYYY-MM-DD, from 00:00 UTC. Required once published. A future date schedules the article. */
   publishedAt?: string;
   /** YYYY-MM-DD, when a published article was meaningfully revised. */
   updatedAt?: string;

@@ -75,6 +75,12 @@ test.describe("blog article", () => {
     await expect(page).toHaveTitle(`${guideTitle} | Look Palette`);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /warmth, lightness and chroma/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://lookpalette.com${guide}`);
+    // Rendered per request, so check the raw HTML: these must not be streamed into <body>.
+    for (const path of [guide, "/blog", "/palettes/soft-autumn"]) {
+      const head = (await (await page.request.get(path)).text()).split("</head>")[0];
+      expect(head, path).toContain("<title>");
+      expect(head, path).toContain('rel="canonical"');
+    }
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://lookpalette.com${guide}`);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", guideTitle);

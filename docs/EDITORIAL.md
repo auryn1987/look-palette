@@ -73,8 +73,9 @@ The owner reviews on staging and corrects in the PR:
 
 ## 4. Publish
 
-Set `status: published` and `publishedAt` (the real release date), merge,
-then run the production release (`DEPLOYMENT.md`). Post the social
+Set `status: published` and `publishedAt` (the date it goes live;
+a future date schedules it), merge, then run the production release
+(`DEPLOYMENT.md`). Post the social
 snippets after the article is live.
 
 ## 5. Capsules (monthly)

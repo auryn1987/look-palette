@@ -1,8 +1,8 @@
 ---
 title: "How to Shop for Your Seasonal Color Palette"
 description: "Practical ways to shop with your seasonal palette: what to look at in store and online, why color names mislead, and how to avoid buying the almost-right shade."
-# Approved. Planned publication: 2027-01-11 (docs/BLOG.md, "Articles")
-status: draft
+status: published
+publishedAt: 2027-01-11
 author: look-palette-team
 category: Styling
 related: [how-seasonal-color-analysis-works, wearing-colors-outside-your-palette, capsule-wardrobe-color-palette]

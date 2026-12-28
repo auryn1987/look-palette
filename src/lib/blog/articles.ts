@@ -41,9 +41,21 @@ function compareArticles(a: Article, b: Article) {
 const allArticles = loadArticles();
 
 /**
- * Drafts exist only outside production: on staging and locally, so they can
- * be reviewed. Production builds never render, list or link them, and their
- * URLs 404 there.
+ * Published articles go live by themselves on their `publishedAt` date, at
+ * 00:00 UTC. The date is read on every call, so pages that use articles must
+ * render per request (`dynamic = "force-dynamic"`), and nothing here may run
+ * at module scope: the Workers clock reads 1970 there.
+ */
+export function withCurrentStatus(article: Article, now: Date = new Date()): Article {
+  return article.status === "published" && article.publishedAt! > now.toISOString().slice(0, 10)
+    ? { ...article, status: "scheduled" }
+    : article;
+}
+
+/**
+ * Drafts and scheduled articles are visible only outside production: on
+ * staging and locally, so they can be reviewed. Production never renders,
+ * lists or links them, and their URLs 404 there.
  */
 export function showDrafts(env: Record<string, string | undefined> = process.env) {
   return getAppEnvironment(env) !== "production";
@@ -52,13 +64,16 @@ export function showDrafts(env: Record<string, string | undefined> = process.env
 export function getArticles(
   env: Record<string, string | undefined> = process.env,
   articles: Article[] = allArticles,
+  now: Date = new Date(),
 ): Article[] {
   const drafts = showDrafts(env);
-  return articles.filter((article) => article.status === "published" || drafts);
+  return articles
+    .map((article) => withCurrentStatus(article, now))
+    .filter((article) => article.status === "published" || drafts);
 }
 
-export function getPublishedArticles(articles: Article[] = allArticles): Article[] {
-  return articles.filter((article) => article.status === "published");
+export function getPublishedArticles(articles: Article[] = allArticles, now: Date = new Date()): Article[] {
+  return articles.filter((article) => withCurrentStatus(article, now).status === "published");
 }
 
 export function getArticle(slug: string, env: Record<string, string | undefined> = process.env) {
@@ -67,8 +82,9 @@ export function getArticle(slug: string, env: Record<string, string | undefined>
 
 /**
  * Up to `limit` other visible articles: the article's own `related` list
- * first, then the same category, then the newest. Drafts are suggested only
- * from drafts, so a published article never links to unpublished work.
+ * first, then the same category, then the newest. Drafts and scheduled
+ * articles are suggested only from each other, so a published article never
+ * links to unpublished work.
  */
 export function getRelatedArticles(
   article: Article,
@@ -79,7 +95,7 @@ export function getRelatedArticles(
   const candidates = getArticles(env, articles).filter(
     (other) =>
       other.slug !== article.slug &&
-      (article.status === "draft" || other.status === "published"),
+      (article.status !== "published" || other.status === "published"),
   );
   const ranked = [
     ...article.related.flatMap((slug) => candidates.filter((other) => other.slug === slug)),

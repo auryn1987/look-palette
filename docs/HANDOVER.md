@@ -106,7 +106,7 @@ in the Cloudflare production workflow runs.
 | T0–T14.8 | Complete and in production, except T14.6 step 5 | `docs/IMPLEMENTATION-PLAN.md` |
 | T14.6 | PR A and PR B in production (Worker `bf885323`). Enforcement (step 5) **deferred to after 2027-01-05** | `docs/legal-review/T14.6-PROPOSED-SCOPE.md` |
 | T15 | **Closed** 2026-12-16. Shop built and validated on private staging; production shopping off. Temporary provider configuration removed and the staging key revoked | `docs/T15-COMPLETION-REPORT.md` |
-| T16 | **Closed** 2026-12-16. The six articles and the capsule were approved for publication on 2026-12-28; they go live two a week to 2027-01-18 (`docs/BLOG.md`, "Articles"). Newsletter ready but inactive; issue 1 approved, subject to its sending requirements | `docs/T16-COMPLETION-REPORT.md`, `docs/NEWSLETTER-READINESS.md` |
+| T16 | **Closed** 2026-12-16. The six articles and the capsule were approved for publication on 2026-12-28; they are scheduled, two a week, to 2027-01-18 (`docs/BLOG.md`, "Articles"). Newsletter ready but inactive; issue 1 approved, subject to its sending requirements | `docs/T16-COMPLETION-REPORT.md`, `docs/NEWSLETTER-READINESS.md` |
 | T17 | **Plan accepted**; frozen until 2027-01-05 | `docs/T17-PLAN.md` |
 
 `main` is ahead of production: everything merged since `d8e30de` is gated
@@ -137,8 +137,8 @@ approval.
 ## Outstanding owner tasks
 
 - **Editorial:** review the "How we write" text and approve its publication. The
-  six articles and the Soft Autumn capsule are approved; release them on the
-  dates in `docs/BLOG.md`, "Articles".
+  six articles and the Soft Autumn capsule are approved and scheduled
+  (`docs/BLOG.md`, "Articles").
 - **Channel3:**
   - a production API key, created when T17 configuration needs it;
   - payouts (Stripe) and the name the account is in (`OWNER-DECISIONS.md`

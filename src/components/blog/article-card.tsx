@@ -44,7 +44,7 @@ export function ArticleCard({
       <div className="flex flex-1 flex-col p-6">
         <p className="flex flex-wrap items-center gap-2">
           <span className="eyebrow text-accent">{article.category}</span>
-          {article.status === "draft" ? <DraftBadge /> : null}
+          <StatusBadge article={article} />
         </p>
         <Heading className="mt-3 card-title">
           {/* The whole card is clickable through this link's ::after. */}
@@ -64,10 +64,13 @@ export function ArticleCard({
   );
 }
 
-export function DraftBadge() {
+/** Marks work that isn't live yet, on staging and locally. */
+export function StatusBadge({ article }: { article: Article }) {
+  if (article.status === "published") return null;
+
   return (
     <span className="border border-ink px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
-      Draft
+      {article.status}
     </span>
   );
 }
