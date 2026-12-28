@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { IllustrationNote } from "@/components/illustration-note";
 import { PageHeader } from "@/components/page-header";
 import { SeasonCard } from "@/components/season-card";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Seasonal Color Palettes",
+export const metadata = pageMetadata({
+  path: "/palettes",
+  title: "The 12 Seasonal Color Palettes",
   description:
-    "Explore the full Look Palette library of Spring, Summer, Autumn, and Winter seasonal color palettes.",
-};
+    "Explore all 12 Spring, Summer, Autumn and Winter color palettes. Each free guide shows best colors, neutrals, colors to avoid, metals and gemstones.",
+});
 
 export default function PalettesPage() {
   return (
@@ -24,6 +25,7 @@ export default function PalettesPage() {
             <IllustrationNote photos />
           </>
         }
+        path="/palettes"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Palette Guides" }]}
       />
       {/* Each family is one row on desktop: its introduction, then its three

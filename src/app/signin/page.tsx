@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ComingSoonPanel } from "@/components/coming-soon-panel";
+import { noindex } from "@/lib/page-metadata";
 
 export const metadata: Metadata = {
   title: "Sign In",
   description: "Look Palette accounts aren't available yet. No account is needed to use the site.",
+  robots: noindex,
 };
 
 export default function SignInPage() {

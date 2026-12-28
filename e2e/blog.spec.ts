@@ -79,7 +79,7 @@ test.describe("blog article", () => {
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://lookpalette.com${guide}`);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", guideTitle);
     await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute("content", /^\d{4}-\d{2}-\d{2}/);
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.getByRole("note")).toHaveCount(0);
   });

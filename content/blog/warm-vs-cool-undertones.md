@@ -1,7 +1,8 @@
 ---
 title: "Warm vs. Cool Undertones: How to Tell the Difference"
 description: "What skin undertones are, simple ways to check yours at home, why results are often mixed, and how undertone connects to your seasonal palette."
-status: draft
+status: published
+publishedAt: 2026-12-28
 author: look-palette-team
 category: Color basics
 palettes: [warm-spring, warm-autumn, cool-summer, cool-winter]

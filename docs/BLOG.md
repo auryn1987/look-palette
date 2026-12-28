@@ -86,7 +86,7 @@ Each article gets:
 - a unique `<title>` ("Title | Look Palette") and meta description;
 - a canonical URL on `https://lookpalette.com`, also on staging;
 - Open Graph `article` tags (published and modified times only when known,
-  the cover image if there is one) and a Twitter card;
+  the cover image, or the site's default share image) and a Twitter card;
 - visible breadcrumbs and `BreadcrumbList` structured data;
 - `BlogPosting` structured data with only fields we know: headline,
   description, URL, section, language, author, publisher, image (if any) and
@@ -101,6 +101,12 @@ Across the site (T16.2):
   guides use a JPEG of their own artwork from `public/og/` (1200×630;
   social crawlers handle AVIF poorly). If guide artwork changes, re-export
   its JPEG with `sharp` (`resize(1200, 630, { fit: "cover" })`, quality 80).
+- **Canonical URLs:** every indexable page sets its own, through
+  `pageMetadata()` in `src/lib/page-metadata.ts`. Use it for new pages.
+  Placeholder pages (sign-in, sign-up, dashboard) are `noindex`.
+- **Structured data:** the homepage has `WebSite` and `Organization`. Pass
+  `path` to `PageHeader` or `Breadcrumbs` to publish the visible breadcrumbs
+  as `BreadcrumbList`.
 - **Guides** have a canonical URL, `BreadcrumbList` structured data and a
   "Related reading" list of up to three articles whose `palettes` include
   the season, the most specific first. List a season in `palettes` only
@@ -145,6 +151,13 @@ curl -s https://lookpalette.com/robots.txt | grep -i '^sitemap:'
 | Article | Status | Notes |
 | --- | --- | --- |
 | `how-seasonal-color-analysis-works` | published | Written for T12 and approved by the owner with ten corrections (sister seasons, assessment details, alternative season names, terminology, contrast, qualified claims). `publishedAt` is set to the production release date. |
+| `warm-vs-cool-undertones` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `soft-vs-clear-colors` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `similar-seasons-compared` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `how-to-shop-for-your-color-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `capsule-wardrobe-color-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `wearing-colors-outside-your-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `soft-autumn-work-capsule` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
 
 ### Archived
 

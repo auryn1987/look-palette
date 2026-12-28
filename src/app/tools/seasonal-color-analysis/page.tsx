@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { IllustrationNote } from "@/components/illustration-note";
 import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
 import { PageHeader } from "@/components/page-header";
 import { SeasonPicker } from "@/components/season-picker";
 import { ASSESSMENT_DISCLAIMER } from "@/components/season-quiz/copy";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const steps = [
   {
@@ -27,11 +27,12 @@ const steps = [
   },
 ] as const;
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/tools/seasonal-color-analysis",
   title: "Free Seasonal Color Analysis",
   description:
     "Find your seasonal color palette. Choose your season if you already know it, or take Look Palette's free self-assessment. No photos, account or email needed.",
-};
+});
 
 // Plain <a>, not <Link>: a full page load means the quiz starts in a document
 // without analytics (see TrackerFreeGuard).
@@ -48,6 +49,7 @@ export default function SeasonalColorAnalysisPage() {
             account or email needed. Already know it? Go straight to your palette.
           </p>
         }
+        path="/tools/seasonal-color-analysis"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Seasonal Color Analysis" }]}
       />
 

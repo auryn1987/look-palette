@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Tools",
+export const metadata = pageMetadata({
+  path: "/tools",
+  title: "Free Seasonal Color Tools",
   description:
-    "Free Look Palette tools: a seasonal color self-assessment that suggests your season, and Color Studio for picking colors from your photos and comparing them with a palette.",
-};
+    "Free color tools: a self-assessment that suggests your season, and Color Studio, which picks colors from a photo and compares them with a palette.",
+});
 
 export default function ToolsPage() {
   return (
@@ -19,6 +20,7 @@ export default function ToolsPage() {
             Find your season or sample colors from a photo. Both tools are free and require no account or email.
           </p>
         }
+        path="/tools"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools" }]}
       />
       <div className="shell pt-6 pb-10 sm:pt-8 lg:pb-16">

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd } from "@/lib/blog/structured-data";
 import { cn } from "@/lib/utils";
 
 export interface Crumb {
@@ -9,10 +11,16 @@ export interface Crumb {
   compactOnPhone?: boolean;
 }
 
-/** Keep the compact trail and extend each link’s hit area to 44px. */
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
+/**
+ * Keep the compact trail and extend each link’s hit area to 44px. With `path`
+ * (this page's own path), the trail is also published as structured data.
+ */
+export function Breadcrumbs({ items, path }: { items: Crumb[]; path?: string }) {
   return (
     <nav aria-label="Breadcrumb">
+      {path ? (
+        <JsonLd data={breadcrumbJsonLd(items.map(({ name, href }) => ({ name, path: href ?? path })))} />
+      ) : null}
       <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
         {items.map((item, index) => (
           <li key={item.name} className={cn("flex items-center gap-2", item.compactOnPhone && "max-sm:sr-only")}>

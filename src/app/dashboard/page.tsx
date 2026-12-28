@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ComingSoonPanel } from "@/components/coming-soon-panel";
+import { noindex } from "@/lib/page-metadata";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "Look Palette accounts and dashboards aren't available yet.",
+  robots: noindex,
 };
 
 export default function DashboardPage() {

@@ -5,16 +5,14 @@ import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/blog/article-body";
 import { ArticleCard, ArticleMeta, DraftBadge } from "@/components/blog/article-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import { PaletteLinks } from "@/components/blog/palette-links";
 import { SwatchGrid } from "@/components/swatch-grid";
 import { getArticle, getArticles, getRelatedArticles } from "@/lib/blog/articles";
 import { blogAuthors } from "@/lib/blog/schema";
 import { seasons } from "@/lib/seasons";
-import {
-  blogPostingJsonLd,
-  breadcrumbJsonLd,
-  serializeJsonLd,
-} from "@/lib/blog/structured-data";
+import { blogPostingJsonLd } from "@/lib/blog/structured-data";
+import { defaultShareImage } from "@/lib/page-metadata";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -31,7 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   const path = `/blog/${article.slug}`;
   const author = blogAuthors[article.author].name;
-  const images = article.coverImage ? [{ url: article.coverImage, alt: article.coverAlt }] : undefined;
+  const images = article.coverImage ? [{ url: article.coverImage, alt: article.coverAlt }] : [defaultShareImage];
 
   return {
     title: article.title,
@@ -48,13 +46,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       authors: [author],
       ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
       ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}),
-      ...(images ? { images } : {}),
+      images,
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: article.title,
       description: article.description,
-      ...(images ? { images } : {}),
+      images,
     },
     ...(article.status === "draft" ? { robots: { index: false, follow: false } } : {}),
   };
@@ -72,23 +70,12 @@ export default async function ArticlePage({ params }: Params) {
 
   return (
     <div className="shell section-space">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd([
-            blogPostingJsonLd(article),
-            breadcrumbJsonLd([
-              { name: "Home", path: "/" },
-              { name: "Blog", path: "/blog" },
-              { name: article.title, path: `/blog/${article.slug}` },
-            ]),
-          ]),
-        }}
-      />
+      <JsonLd data={blogPostingJsonLd(article)} />
       {/* Breadcrumbs, article and next steps share the centred editorial
           column (DESIGN.md, "Page layouts"); related articles use the width. */}
       <div className="editorial">
         <Breadcrumbs
+          path={`/blog/${article.slug}`}
           items={[
             { name: "Home", href: "/" },
             { name: "Blog", href: "/blog" },

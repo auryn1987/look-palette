@@ -5,11 +5,11 @@
  * not for code-only changes such as styling or refactors.
  */
 export const pageContentDates = {
-  "": "2026-12-14",
+  "": "2026-12-26",
   "/about": "2026-12-26",
   "/contact": "2026-12-10",
   "/faq": "2026-12-26",
-  "/palettes": "2026-12-14",
+  "/palettes": "2026-12-26",
   "/privacy-policy": "2026-12-27",
   "/terms-and-conditions": "2026-12-13",
   "/tools": "2026-12-26",
@@ -20,4 +20,4 @@ export const pageContentDates = {
 export type ContentRoute = keyof typeof pageContentDates;
 
 /** The palette guides' shared data (`paletteDetails`, `paletteIntros`). */
-export const paletteGuidesContentDate = "2026-12-14";
+export const paletteGuidesContentDate = "2026-12-26";

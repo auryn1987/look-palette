@@ -12,6 +12,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
 import { SiteHeader } from "@/components/site-header";
 import { getConsentMode } from "@/lib/app-environment";
+import { defaultOpenGraph, defaultTwitter } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/site-url";
 
 const library = allPaletteSummaries.map(({ slug, name, shortDescription, bestColors }) => ({
@@ -24,23 +25,20 @@ const library = allPaletteSummaries.map(({ slug, name, shortDescription, bestCol
 
 const instrument = localFont({
   src: [
-    { path: "./fonts/InstrumentSerif-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/InstrumentSerif-Italic.ttf", weight: "400", style: "italic" },
+    { path: "./fonts/InstrumentSerif-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic" },
   ],
   variable: "--font-instrument",
   display: "swap",
 });
 const inter = localFont({
-  // A copy without the comma: Cloudflare static assets redirect a raw comma
-  // in a path to %2C, which costs a round trip on first load.
-  src: "./fonts/Inter-VariableFont_opsz-wght.ttf",
+  // Latin subset as WOFF2: every page preloads it. Other scripts use the
+  // system font. To rebuild it, see src/app/fonts/README.md.
+  src: "./fonts/Inter-latin.woff2",
   variable: "--font-inter",
   weight: "100 900",
   display: "swap",
 });
-
-/** JPEG, not AVIF: social crawlers handle AVIF poorly. */
-const defaultShareImage = "/og/hero-spring-clear.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -59,13 +57,8 @@ export const metadata: Metadata = {
     "Discover your seasonal color palette, explore curated swatches, and use practical color tools built for personal style.",
   // Defaults for pages without their own. A page that sets `openGraph` or
   // `twitter` replaces these objects entirely, so it must set its own image.
-  openGraph: {
-    type: "website",
-    siteName: "Look Palette",
-    locale: "en_US",
-    images: [{ url: defaultShareImage, width: 1200, height: 630, alt: "Look Palette" }],
-  },
-  twitter: { card: "summary_large_image", images: [defaultShareImage] },
+  openGraph: defaultOpenGraph,
+  twitter: defaultTwitter,
 };
 
 /**
