@@ -1,8 +1,8 @@
 ---
 title: "A Soft Autumn Work Capsule: 10 Pieces, Many Outfits"
 description: "A ten-piece work capsule in Soft Autumn colors: earthy neutrals, sage, dusty coral and soft teal, with outfit ideas and tips for fabrics and metals."
-status: published
-publishedAt: 2026-12-28
+# Approved. Planned publication: 2027-01-18 (docs/BLOG.md, "Articles")
+status: draft
 author: look-palette-team
 category: Capsules
 palettes: [soft-autumn]

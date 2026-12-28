@@ -1,8 +1,8 @@
 ---
 title: "How to Build a Capsule Wardrobe Using Your Color Palette"
 description: "A step-by-step way to plan a capsule wardrobe around your seasonal palette: choosing neutrals, a few main colors and accents so more of your clothes work together."
-status: published
-publishedAt: 2026-12-28
+# Approved. Planned publication: 2027-01-11 (docs/BLOG.md, "Articles")
+status: draft
 author: look-palette-team
 category: Styling
 palettes: [soft-autumn, cool-winter]

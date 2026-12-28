@@ -152,12 +152,18 @@ curl -s https://lookpalette.com/robots.txt | grep -i '^sitemap:'
 | --- | --- | --- |
 | `how-seasonal-color-analysis-works` | published | Written for T12 and approved by the owner with ten corrections (sister seasons, assessment details, alternative season names, terminology, contrast, qualified claims). `publishedAt` is set to the production release date. |
 | `warm-vs-cool-undertones` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
-| `soft-vs-clear-colors` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
-| `similar-seasons-compared` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
-| `how-to-shop-for-your-color-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
-| `capsule-wardrobe-color-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `soft-vs-clear-colors` | draft, planned 2027-01-04 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `similar-seasons-compared` | draft, planned 2027-01-04 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `how-to-shop-for-your-color-palette` | draft, planned 2027-01-11 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `capsule-wardrobe-color-palette` | draft, planned 2027-01-11 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
 | `wearing-colors-outside-your-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
-| `soft-autumn-work-capsule` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `soft-autumn-work-capsule` | draft, planned 2027-01-18 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+
+Two articles a week are planned (owner decision, 2026-12-28). Nothing publishes
+itself: on each date, set `status: published` and `publishedAt` to the real
+release date, remove the planned-date comment, merge and run the production
+release. Articles that share a date link to each other, so publish them
+together, and keep the order: each one links only to articles already live.
 
 ### Archived
 
