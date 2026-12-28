@@ -1,3 +1,4 @@
+import { socialLinks } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/site-url";
 import { blogAuthors, type Article } from "./schema";
 
@@ -40,6 +41,27 @@ export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
       name: item.name,
       item: absoluteUrl(item.path),
     })),
+  };
+}
+
+/** The site's name, logo and own social profiles, for the homepage. */
+export function siteJsonLd() {
+  const url = absoluteUrl("/");
+  const organization = `${url}#organization`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": `${url}#website`, name: "Look Palette", url, inLanguage: "en", publisher: { "@id": organization } },
+      {
+        "@type": "Organization",
+        "@id": organization,
+        name: "Look Palette",
+        url,
+        logo: absoluteUrl("/images/apple-touch-icon.png"),
+        sameAs: socialLinks.map((link) => link.href),
+      },
+    ],
   };
 }
 

@@ -2,7 +2,8 @@
 
 Articles live in the repository as Markdown, one file per article in
 `content/blog/`. There is no CMS, database, API or admin screen: editing an
-article is a pull request, and publishing is a production release.
+article is a pull request. A production release publishes it, or schedules it
+for a later date.
 
 ## Adding an article
 
@@ -30,7 +31,7 @@ article is a pull request, and publishing is a production release.
    | `title` | yes | 10–110 characters. The page `<h1>` and `<title>`. |
    | `description` | yes | 50–170 characters. Meta description, Open Graph and cards. |
    | `status` | yes | `draft` or `published`. |
-   | `publishedAt` | when published | `YYYY-MM-DD`, the real publication date. Never guess it. |
+   | `publishedAt` | when published | `YYYY-MM-DD`, the real publication date. A future date schedules the article. Never backdate it. |
    | `updatedAt` | no | `YYYY-MM-DD`, for a meaningful revision. On or after `publishedAt`. |
    | `author` | yes | A key of `blogAuthors` in `src/lib/blog/schema.ts`. |
    | `category` | yes | One of `blogCategories` in the same file. |
@@ -72,9 +73,19 @@ Raw HTML, images in the body, tables, code and deeper headings are rejected.
   `noindex, nofollow`. Production doesn't render, list or link them, and
   their URLs return 404. (Their Markdown is still compiled into the Worker's
   server code, which is never served.) Drafts are never in the sitemap.
-- **Publishing**: set `status: published` and `publishedAt`, review on
-  staging, merge, then run the production release. Merging alone does not
-  deploy (docs/DEPLOYMENT.md).
+- **Scheduling**: set `status: published` and `publishedAt` to the date it
+  should go live, today or later. Review on staging, merge, then run the
+  production release once. The article appears by itself at 00:00 UTC on its
+  date (10:00 or 11:00 in Melbourne): page, blog index, related reading and
+  sitemap. Many articles can be scheduled in one pull request.
+- Until then a scheduled article is treated like a draft: a "Scheduled" badge
+  on staging, 404 in production.
+- **Changing a date** before it arrives needs a pull request and a release. If
+  the first release comes after an article's date, correct the date first.
+- An article may link only to articles that are live by its own date; the
+  tests check this.
+- The blog, the palette guides and the sitemap render per request
+  (`force-dynamic`), because the date is checked on each visit.
 - Until at least one article is published, production `/blog` shows an empty
   state, is `noindex`, isn't in the sitemap and isn't linked from the footer.
   The footer links the blog wherever it has articles to show.
@@ -86,7 +97,7 @@ Each article gets:
 - a unique `<title>` ("Title | Look Palette") and meta description;
 - a canonical URL on `https://lookpalette.com`, also on staging;
 - Open Graph `article` tags (published and modified times only when known,
-  the cover image if there is one) and a Twitter card;
+  the cover image, or the site's default share image) and a Twitter card;
 - visible breadcrumbs and `BreadcrumbList` structured data;
 - `BlogPosting` structured data with only fields we know: headline,
   description, URL, section, language, author, publisher, image (if any) and
@@ -101,6 +112,12 @@ Across the site (T16.2):
   guides use a JPEG of their own artwork from `public/og/` (1200×630;
   social crawlers handle AVIF poorly). If guide artwork changes, re-export
   its JPEG with `sharp` (`resize(1200, 630, { fit: "cover" })`, quality 80).
+- **Canonical URLs:** every indexable page sets its own, through
+  `pageMetadata()` in `src/lib/page-metadata.ts`. Use it for new pages.
+  Placeholder pages (sign-in, sign-up, dashboard) are `noindex`.
+- **Structured data:** the homepage has `WebSite` and `Organization`. Pass
+  `path` to `PageHeader` or `Breadcrumbs` to publish the visible breadcrumbs
+  as `BreadcrumbList`.
 - **Guides** have a canonical URL, `BreadcrumbList` structured data and a
   "Related reading" list of up to three articles whose `palettes` include
   the season, the most specific first. List a season in `palettes` only
@@ -145,6 +162,16 @@ curl -s https://lookpalette.com/robots.txt | grep -i '^sitemap:'
 | Article | Status | Notes |
 | --- | --- | --- |
 | `how-seasonal-color-analysis-works` | published | Written for T12 and approved by the owner with ten corrections (sister seasons, assessment details, alternative season names, terminology, contrast, qualified claims). `publishedAt` is set to the production release date. |
+| `warm-vs-cool-undertones` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `soft-vs-clear-colors` | scheduled for 2027-01-04 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `similar-seasons-compared` | scheduled for 2027-01-04 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `how-to-shop-for-your-color-palette` | scheduled for 2027-01-11 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `capsule-wardrobe-color-palette` | scheduled for 2027-01-11 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `wearing-colors-outside-your-palette` | published | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+| `soft-autumn-work-capsule` | scheduled for 2027-01-18 | Written for T16. Reviewed and approved by the owner on 2026-12-28. |
+
+Two articles a week (owner decision, 2026-12-28). Articles that share a date
+link to each other, so keep them together if a date changes.
 
 ### Archived
 

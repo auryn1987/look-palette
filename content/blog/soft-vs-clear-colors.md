@@ -1,7 +1,8 @@
 ---
 title: "Soft vs. Clear Colors: Understanding Saturation"
 description: "What makes a color soft or clear, how to tell which suits you better, and practical ways to wear saturation well, whichever way you lean."
-status: draft
+status: published
+publishedAt: 2027-01-04
 author: look-palette-team
 category: Color basics
 palettes: [soft-summer, soft-autumn, clear-spring, clear-winter]

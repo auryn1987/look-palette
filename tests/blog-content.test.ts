@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -83,7 +83,11 @@ describe("blog content", () => {
     for (const item of articles) {
       const visible = new Set(
         articles
-          .filter((other) => item.status === "draft" || other.status === "published")
+          // An article may link only to ones that are live by the time it is.
+          .filter(
+            (other) =>
+              item.status === "draft" || (other.status === "published" && other.publishedAt! <= item.publishedAt!),
+          )
           .map((other) => `/blog/${other.slug}`),
       );
       for (const href of blockLinks(item.body).filter((link) => link.startsWith("/"))) {
@@ -97,6 +101,47 @@ describe("blog content", () => {
     expect(() =>
       loadArticles({ "/content/blog/one.md": validSource(`${baseFrontmatter}\nstatus: draft\nrelated: [missing]`) }),
     ).toThrow(/related article "missing" does not exist/);
+  });
+});
+
+describe("scheduled articles", () => {
+  const scheduled = article({ slug: "scheduled", publishedAt: "2026-03-02", palettes: ["soft-autumn"] });
+  const live = article({ slug: "live", related: ["scheduled"] });
+  const fixtures = [scheduled, live];
+  const slugs = (items: Article[]) => items.map((item) => item.slug);
+  const before = new Date("2026-03-01T23:59:59Z");
+  const after = new Date("2026-03-02T00:00:00Z");
+
+  it("go live in production on their date, at 00:00 UTC", () => {
+    expect(slugs(getArticles(production, fixtures, before))).toEqual(["live"]);
+    expect(slugs(getPublishedArticles(fixtures, before))).toEqual(["live"]);
+    expect(slugs(getArticles(production, fixtures, after))).toEqual(["scheduled", "live"]);
+    expect(slugs(getPublishedArticles(fixtures, after))).toEqual(["scheduled", "live"]);
+  });
+
+  it("are shown on staging, marked as scheduled", () => {
+    expect(getArticles(staging, fixtures, before).map((item) => item.status)).toEqual(["scheduled", "published"]);
+  });
+
+  it("are not suggested from a live article until their date", () => {
+    vi.useFakeTimers({ now: before });
+    try {
+      expect(getRelatedArticles(live, 3, staging, fixtures)).toEqual([]);
+      vi.setSystemTime(after);
+      expect(slugs(getRelatedArticles(live, 3, staging, fixtures))).toEqual(["scheduled"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("cannot be written as a status", () => {
+    expect(() => parseArticle("valid", validSource(`${baseFrontmatter}\nstatus: scheduled`))).toThrow(ArticleError);
+  });
+
+  it("are read per request by every route that uses articles", () => {
+    for (const file of ["blog/page.tsx", "blog/[slug]/page.tsx", "palettes/[palette]/page.tsx", "sitemap.ts"]) {
+      expect(readFileSync(path.join(root, "src/app", file), "utf8"), file).toContain('dynamic = "force-dynamic"');
+    }
   });
 });
 
@@ -252,7 +297,7 @@ describe("sitemap and robots", () => {
     const published = getPublishedArticles(articles);
 
     for (const item of articles) {
-      expect(urls.includes(`https://lookpalette.com/blog/${item.slug}`), item.slug).toBe(item.status === "published");
+      expect(urls.includes(`https://lookpalette.com/blog/${item.slug}`), item.slug).toBe(published.includes(item));
     }
     expect(urls.includes("https://lookpalette.com/blog")).toBe(published.length > 0);
     expect(urls.filter((url) => /\/shop\b|\/api\//.test(url))).toEqual([]);

@@ -62,6 +62,8 @@ export default defineConfig({
           VERCEL_ENV: "",
           // Serves the preview-only synthetic shop (src/lib/shop/access.ts).
           LOOK_PALETTE_SHOP_PREVIEW: "1",
+          // Same as `build:e2e`, for pages rendered per request.
+          LOOK_PALETTE_E2E_MOCK_ANALYTICS: "1",
         },
       },
 });

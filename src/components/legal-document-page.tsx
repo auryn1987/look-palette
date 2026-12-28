@@ -7,7 +7,7 @@ import { formatLegalDate, getLegalDocument, type LegalSlug } from "@/lib/legal/d
  * section rules (DESIGN.md, T14.2 `.legal-document`). The text comes from
  * content/legal/*.md and is rendered as elements, never as HTML.
  */
-export function LegalDocumentPage({ slug }: { slug: LegalSlug }) {
+export function LegalDocumentPage({ slug, path }: { slug: LegalSlug; path: string }) {
   const legal = getLegalDocument(slug);
 
   return (
@@ -22,6 +22,7 @@ export function LegalDocumentPage({ slug }: { slug: LegalSlug }) {
             </p>
           </>
         }
+        path={path}
         breadcrumbs={[{ name: "Home", href: "/" }, { name: legal.title }]}
         layout="editorial"
       />

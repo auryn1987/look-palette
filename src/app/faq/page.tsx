@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const faqs = [
   {
@@ -308,11 +308,12 @@ const faqs = [
   },
 ] as const;
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
+export const metadata = pageMetadata({
+  path: "/faq",
+  title: "Seasonal Color Analysis FAQ",
   description:
     "Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment.",
-};
+});
 
 export default function FaqPage() {
   return (
@@ -322,6 +323,7 @@ export default function FaqPage() {
         description={
           <p>Everything you need to know about Look Palette, seasonal color analysis and the free self-assessment.</p>
         }
+        path="/faq"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "FAQ" }]}
         layout="editorial"
       />

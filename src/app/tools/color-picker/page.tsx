@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { ImageColorPicker } from "@/components/image-color-picker";
 import { PageHeader } from "@/components/page-header";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/tools/color-picker",
   title: "Color Studio: Image Color Picker and Palette Match",
   description:
     "Upload a photo to compare a garment with your seasonal palette, or pick its colors and copy them as HEX, RGB, HSL or HSB. Your image stays on your device.",
-};
+});
 
 export default function ColorPickerPage() {
   return (
@@ -19,6 +20,7 @@ export default function ColorPickerPage() {
             Pick colors from a photo, or check a garment against your palette. Your image stays on this device.
           </p>
         }
+        path="/tools/color-picker"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "Color Studio" }]}
       />
       {/* The tool starts right under the header. */}

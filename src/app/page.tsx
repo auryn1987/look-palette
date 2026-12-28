@@ -1,16 +1,19 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { EarlyAccessForm } from "@/components/early-access-form";
+import { JsonLd } from "@/components/json-ld";
 import { QuickView } from "@/components/palette-library";
 import { ColorStudio } from "@/components/color-studio";
+import { siteJsonLd } from "@/lib/blog/structured-data";
 import { heroSeasonalPalettes } from "@/lib/data/heroSeasonalPalettes";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/",
   title: { absolute: "Look Palette: Seasonal Color Palettes and Free Color Analysis" },
   description:
-    "Choose clothing in colors that suit your seasonal palette. Know your season? Open its free palette guide. Not sure? Take the free self-assessment: no photo, account or email needed.",
-};
+    "Find clothing colors that suit you. Browse 12 free seasonal palette guides, or take the free self-assessment: no photo, account or email needed.",
+});
 
 const looks = [
   {
@@ -121,6 +124,7 @@ function SeasonLibrary() {
 export default function HomePage() {
   return (
     <div className="wardrobe">
+      <JsonLd data={siteJsonLd()} />
       <WardrobeHero />
       <SeasonLibrary />
       <ColorStudio />

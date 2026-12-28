@@ -7,6 +7,8 @@ interface PageHeaderProps {
   /** One short intro line or paragraph. */
   description?: ReactNode;
   breadcrumbs?: Crumb[];
+  /** This page's path. Adds structured data for the breadcrumbs; omit on pages kept out of search. */
+  path?: string;
   /** Calls to action under the description. */
   actions?: ReactNode;
   /** For focus management, e.g. after a banner is dismissed. */
@@ -29,6 +31,7 @@ export function PageHeader({
   title,
   description,
   breadcrumbs,
+  path,
   actions,
   titleId,
   bestColors,
@@ -37,7 +40,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   const content = (
     <>
-      {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
+      {breadcrumbs ? <Breadcrumbs items={breadcrumbs} path={path} /> : null}
       <h1
         id={titleId}
         tabIndex={titleId ? -1 : undefined}

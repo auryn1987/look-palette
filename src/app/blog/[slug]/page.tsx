@@ -3,24 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/blog/article-body";
-import { ArticleCard, ArticleMeta, DraftBadge } from "@/components/blog/article-card";
+import { ArticleCard, ArticleMeta, StatusBadge } from "@/components/blog/article-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import { PaletteLinks } from "@/components/blog/palette-links";
 import { SwatchGrid } from "@/components/swatch-grid";
-import { getArticle, getArticles, getRelatedArticles } from "@/lib/blog/articles";
+import { formatArticleDate, getArticle, getRelatedArticles } from "@/lib/blog/articles";
 import { blogAuthors } from "@/lib/blog/schema";
 import { seasons } from "@/lib/seasons";
-import {
-  blogPostingJsonLd,
-  breadcrumbJsonLd,
-  serializeJsonLd,
-} from "@/lib/blog/structured-data";
+import { blogPostingJsonLd } from "@/lib/blog/structured-data";
+import { defaultShareImage } from "@/lib/page-metadata";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getArticles().map((article) => ({ slug: article.slug }));
-}
+// Scheduled articles go live by date, without a release.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const article = getArticle((await params).slug);
@@ -31,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   const path = `/blog/${article.slug}`;
   const author = blogAuthors[article.author].name;
-  const images = article.coverImage ? [{ url: article.coverImage, alt: article.coverAlt }] : undefined;
+  const images = article.coverImage ? [{ url: article.coverImage, alt: article.coverAlt }] : [defaultShareImage];
 
   return {
     title: article.title,
@@ -48,15 +45,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       authors: [author],
       ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
       ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}),
-      ...(images ? { images } : {}),
+      images,
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: article.title,
       description: article.description,
-      ...(images ? { images } : {}),
+      images,
     },
-    ...(article.status === "draft" ? { robots: { index: false, follow: false } } : {}),
+    ...(article.status !== "published" ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
@@ -72,23 +69,12 @@ export default async function ArticlePage({ params }: Params) {
 
   return (
     <div className="shell section-space">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd([
-            blogPostingJsonLd(article),
-            breadcrumbJsonLd([
-              { name: "Home", path: "/" },
-              { name: "Blog", path: "/blog" },
-              { name: article.title, path: `/blog/${article.slug}` },
-            ]),
-          ]),
-        }}
-      />
+      <JsonLd data={blogPostingJsonLd(article)} />
       {/* Breadcrumbs, article and next steps share the centred editorial
           column (DESIGN.md, "Page layouts"); related articles use the width. */}
       <div className="editorial">
         <Breadcrumbs
+          path={`/blog/${article.slug}`}
           items={[
             { name: "Home", href: "/" },
             { name: "Blog", href: "/blog" },
@@ -98,21 +84,25 @@ export default async function ArticlePage({ params }: Params) {
       </div>
 
       <article aria-labelledby="article-title" className="editorial">
-        {article.status === "draft" ? (
+        {article.status !== "published" ? (
           <p
             role="note"
             className="mt-6 max-w-3xl border border-ink bg-white px-4 py-3 text-sm leading-6 text-stone-800"
           >
-            <strong>Draft for editorial review.</strong> This article is not
-            listed, linked or indexed in production, and its address returns
-            “not found” there until it is published.
+            <strong>
+              {article.status === "scheduled"
+                ? `Scheduled for ${formatArticleDate(article.publishedAt!)}.`
+                : "Draft for editorial review."}
+            </strong>{" "}
+            This article is not listed, linked or indexed in production, and its
+            address returns “not found” there until it is published.
           </p>
         ) : null}
 
         <header className="mt-6 max-w-3xl">
           <p className="flex flex-wrap items-center gap-2">
             <span className="eyebrow text-accent">{article.category}</span>
-            {article.status === "draft" ? <DraftBadge /> : null}
+            <StatusBadge article={article} />
           </p>
           <h1 id="article-title" className="mt-3 display-title">
             {article.title}

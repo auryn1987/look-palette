@@ -11,17 +11,15 @@ import { PaletteSizeGrid } from "@/components/palette-size-grid";
 import { ShopPalettePanel } from "@/components/shop/shop-links";
 import { SwatchGrid } from "@/components/swatch-grid";
 import { getArticles } from "@/lib/blog/articles";
-import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/blog/structured-data";
 import { paletteIntros } from "@/lib/data/paletteIntros";
 import { isNewsletterEnabled } from "@/lib/newsletter/access";
 import { isSeasonSlug, type SeasonSlug } from "@/lib/seasons";
 import { isShopPreviewEnabled } from "@/lib/shop/access";
-import { allPaletteSummaries, getPaletteDetail } from "@/lib/site-data";
+import { getPaletteDetail } from "@/lib/site-data";
 import { startCase } from "@/lib/utils";
 
-export async function generateStaticParams() {
-  return allPaletteSummaries.map((palette) => ({ palette: palette.slug }));
-}
+// "Related reading" includes scheduled articles from their date, without a release.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -64,8 +62,8 @@ export async function generateMetadata({
 
 /**
  * Articles about this season, the most specific first (an article about two
- * seasons before one about all twelve). Drafts appear only where drafts do:
- * staging and local, never production.
+ * seasons before one about all twelve). Drafts and scheduled articles appear
+ * only on staging and locally, never in production.
  */
 function relatedReading(slug: SeasonSlug) {
   return getArticles()
@@ -184,19 +182,7 @@ export default async function PaletteDetailPage({
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(
-            breadcrumbJsonLd([
-              { name: "Home", path: "/" },
-              { name: "Palette Guides", path: "/palettes" },
-              { name: detail.name, path: `/palettes/${palette}` },
-            ]),
-          ),
-        }}
-      />
-      {/* Reads the query in the browser, so the guide stays statically rendered. */}
+      {/* Reads the query in the browser. */}
       <Suspense fallback={null}>
         <AssessmentOriginBanner focusAfterDismissId="palette-heading" />
       </Suspense>
@@ -204,6 +190,7 @@ export default async function PaletteDetailPage({
         title={detail.name}
         titleId="palette-heading"
         description={<p>{paletteIntros[palette]}</p>}
+        path={`/palettes/${palette}`}
         breadcrumbs={[
           { name: "Home", href: "/" },
           { name: "Palette Guides", href: "/palettes" },

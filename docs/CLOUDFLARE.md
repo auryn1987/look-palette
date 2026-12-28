@@ -23,7 +23,8 @@ until at least 2026-12-20. Final DNS, zone settings and rollback:
   - **static-assets**: the 29 static routes are prerendered at build time, as
     Next.js does on Vercel, and served from Workers Static Assets through the
     Worker. Dynamic routes (`/shop/*`, unknown URLs, `/api/*`) render in the
-    Worker.
+    Worker. Since 2026-12-28 so do the blog, the palette guides and the
+    sitemap, so scheduled articles go live by date (`BLOG.md`).
   - **No data cache**: the app has no ISR, `revalidate`, `"use cache"` or
     `revalidatePath`/`revalidateTag`.
   - **No image optimiser**: Vercel's `/_next/image` already returns every AVIF

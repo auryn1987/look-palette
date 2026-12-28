@@ -3,7 +3,10 @@ import Link from "next/link";
 import { ArticleCard } from "@/components/blog/article-card";
 import { PageHeader } from "@/components/page-header";
 import { getArticles, getPublishedArticles } from "@/lib/blog/articles";
-import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/blog/structured-data";
+import { defaultOpenGraph, defaultTwitter } from "@/lib/page-metadata";
+
+// Scheduled articles go live by date, without a release.
+export const dynamic = "force-dynamic";
 
 const description =
   "Guides to seasonal color analysis: how the 12 seasons work, how to read a palette, and how to choose clothing colors that suit you.";
@@ -14,13 +17,12 @@ export function generateMetadata(): Metadata {
     description,
     alternates: { canonical: "/blog" },
     openGraph: {
-      type: "website",
+      ...defaultOpenGraph,
       url: "/blog",
-      siteName: "Look Palette",
       title: "Look Palette Blog: Seasonal Color Guides",
       description,
     },
-    twitter: { card: "summary", title: "Look Palette Blog: Seasonal Color Guides", description },
+    twitter: { ...defaultTwitter, title: "Look Palette Blog: Seasonal Color Guides", description },
     // Until an article is published, the index is an empty page; keep it out
     // of search results (and the sitemap) until then.
     ...(getPublishedArticles().length === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -32,17 +34,6 @@ export default function BlogIndexPage() {
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(
-            breadcrumbJsonLd([
-              { name: "Home", path: "/" },
-              { name: "Blog", path: "/blog" },
-            ]),
-          ),
-        }}
-      />
       <PageHeader
         title="Seasonal color, explained"
         description={
@@ -51,6 +42,7 @@ export default function BlogIndexPage() {
             suit you.
           </p>
         }
+        path="/blog"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Blog" }]}
       />
 

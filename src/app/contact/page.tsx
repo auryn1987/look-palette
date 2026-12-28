@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { PageHeader } from "@/components/page-header";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/contact",
   title: "Contact Us",
   description: "Have a question? Contact Look Palette and we will get back to you.",
-};
+});
 
 export default function ContactPage() {
   return (
@@ -18,6 +19,7 @@ export default function ContactPage() {
             you.
           </p>
         }
+        path="/contact"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Contact" }]}
         layout="editorial"
       />

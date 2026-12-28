@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { IllustrationNote } from "@/components/illustration-note";
 import { PageHeader } from "@/components/page-header";
 import { getPaletteSummary } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/about",
   title: { absolute: "About | Look Palette" },
   description: "How Look Palette helps you explore seasonal color and put outfits together with clothes you already own.",
-};
+});
 
 const examples = ["clear-spring", "soft-autumn"].map((slug) => getPaletteSummary(slug)!);
 
@@ -35,6 +36,7 @@ export default function AboutPage() {
     <>
       <PageHeader
         title="About Look Palette"
+        path="/about"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "About" }]}
       />
       <div className="shell space-y-10 pt-4 pb-8 sm:space-y-14 sm:pt-6">

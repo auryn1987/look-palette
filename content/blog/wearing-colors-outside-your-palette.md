@@ -1,7 +1,8 @@
 ---
 title: "Can You Wear Colors Outside Your Seasonal Palette?"
 description: "Yes. Here's why a seasonal palette is guidance rather than a rulebook, and practical ways to wear the colors you love that aren't in yours."
-status: draft
+status: published
+publishedAt: 2026-12-28
 author: look-palette-team
 category: Styling
 related: [how-seasonal-color-analysis-works, warm-vs-cool-undertones]

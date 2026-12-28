@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       "*.md": { condition: { query: "?raw" }, type: "text" },
     },
   },
+  // Keep titles, canonicals and share tags in <head> for every visitor.
+  // Otherwise pages rendered per request (the blog and palette guides)
+  // stream them into <body>, where search engines may ignore canonicals.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {
