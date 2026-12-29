@@ -37,6 +37,15 @@ test.describe("mobile navigation", () => {
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
   });
 
+  test("shows the main button's label in white on ink", async ({ page }) => {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const link = page
+      .getByRole("navigation", { name: "Mobile" })
+      .getByRole("link", { name: "Find Your Season", exact: true });
+    await expect(link).toHaveCSS("background-color", "rgb(32, 30, 28)");
+    await expect(link).toHaveCSS("color", "rgb(255, 255, 255)");
+  });
+
   test("cycles focus inside the menu in both directions and restores it", async ({ page, browserName }) => {
     const toggle = page.locator("header button[aria-controls]");
     await toggle.focus();
