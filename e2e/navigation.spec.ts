@@ -81,6 +81,12 @@ test.describe("homepage and navigation", () => {
     await expect(page).toHaveURL("/");
   });
 
+  test("the copyright year is current on a page built in an earlier year", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2031-06-15T12:00:00Z"));
+    await page.goto("/about");
+    await expect(page.getByRole("contentinfo")).toContainText("© 2031 Look Palette");
+  });
+
   test("footer links reach every footer page", async ({ page }) => {
     // The blog is linked only where it has articles to show: drafts on local
     // builds and staging, published articles in production.

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PrivacyChoicesButton } from "@/components/consent/privacy-choices-button";
+import { CopyrightYear } from "@/components/copyright-year";
 import { getArticles } from "@/lib/blog/articles";
 import { FooterSignup, ShoppingUpdatesLink } from "@/components/footer-signup";
 import { footerGroups, socialLinks } from "@/lib/site-data";
@@ -38,7 +39,7 @@ export function SiteFooter({ privacyChoices = false }: { privacyChoices?: boolea
           </div>
         </div>
         <div className="copyright">
-          <span>© {new Date().getFullYear()} Look Palette</span>
+          <span>© <CopyrightYear renderedYear={new Date().getFullYear()} /> Look Palette</span>
           {privacyChoices && <PrivacyChoicesButton className="underline underline-offset-4" />}
         </div>
       </div>
